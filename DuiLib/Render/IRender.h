@@ -111,6 +111,12 @@ namespace DuiLib {
 		//获取字体高度
 		virtual int GetHeight() = 0;
 
+		bool HasSameStyle(const UIFont& other) const
+		{
+			return iSize == other.iSize && bBold == other.bBold && bUnderline == other.bUnderline &&
+				bItalic == other.bItalic && sFontName == other.sFontName;
+		}
+
 		virtual int GetId()					{ return id;			}
 		virtual CDuiString GetFontName()	{ return sFontName;		}
 		virtual int GetSize()				{ return iSize;			}

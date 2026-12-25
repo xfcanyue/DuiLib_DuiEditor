@@ -234,17 +234,39 @@ namespace DuiLib {
 
 	bool UIRender_gdi::Resize(int width, int height)
 	{
-		if(!m_curBmp) 
+		if(!m_curBmp)
 			return false;
 
 		if(m_curBmp->GetWidth() == width && m_curBmp->GetHeight() == height)
 			return false;
 
-		m_curBmp->DeleteObject();
-		if(!m_curBmp->CreateARGB32Bitmap(m_hDC, width, height, uiTrue))
+		// 保留旧帧内容:先按新尺寸另建位图,把旧内容按左上角对齐逐行拷入,
+		// 再切换并释放旧位图。原先"销毁+重建"使后备位图在每次尺寸变化后
+		// 都是全零(黑)图像:窗口缩放扩大时,新暴露区域在下一次整窗重绘之前
+		// 一直是黑块/未定义像素,释放鼠标后的整帧重绘也多出一次大块分配。
+		CStdRefPtr<UIBitmap> bmpNew = MakeRefPtr<UIBitmap>(UIGlobal::CreateBitmap());
+		if(!bmpNew->CreateARGB32Bitmap(m_hDC, width, height, uiTrue))
 			return false;
 
-		SelectObject(m_curBmp);
+		const int oldWidth = m_curBmp->GetWidth();
+		const int oldHeight = m_curBmp->GetHeight();
+		const int copyWidth = width < oldWidth ? width : oldWidth;
+		const int copyHeight = height < oldHeight ? height : oldHeight;
+		BYTE* pSrcBits = m_curBmp->GetBits();
+		BYTE* pDstBits = bmpNew->GetBits();
+		if(copyWidth > 0 && copyHeight > 0 && pSrcBits != NULL && pDstBits != NULL)
+		{
+			const int pitchSrc = oldWidth * 4;
+			const int pitchDst = width * 4;
+			const size_t cbRow = static_cast<size_t>(copyWidth) * 4;
+			for(int y = 0; y < copyHeight; ++y)
+				memcpy(pDstBits + static_cast<size_t>(y) * pitchDst,
+					pSrcBits + static_cast<size_t>(y) * pitchSrc, cbRow);
+		}
+
+		// SelectObject 会把新位图选入 m_hDC 并完成 m_curBmp 的引用交接,
+		// 旧位图在脱选后被真正释放(与原实现的 GDI 生命周期一致)。
+		SelectObject(bmpNew);
 		return true;
 	}
 
@@ -456,6 +478,24 @@ namespace DuiLib {
 
 		Gdiplus::Graphics graphics( hDC );
 		Gdiplus::SolidBrush brush(Gdiplus::Color((LOBYTE((color)>>24)), GetBValue(color), GetGValue(color), GetRValue(color)));
+		// patch: round > 0 时画圆角填充（原实现忽略 round 参数，XML cornerradius / 自绘控件均受影响）
+		if( round.cx > 0 && round.cy > 0 ) {
+			int rx = round.cx; int ry = round.cy;
+			int max_rx = (rc.right - rc.left) / 2; int max_ry = (rc.bottom - rc.top) / 2;
+			if( rx > max_rx ) rx = max_rx;
+			if( ry > max_ry ) ry = max_ry;
+			Gdiplus::GraphicsPath path;
+			float x0 = (float)rc.left; float y0 = (float)rc.top;
+			float x1 = (float)rc.right; float y1 = (float)rc.bottom;
+			float frx = (float)rx; float fry = (float)ry;
+			path.AddArc(x0, y0, frx * 2, fry * 2, 180.0f, 90.0f);
+			path.AddArc(x1 - frx * 2, y0, frx * 2, fry * 2, 270.0f, 90.0f);
+			path.AddArc(x1 - frx * 2, y1 - fry * 2, frx * 2, fry * 2, 0.0f, 90.0f);
+			path.AddArc(x0, y1 - fry * 2, frx * 2, fry * 2, 90.0f, 90.0f);
+			path.CloseFigure();
+			graphics.FillPath(&brush, &path);
+			return;
+		}
 		graphics.FillRectangle(&brush, rc.left, rc.top, rc.right - rc.left, rc.bottom - rc.top);
 	}
 

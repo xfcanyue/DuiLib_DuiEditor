@@ -18,7 +18,8 @@ namespace DuiLib
 		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 		virtual UINT GetControlFlags() const override;
 
-		void SetMaxChar(UINT uMax)					{ m_uMaxChar = uMax; }
+		void SetMaxChar(UINT uMax);
+		void SetReadOnly(bool readOnly) override;
 		UINT GetMaxChar()							{ return m_uMaxChar; }
 		void SetPasswordMode(bool bPasswordMode)	{ m_bPasswordMode = bPasswordMode; }
 		bool IsPasswordMode() const					{ return m_bPasswordMode; }
@@ -35,9 +36,9 @@ namespace DuiLib
 		void SetWantReturn(bool bWantReturn = true) { m_bWantReturn = bWantReturn; }
 		bool IsWantReturn()							{ return m_bWantReturn; }
 
-		void SetNativeEditBkColor(CDuiColor dwColor)	{ m_dwEditbkColor = dwColor; }
+		void SetNativeEditBkColor(CDuiColor color);
 		CDuiColor GetNativeEditBkColor() const			{ return m_dwEditbkColor; }
-		void SetNativeEditTextColor(CDuiColor dwColor ) { m_dwEditTextColor = dwColor; }
+		void SetNativeEditTextColor(CDuiColor color);
 		CDuiColor GetNativeEditTextColor() const		{ return m_dwEditTextColor; }
 
 		bool IsAutoSelAll()							{ return m_bAutoSelAll; }
@@ -55,10 +56,16 @@ namespace DuiLib
 		void SetSelAll();
 		void SetReplaceSel(LPCTSTR lpszReplace);
 
+#ifdef DUILIB_WIN32
+		// Borrowed, only valid until the editor loses focus or is destroyed.
+		HWND GetNativeEditWindow() const;
+		void SetFocus() override;
+		void SetFont(int index) override;
+		// Call after moving a layered host without a layout pass.
+		void UpdateNativeWindowPosition();
+#endif
 		void SetPos(CDuiRect rc, bool bNeedInvalidate = true) override;
 		void Move(CDuiSize szOffset, bool bNeedInvalidate = true) override;
-		void SetVisible(bool bVisible = true) override;
-		void SetInternVisible(bool bVisible = true) override;
 		CDuiSize EstimateSize(CDuiSize szAvailable) override;
 		void DoEvent(TEventUI& event) override;
 		void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
@@ -67,6 +74,7 @@ namespace DuiLib
 
 		virtual bool OnEnableResponseDefaultKeyEvent(WPARAM wParam) override;
 	protected:
+		void FocusEditor();
 		CEditWnd* m_pWindow;
 
 		UINT m_uMaxChar;

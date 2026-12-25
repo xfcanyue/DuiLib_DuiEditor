@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "StdAfx.h"
+#include "../Utils/WindowGeometryWin32.h"
 
 #ifdef DUILIB_WIN32
 namespace DuiLib{
@@ -19,7 +20,10 @@ UIWND CUIFrameWndWin32::Create(UIWND hwndParent, LPCTSTR pstrName, DWORD dwStyle
 	UIWND hWnd = CWindowWin32::Create(hwndParent, pstrName, dwStyle, dwExStyle, x, y, cx, cy);
 	if(hWnd != NULL)
 	{
-		GetManager()->SetDPI(GetManager()->GetDPIObj()->GetMainMonitorDPI());
+		// #23-④:开启"初始 DPI 取窗口所在显示器"后,Init 阶段已按所在屏设定,不再以主屏覆盖;
+		//未开启时保持原行为——按主显示器 DPI 初始化
+		if( !CPaintManagerUI::IsInitDPIFromMonitor() )
+			GetManager()->SetDPI(GetManager()->GetDPIObj()->GetMainMonitorDPI());
 	}
 	return hWnd;
 }
@@ -116,42 +120,20 @@ LRESULT CUIFrameWndWin32::OnNcHitTest(UINT uMsg, WPARAM wParam, LPARAM lParam, u
 
 LRESULT CUIFrameWndWin32::OnGetMinMaxInfo(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
-	MONITORINFO Monitor = {};
-	Monitor.cbSize = sizeof(Monitor);
-	::GetMonitorInfo(::MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTOPRIMARY), &Monitor);
-	CDuiRect rcWork = Monitor.rcWork;
-	if( Monitor.dwFlags != MONITORINFOF_PRIMARY ) {
-		rcWork.Offset(-rcWork.left, -rcWork.top);
+	MONITORINFO monitor = { sizeof(monitor) };
+	if (!lParam || !::GetMonitorInfo(::MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTONEAREST), &monitor)) {
+		bHandled = uiFalse;
+		return 0;
 	}
-
-	LPMINMAXINFO lpMMI = (LPMINMAXINFO) lParam;
-	lpMMI->ptMaxPosition.x	= rcWork.left;
-	lpMMI->ptMaxPosition.y	= rcWork.top;
-	lpMMI->ptMaxSize.x = rcWork.right - rcWork.left;
-	lpMMI->ptMaxSize.y = rcWork.bottom - rcWork.top;
-	lpMMI->ptMaxTrackSize.x = GetManager()->GetMaxInfo().cx == 0?rcWork.right - rcWork.left:GetManager()->GetMaxInfo().cx;
-	lpMMI->ptMaxTrackSize.y = GetManager()->GetMaxInfo().cy == 0?rcWork.bottom - rcWork.top:GetManager()->GetMaxInfo().cy;
-	lpMMI->ptMinTrackSize.x = GetManager()->GetMinInfo().cx;
-	lpMMI->ptMinTrackSize.y = GetManager()->GetMinInfo().cy;
-
+	WindowGeometry::ApplyWorkArea(*reinterpret_cast<MINMAXINFO*>(lParam), monitor,
+		GetManager()->GetMinInfo(), GetManager()->GetMaxInfo());
 	bHandled = uiTrue;
 	return 0;
 }
 
 LRESULT CUIFrameWndWin32::OnSize(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
-	CDuiSize szRoundCorner = GetManager()->GetRoundCorner();
-#if defined(WIN32) && !defined(UNDER_CE)
-	if( !::IsIconic(*this) ) {
-		CDuiRect rcWnd;
-		::GetWindowRect(*this, &rcWnd);
-		rcWnd.Offset(-rcWnd.left, -rcWnd.top);
-		rcWnd.right++; rcWnd.bottom++;
-		HRGN hRgn = ::CreateRoundRectRgn(rcWnd.left, rcWnd.top, rcWnd.right, rcWnd.bottom, szRoundCorner.cx, szRoundCorner.cy);
-		::SetWindowRgn(*this, hRgn, uiTrue);
-		::DeleteObject(hRgn);
-	}
-#endif
+	WindowGeometry::UpdateRegion(*this, GetManager()->GetRoundCorner());
 
 	if (wParam == SIZE_MAXIMIZED) 
 	{

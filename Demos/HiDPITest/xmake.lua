@@ -1,0 +1,8 @@
+target("duilib_hidpi")
+    set_kind("binary")
+    set_default(false)
+    set_languages("cxx17")
+    add_deps("DuiLib")
+    add_files("main.cpp")
+    add_ldflags("/SUBSYSTEM:WINDOWS", {force = true})
+target_end()
