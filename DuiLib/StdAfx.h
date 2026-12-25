@@ -79,7 +79,10 @@
 
 //////////////////////////////////////////////////////////////////////////
 
+// xmake links a separate ui_pugi target. Existing IDE projects remain header-only.
+#ifndef DUILIB_EXTERNAL_PUGIXML
 #define PUGIXML_HEADER_ONLY
+#endif
 #ifdef _UNICODE
 #define PUGIXML_WCHAR_MODE
 #endif

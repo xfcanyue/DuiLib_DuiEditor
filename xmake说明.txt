@@ -1,44 +1,71 @@
+DuiLib 核心库 · xmake 构建说明
+==============================
 
-1, 清理：xmake clean
+从仓库根目录执行，CI 使用 xmake 3.0.9。只编译库时不需要编辑器、MFC 或脚本引擎。
+默认 static；切换架构、后端或库类型时用 xmake f -c，并分开安装目录，避免混用旧 DLL 和同名 .lib。
 
-2, 配置： xmake f
-   编译静态库：xmake f -k static
-   编译动态库：xmake f -k shared
-   Debug：xmake f -m debug
-   Release: xmake f -m release
-   编译x64: xmake f -a x64
-   编译x86: xmake f -a x86
-   使用vs2010编译：xmake f --vs=2010
-   使用vs2019编译：xmake f --vs=2019
+一、Windows（VS 2022、C++17、Windows SDK）
 
-   编译unicode版本:  xmake f --unicode=true 
-   
-3, 编译：xmake
+    xmake f -c -p windows -a x64 -m release -k static -y
+    xmake build DuiLib
+    xmake test
+    xmake build duilib_hidpi
+    xmake install -o build/sdk
 
-=============================
-//windows
+    xmake f -c -p windows -a x86 -m release -k shared --no_imageboxex=y --no_activex=y -y
+    xmake build DuiLib
+    xmake run duilib_smoke
+    xmake install -o build/sdk-x86-dll
 
-编译2010 x86 release 动态库
-xmake f -a x86 -m release -k shared  --vs=2010  --unicode=true
+- Unicode 固定开启。默认需安装 MSVC ATL；两个裁剪选项分别移除 ImageBoxEx 和 Flash/WebBrowser。
+- duilib_hidpi 是手工验证窗口，xmake run duilib_hidpi 才会打开。静态库有额外的 duilib_test 内部回归测试。
+- install 不指定目标，以便静态 SDK 同时安装 lib/DuiLib.lib、lib/pugixml.lib 和 include/ 子树。
+  DLL 版使用 lib/DuiLib.lib 导入库，运行时部署 bin/DuiLib.dll。静态版才定义 UILIB_STATIC。
+- 外部 SDK 使用示例见 tests/sdk/xmake.lua。它不读取本仓的库目标，只从 build/sdk 查找头文件与库。
+  匹配第一组配置执行：
+    xmake f -P tests/sdk -c -a x64 -m release -k static --lite=n -y
+    xmake run -P tests/sdk sdk_smoke
+  只有两组 ATL 控件均被裁剪时才用 --lite=y。架构、模式、运行库、字符集和裁剪宏须与库一致。
 
-编译2010 x86 release 静态库
-xmake f -a x86 -m release -k static  --vs=2010  --unicode=true
+二、作为 xmake 子项目（推荐）
 
-编译2010 x64 release 动态库
-xmake f -a x64 -m release -k shared  --vs=2010  --unicode=true
+    includes("../DuiLib_DuiEditor/xmake.lua")
+    target("my_app")
+        set_kind("binary")
+        set_languages("cxx17")
+        add_files("main.cpp")
+        add_deps("DuiLib")
+    target_end()
 
-编译2010 x64 release 静态库
-xmake f -a x64 -m release -k static  --vs=2010  --unicode=true
+源码使用 #include <UIlib.h>；不要包含旧 VS 工程的 DuiLib.h 自动链接入口。
+宿主决定模式和 -k，后端宏、头路径、裁剪选项、静态链接依赖由库传递。不要定义 UILIB_EXPORTS。
+宿主内的私有 XML 目标名为 duilib_pugixml，避免同名冲突；独立库仍用 pugixml，不能换成系统的 pugi。
+嵌入时不会覆盖宿主项目名、版本和全局规则，也不注册本库的测试与示例。
 
+三、Linux / macOS（SDL 桌面）
 
-=============================
-//Linux
+需 CMake、C++17、FreeType。Linux 还需 X11 开发包和字体；Ubuntu 包清单见 .github/workflows/build.yml。
+下面的脚本仅用 CMake 构建仓内对应版本的 SDL3、SDL3_ttf，安装到用户目录，不需要 sudo install。
 
-1，进入目录DuiLib/DuiLib
-     xmake
-     xmake install --root	//需要root权限，默认安装位置为 usr/local/include/DuiLib/ 和 usr/local/lib/
+    prefix="$PWD/build/sdl"
+    bash Tools/build-sdl.sh "$prefix"
+    export LD_LIBRARY_PATH="$prefix/lib:${LD_LIBRARY_PATH:-}"       # Linux
+    export DYLD_LIBRARY_PATH="$prefix/lib:${DYLD_LIBRARY_PATH:-}"  # macOS
+    xmake f -c -m release -k static --duilib_sdl_prefix="$prefix" -y
+    xmake build TestDuiLib
+    xmake run duilib_smoke
+    SDL_VIDEO_DRIVER=dummy SDL_RENDER_DRIVER=software xmake run TestDuiLib --smoke
+    xmake install -o build/sdk-sdl
 
-2，进入目录DuiLib/Linux/gcc，生成可执行文件 TestDuiLib
-     xmake
+已有兼容 SDK 时可直接传含 include/、lib/ 的绝对前缀。未指定时用仓内头文件，最终链接从工具链搜索库。
+用 xmake run TestDuiLib 打开示例。皮肤随构建复制，字体优先读取程序旁的 宋体.ttc，找不到时使用系统字体。
+原 DuiLib/ 和 Linux/gcc/ 的 xmake.lua 仅作兼容入口，推荐从仓库根构建；不必全局安装 DuiLib。
 
-注意：xmake非常不建议root下编译项目，但是安装似乎不可避免。	
+四、Android（NDK 静态库）
+
+    xmake f -c -p android -a arm64-v8a --ndk="$ANDROID_NDK_ROOT" -m release -k static -y
+    xmake build DuiLib
+    xmake install -o build/sdk-android
+
+使用 lib/libDuiLib.a 和 lib/libpugixml.a。应用需另外链接同 ABI 的 SDL3、SDL3_ttf 并部署资源。
+该路径不生成 JNI 层、APK 或 Android 示例所需的预编译 .so。CI 也不验证手机、XP 或真实桌面交互。
