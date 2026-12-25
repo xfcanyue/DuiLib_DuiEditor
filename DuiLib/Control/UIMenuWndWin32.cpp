@@ -1,4 +1,5 @@
 ﻿#include "StdAfx.h"
+#include "../Utils/WindowGeometryWin32.h"
 
 #include "UIMenuWndWin32.h"
 
@@ -539,16 +540,7 @@ namespace DuiLib {
 	}
 	LRESULT CMenuWndWin32::OnSize(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 	{
-		CDuiSize szRoundCorner = m_pm.GetRoundCorner();
-		if( !::IsIconic(*this) ) {
-			CDuiRect rcWnd;
-			::GetWindowRect(*this, &rcWnd);
-			rcWnd.Offset(-rcWnd.left, -rcWnd.top);
-			rcWnd.right++; rcWnd.bottom++;
-			HRGN hRgn = ::CreateRoundRectRgn(rcWnd.left, rcWnd.top, rcWnd.right, rcWnd.bottom, szRoundCorner.cx, szRoundCorner.cy);
-			::SetWindowRgn(*this, hRgn, uiTrue);
-			::DeleteObject(hRgn);
-		}
+		WindowGeometry::UpdateRegion(*this, m_pm.GetRoundCorner());
 		bHandled = uiFalse;
 		return 0;
 	}

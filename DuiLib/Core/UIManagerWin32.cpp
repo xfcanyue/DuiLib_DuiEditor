@@ -92,11 +92,6 @@ namespace DuiLib {
 		m_aPreMessages.Remove(m_aPreMessages.Find(this));
 
 
-		// DPI管理对象
-		if (m_pDPI != NULL) {
-			delete m_pDPI;
-			m_pDPI = NULL;
-		}
 
 		if(m_pRenderEngine)
 		{
@@ -109,13 +104,33 @@ namespace DuiLib {
 	{
 		ASSERT(::IsWindow(hWnd));
 		CPaintManagerUI::Init(hWnd, pstrName, pWindow);
-		if( m_hWndPaint != hWnd ) 
+		const bool newPaintWindow = m_hWndPaint != hWnd;
+		if( newPaintWindow )
 		{
 			m_hWndPaint = hWnd;
 			m_pWindow = pWindow;
 			m_hDcPaint = ::GetDC(hWnd);
 			m_aPreMessages.Add(this);
 			Render()->Init(this, m_hDcPaint);
+		}
+		// opt-in:初始 DPI 按窗口所在显示器取值,并同步放大窗口物理尺寸。
+		// 时机关键——须在资源/控件解析与首次布局前生效,故挂在 Init 而非消息循环;
+		// 此刻字体/控件树尚未建立,只需 SetScale + 窗口尺寸放大,勿动 ResetDPIAssets。
+		if( newPaintWindow && m_bInitDPIFromMonitor && m_hWndPaint != NULL && (GetWindowStyle(m_hWndPaint) & WS_CHILD) == 0 ) {
+			RECT rcWnd = { 0 };
+			if( ::GetWindowRect(hWnd, &rcWnd) ) {
+				CDuiPoint ptCenter((rcWnd.left + rcWnd.right) / 2, (rcWnd.top + rcWnd.bottom) / 2);
+				int iDPI = GetDPIObj()->GetDPIOfMonitorNearestToPoint(ptCenter);
+				int iScaleNew = (iDPI > 0) ? (int)MulDiv(iDPI, 100, 96) : 0;
+				if( iScaleNew > 0 ) {
+					GetDPIObj()->SetScale(iDPI);
+					if (iScaleNew != 100) {
+						CDuiRect rc(rcWnd.left, rcWnd.top, rcWnd.left + MulDiv(rcWnd.right - rcWnd.left, iScaleNew, 100),
+							rcWnd.top + MulDiv(rcWnd.bottom - rcWnd.top, iScaleNew, 100));
+						::SetWindowPos(hWnd, NULL, rc.left, rc.top, rc.GetWidth(), rc.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);
+					}
+				}
+			}
 		}
 	}
 
@@ -218,14 +233,15 @@ namespace DuiLib {
 
 	void CPaintManagerWin32UI::SetCapture()
 	{
-		::SetCapture(m_hWndPaint);
-		m_bMouseCapture = true;
+		// Re-capturing the same HWND can synchronously cancel an in-flight click.
+		if (m_hWndPaint && ::GetCapture() != m_hWndPaint) ::SetCapture(m_hWndPaint);
+		m_bMouseCapture = m_hWndPaint && ::GetCapture() == m_hWndPaint;
 	}
 
 	void CPaintManagerWin32UI::ReleaseCapture()
 	{
-		::ReleaseCapture();
 		m_bMouseCapture = false;
+		if (m_hWndPaint && ::GetCapture() == m_hWndPaint) ::ReleaseCapture();
 	}
 
 	bool CPaintManagerWin32UI::IsCaptured()
@@ -444,7 +460,55 @@ namespace DuiLib {
 
 		//RECT rcPaint = { 0 };
 		CDuiRect rcPaint;
-		if( !::GetUpdateRect(m_hWndPaint, &rcPaint, uiFalse) ) 
+		if( m_bLockUpdate )
+		{
+			// 宿主在拖拽/缩放期间挂起重绘:不重排、不重绘控件(布局保持旧位,
+			// WM_EXITSIZEMOVE 后统一重排,避免与 DWM 拉伸交错闪烁)。
+			// 但无 CS_HREDRAW/CS_VREDRAW 时,窗口"扩大"只会无效化新暴露条带,
+			// 若这里只校验不绘制,条带会一直停留在未定义像素,表现为
+			// "向外扩大时新区域空白/黑块,直到释放鼠标"。
+			// 因此锁定期间仍要:后备位图跟手 resize(内容保留,见
+			// UIRender_gdi::Resize),并对旧内容范围之外的新暴露部分按根控件
+			// 背景色补底、随帧送显;旧区域内的偶发局部无效化不重画,
+			// 避免拖拽中把已显示内容抹成背景色。
+			PAINTSTRUCT ps = { 0 };
+			::BeginPaint(m_hWndPaint, &ps);
+			if( Render() != NULL && !rcClient.IsEmpty() && !::IsIconic(m_hWndPaint) &&
+				ps.rcPaint.right > ps.rcPaint.left && ps.rcPaint.bottom > ps.rcPaint.top )
+			{
+				const int nOldWidth = Render()->GetWidth();
+				const int nOldHeight = Render()->GetHeight();
+				Render()->Resize(rcClient.right - rcClient.left, rcClient.bottom - rcClient.top);
+
+				// 新暴露条带 = 更新区域减去旧后备位图覆盖范围(右上/左下角重叠互斥)。
+				CDuiRect rcFillRight(ps.rcPaint);
+				if( rcFillRight.left < nOldWidth ) rcFillRight.left = nOldWidth;
+				CDuiRect rcFillBottom(ps.rcPaint);
+				if( rcFillBottom.top < nOldHeight ) rcFillBottom.top = nOldHeight;
+				if( rcFillBottom.right > nOldWidth ) rcFillBottom.right = nOldWidth;
+
+				if( !rcFillRight.IsEmpty() ) {
+					CDuiColor clrBk = m_pRoot->GetBkColor();
+					if( clrBk <= 0x00FFFFFF ) clrBk = 0xFF000000;	//未指定背景色时兜底为不透明黑
+					Render()->ClearAlpha(rcFillRight);
+					Render()->DrawColor(rcFillRight, CDuiSize(), clrBk);
+				}
+				if( !rcFillBottom.IsEmpty() ) {
+					CDuiColor clrBk = m_pRoot->GetBkColor();
+					if( clrBk <= 0x00FFFFFF ) clrBk = 0xFF000000;
+					Render()->ClearAlpha(rcFillBottom);
+					Render()->DrawColor(rcFillBottom, CDuiSize(), clrBk);
+				}
+				if( !rcFillRight.IsEmpty() || !rcFillBottom.IsEmpty() ) {
+					::BitBlt(m_hDcPaint, ps.rcPaint.left, ps.rcPaint.top,
+						ps.rcPaint.right - ps.rcPaint.left, ps.rcPaint.bottom - ps.rcPaint.top,
+						Render()->GetDC(), ps.rcPaint.left, ps.rcPaint.top, SRCCOPY);
+				}
+			}
+			::EndPaint(m_hWndPaint, &ps);
+			return true;
+		}
+		if( !::GetUpdateRect(m_hWndPaint, &rcPaint, uiFalse) )
 			return true;
 
 		// Set focus to first control?
@@ -474,6 +538,9 @@ namespace DuiLib {
 					}
 					m_pRoot->SetPos(rcRoot, true);
 					bNeedSizeMsg = true;
+					// 重排会移动/显隐子控件，局部 update region 会留下陈旧像素
+					// （BeginPaint 会校验整个 region 但只绘制 rcPaint），这里强制整窗重绘。
+					rcPaint = rcClient;
 				}
 				else 
 				{
@@ -703,7 +770,9 @@ namespace DuiLib {
 	bool CPaintManagerWin32UI::OnMouseLeave(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 	{
 		if( m_hwndTooltip != NULL ) ::SendMessage(m_hwndTooltip, TTM_TRACKACTIVATE, uiFalse, (LPARAM) &m_ToolTip);
-		if( m_bMouseTracking ) {
+		// Captured drags receive real coordinates outside the client. A synthetic
+		// (-1,-1) move would jump the thumb to the beginning of the track.
+		if (m_bMouseTracking && !IsCaptured()) {
 			CDuiPoint pt;
 			CDuiRect rcWnd;
 			::GetCursorPos(&pt);
@@ -823,6 +892,7 @@ namespace DuiLib {
 		m_ptLastMousePos = pt;
 		if( m_pEventClick == NULL ) return false;
 		ReleaseCapture();
+		if (!m_pEventClick) return false; // capture loss cancelled the scroll bar
 		TEventUI event = { 0 };
 		event.Type = UIEVENT_CONTEXTMENU;
 		event.pSender = m_pEventClick;

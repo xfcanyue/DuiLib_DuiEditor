@@ -5,8 +5,18 @@ namespace DuiLib
 {
 	IMPLEMENT_DUICONTROL(CScrollBarUI)
 
-	CScrollBarUI::CScrollBarUI() : m_bHorizontal(false), m_nRange(100), m_nScrollPos(0), m_nLineSize(8), 
-		m_pOwner(NULL), m_nLastScrollPos(0), m_nLastScrollOffset(0), m_nScrollRepeatDelay(0), m_uButton1State(0), \
+	namespace {
+		int ClampScrollPosition(long long value, int range)
+		{
+			if (value < 0) return 0;
+			if (value > range) return range;
+			return static_cast<int>(value);
+		}
+	}
+
+	CScrollBarUI::CScrollBarUI() : m_bSlimThumb(false), m_bSavedButton1(true), m_bSavedButton2(true),
+		m_bSavedHorizontal(false), m_cxySavedFixed(0, 0), m_nDragThumbStart(0), m_bHorizontal(false), m_nRange(100), m_nScrollPos(0), m_nLineSize(8),
+		m_pOwner(NULL), m_nLastScrollPos(0), m_nScrollRepeatDelay(-1), m_uButton1State(0), \
 		m_uButton2State(0), m_uThumbState(0), m_bShowButton1(true), m_bShowButton2(true)
 	{
 		m_cxyFixed.cx = DEFAULT_SCROLLBAR_SIZE;
@@ -40,27 +50,75 @@ namespace DuiLib
 	{
 		if( m_bVisible == bVisible ) return;
 
-		bool v = IsVisible();
 		m_bVisible = bVisible;
-
-		if( IsFocused() ) SetFocusState(false);
-
+		if (!bVisible) CancelInteraction();
+		if (IsFocused()) SetFocusState(false);
 	}
 
-	void CScrollBarUI::SetEnabled(bool bEnable)
+	void CScrollBarUI::SetInternVisible(bool visible)
 	{
-		CControlUI::SetEnabled(bEnable);
-		if( !IsEnabled() ) {
-			m_uButton1State = 0;
-			m_uButton2State = 0;
-			m_uThumbState = 0;
-		}
+		CControlUI::SetInternVisible(visible);
+		if (!visible) CancelInteraction();
+	}
+
+	void CScrollBarUI::SetMouseEnabled(bool enabled)
+	{
+		CControlUI::SetMouseEnabled(enabled);
+		if (!enabled) CancelInteraction();
+	}
+
+	void CScrollBarUI::SetEnabled(bool enabled)
+	{
+		CControlUI::SetEnabled(enabled);
+		if (!enabled) CancelInteraction();
+	}
+
+	void CScrollBarUI::CancelInteraction()
+	{
+		const bool active = m_nScrollRepeatDelay >= 0;
+		if (!active && !(m_uButton1State | m_uButton2State | m_uThumbState)) return;
+		if (active && !(m_uThumbState & UISTATE_CAPTURED) && m_pManager)
+			m_pManager->KillTimer(this, DEFAULT_TIMERID);
+		m_nScrollRepeatDelay = -1;
+		m_uButton1State = m_uButton2State = m_uThumbState = 0;
+		Invalidate();
+#ifdef DUILIB_WIN32
+		// ReleaseCapture may synchronously call us again via WM_CAPTURECHANGED.
+		if (active && m_pManager && m_pManager->IsCaptured()) m_pManager->ReleaseCapture();
+#endif
 	}
 
 	void CScrollBarUI::SetFocus()
 	{
 		if( m_pOwner != NULL ) m_pOwner->SetFocus();
 		else CControlUI::SetFocus();
+	}
+
+	void CScrollBarUI::SetSlimThumb(bool enabled)
+	{
+		if (m_bSlimThumb == enabled) return;
+		if (enabled) {
+			m_bSavedButton1 = m_bShowButton1;
+			m_bSavedButton2 = m_bShowButton2;
+			m_bSavedHorizontal = m_bHorizontal;
+			m_cxySavedFixed = m_cxyFixed;
+			m_bShowButton1 = m_bShowButton2 = false;
+			if (m_bHorizontal) m_cxyFixed.cy = 12;
+			else m_cxyFixed.cx = 12;
+		} else {
+			m_bShowButton1 = m_bSavedButton1;
+			m_bShowButton2 = m_bSavedButton2;
+			m_cxyFixed = m_cxySavedFixed;
+			if (m_bSavedHorizontal != m_bHorizontal) {
+				int oldWidth = m_cxyFixed.cx;
+				m_cxyFixed.cx = m_cxyFixed.cy;
+				m_cxyFixed.cy = oldWidth;
+			}
+		}
+		m_bSlimThumb = enabled;
+		SetPos(m_rcItem);
+		if (m_pOwner != NULL) m_pOwner->NeedUpdate(); else NeedParentUpdate();
+		Invalidate();
 	}
 
 	bool CScrollBarUI::IsHorizontal()
@@ -73,6 +131,10 @@ namespace DuiLib
 		if( m_bHorizontal == bHorizontal ) return;
 
 		m_bHorizontal = bHorizontal;
+		if (m_bSlimThumb) {
+			m_cxyFixed.cx = m_bHorizontal ? 0 : 12;
+			m_cxyFixed.cy = m_bHorizontal ? 12 : 0;
+		}
 		if( m_bHorizontal ) {
 			if( m_cxyFixed.cy == 0 ) {
 				m_cxyFixed.cx = 0;
@@ -136,6 +198,7 @@ namespace DuiLib
 
 	void CScrollBarUI::SetShowButton1(bool bShow)
 	{
+		if (m_bSlimThumb) { m_bSavedButton1 = bShow; return; }
 		m_bShowButton1 = bShow;
 		SetPos(m_rcItem);
 	}
@@ -191,6 +254,7 @@ namespace DuiLib
 
 	void CScrollBarUI::SetShowButton2(bool bShow)
 	{
+		if (m_bSlimThumb) { m_bSavedButton2 = bShow; return; }
 		m_bShowButton2 = bShow;
 		SetPos(m_rcItem);
 	}
@@ -409,10 +473,10 @@ namespace DuiLib
 				m_rcThumb.top = rc.top;
 				m_rcThumb.bottom = rc.top + m_cxyFixed.cy;
 				if( m_nRange > 0 ) {
-					int cxThumb = cx * (rc.right - rc.left) / (m_nRange + rc.right - rc.left);
+					int cxThumb = static_cast<int>(static_cast<long long>(cx) * (rc.right - rc.left) / (static_cast<long long>(m_nRange) + rc.right - rc.left));
 					if( cxThumb < m_cxyFixed.cy ) cxThumb = m_cxyFixed.cy;
 
-					m_rcThumb.left = m_nScrollPos * (cx - cxThumb) / m_nRange + m_rcButton1.right;
+					m_rcThumb.left = static_cast<int>(static_cast<long long>(m_nScrollPos) * (cx - cxThumb) / m_nRange) + m_rcButton1.right;
 					m_rcThumb.right = m_rcThumb.left + cxThumb;
 					if( m_rcThumb.right > m_rcButton2.left ) {
 						m_rcThumb.left = m_rcButton2.left - cxThumb;
@@ -483,10 +547,10 @@ namespace DuiLib
 				m_rcThumb.left = rc.left;
 				m_rcThumb.right = rc.left + m_cxyFixed.cx;
 				if( m_nRange > 0 ) {
-					int cyThumb = cy * (rc.bottom - rc.top) / (m_nRange + rc.bottom - rc.top);
+					int cyThumb = static_cast<int>(static_cast<long long>(cy) * (rc.bottom - rc.top) / (static_cast<long long>(m_nRange) + rc.bottom - rc.top));
 					if( cyThumb < m_cxyFixed.cx ) cyThumb = m_cxyFixed.cx;
 
-					m_rcThumb.top = m_nScrollPos * (cy - cyThumb) / m_nRange + m_rcButton1.bottom;
+					m_rcThumb.top = static_cast<int>(static_cast<long long>(m_nScrollPos) * (cy - cyThumb) / m_nRange) + m_rcButton1.bottom;
 					m_rcThumb.bottom = m_rcThumb.top + cyThumb;
 					if( m_rcThumb.bottom > m_rcButton2.top ) {
 						m_rcThumb.top = m_rcButton2.top - cyThumb;
@@ -529,6 +593,30 @@ namespace DuiLib
 		}
 	}
 
+	bool CScrollBarUI::UpdateThumbDrag(const CDuiPoint& point)
+	{
+		const int trackStart = m_bHorizontal ? m_rcButton1.right : m_rcButton1.bottom;
+		const int trackEnd = m_bHorizontal ? m_rcButton2.left : m_rcButton2.top;
+		const int thumbLength = m_bHorizontal ? m_rcThumb.right - m_rcThumb.left : m_rcThumb.bottom - m_rcThumb.top;
+		const long long travel = static_cast<long long>(trackEnd) - trackStart - thumbLength;
+		if (travel <= 0 || m_nRange <= 0) return false;
+		const long long delta = m_bHorizontal ? static_cast<long long>(point.x) - m_ptLastMouse.x
+		                                       : static_cast<long long>(point.y) - m_ptLastMouse.y;
+		long long position = static_cast<long long>(m_nDragThumbStart) - trackStart + delta;
+		if (position < 0) position = 0;
+		if (position > travel) position = travel;
+		const int value = delta == 0 ? m_nLastScrollPos :
+			static_cast<int>((position * m_nRange + travel / 2) / travel);
+		if (value == m_nScrollPos) return false;
+		if (m_pOwner != NULL) {
+			CDuiSize ownerPos = m_pOwner->GetScrollPos();
+			if (m_bHorizontal) ownerPos.cx = value; else ownerPos.cy = value;
+			m_pOwner->SetScrollPos(ownerPos);
+		} else SetScrollPos(value);
+		Invalidate();
+		return true;
+	}
+
 	void CScrollBarUI::DoEvent(TEventUI& event)
 	{
 		if( !IsMouseEnabled() && event.Type > UIEVENT__MOUSEBEGIN && event.Type < UIEVENT__MOUSEEND ) {
@@ -549,20 +637,20 @@ namespace DuiLib
 		{
 			if( !IsEnabled() ) return;
 
-			m_nLastScrollOffset = 0;
 			m_nScrollRepeatDelay = 0;
-			m_pManager->SetTimer(this, DEFAULT_TIMERID, 50U);
+			if (m_pManager && !m_rcThumb.PtInRect(event.ptMouse))
+				m_pManager->SetTimer(this, DEFAULT_TIMERID, 50U);
 
 			//if( ::PtInRect(&m_rcButton1, event.ptMouse) ) {
 			if( m_rcButton1.PtInRect(event.ptMouse) ) {
 				m_uButton1State |= UISTATE_PUSHED;
 				if( !m_bHorizontal ) {
 					if( m_pOwner != NULL ) m_pOwner->LineUp(); 
-					else SetScrollPos(m_nScrollPos - m_nLineSize);
+					else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) - m_nLineSize, m_nRange));
 				}
 				else {
 					if( m_pOwner != NULL ) m_pOwner->LineLeft(); 
-					else SetScrollPos(m_nScrollPos - m_nLineSize);
+					else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) - m_nLineSize, m_nRange));
 				}
 			}
 			//else if( ::PtInRect(&m_rcButton2, event.ptMouse) ) {
@@ -570,11 +658,11 @@ namespace DuiLib
 				m_uButton2State |= UISTATE_PUSHED;
 				if( !m_bHorizontal ) {
 					if( m_pOwner != NULL ) m_pOwner->LineDown(); 
-					else SetScrollPos(m_nScrollPos + m_nLineSize);
+					else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) + m_nLineSize, m_nRange));
 				}
 				else {
 					if( m_pOwner != NULL ) m_pOwner->LineRight(); 
-					else SetScrollPos(m_nScrollPos + m_nLineSize);
+					else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) + m_nLineSize, m_nRange));
 				}
 			}
 			//else if( ::PtInRect(&m_rcThumb, event.ptMouse) ) {
@@ -582,26 +670,28 @@ namespace DuiLib
 				m_uThumbState |= UISTATE_CAPTURED | UISTATE_PUSHED;
 				m_ptLastMouse = event.ptMouse;
 				m_nLastScrollPos = m_nScrollPos;
+				m_nDragThumbStart = m_bHorizontal ? m_rcThumb.left : m_rcThumb.top;
+				Invalidate();
 			}
 			else {
 				if( !m_bHorizontal ) {
 					if( event.ptMouse.y < m_rcThumb.top ) {
 						if( m_pOwner != NULL ) m_pOwner->PageUp(); 
-						else SetScrollPos(m_nScrollPos + m_rcItem.top - m_rcItem.bottom);
+						else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) + m_rcItem.top - m_rcItem.bottom, m_nRange));
 					}
 					else if ( event.ptMouse.y > m_rcThumb.bottom ){
 						if( m_pOwner != NULL ) m_pOwner->PageDown(); 
-						else SetScrollPos(m_nScrollPos - m_rcItem.top + m_rcItem.bottom);                    
+						else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) - m_rcItem.top + m_rcItem.bottom, m_nRange));
 					}
 				}
 				else {
 					if( event.ptMouse.x < m_rcThumb.left ) {
 						if( m_pOwner != NULL ) m_pOwner->PageLeft(); 
-						else SetScrollPos(m_nScrollPos + m_rcItem.left - m_rcItem.right);
+						else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) + m_rcItem.left - m_rcItem.right, m_nRange));
 					}
 					else if ( event.ptMouse.x > m_rcThumb.right ){
 						if( m_pOwner != NULL ) m_pOwner->PageRight(); 
-						else SetScrollPos(m_nScrollPos - m_rcItem.left + m_rcItem.right);                    
+						else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) - m_rcItem.left + m_rcItem.right, m_nRange));
 					}
 				}
 			}
@@ -610,35 +700,23 @@ namespace DuiLib
 		}
 		if( event.Type == UIEVENT_BUTTONUP )
 		{
-			m_nScrollRepeatDelay = 0;
-			m_nLastScrollOffset = 0;
-			m_pManager->KillTimer(this, DEFAULT_TIMERID);
-
-			if( (m_uThumbState & UISTATE_CAPTURED) != 0 ) {
-				m_uThumbState &= ~( UISTATE_CAPTURED | UISTATE_PUSHED );
-				Invalidate();
-			}
-			else if( (m_uButton1State & UISTATE_PUSHED) != 0 ) {
-				m_uButton1State &= ~UISTATE_PUSHED;
-				Invalidate();
-			}
-			else if( (m_uButton2State & UISTATE_PUSHED) != 0 ) {
-				m_uButton2State &= ~UISTATE_PUSHED;
-				Invalidate();
-			}
+			if (m_nScrollRepeatDelay < 0) return;
+			const bool dragging = (m_uThumbState & UISTATE_CAPTURED) != 0;
+			if (!dragging && m_pManager) m_pManager->KillTimer(this, DEFAULT_TIMERID);
+			m_nScrollRepeatDelay = -1;
+			m_uButton1State &= ~UISTATE_PUSHED;
+			m_uButton2State &= ~UISTATE_PUSHED;
+			m_uThumbState &= ~(UISTATE_CAPTURED | UISTATE_PUSHED | UISTATE_HOT);
+			if (dragging) UpdateThumbDrag(event.ptMouse);
+			if (IsEnabled() && m_rcThumb.PtInRect(event.ptMouse)) m_uThumbState |= UISTATE_HOT;
+			Invalidate();
+			if (dragging && m_pManager) m_pManager->SendNotify(this, DUI_MSGTYPE_SCROLL);
 			return;
 		}
 		if( event.Type == UIEVENT_MOUSEMOVE )
 		{
 			if( (m_uThumbState & UISTATE_CAPTURED) != 0 ) {
-				if( !m_bHorizontal ) {
-					int vRange = m_rcItem.bottom - m_rcItem.top - m_rcThumb.bottom + m_rcThumb.top - 2 * m_cxyFixed.cx;
-					if (vRange != 0) m_nLastScrollOffset = (event.ptMouse.y - m_ptLastMouse.y) * m_nRange / abs(vRange);
-				}
-				else {
-					int hRange = m_rcItem.right - m_rcItem.left - m_rcThumb.right + m_rcThumb.left - 2 * m_cxyFixed.cy;
-					if (hRange != 0) m_nLastScrollOffset = (event.ptMouse.x - m_ptLastMouse.x) * m_nRange / abs(hRange);
-				}
+				if (UpdateThumbDrag(event.ptMouse) && m_pManager) m_pManager->SendNotify(this, DUI_MSGTYPE_SCROLL);
 			}
 			else {
 				if( (m_uThumbState & UISTATE_HOT) != 0 ) {
@@ -665,40 +743,31 @@ namespace DuiLib
 		}
 		if( event.Type == UIEVENT_TIMER && event.wParam == DEFAULT_TIMERID )
 		{
+			if (m_nScrollRepeatDelay < 0) return;
 			++m_nScrollRepeatDelay;
 			if( (m_uThumbState & UISTATE_CAPTURED) != 0 ) {
-				if( !m_bHorizontal ) {
-					if( m_pOwner != NULL ) m_pOwner->SetScrollPos(CDuiSize(m_pOwner->GetScrollPos().cx, \
-						m_nLastScrollPos + m_nLastScrollOffset)); 
-					else SetScrollPos(m_nLastScrollPos + m_nLastScrollOffset);
-				}
-				else {
-					if( m_pOwner != NULL ) m_pOwner->SetScrollPos(CDuiSize(m_nLastScrollPos + m_nLastScrollOffset, \
-						m_pOwner->GetScrollPos().cy)); 
-					else SetScrollPos(m_nLastScrollPos + m_nLastScrollOffset);
-				}
-				Invalidate();
+				return; // Dragging is applied immediately on mouse movement.
 			}
 			else if( (m_uButton1State & UISTATE_PUSHED) != 0 ) {
 				if( m_nScrollRepeatDelay <= 5 ) return;
 				if( !m_bHorizontal ) {
 					if( m_pOwner != NULL ) m_pOwner->LineUp(); 
-					else SetScrollPos(m_nScrollPos - m_nLineSize);
+					else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) - m_nLineSize, m_nRange));
 				}
 				else {
 					if( m_pOwner != NULL ) m_pOwner->LineLeft(); 
-					else SetScrollPos(m_nScrollPos - m_nLineSize);
+					else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) - m_nLineSize, m_nRange));
 				}
 			}
 			else if( (m_uButton2State & UISTATE_PUSHED) != 0 ) {
 				if( m_nScrollRepeatDelay <= 5 ) return;
 				if( !m_bHorizontal ) {
 					if( m_pOwner != NULL ) m_pOwner->LineDown(); 
-					else SetScrollPos(m_nScrollPos + m_nLineSize);
+					else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) + m_nLineSize, m_nRange));
 				}
 				else {
 					if( m_pOwner != NULL ) m_pOwner->LineRight(); 
-					else SetScrollPos(m_nScrollPos + m_nLineSize);
+					else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) + m_nLineSize, m_nRange));
 				}
 			}
 			else {
@@ -709,21 +778,21 @@ namespace DuiLib
 				if( !m_bHorizontal ) {
 					if( pt.y < m_rcThumb.top ) {
 						if( m_pOwner != NULL ) m_pOwner->PageUp(); 
-						else SetScrollPos(m_nScrollPos + m_rcItem.top - m_rcItem.bottom);
+						else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) + m_rcItem.top - m_rcItem.bottom, m_nRange));
 					}
 					else if ( pt.y > m_rcThumb.bottom ){
 						if( m_pOwner != NULL ) m_pOwner->PageDown(); 
-						else SetScrollPos(m_nScrollPos - m_rcItem.top + m_rcItem.bottom);                    
+						else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) - m_rcItem.top + m_rcItem.bottom, m_nRange));
 					}
 				}
 				else {
 					if( pt.x < m_rcThumb.left ) {
 						if( m_pOwner != NULL ) m_pOwner->PageLeft(); 
-						else SetScrollPos(m_nScrollPos + m_rcItem.left - m_rcItem.right);
+						else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) + m_rcItem.left - m_rcItem.right, m_nRange));
 					}
 					else if ( pt.x > m_rcThumb.right ){
 						if( m_pOwner != NULL ) m_pOwner->PageRight(); 
-						else SetScrollPos(m_nScrollPos - m_rcItem.left + m_rcItem.right);                    
+						else SetScrollPos(ClampScrollPosition(static_cast<long long>(m_nScrollPos) - m_rcItem.left + m_rcItem.right, m_nRange));
 					}
 				}
 			}
@@ -789,6 +858,10 @@ namespace DuiLib
 	bool CScrollBarUI::DoPaint(UIRender *pRender, const CDuiRect& rcPaint, CControlUI* pStopControl)
 	{
 		PaintBkColor(pRender);
+		if (m_bSlimThumb) {
+			PaintThumb(pRender);
+			return true;
+		}
 		PaintBkImage(pRender);
 		PaintBk(pRender);
 		PaintButton1(pRender);
@@ -917,6 +990,47 @@ namespace DuiLib
 	void CScrollBarUI::PaintThumb(UIRender *pRender)
 	{
 		if( m_rcThumb.left == 0 && m_rcThumb.top == 0 && m_rcThumb.right == 0 && m_rcThumb.bottom == 0 ) return;
+		if (m_bSlimThumb) {
+			const bool pressed = (m_uThumbState & UISTATE_PUSHED) != 0;
+			const bool hot = (m_uThumbState & UISTATE_HOT) != 0;
+			int width = pressed || hot ? 6 : 4;
+			if (m_pManager != NULL) width = m_pManager->GetDPIObj()->ScaleInt(width);
+			if (width < 1) width = 1;
+			CDuiRect capsule = m_rcThumb;
+			const int cross = m_bHorizontal ? capsule.bottom - capsule.top : capsule.right - capsule.left;
+			const int length = m_bHorizontal ? capsule.right - capsule.left : capsule.bottom - capsule.top;
+			if (cross <= 0 || length <= 0) return;
+			if (width > cross) width = cross;
+			if (width > length) width = length;
+			// Leave air at both ends without shortening the hit target or drag travel.
+			// Keep the minimum-sized thumb intact on very long lists.
+			const int gap = length >= 2 * cross ? cross / 4 : 0;
+			if (m_bHorizontal) {
+				capsule.left += gap;
+				capsule.right -= gap;
+				capsule.top += (cross - width) / 2;
+				capsule.bottom = capsule.top + width;
+			} else {
+				capsule.top += gap;
+				capsule.bottom -= gap;
+				capsule.left += (cross - width) / 2;
+				capsule.right = capsule.left + width;
+			}
+			CDuiColor color = pressed ? 0xFF646C76 : hot ? 0xFF888F98 : 0xFFA5ABB3;
+			// DrawColor's GDI backend ignores rounded corners; combine a body and end caps.
+			CDuiRect body = capsule, first = capsule, last = capsule;
+			if (m_bHorizontal) {
+				first.right = first.left + width; last.left = last.right - width;
+				body.left += width / 2; body.right -= width / 2;
+			} else {
+				first.bottom = first.top + width; last.top = last.bottom - width;
+				body.top += width / 2; body.bottom -= width / 2;
+			}
+			pRender->DrawColor(body, CDuiSize(0, 0), color);
+			pRender->FillEllipse(first, color);
+			pRender->FillEllipse(last, color);
+			return;
+		}
 		if( !IsEnabled() ) m_uThumbState |= UISTATE_DISABLED;
 		else m_uThumbState &= ~ UISTATE_DISABLED;
 		int d1 = MulDiv(m_rcThumb.left - m_rcItem.left, 100, GetManager()->GetDPIObj()->GetScale());

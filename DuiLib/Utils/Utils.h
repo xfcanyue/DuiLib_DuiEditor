@@ -517,11 +517,10 @@ namespace DuiLib
 			m_dwColor = 0xFF000000 | ((cr & 0x000000FF) << 16) | (cr & 0x0000FF00) | ((cr & 0x00FF0000) >> 16);
 		}
 
-		// 转换为 COLORREF（0xFFBBGGRR）
-		COLORREF ToCOLORREF() const                                         
+		// Win32 COLORREF is 0x00BBGGRR. The high byte is not an alpha channel.
+		COLORREF ToCOLORREF() const
 		{
-			// 内部 ARGB: 0xAARRGGBB -> 转换为 0xFFBBGGRR
-			return 0xFF000000 | ((m_dwColor & 0x000000FF) << 16) | (m_dwColor & 0x0000FF00) | ((m_dwColor & 0x00FF0000) >> 16);
+			return ((m_dwColor & 0x000000FF) << 16) | (m_dwColor & 0x0000FF00) | ((m_dwColor & 0x00FF0000) >> 16);
 		}
 
 		// 获取各通道

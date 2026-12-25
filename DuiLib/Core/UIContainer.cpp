@@ -1090,7 +1090,7 @@ namespace DuiLib
 				m_pHorizontalScrollBar->SetScrollRange(cxRequired - (rc.right - rc.left));
 				m_pHorizontalScrollBar->SetScrollPos(0);
 				SetPos(m_rcItem);
-				break;
+				return;
 			}
 
 			// No scrollbar required
@@ -1104,6 +1104,7 @@ namespace DuiLib
 				m_pHorizontalScrollBar->SetScrollPos(0);
 				m_pHorizontalScrollBar->SetScrollRange(0);
 				SetPos(m_rcItem);
+				return;
 			}
 			else
 			{
@@ -1117,6 +1118,7 @@ namespace DuiLib
 					if(iScrollPos > m_pHorizontalScrollBar->GetScrollPos()) 
 					{
 						SetPos(m_rcItem);
+						return;
 					}
 				}
 			}
@@ -1295,11 +1297,9 @@ namespace DuiLib
 
 		// Determine the minimum size
 		//SIZE szAvailable = { rc.right - rc.left, rc.bottom - rc.top };
+		// 可用空间来自本次视口。旧滚动范围不是额外空间，否则自适应子控件
+		// 会把上次的溢出量永久加回，放大窗口后滚动条也无法消失。
 		CDuiSize szAvailable(rc);
-		if( m_pHorizontalScrollBar && m_pHorizontalScrollBar->IsVisible() ) 
-			szAvailable.Inflate(m_pHorizontalScrollBar->GetScrollRange(), 0);
-		if( m_pVerticalScrollBar && m_pVerticalScrollBar->IsVisible() ) 
-			szAvailable.Inflate(0, m_pVerticalScrollBar->GetScrollRange());
 
 		//第一次循环，计算哪些控件需要自动布局，以及剩余可自动布局的尺寸。
 		int nAutoSizeCount = 0;	//需要自动布局的数量
@@ -1550,11 +1550,9 @@ namespace DuiLib
 		}
 
 		// Determine the minimum size
+		// 可用空间来自本次视口。旧滚动范围不是额外空间，否则自适应子控件
+		// 会把上次的溢出量永久加回，放大窗口后滚动条也无法消失。
 		CDuiSize szAvailable(rc);
-		if( m_pHorizontalScrollBar && m_pHorizontalScrollBar->IsVisible() ) 
-			szAvailable.Inflate(m_pHorizontalScrollBar->GetScrollRange(), 0);
-		if( m_pVerticalScrollBar && m_pVerticalScrollBar->IsVisible() ) 
-			szAvailable.Inflate(0, m_pVerticalScrollBar->GetScrollRange());
 
 		//第一次循环，计算哪些控件需要自动布局，以及剩余可自动布局的尺寸。
 		int nAutoSizeCount = 0;	//需要自动布局的数量
