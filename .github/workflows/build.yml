@@ -1,0 +1,111 @@
+name: build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xmake-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  XMAKE_VERSION: '3.0.9'
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x64]
+        mode: [release, debug]
+        kind: [static, shared]
+        lite: [n]
+        include:
+          - {arch: x86, mode: release, kind: static, lite: y}
+          - {arch: x86, mode: release, kind: shared, lite: y}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: xmake-io/github-action-setup-xmake@3a1a5dddfc7fa625d9a698738334bf55655a861a
+        with:
+          xmake-version: ${{ env.XMAKE_VERSION }}
+      - name: Configure Win32
+        run: >-
+          xmake f -p windows -a ${{ matrix.arch }} -m ${{ matrix.mode }} -k ${{ matrix.kind }}
+          --no_imageboxex=${{ matrix.lite }} --no_activex=${{ matrix.lite }} -y
+      - run: xmake build duilib_hidpi
+      - run: xmake run duilib_smoke
+      - if: matrix.kind == 'static'
+        run: xmake run duilib_test
+      - run: xmake install -o build/sdk
+      - name: Configure independent consumer of the staged Windows SDK
+        run: >-
+          xmake f -P tests/sdk -a ${{ matrix.arch }} -m ${{ matrix.mode }}
+          -k ${{ matrix.kind }} --lite=${{ matrix.lite }} -y
+      - run: xmake run -P tests/sdk sdk_smoke
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: DuiLib-windows-${{ matrix.arch }}-${{ matrix.kind }}-${{ matrix.mode }}-lite-${{ matrix.lite }}
+          path: build/sdk/
+          if-no-files-found: error
+
+  sdl:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: xmake-io/github-action-setup-xmake@3a1a5dddfc7fa625d9a698738334bf55655a861a
+        with:
+          xmake-version: ${{ env.XMAKE_VERSION }}
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core libfreetype-dev libharfbuzz-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev libxkbcommon-dev
+      - if: runner.os == 'macOS'
+        run: brew list --versions freetype >/dev/null || brew install freetype
+      - name: Build SDL3 and SDL3_ttf from this revision
+        run: bash Tools/build-sdl.sh "$RUNNER_TEMP/sdl"
+      - name: Compile, link the desktop demo and run the public API test
+        run: |
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/sdl/lib:${LD_LIBRARY_PATH:-}"
+          export DYLD_LIBRARY_PATH="$RUNNER_TEMP/sdl/lib:${DYLD_LIBRARY_PATH:-}"
+          xmake f -m release -k static --duilib_sdl_prefix="$RUNNER_TEMP/sdl" -y
+          xmake build TestDuiLib
+          SDL_VIDEO_DRIVER=dummy SDL_RENDER_DRIVER=software xmake run TestDuiLib --smoke
+          xmake run duilib_smoke
+          xmake install -o sdk
+          test -f sdk/include/UIlib.h
+          test -f sdk/lib/libDuiLib.a
+          test -f sdk/lib/libpugixml.a
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: xmake-io/github-action-setup-xmake@3a1a5dddfc7fa625d9a698738334bf55655a861a
+        with:
+          xmake-version: ${{ env.XMAKE_VERSION }}
+      - name: Cross-compile arm64-v8a archives (not an APK or device test)
+        run: |
+          xmake f -p android -a arm64-v8a --ndk="$ANDROID_NDK_ROOT" -k static -m release -y
+          xmake build DuiLib
+          xmake install -o sdk
+          test -f sdk/lib/libDuiLib.a
+          test -f sdk/lib/libpugixml.a
