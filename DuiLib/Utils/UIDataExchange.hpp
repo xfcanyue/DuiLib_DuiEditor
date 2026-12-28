@@ -127,7 +127,7 @@ public:
 #endif
 };
 
-} //namespace DuiLib
+} // namespace DuiLib
 
 #endif //#define HEADER_UIDataExchange_HPP
 

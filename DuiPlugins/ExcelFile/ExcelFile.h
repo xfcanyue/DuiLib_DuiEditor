@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 
 #ifndef XF_EXCEL_FILE_CTRL
 #define XF_EXCEL_FILE_CTRL __declspec(dllimport)
@@ -22,25 +22,25 @@ public:
 	BOOL InitExcel();
 	void UnInitExcel();
 
-	//´ò¿ªexcelÎÄ¼ş, 
+	//æ‰“å¼€excelæ–‡ä»¶, 
 	BOOL OpenFile(LPCTSTR fileName);
 
-	//´´½¨excelÎÄ¼ş
+	//åˆ›å»ºexcelæ–‡ä»¶
 	BOOL CreateFile();
 
 	BOOL Save();
 	BOOL SaveAs(LPCTSTR fileName);
 
-	//»ñµÃsheetÊıÁ¿
+	//è·å¾—sheetæ•°é‡
 	int GetSheetCount();
 
-	//ÔØÈësheet, »ñÈ¡sheetËùÓĞµ¥Ôª¸ñ
+	//è½½å…¥sheet, è·å–sheetæ‰€æœ‰å•å…ƒæ ¼
 	BOOL LoadSheet(int iIndex);
 
-	//»ñÈ¡sheetÁĞÊı
+	//è·å–sheetåˆ—æ•°
 	int GetColumnsCount();
 
-	//»ñÈ¡sheetĞĞÊı
+	//è·å–sheetè¡Œæ•°
 	int GetRowsCount();
 
 	BOOL SetCell(int iRow, int iColumn, const CString &ret);

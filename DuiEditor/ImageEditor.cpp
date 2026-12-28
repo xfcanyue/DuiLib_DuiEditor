@@ -168,15 +168,16 @@ void CImageEditor::LoadImageFile(LPCTSTR lpstrPathName)
 			break;
 
 		//尝试解析GIF
-		CStdPtrArray arrImageInfo;
+		std::vector<CStdRefPtr<UIImage>> arrImageInfo;
 		if(pImageInfo->LoadGifImageFromMemory(f.GetData(), f.GetSize(), arrImageInfo))
 		{
-			for (int i=0; i<arrImageInfo.GetSize(); i++)
+			for (size_t i=0; i<arrImageInfo.size(); i++)
 			{
-				UIImage *pImageInfo2 = (UIImage *)arrImageInfo.GetAt(i);
+				UIImage *pImageInfo2 = arrImageInfo[i];
 				if(pImageInfo2->nWidth > m_rcImage.right) m_rcImage.right = pImageInfo2->nWidth; 
 				if(pImageInfo2->nHeight > m_rcImage.bottom) m_rcImage.bottom = pImageInfo2->nHeight; 
 				m_imageFrames.Add(pImageInfo2);
+				arrImageInfo[i].Detach();	//所有权转移给 m_imageFrames
 			}
 			break;
 		}

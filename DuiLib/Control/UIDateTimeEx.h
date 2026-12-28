@@ -10,17 +10,17 @@
 
 namespace DuiLib
 {
-	//class CDateTimeExWnd;
+//class CDateTimeExWnd;
 
-	/// 时间选择控件，原有的功能合并到CDateTimeUI，此为了兼容保留
-	class UILIB_API CDateTimeExUI : public CDateTimeUI
-	{
-		DECLARE_DUICONTROL(CDateTimeExUI)
-	public:
-		CDateTimeExUI();
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
-	};
-}
+/// 时间选择控件，原有的功能合并到CDateTimeUI，此为了兼容保留
+class UILIB_API CDateTimeExUI : public CDateTimeUI
+{
+	DECLARE_DUICONTROL(CDateTimeExUI)
+public:
+	CDateTimeExUI();
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+};
+} // namespace DuiLib
 #endif // __UIDateTimeEx_H__
 

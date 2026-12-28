@@ -5,19 +5,19 @@
 
 namespace DuiLib
 {
-	class UILIB_API CTextUI : public CLabelUI
-	{
-		DECLARE_DUICONTROL(CTextUI)
-	public:
-		CTextUI();
-		~CTextUI();
+class UILIB_API CTextUI : public CLabelUI
+{
+	DECLARE_DUICONTROL(CTextUI)
+public:
+	CTextUI();
+	~CTextUI();
 
-		virtual LPCTSTR GetClass() const override;
-		virtual UINT GetControlFlags() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+	virtual LPCTSTR GetClass() const override;
+	virtual UINT GetControlFlags() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 
-		virtual void DoEvent(TEventUI& event) override;
-	};
+	virtual void DoEvent(TEventUI& event) override;
+};
 
 } // namespace DuiLib
 

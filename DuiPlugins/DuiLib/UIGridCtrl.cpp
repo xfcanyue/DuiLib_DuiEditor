@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+ï»¿#include "StdAfx.h"
 #include "UIGridCtrl.h"
 
 namespace DuiLib
@@ -34,8 +34,10 @@ public:
 	void OnFinalMessage(HWND hWnd)
 	{
 		DuiLibPaintManagerUI *pManager = (DuiLibPaintManagerUI *)m_pOwner->GetManager();
-		pManager->RemoveNativeWindow(m_hWnd);
+		pManager->RemoveNativeWindow(hWnd);
 		if(m_pGrid) { delete m_pGrid; m_pGrid = NULL; }
+		m_pOwner->m_pWindow = NULL;
+		delete this;
 	}
 
 	virtual LRESULT HandleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -109,7 +111,11 @@ CGridCtrlUI::CGridCtrlUI(void) : m_pWindow(0)
 
 CGridCtrlUI::~CGridCtrlUI(void)
 {
-	if(m_pWindow) { delete m_pWindow; }
+	if (m_pWindow)
+	{
+		::DestroyWindow(m_pWindow->GetHWND()); 
+		m_pWindow = NULL;
+	}
 	for (int i=0; i<m_arrHeaderText.GetSize(); i++)
 	{
 		CDuiString *pStr = (CDuiString *)m_arrHeaderText.GetAt(i);
@@ -148,45 +154,45 @@ CGridCtrl &CGridCtrlUI::Grid()
 	return *GetGrid();
 }
 
-CGridCell &CGridCtrlUI::Cell(int nRow, int nCol)					//·µ»ØÆÕÍ¨µ¥Ôª¸ñÒýÓÃ
+CGridCell &CGridCtrlUI::Cell(int nRow, int nCol)					//è¿”å›žæ™®é€šå•å…ƒæ ¼å¼•ç”¨
 {
 	return *GetCell(nRow, nCol);
 }
 
-CGridCellCombo &CGridCtrlUI::ComboBox(int nRow, int nCol)		//·µ»ØComboBoxµ¥Ôª¸ñÒýÓÃ	
+CGridCellCombo &CGridCtrlUI::ComboBox(int nRow, int nCol)		//è¿”å›žComboBoxå•å…ƒæ ¼å¼•ç”¨	
 {
 	ASSERT(Cell(nRow, nCol).IsKindOf(RUNTIME_CLASS(CGridCellCombo)));
 	return *(CGridCellCombo *)GetCell(nRow, nCol);
 }
 
-CGridCellCheck &CGridCtrlUI::CheckBox(int nRow, int nCol)		//·µ»ØCheckBoxµ¥Ôª¸ñÒýÓÃ	
+CGridCellCheck &CGridCtrlUI::CheckBox(int nRow, int nCol)		//è¿”å›žCheckBoxå•å…ƒæ ¼å¼•ç”¨	
 {
 	ASSERT(Cell(nRow, nCol).IsKindOf(RUNTIME_CLASS(CGridCellCheck)));
 	return *(CGridCellCheck *)GetCell(nRow, nCol);
 }
 
-CGridCellDateTime &CGridCtrlUI::DateTime(int nRow, int nCol)		//·µ»ØDateTimeµ¥Ôª¸ñÒýÓÃ
+CGridCellDateTime &CGridCtrlUI::DateTime(int nRow, int nCol)		//è¿”å›žDateTimeå•å…ƒæ ¼å¼•ç”¨
 {
 	ASSERT(Cell(nRow, nCol).IsKindOf(RUNTIME_CLASS(CGridCellDateTime)));
 	return *(CGridCellDateTime *)GetCell(nRow, nCol);
 }
 
-CGridDefaultCell &CGridCtrlUI::CellDef()							//·µ»ØÄ¬ÈÏµ¥Ôª¸ñÒýÓÃ
+CGridDefaultCell &CGridCtrlUI::CellDef()							//è¿”å›žé»˜è®¤å•å…ƒæ ¼å¼•ç”¨
 {
 	return GetGrid()->CellDef();
 }
 
-CGridDefaultCell &CGridCtrlUI::CellFixedRowDef()					//·µ»ØÄ¬ÈÏµ¥Ôª¸ñÒýÓÃ
+CGridDefaultCell &CGridCtrlUI::CellFixedRowDef()					//è¿”å›žé»˜è®¤å•å…ƒæ ¼å¼•ç”¨
 {
 	return GetGrid()->CellFixedRowDef();
 }
 
-CGridDefaultCell &CGridCtrlUI::CellFixedColDef()					//·µ»ØÄ¬ÈÏµ¥Ôª¸ñÒýÓÃ
+CGridDefaultCell &CGridCtrlUI::CellFixedColDef()					//è¿”å›žé»˜è®¤å•å…ƒæ ¼å¼•ç”¨
 {
 	return GetGrid()->CellFixedColDef();
 }
 
-CGridDefaultCell &CGridCtrlUI::CellFixedRowColDef()				//·µ»ØÄ¬ÈÏµ¥Ôª¸ñÒýÓÃ
+CGridDefaultCell &CGridCtrlUI::CellFixedRowColDef()				//è¿”å›žé»˜è®¤å•å…ƒæ ¼å¼•ç”¨
 {
 	return GetGrid()->CellFixedRowColDef();
 }
@@ -201,31 +207,34 @@ void CGridCtrlUI::DoInit()
 		CGridCtrl *pGrid = ((CGridCtrlWnd *)m_pWindow)->m_pGrid;
 		if(pGrid)
 		{
-			CFont ft;
-			ft.Attach(GetManager()->GetFont(m_iFont));
-			pGrid->SetFont(&ft);
-			ft.Detach();
+			UIFont* pFont = GetRuntimeFont();
+			if(pFont)
+			{
+				CFont ft;
+				ft.Attach(pFont->GetHFONT());
+				pGrid->SetFont(&ft);
+				ft.Detach();
+			}
 
-			pGrid->CellDef().SetTextClr(UIARGB_2_RGB(m_dwTextColor));
+			pGrid->CellDef().SetTextClr(GetTextColor().ToCOLORREF());
 
 			pGrid->SetVirtualMode(m_bVirtualGrid);
 
-			pGrid->SetFixedColumnSelection(FALSE);	//²»ÔÊÐíÑ¡ÖÐ¹Ì¶¨ÁÐÊ±Ñ¡ÖÐÕûÁÐ
-			pGrid->SetFixedRowSelection(TRUE);		//ÔÊÐíÑ¡ÖÐ¹Ì¶¨ÐÐÊ±Ñ¡ÖÐÕûÐÐ
-			pGrid->SetDefCellMargin(0);				//µ¥Ôª¸ñÄÚ±ß¾à£»µ¥Ôª¸ñÎÄ×Öµ½µ¥Ôª¸ñ±ß¿òµÄ´óÐ¡
-
+			pGrid->SetFixedColumnSelection(FALSE);	//ä¸å…è®¸é€‰ä¸­å›ºå®šåˆ—æ—¶é€‰ä¸­æ•´åˆ—
+			pGrid->SetFixedRowSelection(TRUE);		//å…è®¸é€‰ä¸­å›ºå®šè¡Œæ—¶é€‰ä¸­æ•´è¡Œ
+			pGrid->SetDefCellMargin(0);				//å•å…ƒæ ¼å†…è¾¹è·ï¼›å•å…ƒæ ¼æ–‡å­—åˆ°å•å…ƒæ ¼è¾¹æ¡†çš„å¤§??
 			pGrid->CellDef().SetFormat(DT_CENTER|DT_VCENTER|DT_SINGLELINE);
 			pGrid->CellFixedRowDef().SetFormat(DT_CENTER|DT_VCENTER|DT_SINGLELINE);
 
-			pGrid->SetGridBkColor(RGB(UIARGB_GetRValue(m_dwGridBkColor), UIARGB_GetGValue(m_dwGridBkColor), UIARGB_GetBValue(m_dwGridBkColor)));
-			pGrid->SetGridLineColor(RGB(UIARGB_GetRValue(m_dwGridLineColor), UIARGB_GetGValue(m_dwGridLineColor), UIARGB_GetBValue(m_dwGridLineColor)));
+			pGrid->SetGridBkColor(m_dwGridBkColor.ToCOLORREF());
+			pGrid->SetGridLineColor(m_dwGridLineColor.ToCOLORREF());
 			pGrid->SetEnableHighLightBkColor(m_bHighLightBkColor);
-			pGrid->SetHighLightBkColor(RGB(UIARGB_GetRValue(m_crHighLightBkColor), UIARGB_GetGValue(m_crHighLightBkColor), UIARGB_GetBValue(m_crHighLightBkColor)));
+			pGrid->SetHighLightBkColor(m_crHighLightBkColor.ToCOLORREF());
 			pGrid->SetEnableHighLightTextColor(m_bHighLightTextClr);
-			pGrid->SetHighLightTextClr(RGB(UIARGB_GetRValue(m_crHighLightTextClr), UIARGB_GetGValue(m_crHighLightTextClr), UIARGB_GetBValue(m_crHighLightTextClr)));
+			pGrid->SetHighLightTextClr(m_crHighLightTextClr.ToCOLORREF());
 
-			pGrid->SetFrameFocusCell(m_bFocusCellBorder);		//Ñ¡ÖÐµ¥Ôª¸ñÍâ±ß¿ò
-			pGrid->SetFrameFocusCellColor(UIARGB_2_RGB(m_dwFocusCellBorderColor));		//Ñ¡ÖÐµ¥Ôª¸ñÍâ±ß¿ò
+			pGrid->SetFrameFocusCell(m_bFocusCellBorder);		//é€‰ä¸­å•å…ƒæ ¼å¤–è¾¹æ¡†
+			pGrid->SetFrameFocusCellColor(m_dwFocusCellBorderColor.ToCOLORREF());		//é€‰ä¸­å•å…ƒæ ¼å¤–è¾¹æ¡†
 
 			pGrid->SetEditable(m_bEditable);
 			pGrid->SetSingleRowSelection(m_bSingleRowSelection);
@@ -407,16 +416,19 @@ bool CGridCtrlUI::GetViewListNumber()
 	return m_bViewListNo;
 }
 
-void CGridCtrlUI::SetFont(int index)
+void CGridCtrlUI::SetFont(LPCTSTR index)
 {
-	m_iFont = index;
-
+	SetFontAttr(m_pFont, index);
 	if(m_pWindow && ((CGridCtrlWnd *)m_pWindow)->m_pGrid)
 	{
-		CFont ft;
-		ft.Attach(GetManager()->GetFont(m_iFont));
-		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetFont(&ft);
-		ft.Detach();
+		UIFont* pFont = GetRuntimeFont();
+		if(pFont)
+		{
+			CFont ft;
+			ft.Attach(pFont->GetHFONT());
+			((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetFont(&ft);
+			ft.Detach();
+		}
 		Refresh();
 	}
 }
@@ -437,37 +449,33 @@ bool CGridCtrlUI::GetVirtualGrid()
 	return m_bVirtualGrid;
 }
 
-void  CGridCtrlUI::SetGridBkColor(DWORD dwColor)
+void  CGridCtrlUI::SetGridBkColor(CDuiColor clrColor)
 {
-	m_dwGridBkColor = dwColor;
+	m_dwGridBkColor = clrColor;
 	if(m_pWindow && ((CGridCtrlWnd *)m_pWindow)->m_pGrid)
 	{
-		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetGridBkColor(RGB(UIARGB_GetRValue(m_dwGridBkColor), 
-															UIARGB_GetGValue(m_dwGridBkColor), 
-															UIARGB_GetBValue(m_dwGridBkColor)));
+		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetGridBkColor(clrColor.ToCOLORREF());
 		Refresh();
 	}
 	
 }
 
-DWORD CGridCtrlUI::GetGridBkColor()
+CDuiColor CGridCtrlUI::GetGridBkColor()
 {
 	return m_dwGridBkColor;
 }
 
-void  CGridCtrlUI::SetGridLineColor(DWORD dwColor)
+void  CGridCtrlUI::SetGridLineColor(CDuiColor clrColor)
 {
-	m_dwGridLineColor = dwColor;
+	m_dwGridLineColor = clrColor;
 	if(m_pWindow && ((CGridCtrlWnd *)m_pWindow)->m_pGrid)
 	{
-		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetGridLineColor(RGB(UIARGB_GetRValue(m_dwGridLineColor), 
-																UIARGB_GetGValue(m_dwGridLineColor), 
-																UIARGB_GetBValue(m_dwGridLineColor)));
+		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetGridLineColor(clrColor.ToCOLORREF());
 		Refresh();
 	}
 }
 
-DWORD CGridCtrlUI::GetGridLineColor()
+CDuiColor CGridCtrlUI::GetGridLineColor()
 {
 	return m_dwGridLineColor;
 }
@@ -486,19 +494,17 @@ bool CGridCtrlUI::GetEnableHighLightBkColor()
 	return m_bHighLightBkColor;
 }
 
-void CGridCtrlUI::SetHighLightBkColor(DWORD dwColor)		
+void CGridCtrlUI::SetHighLightBkColor(CDuiColor clrColor)		
 {
-	m_crHighLightBkColor = dwColor;
+	m_crHighLightBkColor = clrColor;
 	if(m_pWindow && ((CGridCtrlWnd *)m_pWindow)->m_pGrid)
 	{
-		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetHighLightBkColor(RGB(UIARGB_GetRValue(m_crHighLightBkColor), 
-			UIARGB_GetGValue(m_crHighLightBkColor), 
-			UIARGB_GetBValue(m_crHighLightBkColor)));
+		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetHighLightBkColor(clrColor.ToCOLORREF());
 		Refresh();
 	}
 }
 
-DWORD CGridCtrlUI::GetHighLightBkColor()	
+CDuiColor CGridCtrlUI::GetHighLightBkColor()	
 {
 	return m_crHighLightBkColor;
 }
@@ -517,19 +523,17 @@ bool CGridCtrlUI::GetEnableHighLightTextClr()
 	return m_bHighLightTextClr;
 }
 
-void CGridCtrlUI::SetHighLightTextClr(DWORD dwColor)
+void CGridCtrlUI::SetHighLightTextClr(CDuiColor clrColor)
 {
-	m_crHighLightTextClr = dwColor;
+	m_crHighLightTextClr = clrColor;
 	if(m_pWindow && ((CGridCtrlWnd *)m_pWindow)->m_pGrid)
 	{
-		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetHighLightTextClr(RGB(UIARGB_GetRValue(m_crHighLightTextClr), 
-			UIARGB_GetGValue(m_crHighLightTextClr), 
-			UIARGB_GetBValue(m_crHighLightTextClr)));
+		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetHighLightTextClr(clrColor.ToCOLORREF());
 		Refresh();
 	}
 }
 
-DWORD CGridCtrlUI::GetHighLightTextClr()
+CDuiColor CGridCtrlUI::GetHighLightTextClr()
 {
 	return m_crHighLightTextClr;
 }
@@ -545,19 +549,17 @@ bool CGridCtrlUI::GetFocusCellBorder()
 	return m_bFocusCellBorder;
 }
 
-void CGridCtrlUI::SetFocusCellBorderColor(DWORD dwColor)
+void CGridCtrlUI::SetFocusCellBorderColor(CDuiColor clrColor)
 {
-	m_dwFocusCellBorderColor = dwColor;
+	m_dwFocusCellBorderColor = clrColor;
 	if(m_pWindow && ((CGridCtrlWnd *)m_pWindow)->m_pGrid)
 	{
-		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetFrameFocusCellColor(RGB(UIARGB_GetRValue(m_dwFocusCellBorderColor), 
-			UIARGB_GetGValue(m_dwFocusCellBorderColor), 
-			UIARGB_GetBValue(m_dwFocusCellBorderColor)));
+		((CGridCtrlWnd *)m_pWindow)->m_pGrid->SetFrameFocusCellColor(clrColor.ToCOLORREF());
 		Refresh();
 	}
 }
 
-DWORD CGridCtrlUI::GetFocusCellBorderColor()
+CDuiColor CGridCtrlUI::GetFocusCellBorderColor()
 {
 	return m_dwFocusCellBorderColor;
 }
@@ -660,53 +662,36 @@ void CGridCtrlUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 		SetListMode(_tcsicmp(pstrValue, _T("true")) == 0);
 	else if( _tcsicmp(pstrName, _T("viewlistnumber")) == 0 ) 
 		SetViewListNumber(_tcsicmp(pstrValue, _T("true")) == 0);
-	else if( _tcsicmp(pstrName, _T("font")) == 0 ) SetFont(_ttoi(pstrValue));
-	else if( _tcsicmp(pstrName, _T("textcolor")) == 0 ) {
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetTextColor(clrColor);
+	else if( _tcsicmp(pstrName, _T("font")) == 0 ) SetFont(pstrValue);
+	else if( _tcsicmp(pstrName, _T("textcolor")) == 0 ) 
+	{
+		SetTextColor(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("gridbkcolor")) == 0 ) 
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetGridBkColor(clrColor);
+		SetGridBkColor(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("gridlinecolor")) == 0 ) 
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetGridLineColor(clrColor);
+		SetGridLineColor(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("enablehighlightbkcolor")) == 0 ) 
 		SetEnableHighLightBkColor(_tcsicmp(pstrValue, _T("true")) == 0);
 	else if( _tcsicmp(pstrName, _T("highlightbkcolor")) == 0 ) 
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetHighLightBkColor(clrColor);
+		SetHighLightBkColor(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("enablehighlighttextColor")) == 0 ) 
 		SetEnableHighLightTextClr(_tcsicmp(pstrValue, _T("true")) == 0);
 	else if( _tcsicmp(pstrName, _T("highlighttextColor")) == 0 ) 
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetHighLightTextClr(clrColor);
+		SetHighLightTextClr(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("enablefocuscellborder")) == 0 ) 
 		SetFocusCellBorder(_tcsicmp(pstrValue, _T("true")) == 0);
 	else if( _tcsicmp(pstrName, _T("focuscellbordercolor")) == 0 ) 
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetFocusCellBorderColor(clrColor);
+		SetFocusCellBorderColor(pstrValue);
 	}
 	else 
 	{
@@ -754,7 +739,7 @@ void CGridCtrlUI::OnGridNotify(UINT uMsg, WPARAM wParam, LPARAM lParam)
 			GV_DISPINFO *pDispInfo = (GV_DISPINFO*)lParam;
 			if(Grid().IsCellFixed(pDispInfo->item.row, pDispInfo->item.col))
 			{
-				//¹Ì¶¨ÐÐÌîÈëÔ¤ÉèµÄÎÄ±¾
+				//å›ºå®šè¡Œå¡«å…¥é¢„è®¾çš„æ–‡æœ¬
 				if(pDispInfo->item.row == 0 && pDispInfo->item.col > 0)
 				{
 					if(m_arrHeaderText.GetSize() >= pDispInfo->item.col)

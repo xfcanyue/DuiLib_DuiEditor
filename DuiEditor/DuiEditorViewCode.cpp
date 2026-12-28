@@ -250,10 +250,12 @@ BOOL CDuiEditorViewCode::ApplyDocument()
 	}
 
 	//更新到主框架
+	// Clear the tracker before replacing the XML document, otherwise it
+	// keeps xml_node / control pointers into the freed old document.
+	GetUIManager()->GetUiTracker()->RemoveAll();
 	CDuiEditorDoc *pDoc = (CDuiEditorDoc *)GetDocument();
 	pDoc->m_doc.load_string(T2XML(strText), XML_PARSER_OPTIONS);
 
-	GetUIManager()->GetUiTracker()->RemoveAll();
 	GetUIManager()->GetTreeView()->InitTreeContent();
 	GetUIManager()->GetDesignView()->InitView();
 	//pDoc->SetModifiedFlag(TRUE);
@@ -794,7 +796,7 @@ void CDuiEditorViewCode::AutoCompleteNode(CString objectName)		//自动完成控件名
 		nodeName.MakeUpper();
 		if(nodeName.Find(objectName) >= 0)
 		{
-			strShow += node.name();
+			strShow += XML2T(node.name());
 			strShow += _T(" ");
 		}
 	}

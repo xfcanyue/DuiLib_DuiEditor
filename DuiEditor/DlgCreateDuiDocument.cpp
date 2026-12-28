@@ -92,7 +92,9 @@ void CDlgCreateDuiDocument::OnSelchangeList1()
 		CRect rcClient;
 		m_staPicture.GetWindowRect(&rcClient);
 		ScreenToClient(rcClient);
-		m_uiImage->LoadImage(g_strAppPath + _T("template\\") + strFolder + _T("\\skin.jpg"));
+		CUIFile f;
+		if( f.LoadFile(g_strAppPath + _T("template\\") + strFolder + _T("\\skin.jpg")) )
+			m_uiImage->LoadImage(f);
 		
 		CRect rcPaint(0,0,rcClient.Width(), rcClient.Height());
 		CRect rc(0,0,m_uiImage->nWidth, m_uiImage->nHeight);

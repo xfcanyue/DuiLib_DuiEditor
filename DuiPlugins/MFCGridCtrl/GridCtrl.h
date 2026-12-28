@@ -1,4 +1,4 @@
-/////////////////////////////////////////////////////////////////////////////
+ï»¿/////////////////////////////////////////////////////////////////////////////
 // GridCtrl.h : header file
 //
 // MFC Grid Control - main header
@@ -38,7 +38,7 @@
 // Defines - these determine the features (and the final size) of the final code
 ///////////////////////////////////////////////////////////////////////////////////
 
-#define GRIDCONTROL_NO_TITLETIPS   // Ã»¸¡¶¯ÌáÊ¾ÄÚÈİDo not use titletips for cells with large data
+#define GRIDCONTROL_NO_TITLETIPS   // æ²¡æµ®åŠ¨æç¤ºå†…å®¹Do not use titletips for cells with large data
 //#define GRIDCONTROL_NO_DRAGDROP    // Do not use OLE drag and drop
 #define GRIDCONTROL_NO_CLIPBOARD   // Do not use clipboard routines
 
@@ -183,15 +183,15 @@ typedef BOOL (CALLBACK* GRIDCALLBACK)(GV_DISPINFO *, LPARAM);
 #define GVN_ODCACHEHINT         LVN_ODCACHEHINT 
 #define GVN_CUSTOMDRAW			CDRF_NOTIFYITEMDRAW
 
-/////////////////////////////ÎÒÌí¼ÓµÄ//////////////////////////////////
+/////////////////////////////æˆ‘æ·»åŠ çš„//////////////////////////////////
 #include "CellType/GridCellCombo.h"
 #include "CellType/GridCellCheck.h"
 #include "CellType/GridCellDateTime.h"
-//µ¥Ôª¸ñÀàĞÍ
-#define cellTextBox    RUNTIME_CLASS(CGridCell)			//0 //ÎÄ±¾¿ò   
-#define cellComboBox   RUNTIME_CLASS(CGridCellCombo)	//1 //ÏÂÀ­¿ò	
-#define cellCheckBox   RUNTIME_CLASS(CGridCellCheck)	//2 //¸´Ñ¡¿ò	
-#define cellDataTime   RUNTIME_CLASS(CGridCellDateTime) //3 //ÈÕÆÚ¿ò
+//å•å…ƒæ ¼ç±»å‹
+#define cellTextBox    RUNTIME_CLASS(CGridCell)			//0 //æ–‡æœ¬æ¡†   
+#define cellComboBox   RUNTIME_CLASS(CGridCellCombo)	//1 //ä¸‹æ‹‰æ¡†	
+#define cellCheckBox   RUNTIME_CLASS(CGridCellCheck)	//2 //å¤é€‰æ¡†	
+#define cellDataTime   RUNTIME_CLASS(CGridCellDateTime) //3 //æ—¥æœŸæ¡†
 	
 //////////////////////////////////////////////////////////////////////////
 
@@ -224,75 +224,75 @@ public:
     BOOL Create(const RECT& rect, CWnd* parent, UINT nID,
                 DWORD dwStyle = WS_CHILD | WS_BORDER | WS_TABSTOP | WS_VISIBLE);
 
-/* ÎÒÌí¼ÓµÄÄÚÈİ Added By Liqs99---------------------------------------------------------*/
+/* æˆ‘æ·»åŠ çš„å†…å®¹ Added By Liqs99---------------------------------------------------------*/
 	friend class CGridTracker;
 
 	BOOL Create(int x, int y, int nWidth, int nHeight, CWnd* parent, UINT nID,
                 DWORD dwStyle = WS_CHILD | WS_BORDER | WS_TABSTOP | WS_VISIBLE);
 	
-	//ÊÇ·ñ×Ô¶¯ÖØ»­±í¸ñ
+	//æ˜¯å¦è‡ªåŠ¨é‡ç”»è¡¨æ ¼
 	void SetAutoReDraw(BOOL bReDraw=TRUE);
 	BOOL GetAutoDraw();
 		
-	//µ¼³ö±í¸ñÄÚÈİ
+	//å¯¼å‡ºè¡¨æ ¼å†…å®¹
 	BOOL ExportToExcel(CString FileName, BOOL bShowFileDlg=TRUE);
 	BOOL ExportToHtml(CString FileName, BOOL bShowFileDlg=TRUE);
 
-	//ÊÇ·ñÖ»Ñ¡ÖĞÒ»ĞĞ
+	//æ˜¯å¦åªé€‰ä¸­ä¸€è¡Œ
 	BOOL IsSelectedSingleRow();
-	//·µ»ØÑ¡ÖĞĞĞ£¬¶àĞĞ£¬·ÇListModeÎŞĞ§
+	//è¿”å›é€‰ä¸­è¡Œï¼Œå¤šè¡Œï¼ŒéListModeæ— æ•ˆ
 	BOOL GetSelectedRows(CUIntArray &arRow);
-	//·µ»ØÑ¡ÖĞĞĞ£¬µ¥ĞĞ£¬·ÇListModeÎŞĞ§
+	//è¿”å›é€‰ä¸­è¡Œï¼Œå•è¡Œï¼ŒéListModeæ— æ•ˆ
 	int GetSelectedRow();
-	//ÊÇ·ñÑ¡ÖĞĞĞ
+	//æ˜¯å¦é€‰ä¸­è¡Œ
 	BOOL IsRowSelected(int row);
 	
-	//·µ»ØĞĞµÄÒıÓÃ
+	//è¿”å›è¡Œçš„å¼•ç”¨
 	GRID_ROW &Row(int nRow);
 
-	//·µ»Øµ¥Ôª¸ñÒıÓÃ
+	//è¿”å›å•å…ƒæ ¼å¼•ç”¨
 	CGridCell &Cell(int nRow, int nCol);
 
-	//·µ»ØÄ¬ÈÏµ¥Ôª¸ñÒıÓÃ
+	//è¿”å›é»˜è®¤å•å…ƒæ ¼å¼•ç”¨
 	CGridDefaultCell &CellDef();
 	CGridDefaultCell &CellFixedRowDef();
 	CGridDefaultCell &CellFixedColDef();
 	CGridDefaultCell &CellFixedRowColDef();
 	
-	//·µ»ØComboBoxÒıÓÃÀà
+	//è¿”å›ComboBoxå¼•ç”¨ç±»
 	CGridCellCombo &ComboBox(int nRow, int nCol);
 
-	//·µ»ØCheckBoxÒıÓÃÀà
+	//è¿”å›CheckBoxå¼•ç”¨ç±»
 	CGridCellCheck &CheckBox(int nRow, int nCol);
 
-	//·µ»ØDateTimeÒıÓÃÀà
+	//è¿”å›DateTimeå¼•ç”¨ç±»
 	CGridCellDateTime &DateTime(int nRow, int nCol);
 
-	//³õÊ¼»¯Ä£Ê½Éè¶¨£¬±í¸ñµÄ³£ÓÃ¸ñÊ½
+	//åˆå§‹åŒ–æ¨¡å¼è®¾å®šï¼Œè¡¨æ ¼çš„å¸¸ç”¨æ ¼å¼
 	void FormatReport();
 
-	//Ñ¡ÖĞÒ»ĞĞ£¬Ê¹»ñµÃ½¹µã£¬È·±£¸ÃĞĞ¿É¼û
+	//é€‰ä¸­ä¸€è¡Œï¼Œä½¿è·å¾—ç„¦ç‚¹ï¼Œç¡®ä¿è¯¥è¡Œå¯è§
 	BOOL SelectRow(int row,int col=-1,BOOL bForceRedraw=TRUE, BOOL bSelectCells=TRUE);
 
-	//ÉèÖÃÕûĞĞµÄÎÄ×ÖÑÕÉ«
+	//è®¾ç½®æ•´è¡Œçš„æ–‡å­—é¢œè‰²
 	void SetRowTextColor(int row, COLORREF clr);
 
-	//Ñ¡ÔñËùÓĞ
+	//é€‰æ‹©æ‰€æœ‰
 	BOOL SelectRowsAll();
-	//·´ÏòÑ¡Ôñ
+	//åå‘é€‰æ‹©
 	BOOL SelectRowsInvert();
 
-	//È¡ÏûËùÓĞÑ¡ÖĞĞĞ
+	//å–æ¶ˆæ‰€æœ‰é€‰ä¸­è¡Œ
 	void ClearSelectedRows();
 	
-	//ÉèÖÃÊÇ·ñÔÊĞí¸ßÁÁÏÔÊ¾µ¥Ôª¸ñ±³¾°
+	//è®¾ç½®æ˜¯å¦å…è®¸é«˜äº®æ˜¾ç¤ºå•å…ƒæ ¼èƒŒæ™¯
 	void SetEnableHighLightBkColor(BOOL bEnable) { m_bHighLightBkColor = bEnable; }
-	//»ñÈ¡ÊÇ·ñÔÊĞí¸ßÁÁÏÔÊ¾µ¥Ôª¸ñ±³¾°
+	//è·å–æ˜¯å¦å…è®¸é«˜äº®æ˜¾ç¤ºå•å…ƒæ ¼èƒŒæ™¯
 	BOOL GetEnableHighLightBkColor()			   { return m_bHighLightBkColor; }
 
-	//ÉèÖÃÊÇ·ñÔÊĞí¸ßÁÁÏÔÊ¾µ¥Ôª¸ñÎÄ×Ö
+	//è®¾ç½®æ˜¯å¦å…è®¸é«˜äº®æ˜¾ç¤ºå•å…ƒæ ¼æ–‡å­—
 	void SetEnableHighLightTextColor(BOOL bEnable) { m_bHighLightTextColor = bEnable; }
-	//»ñÈ¡ÊÇ·ñÔÊĞí¸ßÁÁÏÔÊ¾µ¥Ôª¸ñÎÄ×Ö
+	//è·å–æ˜¯å¦å…è®¸é«˜äº®æ˜¾ç¤ºå•å…ƒæ ¼æ–‡å­—
 	BOOL GetEnableHighLightTextColor()			   { return m_bHighLightTextColor; }
 
 	void SetHighLightBkColor(COLORREF clr)		{m_crHighLightBkColor = clr;}
@@ -303,11 +303,11 @@ public:
 	void SetFrameFocusCellColor(COLORREF clr)	{m_crFrameFocusCellColor = clr;}
 	COLORREF GetFrameFocusCellColor(){return m_crFrameFocusCellColor;}
 
-	//ÉèÖÃ´òÓ¡±í¸ñÖĞ¼ä±êÌâ
+	//è®¾ç½®æ‰“å°è¡¨æ ¼ä¸­é—´æ ‡é¢˜
 	void SetPrintCenterTitle(LPCTSTR str, BOOL bPrint);
-	//ÉèÖÃ´òÓ¡±í¸ñÓÒ±êÌâ
+	//è®¾ç½®æ‰“å°è¡¨æ ¼å³æ ‡é¢˜
 	void SetPrintRightTitle(LPCTSTR str, BOOL bPrint);
-	//ÉèÖÃ´òÓ¡±í¸ñ×ó±ßµÚ¶ş¸±±êÌâ
+	//è®¾ç½®æ‰“å°è¡¨æ ¼å·¦è¾¹ç¬¬äºŒå‰¯æ ‡é¢˜
 	void SetPrintLeftSecondTile(LPCTSTR str, BOOL bPrint);
 
 	void SetViewFixedColNo(BOOL bView=TRUE) {m_bViewFixedColNo = bView; }
@@ -318,15 +318,15 @@ protected:
 	BOOL m_bHighLightTextColor;
 	
 	CGridTracker m_RectTracker;
-//Ôö¼ÓÍ³¼ÆĞĞ
+//å¢åŠ ç»Ÿè®¡è¡Œ
 //////////////////////////////////////////////////////////////////////////
 public:
 	void SetStatRow(int row, int nStat);
 protected:
-	int m_nStatRows; //Ä¬ÈÏµÄÍ³¼ÆĞĞÓĞÁ½ĞĞ£¬±ØĞëÊÇÔÚ×îºóÁ½ĞĞ¡£ µÚ1ĞĞÊÇ¿ÕĞĞ£¬µÚ2ĞĞÊÇÊı¾İ
+	int m_nStatRows; //é»˜è®¤çš„ç»Ÿè®¡è¡Œæœ‰ä¸¤è¡Œï¼Œå¿…é¡»æ˜¯åœ¨æœ€åä¸¤è¡Œã€‚ ç¬¬1è¡Œæ˜¯ç©ºè¡Œï¼Œç¬¬2è¡Œæ˜¯æ•°æ®
 //////////////////////////////////////////////////////////////////////////
 protected:
-	//¸ßÁÁÏÔÊ¾Ê±µÄ±³¾°É«ºÍÇ°¾°É«
+	//é«˜äº®æ˜¾ç¤ºæ—¶çš„èƒŒæ™¯è‰²å’Œå‰æ™¯è‰²
 	COLORREF  m_crHighLightBkColor;
 	COLORREF  m_ctHighLightTextClr;
 
@@ -354,7 +354,7 @@ public:
 	int  GetMergeCellHeight(CCellID cell);
 	BOOL GetCellOriginNoMerge(int nRow, int nCol, LPPOINT p);
 	BOOL GetCellOriginNoMerge(const CCellID& cell, LPPOINT p);
-/*----ÎÒÌí¼ÓµÄÄÚÈİ------------------------------------------------------------------*/
+/*----æˆ‘æ·»åŠ çš„å†…å®¹------------------------------------------------------------------*/
 
 ///////////////////////////////////////////////////////////////////////////////////
 // Attributes
@@ -374,7 +374,7 @@ public:
     int  GetColumnWidth(int nCol) const;
     BOOL SetColumnWidth(int col, int width);
 
-	//µ¥Ôª¸ñ×óÉÏ½Ç×ø±ê
+	//å•å…ƒæ ¼å·¦ä¸Šè§’åæ ‡
     BOOL GetCellOrigin(int nRow, int nCol, LPPOINT p);
     BOOL GetCellOrigin(const CCellID& cell, LPPOINT p);
 
@@ -391,7 +391,7 @@ public:
     long GetVirtualWidth() const;
     long GetVirtualHeight() const;
 
-	//Ôª¸ñÖĞµÄÖ¸¶¨µÄÎÄ±¾ÄÚÈİµÄ±ß¿ò
+	//å…ƒæ ¼ä¸­çš„æŒ‡å®šçš„æ–‡æœ¬å†…å®¹çš„è¾¹æ¡†
     CSize GetTextExtent(int nRow, int nCol, LPCTSTR str);
     // EFW - Get extent of current text in cell
     inline CSize GetCellTextExtent(int nRow, int nCol)  { return GetTextExtent(nRow, nCol, GetItemText(nRow,nCol)); }
@@ -490,7 +490,7 @@ public:
     void SetDoubleBuffering(BOOL bBuffer = TRUE)  { m_bDoubleBuffer = bBuffer;        }
     BOOL GetDoubleBuffering() const               { return m_bDoubleBuffer;           }
     
-	//±êÌâÌáÊ¾£¬µ¥Ôª¸ñÄÚÈİµÄ¸¡¶¯ÏÔÊ¾
+	//æ ‡é¢˜æç¤ºï¼Œå•å…ƒæ ¼å†…å®¹çš„æµ®åŠ¨æ˜¾ç¤º
 	void EnableTitleTips(BOOL bEnable = TRUE)     { m_bTitleTips = bEnable;           }
     BOOL GetTitleTips()                           { return m_bTitleTips;              }
     void SetSortColumn(int nCol);
@@ -498,28 +498,28 @@ public:
     void SetSortAscending(BOOL bAscending)        { m_bAscending = bAscending;        }
     BOOL GetSortAscending() const                 { return m_bAscending;              }
     
-	//Í¬ĞĞ/ÁĞÖĞµÄ¹Ì¶¨µ¥Ôª¸ñ×÷Îª½¹µãµ¥Ôª¸ñÊ±ÊÇ·ñ¸ßÁÁÏÔÊ¾²¢ÇÒÊ¹ÓÃ°¼Ïİ±ßÔµ¡£
+	//åŒè¡Œ/åˆ—ä¸­çš„å›ºå®šå•å…ƒæ ¼ä½œä¸ºç„¦ç‚¹å•å…ƒæ ¼æ—¶æ˜¯å¦é«˜äº®æ˜¾ç¤ºå¹¶ä¸”ä½¿ç”¨å‡¹é™·è¾¹ç¼˜ã€‚
 	void SetTrackFocusCell(BOOL bTrack)           { m_bTrackFocusCell = bTrack;       }
     BOOL GetTrackFocusCell()                      { return m_bTrackFocusCell;         }
     
-	//½¹µãµ¥Ôª¸ñÊÇ·ñ¸ßÁÁÏÔÊ¾²¢ÇÒ¼ÓÉÏÍâ±ß¿ò¡£
+	//ç„¦ç‚¹å•å…ƒæ ¼æ˜¯å¦é«˜äº®æ˜¾ç¤ºå¹¶ä¸”åŠ ä¸Šå¤–è¾¹æ¡†ã€‚
 	void SetFrameFocusCell(BOOL bFrame)           { m_bFrameFocus = bFrame;           }
 	BOOL GetFrameFocusCell()                      { return m_bFrameFocus;             }
     
 	void SetAutoSizeStyle(int nStyle = GVS_BOTH)  { m_nAutoSizeColumnStyle = nStyle;  }
     int  GetAutoSizeStyle()                       { return m_nAutoSizeColumnStyle; }
 
-	//µ±ÓÃ»§µ÷ÕûÁĞµÄ¿í¶ÈÊ±Òş²ØÁĞ£¨¿í¶ÈÎª0£©ÊÇ·ñÏÔÏÖ³öÀ´¡£
+	//å½“ç”¨æˆ·è°ƒæ•´åˆ—çš„å®½åº¦æ—¶éšè—åˆ—ï¼ˆå®½åº¦ä¸º0ï¼‰æ˜¯å¦æ˜¾ç°å‡ºæ¥ã€‚
     void EnableHiddenColUnhide(BOOL bEnable = TRUE){ m_bHiddenColUnhide = bEnable;    }
     BOOL GetHiddenColUnhide()                     { return m_bHiddenColUnhide;        }
-    //µ±ÓÃ»§µ÷ÕûÁĞµÄ¿í¶ÈÊ±Òş²ØÁĞ£¨¿í¶ÈÎª0£©ÊÇ·ñÏÔÏÖ³öÀ´¡£
+    //å½“ç”¨æˆ·è°ƒæ•´åˆ—çš„å®½åº¦æ—¶éšè—åˆ—ï¼ˆå®½åº¦ä¸º0ï¼‰æ˜¯å¦æ˜¾ç°å‡ºæ¥ã€‚
 	void EnableHiddenRowUnhide(BOOL bEnable = TRUE){ m_bHiddenRowUnhide = bEnable;    }
     BOOL GetHiddenRowUnhide()                     { return m_bHiddenRowUnhide;        }
 
-	//ÊÇ·ñ¿ÉÒÔÍ¨¹ıÊó±ê½«ÁĞµÄ¿í¶ÈÑ¹ËõÎª0¡£
+	//æ˜¯å¦å¯ä»¥é€šè¿‡é¼ æ ‡å°†åˆ—çš„å®½åº¦å‹ç¼©ä¸º0ã€‚
     void EnableColumnHide(BOOL bEnable = TRUE)    { m_bAllowColHide = bEnable;        }
     BOOL GetColumnHide()						  { return m_bAllowColHide;           }
-	//ÊÇ·ñ¿ÉÒÔÍ¨¹ıÊó±ê½«ĞĞµÄ¸ß¶ÈÑ¹ËõÎª0
+	//æ˜¯å¦å¯ä»¥é€šè¿‡é¼ æ ‡å°†è¡Œçš„é«˜åº¦å‹ç¼©ä¸º0
     void EnableRowHide(BOOL bEnable = TRUE)       { m_bAllowRowHide = bEnable;        }
     BOOL GetRowHide()                             { return m_bAllowRowHide;           }
 
@@ -621,14 +621,14 @@ public:
     BOOL Save(LPCTSTR filename, TCHAR chSeparator = _T(','));
     BOOL Load(LPCTSTR filename, TCHAR chSeparator = _T(','));
 
-	//±£´æÎªxmlÎÄ¼ş modify by liqs99
-	//bMemory = TRUE, fileÎªÎÄ¼şÃû
-	//bMemory = FALSE, fileÎªÎÄ¼şÄÚÈİ
+	//ä¿å­˜ä¸ºxmlæ–‡ä»¶ modify by liqs99
+	//bMemory = TRUE, fileä¸ºæ–‡ä»¶å
+	//bMemory = FALSE, fileä¸ºæ–‡ä»¶å†…å®¹
 	BOOL SaveXml(CString &file, BOOL bMemory = FALSE);	
 
-	//ÔØÈëxmlÎÄ¼ş modify by liqs99, bMemory=ÊÇ·ñÔØÈëÄÚ´æÎÄ¼ş
-	//bMemory = TRUE, fileÎªÎÄ¼şÃû
-	//bMemory = FALSE, fileÎªÎÄ¼şÄÚÈİ
+	//è½½å…¥xmlæ–‡ä»¶ modify by liqs99, bMemory=æ˜¯å¦è½½å…¥å†…å­˜æ–‡ä»¶
+	//bMemory = TRUE, fileä¸ºæ–‡ä»¶å
+	//bMemory = FALSE, fileä¸ºæ–‡ä»¶å†…å®¹
 	BOOL LoadXml(LPCTSTR file, BOOL bMemory=FALSE);	
 #endif
 

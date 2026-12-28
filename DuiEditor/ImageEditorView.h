@@ -20,7 +20,7 @@ public:
 	CStdRefPtr<UIRender> m_pRender;
 
 	CPaintManagerUI *m_pManager;
-	TDrawInfo m_drawInfo;
+	CStdRefPtr<UIImageAttr> m_pDrawInfo;
 
 	CRect m_rcControl;
 	double m_zoom;

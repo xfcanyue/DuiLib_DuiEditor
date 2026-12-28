@@ -1,6 +1,4 @@
 ﻿#include "StdAfx.h"
-#include "UIGridBody.h"
-#include "UIGrid.h"
 
 namespace DuiLib
 {
@@ -20,7 +18,7 @@ CGridBodyUI::~CGridBodyUI(void)
 
 LPCTSTR CGridBodyUI::GetClass() const
 {
-	return _T("GridBodyUI");
+	return _T("GridBody");
 }
 
 UINT CGridBodyUI::GetControlFlags() const
@@ -248,5 +246,5 @@ void CGridBodyUI::EndDown()
 	pGrid->EndDown();
 }
 
-}
+} // namespace DuiLib
 

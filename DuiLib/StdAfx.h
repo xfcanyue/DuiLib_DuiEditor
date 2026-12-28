@@ -116,13 +116,16 @@ private:
 	Gdiplus::GdiplusStartupInput gdiplusStartupInput;
 	ULONG_PTR gdiplusToken;
 };
-} //namespace DuiLib
+} // namespace DuiLib
 #else
 #define GDIPLUS_STARTUP_INSTANCE
 #endif //DUILIB_WIN32
 
 #ifdef DUILIB_SDL
 #include <SDL3/SDL.h>
+#ifdef DUILIB_OHOS
+#include <SDL3/SDL_main.h>
+#endif
 //#include <SDL3_image/SDL_image.h>
 #include <SDL3_ttf/SDL_ttf.h>
 //#include <SDL3_gfxPrimitives.h>

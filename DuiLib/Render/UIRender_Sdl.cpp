@@ -1,6 +1,6 @@
 ﻿#include "StdAfx.h"
 
-#include "../Render/UIRender_Sdl.h"
+#include "../Render/UIRender_sdl.h"
 
 #ifdef DUILIB_SDL
 namespace DuiLib {
@@ -248,10 +248,178 @@ static void DrawDashedLine(SDL_Renderer* renderer,
 		isSolid = !isSolid; // 实心/空白交替
 	}
 }
+
+// 辅助函数：生成椭圆弧的中心线采样点（角度单位为度，0 度在 3 点钟方向，正值为顺时针）
+static void BuildArcCenterPoints(float cx, float cy, float rx, float ry,
+	float startDeg, float sweepDeg, std::vector<SDL_FPoint>& pts)
+{
+	pts.clear();
+	const float degToRad = (float)(M_PI / 180.0);
+	float startRad = startDeg * degToRad;
+	float sweepRad = sweepDeg * degToRad;
+
+	// 按弧长自适应分段，并限制最大分段数以保证性能
+	float maxRadius = (rx > ry) ? rx : ry;
+	float arcLength = maxRadius * fabsf(sweepRad);
+	int steps = (int)ceilf(arcLength / ARC_PRECISION);
+	if (steps < 1) steps = 1;
+	if (steps > 360) steps = 360;
+
+	pts.reserve((size_t)steps + 1);
+	for (int i = 0; i <= steps; ++i) {
+		float angle = startRad + sweepRad * ((float)i / (float)steps);
+		pts.push_back({ cx + rx * cosf(angle), cy + ry * sinf(angle) });
+	}
+}
+
+// 辅助函数：根据中心线点绘制粗折线（使用平均法线连接相邻线段，避免圆弧拐角处出现缝隙）
+static void DrawThickPolyline(SDL_Renderer* renderer, const std::vector<SDL_FPoint>& pts,
+	float thickness, CDuiColor color)
+{
+	if (!renderer || pts.size() < 2 || thickness <= 0.0f) return;
+
+	const float half = thickness * 0.5f;
+	const SDL_FColor vertexColor = color.ToSDL_FColor();
+	const size_t count = pts.size();
+
+	std::vector<SDL_Vertex> vertices(count * 2);
+	std::vector<int> indices;
+	indices.reserve((count - 1) * 6);
+
+	for (size_t i = 0; i < count; ++i) {
+		// 用相邻线段方向之和近似当前点的切线方向
+		float dx = 0.0f, dy = 0.0f;
+		if (i > 0) {
+			dx += pts[i].x - pts[i - 1].x;
+			dy += pts[i].y - pts[i - 1].y;
+		}
+		if (i + 1 < count) {
+			dx += pts[i + 1].x - pts[i].x;
+			dy += pts[i + 1].y - pts[i].y;
+		}
+		float len = sqrtf(dx * dx + dy * dy);
+		float nx = 0.0f, ny = 0.0f;
+		if (len > 0.0001f) {
+			nx = -dy / len;
+			ny = dx / len;
+		}
+
+		vertices[i * 2].position = { pts[i].x + nx * half, pts[i].y + ny * half };
+		vertices[i * 2].color = vertexColor;
+		vertices[i * 2].tex_coord = { 0.0f, 0.0f };
+
+		vertices[i * 2 + 1].position = { pts[i].x - nx * half, pts[i].y - ny * half };
+		vertices[i * 2 + 1].color = vertexColor;
+		vertices[i * 2 + 1].tex_coord = { 0.0f, 0.0f };
+	}
+
+	for (size_t i = 0; i + 1 < count; ++i) {
+		int a = (int)(i * 2);
+		int b = a + 1;
+		int c = a + 2;
+		int d = a + 3;
+		indices.push_back(a);
+		indices.push_back(b);
+		indices.push_back(c);
+		indices.push_back(b);
+		indices.push_back(d);
+		indices.push_back(c);
+	}
+
+	SDL_RenderGeometry(renderer, nullptr, vertices.data(), (int)vertices.size(), indices.data(), (int)indices.size());
+}
+
+// 辅助函数：沿中心线按线型（实线/虚线/点线等）绘制粗折线
+static void DrawStyledPolyline(SDL_Renderer* renderer, const std::vector<SDL_FPoint>& pts,
+	float thickness, CDuiColor color, int style)
+{
+	if (pts.size() < 2) return;
+
+	int styleType = style & PS_STYLE_MASK;
+	if (styleType == PS_SOLID) {
+		DrawThickPolyline(renderer, pts, thickness, color);
+		return;
+	}
+
+	static const float dash[] = { 8.0f, 4.0f };
+	static const float dot[] = { 2.0f, 2.0f };
+	static const float dashdot[] = { 8.0f, 4.0f, 2.0f, 4.0f };
+	static const float dashdotdot[] = { 8.0f, 4.0f, 2.0f, 4.0f, 2.0f, 4.0f };
+
+	const float* pattern = nullptr;
+	int patternLen = 0;
+	switch (styleType) {
+		case PS_DASH: pattern = dash; patternLen = 2; break;
+		case PS_DOT: pattern = dot; patternLen = 2; break;
+		case PS_DASHDOT: pattern = dashdot; patternLen = 4; break;
+		case PS_DASHDOTDOT: pattern = dashdotdot; patternLen = 6; break;
+		default: return; // 未知线型不绘制，与 DrawDashedLine 保持一致
+	}
+
+	std::vector<SDL_FPoint> dashPoints;
+	dashPoints.reserve(pts.size());
+
+	int patternIndex = 0;
+	float patternUsed = 0.0f;
+	bool isSolid = true; // 线型图案以实线段开始
+	bool hasStart = false;
+
+	auto flushDash = [&]() {
+		if (dashPoints.size() >= 2)
+			DrawThickPolyline(renderer, dashPoints, thickness, color);
+		dashPoints.clear();
+		hasStart = false;
+	};
+
+	for (size_t i = 0; i + 1 < pts.size(); ++i) {
+		float x0 = pts[i].x, y0 = pts[i].y;
+		float x1 = pts[i + 1].x, y1 = pts[i + 1].y;
+		float dx = x1 - x0, dy = y1 - y0;
+		float segLen = sqrtf(dx * dx + dy * dy);
+		if (segLen < 0.0001f) continue;
+
+		float dist = 0.0f;
+		while (dist < segLen - 0.0001f) {
+			float remainingPattern = pattern[patternIndex] - patternUsed;
+			if (remainingPattern <= 0.0001f) {
+				if (isSolid) flushDash();
+				patternIndex = (patternIndex + 1) % patternLen;
+				isSolid = !isSolid;
+				patternUsed = 0.0f;
+				continue;
+			}
+
+			float step = segLen - dist;
+			if (step > remainingPattern) step = remainingPattern;
+
+			float t0 = dist / segLen;
+			float t1 = (dist + step) / segLen;
+			if (isSolid) {
+				if (!hasStart) {
+					dashPoints.push_back({ x0 + dx * t0, y0 + dy * t0 });
+					hasStart = true;
+				}
+				dashPoints.push_back({ x0 + dx * t1, y0 + dy * t1 });
+			}
+
+			dist += step;
+			patternUsed += step;
+
+			if (patternUsed >= pattern[patternIndex] - 0.0001f) {
+				if (isSolid) flushDash();
+				patternIndex = (patternIndex + 1) % patternLen;
+				isSolid = !isSolid;
+				patternUsed = 0.0f;
+			}
+		}
+	}
+
+	if (isSolid) flushDash();
+}
 /////////////////////////////////////////////////////////////////////////////////////
 //
 //
-UIRender_Sdl::UIRender_Sdl()
+UIRender_sdl::UIRender_sdl()
 {
 	m_pManager = NULL;
 	m_bWindowRender = true;
@@ -262,17 +430,17 @@ UIRender_Sdl::UIRender_Sdl()
 	m_nHeight = 0;
 }
 
-UIRender_Sdl::~UIRender_Sdl()
+UIRender_sdl::~UIRender_sdl()
 {
 	DestroyRender();
 }
 
-void UIRender_Sdl::DestroyRender()
+void UIRender_sdl::DestroyRender()
 {
 	//注意清理图片纹理缓存
 	if (m_pManager)
 	{
-		CPaintManagerSDLUI* pManager = dynamic_cast<CPaintManagerSDLUI*>(GetManager());
+		CPaintManagerSdlUI* pManager = dynamic_cast<CPaintManagerSdlUI*>(GetManager());
 		if (pManager)
 		{
 			pManager->ClearImageTexture(this);
@@ -283,7 +451,7 @@ void UIRender_Sdl::DestroyRender()
 	if (m_pRenderer != NULL) { SDL_DestroyRenderer(m_pRenderer); m_pRenderer = NULL; }
 }
 
-void UIRender_Sdl::Init(CPaintManagerUI* pManager, PVOID pParam)
+void UIRender_sdl::Init(CPaintManagerUI* pManager, PVOID pParam)
 {
 	DestroyRender();
 
@@ -331,31 +499,31 @@ void UIRender_Sdl::Init(CPaintManagerUI* pManager, PVOID pParam)
 	}
 }
 
-HANDLE UIRender_Sdl::GetHandle()
+HANDLE UIRender_sdl::GetHandle()
 {
 	return m_pRenderer;
 }
 
-void UIRender_Sdl::BeginPaint()
+void UIRender_sdl::BeginPaint()
 {
 	//DUITRACE(_T("BeginPaint: %s"), m_rcInvalidate.ToString());
 
 	if (m_bWindowRender)
 		SDL_SetRenderTarget(m_pRenderer, m_pTexture);
 
-	if (!m_rcInvalidate.IsEmpty())
-	{
-		//ClearAlpha(m_rcInvalidate);
-		SDL_Rect clipRect = m_rcInvalidate.ToSDL_Rect();
-		SDL_SetRenderClipRect(m_pRenderer, &clipRect);
-	}
-	else
-	{
-		SDL_SetRenderClipRect(m_pRenderer, NULL);
-	}
+// 	if (!m_rcInvalidate.IsEmpty())
+// 	{
+// 		SDL_Rect clipRect = m_rcInvalidate.ToSDL_Rect();
+// 		SDL_SetRenderClipRect(m_pRenderer, &clipRect);
+// 	}
+// 	else
+// 	{
+// 		SDL_SetRenderClipRect(m_pRenderer, NULL);
+// 	}
+	SDL_SetRenderClipRect(m_pRenderer, NULL);
 }
 
-void UIRender_Sdl::EndPaint()
+void UIRender_sdl::EndPaint()
 {
 	//DUITRACE(_T("EndPaint"));
 	if (!m_pRenderer) return;
@@ -369,15 +537,14 @@ void UIRender_Sdl::EndPaint()
 	}
 
 	SDL_SetRenderClipRect(m_pRenderer, NULL);
-	m_rcInvalidate.Empty();
 }
 
-bool UIRender_Sdl::CloneFrom(UIRender* pSrcRender)
+bool UIRender_sdl::CloneFrom(UIRender* pSrcRender)
 {
 	return false;
 }
 
-bool UIRender_Sdl::Resize(int width, int height)
+bool UIRender_sdl::Resize(int width, int height)
 {
 	if (m_nWidth == width && m_nHeight == height) return false;
 	m_nWidth = width;
@@ -404,12 +571,12 @@ bool UIRender_Sdl::Resize(int width, int height)
 	return true;
 }
 
-bool UIRender_Sdl::Resize(const CDuiRect& rc)
+bool UIRender_sdl::Resize(const CDuiRect& rc)
 {
-	return Resize(rc.right - rc.left, rc.bottom - rc.top);
+	return Resize(rc.GetWidth(), rc.GetHeight());
 }
 
-UIBitmap* UIRender_Sdl::GetBitmap()
+UIBitmap* UIRender_sdl::GetBitmap()
 {
 	if (m_bWindowRender)
 	{
@@ -418,30 +585,30 @@ UIBitmap* UIRender_Sdl::GetBitmap()
 	return *(UIBitmap**)&m_curBmp;
 }
 
-int UIRender_Sdl::GetWidth() const
+int UIRender_sdl::GetWidth() const
 {
 	return m_nWidth;
 }
 
-int UIRender_Sdl::GetHeight() const
+int UIRender_sdl::GetHeight() const
 {
 	return m_nHeight;
 }
 
-void UIRender_Sdl::Clear()
+void UIRender_sdl::Clear()
 {
 	SetDrawColor(CDuiColor(0, 0, 0, 255));
 	SDL_RenderClear(m_pRenderer);
 }
 
-void UIRender_Sdl::ClearAlpha(const CDuiRect& rc, int alpha)
+void UIRender_sdl::ClearAlpha(const CDuiRect& rc, int alpha)
 {
 	SetDrawColor(CDuiColor(0, 0, 0, alpha));
-	SDL_FRect rect = { (float)rc.left, (float)rc.top, (float)(rc.right - rc.left), (float)(rc.bottom - rc.top) };
+	SDL_FRect rect = { (float)rc.left, (float)rc.top, (float)rc.GetWidth(), (float)rc.GetHeight() };
 	SDL_RenderFillRect(m_pRenderer, &rect);
 }
 
-void UIRender_Sdl::InvalidRect(const CDuiRect* lpRect)
+void UIRender_sdl::InvalidRect(const CDuiRect* lpRect)
 {
 	if (!lpRect)
 	{
@@ -455,26 +622,26 @@ void UIRender_Sdl::InvalidRect(const CDuiRect* lpRect)
 	//DUITRACE(_T("InvalidRect: %s"), m_rcInvalidate.ToString());
 }
 
-CDuiRect UIRender_Sdl::GetInvalidRect()
+CDuiRect UIRender_sdl::GetInvalidRect()
 {
 	return m_rcInvalidate;
 }
 
-CDuiColor UIRender_Sdl::SetPixel(int x, int y, CDuiColor clr)
+CDuiColor UIRender_sdl::SetPixel(int x, int y, CDuiColor clr)
 {
 	SetDrawColor(clr);
 	SDL_RenderPoint(m_pRenderer, (float)x, (float)y);
 	return clr;
 }
 
-uiBool UIRender_Sdl::BitBlt(int x, int y, int nWidth, int nHeight, UIRender* pSrcRender, int xSrc, int ySrc, DWORD dwRop)
+uiBool UIRender_sdl::BitBlt(int x, int y, int nWidth, int nHeight, UIRender* pSrcRender, int xSrc, int ySrc, DWORD dwRop)
 {
 	return StretchBlt(x, y, nWidth, nHeight, pSrcRender, xSrc, ySrc, nWidth, nHeight);
 }
 
-uiBool UIRender_Sdl::StretchBlt(int x, int y, int nWidth, int nHeight, UIRender* pSrcRender, int xSrc, int ySrc, int nWidthSrc, int nHeightSrc, DWORD dwRop)
+uiBool UIRender_sdl::StretchBlt(int x, int y, int nWidth, int nHeight, UIRender* pSrcRender, int xSrc, int ySrc, int nWidthSrc, int nHeightSrc, DWORD dwRop)
 {
-	UIRender_Sdl* pSrc = dynamic_cast<UIRender_Sdl*>(pSrcRender);
+	UIRender_sdl* pSrc = dynamic_cast<UIRender_sdl*>(pSrcRender);
 	if (!pSrc) return uiFalse;
 
 	if (!m_pRenderer || !pSrc->m_pRenderer)
@@ -503,9 +670,9 @@ uiBool UIRender_Sdl::StretchBlt(int x, int y, int nWidth, int nHeight, UIRender*
 	return uiTrue;
 }
 
-uiBool UIRender_Sdl::AlphaBlend(int x, int y, int nWidth, int nHeight, UIRender* pSrcRender, int xSrc, int ySrc, int nWidthSrc, int nHeightSrc, int alpha)
+uiBool UIRender_sdl::AlphaBlend(int x, int y, int nWidth, int nHeight, UIRender* pSrcRender, int xSrc, int ySrc, int nWidthSrc, int nHeightSrc, int alpha)
 {
-	UIRender_Sdl* pSrc = dynamic_cast<UIRender_Sdl*>(pSrcRender);
+	UIRender_sdl* pSrc = dynamic_cast<UIRender_sdl*>(pSrcRender);
 	if (!pSrc || !m_pRenderer || !pSrc->m_pRenderer) return uiFalse;
 
 	// 源矩形（注意边界修正）
@@ -542,9 +709,9 @@ uiBool UIRender_Sdl::AlphaBlend(int x, int y, int nWidth, int nHeight, UIRender*
 	return result;
 }
 
-void UIRender_Sdl::DrawBitmapAlpha(int x, int y, int nWidth, int nHeight, UIBitmap* pUiBitmap, int xSrc, int ySrc, int nWidthSrc, int nHeightSrc, int alpha)
+void UIRender_sdl::DrawBitmapAlpha(int x, int y, int nWidth, int nHeight, UIBitmap* pUiBitmap, int xSrc, int ySrc, int nWidthSrc, int nHeightSrc, int alpha)
 {
-	UIBitmap_SDL* pBitmap = dynamic_cast<UIBitmap_SDL*>(pUiBitmap);
+	UIBitmap_sdl* pBitmap = dynamic_cast<UIBitmap_sdl*>(pUiBitmap);
 	if (!pBitmap) return;
 
 	SDL_Texture* texture = pBitmap->GetTexture(m_pRenderer);
@@ -558,9 +725,9 @@ void UIRender_Sdl::DrawBitmapAlpha(int x, int y, int nWidth, int nHeight, UIBitm
 	SDL_RenderTexture(m_pRenderer, texture, &srcRect, &dstRect);
 }
 
-void UIRender_Sdl::DrawColor(const CDuiRect& rc, const CDuiSize& round, CDuiColor clr)
+void UIRender_sdl::DrawColor(const CDuiRect& rc, const CDuiSize& round, CDuiColor clr)
 {
-	if (clr.GetColor() <= 0x00FFFFFF) return;
+	if (clr.IsTransparent()) return;
 
 	SetDrawColor(clr);
 
@@ -591,7 +758,7 @@ void UIRender_Sdl::DrawColor(const CDuiRect& rc, const CDuiSize& round, CDuiColo
 	DrawFilledPolygon(m_pRenderer, pts, clr);
 }
 
-void UIRender_Sdl::DrawGradient(const CDuiRect& rc, CDuiColor dwFirst, CDuiColor dwSecond, bool bVertical, int nSteps)
+void UIRender_sdl::DrawGradient(const CDuiRect& rc, CDuiColor dwFirst, CDuiColor dwSecond, bool bVertical, int nSteps)
 {
 	// 将 ARGB 颜色转换为 SDL_FColor（浮点 0.0-1.0 范围）
 	SDL_FColor c1 = dwFirst.ToSDL_FColor();
@@ -628,7 +795,7 @@ void UIRender_Sdl::DrawGradient(const CDuiRect& rc, CDuiColor dwFirst, CDuiColor
 	SDL_RenderGeometry(m_pRenderer, NULL, vertices, 4, indices, 6);
 }
 
-void UIRender_Sdl::DrawLine(int x1, int y1, int x2, int y2, int nSize, CDuiColor clr, int nStyle)
+void UIRender_sdl::DrawLine(int x1, int y1, int x2, int y2, int nSize, CDuiColor clr, int nStyle)
 {
 	if (nSize <= 0) return;
 
@@ -647,7 +814,7 @@ void UIRender_Sdl::DrawLine(int x1, int y1, int x2, int y2, int nSize, CDuiColor
 	}
 }
 
-void UIRender_Sdl::DrawRect(const CDuiRect& rc, int nSize, CDuiColor clr, int nStyle /*= PS_SOLID*/)
+void UIRender_sdl::DrawRect(const CDuiRect& rc, int nSize, CDuiColor clr, int nStyle /*= PS_SOLID*/)
 {
 	if (nSize <= 0) return;
 	SetDrawColor(clr);
@@ -660,7 +827,7 @@ void UIRender_Sdl::DrawRect(const CDuiRect& rc, int nSize, CDuiColor clr, int nS
 	}
 }
 
-void UIRender_Sdl::DrawRoundRect(const CDuiRect& rc, int nSize, const CDuiSize& round, CDuiColor clr, int nStyle /*= PS_SOLID*/)
+void UIRender_sdl::DrawRoundRect(const CDuiRect& rc, int nSize, const CDuiSize& round, CDuiColor clr, int nStyle /*= PS_SOLID*/)
 {
 	if (nSize <= 0) return;
 	int radius = (round.cx + round.cy) / 2;
@@ -691,13 +858,13 @@ void UIRender_Sdl::DrawRoundRect(const CDuiRect& rc, int nSize, const CDuiSize& 
 	}
 }
 
-void UIRender_Sdl::DrawEllipse(const CDuiRect& rc, int nSize, CDuiColor clr, int nStyle)
+void UIRender_sdl::DrawEllipse(const CDuiRect& rc, int nSize, CDuiColor clr, int nStyle)
 {
 	if (nSize <= 0) return;
-	float cx = (rc.left + rc.right) / 2.0f;
-	float cy = (rc.top + rc.bottom) / 2.0f;
-	float rx = (rc.right - rc.left) / 2.0f;
-	float ry = (rc.bottom - rc.top) / 2.0f;
+	float cx = rc.left + rc.GetWidth() / 2.0f;
+	float cy = rc.top + rc.GetHeight() / 2.0f;
+	float rx = rc.GetWidth() / 2.0f;
+	float ry = rc.GetHeight() / 2.0f;
 	if (rx <= 0 || ry <= 0) return;
 
 	SetDrawColor(clr);
@@ -719,24 +886,56 @@ void UIRender_Sdl::DrawEllipse(const CDuiRect& rc, int nSize, CDuiColor clr, int
 	}
 }
 
-void UIRender_Sdl::FillEllipse(const CDuiRect& rc, CDuiColor clr)
+void UIRender_sdl::DrawArc(const CDuiRect& rc, float fStartAngle, float fSweepAngle, int nSize, CDuiColor clr, int nStyle)
 {
-	float cx = (rc.left + rc.right) / 2.0f;
-	float cy = (rc.top + rc.bottom) / 2.0f;
-	float rx = (rc.right - rc.left) / 2.0f;
-	float ry = (rc.bottom - rc.top) / 2.0f;
+	if (nSize <= 0 || clr.IsTransparent()) return;
+	// 过滤 0、NaN 角度
+	if (!(fSweepAngle < 0.0f || fSweepAngle > 0.0f)) return;
+	if (!(fStartAngle <= 0.0f || fStartAngle >= 0.0f)) return;
+
+	float width = (float)rc.GetWidth();
+	float height = (float)rc.GetHeight();
+	if (width <= 0.0f || height <= 0.0f) return;
+
+	// 扫掠角最大限制为一整圈，避免无意义的重复绘制
+	float sweep = fSweepAngle;
+	if (sweep > 360.0f) sweep = 360.0f;
+	else if (sweep < -360.0f) sweep = -360.0f;
+
+	float cx = (float)rc.left + width * 0.5f;
+	float cy = (float)rc.top + height * 0.5f;
+	float rx = width * 0.5f;
+	float ry = height * 0.5f;
+
+	std::vector<SDL_FPoint> pts;
+	BuildArcCenterPoints(cx, cy, rx, ry, fStartAngle, sweep, pts);
+	if (pts.size() < 2) return;
+
+	DrawStyledPolyline(m_pRenderer, pts, (float)nSize, clr, nStyle);
+}
+
+void UIRender_sdl::FillEllipse(const CDuiRect& rc, CDuiColor clr)
+{
+	float cx = rc.left + rc.GetWidth() / 2.0f;
+	float cy = rc.top + rc.GetHeight() / 2.0f;
+	float rx = rc.GetWidth() / 2.0f;
+	float ry = rc.GetHeight() / 2.0f;
 	if (rx <= 0 || ry <= 0) return;
 	SDL_Color color = { clr.GetR(), clr.GetG(), clr.GetB(), clr.GetA() };
 	auto pts = GetEllipsePoints(cx, cy, rx, ry, 32);
 	DrawFilledPolygon(m_pRenderer, pts, color);
 }
 
-void UIRender_Sdl::DrawText(CDuiRect& rc, LPCTSTR pstrText, CDuiColor clr, int iFont, UINT uStyle)
+void UIRender_sdl::DrawText(CDuiRect& rc, LPCTSTR pstrText, CDuiColor clr, UIFont* pFont, UINT uStyle)
 {
 	CDuiStringUtf8 utf8Text(pstrText);
 
-	UIFont* pFont = GetManager()->GetFont(iFont);
-	if (!pFont) return;
+	if (!m_pManager) return;
+
+	if(pFont == NULL) 
+		pFont = CPaintManagerUI::GetDefaultFont(m_pManager);
+	if( pFont == NULL ) return;
+
 	TTF_Font* ttfFont = (TTF_Font*)pFont->GetHandle();
 	if (!ttfFont) return;
 
@@ -751,22 +950,24 @@ void UIRender_Sdl::DrawText(CDuiRect& rc, LPCTSTR pstrText, CDuiColor clr, int i
 
 		if (uStyle & DT_CENTER)
 		{
-			rc.left = rcTemp.left + (rcTemp.GetWidth() - w) / 2;
-			rc.right = rc.left + w;
+			int left = rcTemp.left + (rcTemp.GetWidth() - w) / 2;
+			rc.left = left;
+			rc.right = left + w;
 		}
 		else if (uStyle & DT_RIGHT)
 		{
-			rc.left = rcTemp.right - (rcTemp.GetWidth() + w);
+			rc.left = rcTemp.right - w;
 			rc.right = rcTemp.right;
 		}
 		if (uStyle & DT_VCENTER)
 		{
-			rc.top = rcTemp.top + (rcTemp.GetHeight() - h) / 2;
-			rc.bottom = rc.top + h;
+			int top = rcTemp.top + (rcTemp.GetHeight() - h) / 2;
+			rc.top = top;
+			rc.bottom = top + h;
 		}
 		else if (uStyle & DT_BOTTOM)
 		{
-			rc.top = rcTemp.bottom - (rcTemp.GetWidth() + h);
+			rc.top = rcTemp.bottom - h;
 			rc.bottom = rcTemp.bottom;
 		}
 		return;
@@ -774,6 +975,7 @@ void UIRender_Sdl::DrawText(CDuiRect& rc, LPCTSTR pstrText, CDuiColor clr, int i
 
 	// 创建 TTF_Text 对象 (SDL3内部会有缓存）
 	TTF_Text* ttfText = TTF_CreateText(m_ttfEngine, ttfFont, utf8Text.toString(), utf8Text.GetLength());
+	if(!ttfText) return;
 
 	// 设置颜色
 	TTF_SetTextColor(ttfText, clr.GetR(), clr.GetG(), clr.GetB(), clr.GetA());
@@ -810,35 +1012,39 @@ void UIRender_Sdl::DrawText(CDuiRect& rc, LPCTSTR pstrText, CDuiColor clr, int i
 	TTF_DestroyText(ttfText);
 }
 
-UIPath* UIRender_Sdl::CreatePath()
+UIPath* UIRender_sdl::CreatePath()
 {
-	return new UIPath_SDL();
+	return new UIPath_sdl();
 }
 
-uiBool UIRender_Sdl::DrawPath(const UIPath* path, int nSize, CDuiColor dwColor)
-{
-	return uiFalse;
-}
-
-uiBool UIRender_Sdl::FillPath(const UIPath* path, const CDuiColor dwColor)
+uiBool UIRender_sdl::DrawPath(const UIPath* path, int nSize, CDuiColor dwColor)
 {
 	return uiFalse;
 }
 
-CDuiSize UIRender_Sdl::GetTextSize(LPCTSTR pstrText, int iFont, UINT uStyle)
+uiBool UIRender_sdl::FillPath(const UIPath* path, const CDuiColor dwColor)
+{
+	return uiFalse;
+}
+
+CDuiSize UIRender_sdl::GetTextSize(LPCTSTR pstrText, UIFont* pFont, UINT uStyle)
 {
 	CDuiSize sz;
 	if (!m_pManager) return sz;
-	TTF_Font* ttfFont = (TTF_Font*)GetManager()->GetFont(iFont)->GetHandle();
+
+	if(!pFont) pFont = CPaintManagerUI::GetDefaultFont(m_pManager);
+	if (!pFont) return sz;
+
+	TTF_Font* ttfFont = (TTF_Font*)pFont->GetHandle();
 	if (!ttfFont) return sz;
 	CDuiStringUtf8 sUtf8 = CDuiString(pstrText);
 	int w = 0, h = 0;
 	TTF_GetStringSize(ttfFont, sUtf8.toString(), sUtf8.GetLength(), &w, &h);
-	sz.cx = w; sz.cy = h;
+	sz.SetSize(w, h);
 	return sz;
 }
 
-void UIRender_Sdl::SetDrawColor(CDuiColor clr)
+void UIRender_sdl::SetDrawColor(CDuiColor clr)
 {
 	if (m_lastDrawColor == clr)
 		return;

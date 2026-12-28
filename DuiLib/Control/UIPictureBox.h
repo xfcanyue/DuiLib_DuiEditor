@@ -17,10 +17,10 @@ public:
 	virtual void DoInit() override;
 	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
 
-	virtual bool LoadHBitmap(HBITMAP hBitmap);
-	virtual bool LoadImageFromMemory(LPBYTE pData, DWORD dwSize);
-	virtual bool LoadFile(LPCTSTR pstrImage);
+	virtual bool LoadHBitmap(HBITMAP hBitmap) override;
+	virtual bool LoadImageFromMemory(LPBYTE pData, DWORD dwSize) override;
+	virtual bool LoadFile(LPCTSTR pstrImage) override;
 };
 
-}
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32

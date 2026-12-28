@@ -5,29 +5,24 @@
 
 namespace DuiLib
 {
-	//////////////////////////////////////////////////////////////////////////
-	template< typename T = CControlUI >
-	class TemplateOptionUI : public TemplateButtonUI<T>
+//////////////////////////////////////////////////////////////////////////
+template< typename T = CControlUI >
+class TemplateOptionUI : public TemplateButtonUI<T>
+{
+public:
+	virtual ~TemplateOptionUI() 
 	{
-	public:
-		TemplateOptionUI()
-		{
-			m_bSelected = false;
-		}
+		if( !m_sGroupName.IsEmpty() && this->GetManager())
+			this->GetManager()->RemoveOptionGroup(m_sGroupName, this);
+	}
 
-		virtual ~TemplateOptionUI() 
+	virtual void DoInit() override
+	{
+		if(!m_sGroupName.IsEmpty() ) 
 		{
-			if( !m_sGroupName.IsEmpty() && this->GetManager())
-				this->GetManager()->RemoveOptionGroup(m_sGroupName, this);
+			if (this->GetManager()) this->GetManager()->AddOptionGroup(m_sGroupName, this);
 		}
-
-		virtual void DoInit() override
-		{
-			if(!m_sGroupName.IsEmpty() ) 
-			{
-				if (this->GetManager()) this->GetManager()->AddOptionGroup(m_sGroupName, this);
-			}
-		}
+	}
 
 // 		virtual void SetManager(CPaintManagerUI* pManager, CControlUI* pParent, bool bInit = true) override
 // 		{
@@ -37,206 +32,204 @@ namespace DuiLib
 // 			}
 // 		}
 
-		virtual bool Activate() override
+	virtual bool Activate() override
+	{
+		if( !CControlUI::Activate() ) return false;
+		if( !m_sGroupName.IsEmpty() ) Selected(true);
+		else Selected(!IsSelected());
+
+		if(this->GetManager() != NULL )
 		{
-			if( !CControlUI::Activate() ) return false;
-			if( !m_sGroupName.IsEmpty() ) Selected(true);
-			else Selected(!IsSelected());
-
-			if(this->GetManager() != NULL )
-			{
-				this->GetManager()->SendNotify(this, DUI_MSGTYPE_CLICK);
-				this->BindTriggerTabSel();
-				this->SwitchPaneVisible();
-			}
-
-			return true;
+			this->GetManager()->SendNotify(this, DUI_MSGTYPE_CLICK);
+			this->BindTriggerTabSel();
+			this->SwitchPaneVisible();
 		}
 
-		virtual void SwitchPaneVisible() override
-		{
-			if(this->m_sSwitchControlVisible.IsEmpty()) 
-				return;
+		return true;
+	}
 
-			CControlUI* pControl = this->GetManager()->FindControl(this->m_sSwitchControlVisible);
-			if(!pControl) return;
-			bool bVisible = pControl->IsPaneVisible();
-			if(m_bSelected && !bVisible)
-			{
-				pControl->SetPaneVisible(true);
-			}
-			else if(!m_bSelected && bVisible)
-			{
-				pControl->SetPaneVisible(false);
-			}
+	virtual void SwitchPaneVisible() override
+	{
+		if(this->m_sSwitchControlVisible.IsEmpty()) 
+			return;
+
+		CControlUI* pControl = this->GetManager()->FindControl(this->m_sSwitchControlVisible);
+		if(!pControl) return;
+		bool bVisible = pControl->IsPaneVisible();
+		bool bSel = IsSelectedState();
+		if(bSel && !bVisible)
+		{
+			pControl->SetPaneVisible(true);
+		}
+		else if(!bSel && bVisible)
+		{
+			pControl->SetPaneVisible(false);
+		}
+	}
+
+	CDuiString GetGroup() const
+	{
+		return m_sGroupName;
+	}
+
+	void SetGroup(LPCTSTR pStrGroupName = NULL)
+	{
+		if( pStrGroupName == NULL ) 
+		{
+			if( m_sGroupName.IsEmpty() ) return;
+			m_sGroupName.Empty();
+		}
+		else 
+		{
+			if( m_sGroupName == pStrGroupName ) return;
+			if (!m_sGroupName.IsEmpty() && this->GetManager()) this->GetManager()->RemoveOptionGroup(m_sGroupName, this);
+			m_sGroupName = pStrGroupName;
 		}
 
-		CDuiString GetGroup() const
+		if( !m_sGroupName.IsEmpty() ) 
 		{
-			return m_sGroupName;
+			if (this->GetManager()) this->GetManager()->AddOptionGroup(m_sGroupName, this);
+		}
+		else {
+			if (this->GetManager()) this->GetManager()->RemoveOptionGroup(m_sGroupName, this);
 		}
 
-		void SetGroup(LPCTSTR pStrGroupName = NULL)
-		{
-			if( pStrGroupName == NULL ) 
-			{
-				if( m_sGroupName.IsEmpty() ) return;
-				m_sGroupName.Empty();
-			}
-			else 
-			{
-				if( m_sGroupName == pStrGroupName ) return;
-				if (!m_sGroupName.IsEmpty() && this->GetManager()) this->GetManager()->RemoveOptionGroup(m_sGroupName, this);
-				m_sGroupName = pStrGroupName;
-			}
+		Selected(IsSelected());
+	}
 
+	virtual bool IsSelected() const
+	{
+		if(this->m_sSwitchControlVisible.IsEmpty())
+			return IsSelectedState();
+
+		CControlUI* pControl = static_cast<CControlUI*>(this->GetManager()->FindControl(this->m_sSwitchControlVisible.GetData()));
+		if(!pControl) return IsSelectedState();
+		return pControl->IsVisible();
+	}
+
+	virtual void Selected(bool bSelected, bool bTriggerEvent=true)
+	{
+		if(IsSelected() == bSelected) return;
+
+		this->SetSelectedState(bSelected);
+
+		if(this->GetManager() != NULL ) 
+		{
 			if( !m_sGroupName.IsEmpty() ) 
 			{
-				if (this->GetManager()) this->GetManager()->AddOptionGroup(m_sGroupName, this);
-			}
-			else {
-				if (this->GetManager()) this->GetManager()->RemoveOptionGroup(m_sGroupName, this);
-			}
-
-			Selected(IsSelected());
-		}
-
-		virtual bool IsSelected() const
-		{
-			if(this->m_sSwitchControlVisible.IsEmpty())
-				return m_bSelected;
-
-			CControlUI* pControl = static_cast<CControlUI*>(this->GetManager()->FindControl(this->m_sSwitchControlVisible.GetData()));
-			if(!pControl) return m_bSelected;
-			return pControl->IsVisible();
-		}
-
-		virtual void Selected(bool bSelected, bool bTriggerEvent=true)
-		{
-			if(IsSelected() == bSelected) return;
-
-			m_bSelected = bSelected;
-			this->SetSelectedState(m_bSelected);
-
-			if(this->GetManager() != NULL ) 
-			{
-				if( !m_sGroupName.IsEmpty() ) 
+				if( bSelected ) 
 				{
-					if( m_bSelected ) 
+					CStdPtrArray* aOptionGroup = this->GetManager()->GetOptionGroup(m_sGroupName);
+					for( int i = 0; i < aOptionGroup->GetSize(); i++ ) 
 					{
-						CStdPtrArray* aOptionGroup = this->GetManager()->GetOptionGroup(m_sGroupName);
-						for( int i = 0; i < aOptionGroup->GetSize(); i++ ) 
+						CControlUI* pControlx = static_cast<CControlUI*>(aOptionGroup->GetAt(i));
+						if(pControlx->GetInterface(DUI_CTR_OPTION_LAYOUT) ||
+							pControlx->GetInterface(DUI_CTR_OPTION_HLAYOUT) ||
+							pControlx->GetInterface(DUI_CTR_OPTION_VLAYOUT))
 						{
-							CControlUI* pControlx = static_cast<CControlUI*>(aOptionGroup->GetAt(i));
-							if(pControlx->GetInterface(DUI_CTR_OPTION_LAYOUT) ||
-								pControlx->GetInterface(DUI_CTR_OPTION_HLAYOUT) ||
-								pControlx->GetInterface(DUI_CTR_OPTION_VLAYOUT))
-							{
-								TemplateOptionUI<T> *pControl = static_cast<TemplateOptionUI<T>*>(aOptionGroup->GetAt(i));
-								if( pControl != this ) {
-									pControl->Selected(false);
-									pControl->SwitchPaneVisible();
-								}
+							TemplateOptionUI<T> *pControl = static_cast<TemplateOptionUI<T>*>(aOptionGroup->GetAt(i));
+							if( pControl != this ) {
+								pControl->Selected(false);
+								pControl->SwitchPaneVisible();
 							}
 						}
 					}
-				}	
-				if (bTriggerEvent) this->GetManager()->SendNotify(this, DUI_MSGTYPE_SELECTCHANGED);
-			}
-
-			this->Invalidate();
+				}
+			}	
+			if (bTriggerEvent) this->GetManager()->SendNotify(this, DUI_MSGTYPE_SELECTCHANGED);
 		}
 
-		virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override
-		{
-			if( _tcsicmp(pstrName, _T("group")) == 0 ) SetGroup(pstrValue);
-			else if( _tcsicmp(pstrName, _T("selected")) == 0 ) Selected(_tcsicmp(pstrValue, _T("true")) == 0);
-			else TemplateButtonUI<T>::SetAttribute(pstrName, pstrValue);
-		}
-	protected:
-		bool			m_bSelected;
-		CDuiString		m_sGroupName;
-	};
+		this->Invalidate();
+	}
 
-	//////////////////////////////////////////////////////////////////////////
-	class UILIB_API COptionHLayoutUI : public TemplateOptionUI<CHorizontalLayoutUI>
+	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override
 	{
-	public:
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+		if( _tcsicmp(pstrName, _T("group")) == 0 ) SetGroup(pstrValue);
+		else if( _tcsicmp(pstrName, _T("selected")) == 0 ) Selected(_tcsicmp(pstrValue, _T("true")) == 0);
+		else TemplateButtonUI<T>::SetAttribute(pstrName, pstrValue);
+	}
+protected:
+	CDuiString		m_sGroupName;
+};
 
-		DECLARE_DUICONTROL(COptionHLayoutUI)
-	};
+//////////////////////////////////////////////////////////////////////////
+class UILIB_API COptionHLayoutUI : public TemplateOptionUI<CHorizontalLayoutUI>
+{
+public:
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 
-	//////////////////////////////////////////////////////////////////////////
-	class UILIB_API COptionVLayoutUI : public TemplateOptionUI<CVerticalLayoutUI>
-	{
-	public:
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+	DECLARE_DUICONTROL(COptionHLayoutUI)
+};
 
-		DECLARE_DUICONTROL(COptionVLayoutUI)
-	};
+//////////////////////////////////////////////////////////////////////////
+class UILIB_API COptionVLayoutUI : public TemplateOptionUI<CVerticalLayoutUI>
+{
+public:
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 
-	//////////////////////////////////////////////////////////////////////////
-	class UILIB_API COptionLayoutUI : public TemplateOptionUI<CDynamicLayoutUI>
-	{
-	public:
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+	DECLARE_DUICONTROL(COptionVLayoutUI)
+};
 
-		DECLARE_DUICONTROL(COptionLayoutUI)
-	};
+//////////////////////////////////////////////////////////////////////////
+class UILIB_API COptionLayoutUI : public TemplateOptionUI<CDynamicLayoutUI>
+{
+public:
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 
-	//////////////////////////////////////////////////////////////////////////
-	class UILIB_API COptionUI : public CButtonUI
-	{
-		DECLARE_DUICONTROL(COptionUI)
-	public:
-		COptionUI();
-		virtual ~COptionUI();
+	DECLARE_DUICONTROL(COptionLayoutUI)
+};
 
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+//////////////////////////////////////////////////////////////////////////
+class UILIB_API COptionUI : public CButtonUI
+{
+	DECLARE_DUICONTROL(COptionUI)
+public:
+	COptionUI();
+	virtual ~COptionUI();
 
-		virtual void DoInit() override;
-		//void SetManager(CPaintManagerUI* pManager, CControlUI* pParent, bool bInit = true);
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 
-		virtual bool Activate() override;
+	virtual void DoInit() override;
+	//void SetManager(CPaintManagerUI* pManager, CControlUI* pParent, bool bInit = true);
 
-		virtual void SwitchPaneVisible() override;
+	virtual bool Activate() override;
 
-		LPCTSTR GetGroup() const;
-		void SetGroup(LPCTSTR pStrGroupName = NULL);
-		virtual bool IsSelected() const;
-		virtual void Selected(bool bSelected, bool bTriggerEvent=true);
+	virtual void SwitchPaneVisible() override;
 
-		virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
-	protected:
-		bool			m_bSelected;
-		CDuiString		m_sGroupName;
-	};
+	CDuiString GetGroup() const;
+	void SetGroup(LPCTSTR pStrGroupName = NULL);
+	virtual bool IsSelected() const;
+	virtual void Selected(bool bSelected, bool bTriggerEvent=true);
 
-	class UILIB_API CCheckBoxUI : public COptionUI
-	{
-		DECLARE_DUICONTROL(CCheckBoxUI)
+	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
+protected:
+	CDuiString		m_sGroupName;
+};
 
-	public:
-		CCheckBoxUI();
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+class UILIB_API CCheckBoxUI : public COptionUI
+{
+	DECLARE_DUICONTROL(CCheckBoxUI)
 
-		virtual void SetCheck(bool bCheck);
-		virtual bool GetCheck() const;
-	protected:
-		bool m_bAutoCheck; 
+public:
+	CCheckBoxUI();
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 
-	public:
-		virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
-		void SetAutoCheck(bool bEnable);
-		virtual void DoEvent(TEventUI& event) override;
-		virtual void Selected(bool bSelected, bool bTriggerEvent=true) override;
-	};
+	virtual void SetCheck(bool bCheck);
+	virtual bool GetCheck() const;
+protected:
+	bool m_bAutoCheck; 
+
+public:
+	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
+	void SetAutoCheck(bool bEnable);
+	virtual void DoEvent(TEventUI& event) override;
+	virtual void Selected(bool bSelected, bool bTriggerEvent=true) override;
+};
 } // namespace DuiLib
 
 #endif // __UIOPTION_H__

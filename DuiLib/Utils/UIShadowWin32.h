@@ -102,11 +102,11 @@ protected:
 	COLORREF m_Color;	// Color of shadow
 
 	// 图片阴影成员变量
-	CDuiString	m_sShadowImage;
+	CStdRefPtr<UIImageAttr> m_pImgShadow;
 	CDuiRect		m_rcShadowCorner;
 };
 
-}
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32
 
 #endif //__UISHADOW_H__

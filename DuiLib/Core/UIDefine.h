@@ -5,16 +5,16 @@ namespace DuiLib
 #define MAX_FONT_ID		30000
 #define CARET_TIMERID	0x1999
 
-	// 列表类型
-	enum ListType
-	{
-		LT_LIST = 0,
-		LT_COMBO,
-		LT_TREE,
-		LT_MENU,
-	};
+// 列表类型
+enum ListType
+{
+	LT_LIST = 0,
+	LT_COMBO,
+	LT_TREE,
+	LT_MENU,
+};
 
-	// 鼠标光标定义
+// 鼠标光标定义
 #define DUI_ARROW           32512
 #define DUI_IBEAM           32513
 #define DUI_WAIT            32514
@@ -30,68 +30,68 @@ namespace DuiLib
 #define DUI_NO              32648
 #define DUI_HAND            32649
 
-	// 消息类型
-	enum DuiSig
-	{
-		DuiSig_end = 0, // [marks end of message map]
-		DuiSig_lwl,     // LRESULT (WPARAM, LPARAM)
-		DuiSig_vn,      // void (TNotifyUI)
-	};
+// 消息类型
+enum DuiSig
+{
+	DuiSig_end = 0, // [marks end of message map]
+	DuiSig_lwl,     // LRESULT (WPARAM, LPARAM)
+	DuiSig_vn,      // void (TNotifyUI)
+};
 
-	// 核心控件
-	class CControlUI;
-	class CPaintManagerUI;
-	class CWindowWnd;
-	//定时器
-	typedef struct tagTIMERINFO
-	{
-		CControlUI* pSender;
-		UINT nLocalID;
-		UIWND hWnd;
-		PVOID pWindow;
-		UINT uWinTimer; // TIMERID WIN32/sdl/gtk
-		bool bKilled;
-	} TIMERINFO;
+// 核心控件
+class CControlUI;
+class CPaintManagerUI;
+class CWindowWnd;
+//定时器
+typedef struct tagTIMERINFO
+{
+	CControlUI* pSender;
+	UINT nLocalID;
+	UIWND hWnd;
+	PVOID pWindow;
+	UINT uWinTimer; // TIMERID WIN32/sdl/gtk
+	bool bKilled;
+} TIMERINFO;
 
-	//菜单命令
-	struct MenuCmd
-	{
-		CDuiString GetName()	const { return szName; }
-		CDuiString GetUserData() const { return szUserData; }
-		CDuiString GetText()	const { return szText; }
-		UINT_PTR   GetTag()		const { return tag; }
+//菜单命令
+struct MenuCmd
+{
+	CDuiString GetName()	const { return szName; }
+	CDuiString GetUserData() const { return szUserData; }
+	CDuiString GetText()	const { return szText; }
+	UINT_PTR   GetTag()		const { return tag; }
 
-		CDuiString szName;
-		CDuiString szUserData;
-		CDuiString szText;
-		uiBool bChecked;
-		UINT_PTR tag;
-	};
+	CDuiString szName;
+	CDuiString szUserData;
+	CDuiString szText;
+	uiBool bChecked;
+	UINT_PTR tag;
+};
 
-	// Structure for notifications to the outside world
-	typedef struct tagTNotifyUI
-	{
-		CDuiString sType;
-		CDuiString sVirtualWnd;
-		CControlUI* pSender;
-		DWORD dwTimestamp;
-		CDuiPoint ptMouse;
-		WPARAM wParam;
-		LPARAM lParam;
-	} TNotifyUI;
+// Structure for notifications to the outside world
+typedef struct tagTNotifyUI
+{
+	CDuiString sType;
+	CDuiString sVirtualWnd;
+	CControlUI* pSender;
+	DWORD dwTimestamp;
+	CDuiPoint ptMouse;
+	WPARAM wParam;
+	LPARAM lParam;
+} TNotifyUI;
 
-	class CNotifyPump;
-	typedef void (CNotifyPump::*DUI_PMSG)(TNotifyUI& msg);  //指针类型
+class CNotifyPump;
+typedef void (CNotifyPump::*DUI_PMSG)(TNotifyUI& msg);  //指针类型
 
-	union DuiMessageMapFunctions
-	{
-		DUI_PMSG pfn;   // generic member function pointer
-		LRESULT(CNotifyPump::*pfn_Notify_lwl)(WPARAM, LPARAM);
-		void (CNotifyPump::*pfn_Notify_vn)(TNotifyUI&);
-	};
+union DuiMessageMapFunctions
+{
+	DUI_PMSG pfn;   // generic member function pointer
+	LRESULT(CNotifyPump::*pfn_Notify_lwl)(WPARAM, LPARAM);
+	void (CNotifyPump::*pfn_Notify_vn)(TNotifyUI&);
+};
 
-	//定义所有消息类型
-	//////////////////////////////////////////////////////////////////////////
+//定义所有消息类型
+//////////////////////////////////////////////////////////////////////////
 
 #define DUI_MSGTYPE_MENU                   (_T("menu"))
 #define DUI_MSGTYPE_LINK                   (_T("link"))
@@ -171,29 +171,29 @@ namespace DuiLib
 #define DUI_MSGTYPE_GRID_GETDISPINFO        (_T("gridgetdispinfo"))		//用于 MFCGridControl
 
 #define DUI_MSGTYPE_SCI_NOTIFY				(_T("scinotify"))			//Scintallia控件消息
-	//////////////////////////////////////////////////////////////////////////
+//////////////////////////////////////////////////////////////////////////
 
-	struct DUI_MSGMAP_ENTRY;
-	struct DUI_MSGMAP
-	{
+struct DUI_MSGMAP_ENTRY;
+struct DUI_MSGMAP
+{
 #ifndef UILIB_STATIC
-		const DUI_MSGMAP* (PASCAL* pfnGetBaseMap)();
+	const DUI_MSGMAP* (PASCAL* pfnGetBaseMap)();
 #else
-		const DUI_MSGMAP* pBaseMap;
+	const DUI_MSGMAP* pBaseMap;
 #endif
-		const DUI_MSGMAP_ENTRY* lpEntries;
-	};
+	const DUI_MSGMAP_ENTRY* lpEntries;
+};
 
-	//结构定义
-	struct DUI_MSGMAP_ENTRY //定义一个结构体，来存放消息信息
-	{
-		CDuiString sMsgType;          // DUI消息类型
-		CDuiString sCtrlName;         // 控件名称
-		UINT       nSig;              // 标记函数指针类型
-		DUI_PMSG   pfn;               // 指向函数的指针
-	};
+//结构定义
+struct DUI_MSGMAP_ENTRY //定义一个结构体，来存放消息信息
+{
+	CDuiString sMsgType;          // DUI消息类型
+	CDuiString sCtrlName;         // 控件名称
+	UINT       nSig;              // 标记函数指针类型
+	DUI_PMSG   pfn;               // 指向函数的指针
+};
 
-	//定义
+//定义
 #ifndef UILIB_STATIC
 #define DUI_DECLARE_MESSAGE_MAP()                                         \
 private:                                                                  \
@@ -229,7 +229,7 @@ protected:                                                                \
 #endif
 
 
-	//基类声明开始
+//基类声明开始
 #ifndef UILIB_STATIC
 #define DUI_BASE_BEGIN_MESSAGE_MAP(theClass)                              \
 	const DUI_MSGMAP* PASCAL theClass::_GetBaseMessageMap()               \
@@ -253,7 +253,7 @@ protected:                                                                \
 #endif
 
 
-	//子类声明开始
+//子类声明开始
 #ifndef UILIB_STATIC
 #define DUI_BEGIN_MESSAGE_MAP(theClass, baseClass)                        \
 	const DUI_MSGMAP* PASCAL theClass::_GetBaseMessageMap()               \
@@ -277,7 +277,7 @@ protected:                                                                \
 #endif
 
 
-	//声明结束
+//声明结束
 #define DUI_END_MESSAGE_MAP()                                             \
 	{ _T(""), _T(""), DuiSig_end, (DUI_PMSG)0 }                           \
 	};                                                                        \
@@ -315,17 +315,17 @@ protected:                                                                \
 
 	//定义与控件名称无关的消息宏
 
-	//定义timer消息--执行函数宏
+//定义timer消息--执行函数宏
 #define DUI_ON_TIMER()                                                    \
 	{ DUI_MSGTYPE_TIMER, _T(""), DuiSig_vn,(DUI_PMSG)&OnTimer },          \
 
 
 	///
-	//////////////END消息映射宏定义////////////////////////////////////////////////////
+//////////////END消息映射宏定义////////////////////////////////////////////////////
 
 
-	//////////////BEGIN控件名称宏定义//////////////////////////////////////////////////
-	///
+//////////////BEGIN控件名称宏定义//////////////////////////////////////////////////
+///
 
 #define  DUI_CTR_EDIT                            (_T("Edit"))
 #define  DUI_CTR_LIST                            (_T("List"))
@@ -336,7 +336,6 @@ protected:                                                                \
 #define  DUI_CTR_LABEL_HLAYOUT                  (_T("LabelHLayout"))
 #define  DUI_CTR_LABEL_VLAYOUT                  (_T("LabelVLayout"))
 #define  DUI_CTR_LABEL_LAYOUT                    (_T("LabelLayout"))
-#define  DUI_CTR_FLASH							 (_T("Flash"))
 
 #define  DUI_CTR_BUTTON                          (_T("Button"))
 #define  DUI_CTR_BUTTON_HLAYOUT                  (_T("ButtonHLayout"))
@@ -410,11 +409,22 @@ protected:                                                                \
 #define DUI_CTR_PICTUREBOX					(_T("PictureBox"))
 
 
+#define  DUI_CTR_GRID                   (_T("Grid"))
 #define  DUI_CTR_GRIDHEADER				(_T("GridHeader"))
 #define  DUI_CTR_GRIDBODY				(_T("GridBody"))
+#define  DUI_CTR_GRIDFIXEDROW			(_T("GridFixedRow"))
+#define  DUI_CTR_GRIDFIXEDCELL			(_T("GridFixedCell"))
+#define  DUI_CTR_GRIDFIXEDCELL_CHECKBOX	(_T("GridFixedCellCheckBox"))
 #define  DUI_CTR_GRIDROW				(_T("GridRow"))
 #define  DUI_CTR_GRIDCELL				(_T("GridCell"))
-#define  DUI_CTR_GRID                   (_T("Grid"))
+#define  DUI_CTR_GRIDCELL_EDIT			(_T("GridCellEdit"))
+#define  DUI_CTR_GRIDCELL_CHECKBOX		(_T("GridCellCheckBox"))
+#define  DUI_CTR_GRIDCELL_COMBO			(_T("GridCellCombo"))
+#define  DUI_CTR_GRIDCELL_DATE			(_T("GridCellDate"))
+#define  DUI_CTR_GRIDCELL_TIME			(_T("GridCellTime"))
+#define  DUI_CTR_GRIDCELL_DATETIME		(_T("GridCellDateTime"))
+#define  DUI_CTR_GRIDCELL_PICTURE		(_T("GridCellPicture"))
+#define  DUI_CTR_GRIDCELL_CONTAINER		(_T("GridCellContainer"))
 
 #define  DUI_CTR_TREE                   (_T("Tree"))
 #define  DUI_CTR_TREEBODY               (_T("TreeBody"))
@@ -455,6 +465,6 @@ enum DuiAnim
 #define ANIMATION_ID_HIDE		9991
 #define ANIMATION_ID_TAB		9992
 
-}// namespace DuiLib
+} // namespace DuiLib
 
 

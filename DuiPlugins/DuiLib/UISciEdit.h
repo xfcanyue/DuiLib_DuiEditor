@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #define INCLUDE_DEPRECATED_FEATURES
 #include "../../3rd/scintilla/SciApi.h"
 
@@ -31,12 +31,13 @@ public:
 
 	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue);
 
-protected:
+public:
 	CWindowWnd *m_pWindow;
+protected:
 	int m_nCodePage;
 	bool m_bLineNumber;
-	DWORD m_dwLineNumberColor;
-	DWORD m_dwLineNumberBkColor;
+	CDuiColor m_dwLineNumberColor;
+	CDuiColor m_dwLineNumberBkColor;
 	bool m_bBreakPoint;
 	bool m_bFolder;
 };

@@ -634,6 +634,6 @@ implfun COleDateTime CUIDataExchange::MergeCOleDateTime(const COleDateTime &date
 }
 #endif
 
-} //namespace DuiLib
+} // namespace DuiLib
 
 #endif //#define SOURCE_UIDataExchange_CPP

@@ -1,55 +1,55 @@
 ﻿#include "StdAfx.h"
 
-#include "../Render/UIRenderFactory_Sdl.h"
-#include "../Render/UIRender_Sdl.h"
-#include "../Render/UIObject_Sdl.h"
+#include "../Render/UIRenderFactory_sdl.h"
+#include "../Render/UIRender_sdl.h"
+#include "../Render/UIObject_sdl.h"
 
 #ifdef DUILIB_SDL
 ///////////////////////////////////////////////////////////////////////////////////////
 namespace DuiLib {
 
-	//////////////////////////////////////////////////////////////////////////
-	//
-	//
-	UIRender *UIRenderFactory_Sdl::CreateRenderTarget()
-	{
-		return new UIRender_Sdl();
-	}
+//////////////////////////////////////////////////////////////////////////
+//
+//
+UIRender *UIRenderFactory_sdl::CreateRenderTarget()
+{
+	return new UIRender_sdl();
+}
 
-	UIFont *UIRenderFactory_Sdl::CreateFont()
-	{
-		return new UIFont_SDL;
-	}
+UIFont *UIRenderFactory_sdl::CreateFont()
+{
+	return new UIFont_sdl;
+}
 
-	UIPen *UIRenderFactory_Sdl::CreatePen()
-	{
-		return new UIPen_SDL;
-	}
+UIPen *UIRenderFactory_sdl::CreatePen()
+{
+	return new UIPen_sdl;
+}
 
-	UIBitmap *UIRenderFactory_Sdl::CreateBitmap()
-	{
-		return new UIBitmap_SDL;
-	}
+UIBitmap *UIRenderFactory_sdl::CreateBitmap()
+{
+	return new UIBitmap_sdl;
+}
 
-	UIBrush *UIRenderFactory_Sdl::CreateBrush()
-	{
-		return new UIBrush_SDL;
-	}
+UIBrush *UIRenderFactory_sdl::CreateBrush()
+{
+	return new UIBrush_sdl;
+}
 
-	UIImage *UIRenderFactory_Sdl::CreateImage()
-	{
-		return new UIImage_SDL;
-	}
+UIImage *UIRenderFactory_sdl::CreateImage()
+{
+	return new UIImage_sdl;
+}
 
-// 	UIPath *UIRenderFactory_Sdl::CreatePath()
+// 	UIPath *UIRenderFactory_sdl::CreatePath()
 // 	{
 // 		return new UIPath_Sdl;
 // 	}
-	
 
-	//////////////////////////////////////////////////////////////////////////
-	//
-	//
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
 
 
 

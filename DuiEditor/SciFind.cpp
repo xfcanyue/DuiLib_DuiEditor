@@ -364,7 +364,7 @@ void CSciFind::SaveText()
 		xml_node nodeFind = g_cfg.xml.child_auto(XTEXT("DuiEditor")).child_auto(XTEXT("FindText"));
 		for (xml_node node=nodeFind.first_child(); node; node=node.next_sibling())
 		{
-			if(CompareString(s_strFindText,  node.text().get()))
+			if(CompareString(s_strFindText,  XML2T(node.text().get())))
 			{
 				bSave = FALSE;
 				break;
@@ -388,7 +388,7 @@ void CSciFind::SaveText()
 		xml_node nodeReplace = g_cfg.xml.child_auto(XTEXT("DuiEditor")).child_auto(XTEXT("ReplaceText"));
 		for (xml_node node=nodeReplace.first_child(); node; node=node.next_sibling())
 		{
-			if(CompareString(s_strReplaceText,  node.text().get()))
+			if(CompareString(s_strReplaceText,  XML2T(node.text().get())))
 			{
 				bSave = FALSE;
 				break;

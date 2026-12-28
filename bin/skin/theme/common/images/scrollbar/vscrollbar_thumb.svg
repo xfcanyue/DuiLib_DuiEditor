@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 竖向滚动条滑块形状：常态 / 悬停 / 按下共用，颜色由 fillcolor 覆盖 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="60" viewBox="0 0 12 60">
+  <rect x="1" y="0" width="10" height="60" rx="5" ry="5" fill="#000000"/>
+</svg>

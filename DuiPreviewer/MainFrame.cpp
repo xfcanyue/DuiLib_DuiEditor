@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+﻿#include "StdAfx.h"
 #include "MainFrame.h"
 
 
@@ -22,7 +22,7 @@ void CMainFrame::InitWindow()
 	
 }
 
-//windowsԭ����Ϣ
+//windows原生消息
 LRESULT CMainFrame::HandleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	switch (uMsg)
@@ -94,17 +94,20 @@ void CMainFrame::Notify(TNotifyUI& msg)
 	CString ControlName = msg.pSender->GetName();
 	CString EventName = msg.sType;
 
-	CString strText;
-	strText.Format(_T("Notify: class='%s' name='%s' msg='%s'"), className, ControlName, EventName);
-	DuiWriteConsole(strText);
-
+	if(EventName != _T("timer"))
+	{
+		CString strText;
+		strText.Format(_T("Notify: class='%s' name='%s' msg='%s'"), className, ControlName, EventName);
+		DuiWriteConsole(strText);
+	}
 	__super::Notify(msg);
 }
 
 void CMainFrame::LoadConfigXml()
 {
+	return; //不要默认载入了。
 	//load config.xml
-	CString sConfigFile = m_pm.GetResourcePath() + _T("config.xml");
+	CString sConfigFile = CResourceManager::Instance().GetResourcePath() + _T("config.xml");
 	xml_document xml;
 	CPaintManagerUI *pManager = &m_pm;
 	if(xml.load_file(sConfigFile))
@@ -118,32 +121,8 @@ void CMainFrame::LoadConfigXml()
 		for( xml_node node = root.first_child() ; node; node = node.next_sibling() ) {
 			if(node.type() != node_element)	continue;
 			pstrClass = node.name();
-			if( _tcsicmp(pstrClass, _T("Image")) == 0 ) {
-				LPCTSTR pImageName = NULL;
-				LPCTSTR pImageResType = NULL;
-				bool shared = false;
-				DWORD mask = 0;
-				for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-					pstrName = attr.name();
-					pstrValue = attr.value();
-					if( _tcsicmp(pstrName, _T("name")) == 0 ) {
-						pImageName = pstrValue;
-					}
-					else if( _tcsicmp(pstrName, _T("restype")) == 0 ) {
-						pImageResType = pstrValue;
-					}
-					else if( _tcsicmp(pstrName, _T("mask")) == 0 ) {
-						if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-						mask = _tcstoul(pstrValue, &pstr, 16);
-					}
-					else if( _tcsicmp(pstrName, _T("shared")) == 0 ) {
-						shared = (_tcsicmp(pstrValue, _T("true")) == 0);
-					}
-				}
-				if( pImageName ) pManager->AddImage(pImageName, pImageResType, mask, false, shared);
-			}
-			else if( _tcsicmp(pstrClass, _T("Font")) == 0 ) {
-				int id = -1;
+			if( _tcsicmp(pstrClass, _T("Font")) == 0 ) {
+				CDuiString id;
 				LPCTSTR pFontName = NULL;
 				int size = 12;
 				bool bold = false;
@@ -155,7 +134,7 @@ void CMainFrame::LoadConfigXml()
 					pstrName = attr.name();
 					pstrValue = attr.value();
 					if( _tcsicmp(pstrName, _T("id")) == 0 ) {
-						id = _tcstol(pstrValue, &pstr, 10);
+						id = pstrValue;
 					}
 					else if( _tcsicmp(pstrName, _T("name")) == 0 ) {
 						pFontName = pstrValue;
@@ -179,9 +158,15 @@ void CMainFrame::LoadConfigXml()
 						shared = (_tcsicmp(pstrValue, _T("true")) == 0);
 					}
 				}
-				if( id >= 0 ) {
-					pManager->AddFont(id, pFontName, size, bold, underline, italic, shared);
-					if( defaultfont ) pManager->SetDefaultFont(pFontName, pManager->GetDPIObj()->ScaleInt(size), bold, underline, italic, shared);
+				if( !id.IsEmpty() && id != _T("-1") ) {
+					TFontInfo info;
+					info.id = id.GetData();
+					if( pFontName != NULL ) info.sFontName = pFontName;
+					info.iSize = size;
+					info.bBold = bold;
+					info.bUnderline = underline;
+					info.bItalic = italic;
+					pManager->AddFontInfo(info, defaultfont, shared);
 				}
 			}
 			else if( _tcsicmp(pstrClass, _T("Default")) == 0 ) {
@@ -236,7 +221,7 @@ void CMainFrame::LoadConfigXml()
 					}
 				}
 				if (pstrPath) {
-					pManager->AddFontArray(pstrPath); 
+					CPaintManagerUI::ImportFont(pstrPath, _T("")); 
 				}
 			}
 		}

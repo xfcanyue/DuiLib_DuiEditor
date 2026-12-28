@@ -1,4 +1,4 @@
-// ImageEditorView.cpp : ÊµÏÖÎÄ¼ş
+// ImageEditorView.cpp : å®ç°æ–‡ä»¶
 //
 
 #include "stdafx.h"
@@ -43,7 +43,7 @@ BEGIN_MESSAGE_MAP(CImageEditorView, CScrollView)
 END_MESSAGE_MAP()
 
 
-// CImageEditorView »æÍ¼
+// CImageEditorView ç»˜å›¾
 
 void CImageEditorView::OnInitialUpdate()
 {
@@ -84,17 +84,17 @@ void CImageEditorView::OnDraw(CDC* pDC)
 		memDC->Rectangle(m_rcControl);
 	}
 
-	m_pRender->DrawImageInfo(m_rcControl, m_rcControl, &m_drawInfo, AfxGetResourceHandle());
+	m_pRender->DrawImage(m_rcControl, m_rcControl, m_pDrawInfo);
 
 
 	if(g_pEditorImage->m_pFrame->m_bTrackerDest)
 		m_tracker.Draw(&memDC);
 }
 
-// CImageEditorView ÏûÏ¢´¦Àí³ÌĞò
+// CImageEditorView æ¶ˆæ¯å¤„ç†ç¨‹åº
 BOOL CImageEditorView::OnEraseBkgnd(CDC* pDC)
 {
-	// TODO: ÔÚ´ËÌí¼ÓÏûÏ¢´¦Àí³ÌĞò´úÂëºÍ/»òµ÷ÓÃÄ¬ÈÏÖµ
+	// TODO: åœ¨æ­¤æ·»åŠ æ¶ˆæ¯å¤„ç†ç¨‹åºä»£ç å’Œ/æˆ–è°ƒç”¨é»˜è®¤å€¼
 	return TRUE;
 	return CScrollView::OnEraseBkgnd(pDC);
 }
@@ -109,22 +109,8 @@ void CImageEditorView::InitData()
 		strImageInfo += temp;
 	}
 
-	CString file = XML2T(node.attribute("file").as_string());
-	int width = node.attribute("width").as_int(0);
-	int height = node.attribute("height").as_int(0);
-	DWORD fillcolor = node.attribute("fillcolor").as_uint(0);
-	CDuiString sImageName = file;
-	if(width !=0 || height != 0 || fillcolor != 0)
-	{
-		sImageName.Format(_T("%s-%d-%d-%08X"), file, width, height, fillcolor);
-	}
-	if(!sImageName.IsEmpty())
-	{
-		m_pManager->RemoveImage(sImageName);
-	}
-
-	m_drawInfo.Clear();
-	m_drawInfo.Parse(strImageInfo, NULL, m_pManager);
+	if (m_pDrawInfo == NULL) m_pDrawInfo = MakeRefPtr<UIImageAttr>(new UIImageAttr);
+	m_pDrawInfo->SetAttrString(strImageInfo, NULL);
 
 
 	if(!g_pEditorImage->m_rcControl.IsRectEmpty())
@@ -161,7 +147,7 @@ void CImageEditorView::RecalcImageRect()
 	}
 	m_rcControl = rcControl;
 
-	//Ñ¡È¡dest¿ò
+	//é€‰å–destæ¡†
 	xml_attribute attrDest = g_pEditorImage->m_nodeImage.child(XTEXT("IMAGE")).attribute(XTEXT("dest"));
 	if(attrDest)
 	{
@@ -188,7 +174,7 @@ void CImageEditorView::OnChangeRect()
 		return;
 	}
 
-	//Ñ¡È¡dest¿ò
+	//é€‰å–destæ¡†
 
 	CRect rc = m_tracker.m_rect;
 	rc.OffsetRect(-m_rcControl.left, -m_rcControl.top);
@@ -208,7 +194,7 @@ void CImageEditorView::OnChangeRect()
 
 BOOL CImageEditorView::OnMouseWheel(UINT nFlags, short zDelta, CPoint pt)
 {
-	// TODO: ÔÚ´ËÌí¼ÓÏûÏ¢´¦Àí³ÌĞò´úÂëºÍ/»òµ÷ÓÃÄ¬ÈÏÖµ
+	// TODO: åœ¨æ­¤æ·»åŠ æ¶ˆæ¯å¤„ç†ç¨‹åºä»£ç å’Œ/æˆ–è°ƒç”¨é»˜è®¤å€¼
 
 	if(zDelta < 0)
 	{
@@ -261,7 +247,7 @@ void CImageEditorView::OnLButtonDown(UINT nFlags, CPoint point)
 				//break;
 			case CRectTracker::hitLeft:
 				//break; 
-			case CRectTracker::hitMiddle: //ÒÆ¶¯
+			case CRectTracker::hitMiddle: //ç§»åŠ¨
 				bNewRect = TRUE;
 				break;
 			}	
@@ -289,13 +275,13 @@ void CImageEditorView::OnLButtonDown(UINT nFlags, CPoint point)
 
 void CImageEditorView::PostNcDestroy()
 {
-	// TODO: ÔÚ´ËÌí¼Ó×¨ÓÃ´úÂëºÍ/»òµ÷ÓÃ»ùÀà
+	// TODO: åœ¨æ­¤æ·»åŠ ä¸“ç”¨ä»£ç å’Œ/æˆ–è°ƒç”¨åŸºç±»
 	//CScrollView::PostNcDestroy();
 }
 
 BOOL CImageEditorView::OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message)
 {
-	// TODO: ÔÚ´ËÌí¼ÓÏûÏ¢´¦Àí³ÌĞò´úÂëºÍ/»òµ÷ÓÃÄ¬ÈÏÖµ
+	// TODO: åœ¨æ­¤æ·»åŠ æ¶ˆæ¯å¤„ç†ç¨‹åºä»£ç å’Œ/æˆ–è°ƒç”¨é»˜è®¤å€¼
 	if (g_pEditorImage->m_pFrame->m_bTrackerDest && m_tracker.SetCursor( pWnd, nHitTest )) 
 		return TRUE;
 	return CScrollView::OnSetCursor(pWnd, nHitTest, message);
@@ -306,7 +292,7 @@ void CImageEditorView::OnSize(UINT nType, int cx, int cy)
 {
 	CScrollView::OnSize(nType, cx, cy);
 
-	// TODO: ÔÚ´Ë´¦Ìí¼ÓÏûÏ¢´¦Àí³ÌĞò´úÂë
+	// TODO: åœ¨æ­¤å¤„æ·»åŠ æ¶ˆæ¯å¤„ç†ç¨‹åºä»£ç 
 	if(GetSafeHwnd() == NULL) return;
 	RecalcImageRect();
 }
@@ -346,7 +332,7 @@ void CImageEditorView::OnKeyDown(UINT nChar, UINT nRepCnt, UINT nFlags)
 
 BOOL CImageEditorView::OnScroll(UINT nScrollCode, UINT nPos, BOOL bDoScroll)
 {
-	// TODO: ÔÚ´ËÌí¼Ó×¨ÓÃ´úÂëºÍ/»òµ÷ÓÃ»ùÀà
+	// TODO: åœ¨æ­¤æ·»åŠ ä¸“ç”¨ä»£ç å’Œ/æˆ–è°ƒç”¨åŸºç±»
 	RecalcImageRect();
 	return CScrollView::OnScroll(nScrollCode, nPos, bDoScroll);
 }

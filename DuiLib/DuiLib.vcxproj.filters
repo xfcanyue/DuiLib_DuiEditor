@@ -72,9 +72,6 @@
     <ClCompile Include="Control\UIFadeButton.cpp">
       <Filter>Source Files\Control</Filter>
     </ClCompile>
-    <ClCompile Include="Control\UIFlash.cpp">
-      <Filter>Source Files\Control</Filter>
-    </ClCompile>
     <ClCompile Include="Control\UIGifAnim.cpp">
       <Filter>Source Files\Control</Filter>
     </ClCompile>
@@ -85,9 +82,6 @@
       <Filter>Source Files\Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\UIIPAddress.cpp">
-      <Filter>Source Files\Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\UIIPAddressEx.cpp">
       <Filter>Source Files\Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\UILabel.cpp">
@@ -190,19 +184,19 @@
       <Filter>Source Files\Control</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIForm.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIFrameWnd.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIDialog.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIApplication.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIFrameBase.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Layout\UIChildWindow.cpp">
       <Filter>Source Files\Layout</Filter>
@@ -256,9 +250,6 @@
       <Filter>Source Files\Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\UIGrid.cpp">
-      <Filter>Source Files\Control</Filter>
-    </ClCompile>
-    <ClCompile Include="Control\IGridUI.cpp">
       <Filter>Source Files\Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\UITree.cpp">
@@ -337,13 +328,13 @@
       <Filter>Source Files\Core</Filter>
     </ClCompile>
     <ClCompile Include="Render\UIClipWin32.cpp">
-      <Filter>Source Files\Utils</Filter>
+      <Filter>Source Files\Render</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIApplicationWin32.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIFrameWndWin32.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Utils\QREncode.cpp">
       <Filter>Source Files\Utils</Filter>
@@ -361,7 +352,7 @@
       <Filter>Source Files\Control</Filter>
     </ClCompile>
     <ClCompile Include="Utils\Md5.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Control\UIDateTimeWndWin32.cpp">
       <Filter>Source Files\Control</Filter>
@@ -369,47 +360,65 @@
     <ClCompile Include="Control\UISpin.cpp">
       <Filter>Source Files\Control</Filter>
     </ClCompile>
-    <ClCompile Include="Core\UIManagerSDL.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="Core\UIManagerSdl.cpp">
+      <Filter>Source Files\Core</Filter>
     </ClCompile>
-    <ClCompile Include="Core\UIWindowSDL.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="Core\UIWindowSdl.cpp">
+      <Filter>Source Files\Core</Filter>
     </ClCompile>
     <ClCompile Include="Render\UIClipSdl.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Render</Filter>
     </ClCompile>
-    <ClCompile Include="Render\UIRender_Sdl.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="Render\UIRender_sdl.cpp">
+      <Filter>Source Files\Render</Filter>
     </ClCompile>
     <ClCompile Include="Utils\DpiSdl.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIApplicationSdl.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIFrameWndSdl.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIShadowSdl.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Control\UIComboWndSdl.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\UIDateTimeWndSdl.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\UIEditWndSdl.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Control</Filter>
     </ClCompile>
     <ClCompile Include="Control\UIMenuWndSdl.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Control</Filter>
     </ClCompile>
-    <ClCompile Include="Render\UIObject_Sdl.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="Render\UIObject_sdl.cpp">
+      <Filter>Source Files\Render</Filter>
     </ClCompile>
     <ClCompile Include="Control\UIIPAddressWndWin32.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Control\UIMenuWnd.cpp">
+      <Filter>Source Files\Control</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UIThemeManager.cpp">
+      <Filter>Source Files\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UIThemeBlue.cpp">
+      <Filter>Source Files\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UIThemeDark.cpp">
+      <Filter>Source Files\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UIThemeGray.cpp">
+      <Filter>Source Files\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\UIThemeBase.cpp">
+      <Filter>Source Files\Core</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -440,9 +449,6 @@
     <ClInclude Include="Control\UIFadeButton.h">
       <Filter>Header Files\Control</Filter>
     </ClInclude>
-    <ClInclude Include="Control\UIFlash.h">
-      <Filter>Header Files\Control</Filter>
-    </ClInclude>
     <ClInclude Include="Control\UIGifAnim.h">
       <Filter>Header Files\Control</Filter>
     </ClInclude>
@@ -453,9 +459,6 @@
       <Filter>Header Files\Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\UIIPAddress.h">
-      <Filter>Header Files\Control</Filter>
-    </ClInclude>
-    <ClInclude Include="Control\UIIPAddressEx.h">
       <Filter>Header Files\Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\UILabel.h">
@@ -570,19 +573,19 @@
       <Filter>Header Files\Control</Filter>
     </ClInclude>
     <ClInclude Include="Utils\UIForm.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Utils\UIFrameWnd.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Utils\UIDialog.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Utils\UIApplication.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Utils\UIFrameBase.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Layout\UIChildWindow.h">
       <Filter>Header Files\Layout</Filter>
@@ -623,7 +626,7 @@
     <ClInclude Include="Control\UITreeItem.h">
       <Filter>Header Files\Control</Filter>
     </ClInclude>
-    <ClInclude Include="Control\IGridUI.h">
+    <ClInclude Include="Control\UIGridDef.h">
       <Filter>Header Files\Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\UIGrid.h">
@@ -720,13 +723,13 @@
       <Filter>Header Files\Core</Filter>
     </ClInclude>
     <ClInclude Include="Render\UIClipWin32.h">
-      <Filter>Header Files\Utils</Filter>
+      <Filter>Header Files\Render</Filter>
     </ClInclude>
     <ClInclude Include="Utils\UIApplicationWin32.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Utils\UIFrameWndWin32.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Control\UIComboWndWin32.h">
       <Filter>Header Files\Control</Filter>
@@ -747,7 +750,7 @@
       <Filter>Header Files\Control</Filter>
     </ClInclude>
     <ClInclude Include="Utils\Md5.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Control\UIDateTimeWndWin32.h">
       <Filter>Header Files\Control</Filter>
@@ -755,50 +758,69 @@
     <ClInclude Include="Control\UISpin.h">
       <Filter>Header Files\Control</Filter>
     </ClInclude>
-    <ClInclude Include="Core\UIManagerSDL.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Core\UIManagerSdl.h">
+      <Filter>Header Files\Core</Filter>
     </ClInclude>
-    <ClInclude Include="Core\UIWindowSDL.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Core\UIWindowSdl.h">
+      <Filter>Header Files\Core</Filter>
     </ClInclude>
     <ClInclude Include="Render\UIClipSdl.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Render</Filter>
     </ClInclude>
-    <ClInclude Include="Render\UIRender_Sdl.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Render\UIRender_sdl.h">
+      <Filter>Header Files\Render</Filter>
     </ClInclude>
     <ClInclude Include="Utils\DpiSdl.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Utils\UIApplicationSdl.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Utils\UIFrameWndSdl.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Utils\UIShadowSdl.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Control\UIComboWndSdl.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\UIDateTimeWndSdl.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\UIEditWndSdl.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Control</Filter>
     </ClInclude>
     <ClInclude Include="Control\UIMenuWndSdl.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Control</Filter>
     </ClInclude>
-    <ClInclude Include="Render\UIObject_Sdl.h">
-      <Filter>Header Files</Filter>
+    <ClInclude Include="Render\UIObject_sdl.h">
+      <Filter>Header Files\Render</Filter>
     </ClInclude>
     <ClInclude Include="Control\UIIPAddressWndWin32.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Control\UIMenuWnd.h">
+      <Filter>Header Files\Control</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UIThemeBlue.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UIThemeGray.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UIThemeDark.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UIThemeManager.h">
+      <Filter>Header Files\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\UIThemeBase.h">
+      <Filter>Header Files\Core</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <None Include="Utils\Flash11.tlb" />
+  </ItemGroup>
+  <ItemGroup>
   </ItemGroup>
 </Project>

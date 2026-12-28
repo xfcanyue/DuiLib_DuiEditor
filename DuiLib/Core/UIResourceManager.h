@@ -3,54 +3,37 @@
 #pragma once
 
 namespace DuiLib {
-	// 控件文字查询接口
-	class UILIB_API IQueryControlText
+
+class UILIB_API CResourceManager
+{
+private:
+	CResourceManager(void);
+	~CResourceManager(void);
+
+public:
+	static CResourceManager& Instance()
 	{
-	public:
-		virtual CDuiString QueryControlText(LPCTSTR lpstrId, LPCTSTR lpstrType) = 0;
+		static CResourceManager obj;
+		return obj;
 	};
 
-	class UILIB_API CResourceManager
-	{
-	private:
-		CResourceManager(void);
-		~CResourceManager(void);
+	void SetAppInstance(HINSTANCE hInst);
+	HINSTANCE GetAppInstance();
 
-	public:
-		static CResourceManager* GetInstance()
-		{
-			static CResourceManager * p = new CResourceManager;
-			return p;
-		};	
-		void Release(void) { delete this; }
+	void SetResourcePath(LPCTSTR pStrPath);
+	CDuiString GetResourcePath();
 
-	public:
-		uiBool LoadResource(STRINGorID xml, LPCTSTR type = NULL);
-		uiBool LoadResource(CXmlNodeUI root);
-		void ResetResourceMap();
-		LPCTSTR GetImagePath(LPCTSTR lpstrId);
-		LPCTSTR GetXmlPath(LPCTSTR lpstrId);
+	HANDLE GetZipHandle();
 
-	public:
-		void SetLanguage(LPCTSTR pstrLanguage) { m_sLauguage = pstrLanguage; }
-		LPCTSTR GetLanguage() { return m_sLauguage; }
-		uiBool LoadLanguage(LPCTSTR pstrXml);
-		
-	public:
-		void SetTextQueryInterface(IQueryControlText* pInterface) { m_pQuerypInterface = pInterface; }
-		CDuiString GetText(LPCTSTR lpstrId, LPCTSTR lpstrType = NULL);
-		void ReloadText();
-		void ResetTextMap();
-
-	private:
-		CStdStringPtrMap m_mTextResourceHashMap;
-		IQueryControlText*	m_pQuerypInterface;
-		CStdStringPtrMap m_mImageHashMap;
-		CStdStringPtrMap m_mXmlHashMap;
-		CXmlDocumentUI m_xml;
-		CDuiString m_sLauguage;
-		CStdStringPtrMap m_mTextHashMap;
-	};
+	uiBool SetZipResource(UINT resID, LPCTSTR type, LPCTSTR password = NULL);
+	uiBool SetZipFile(LPCTSTR strZipFileName, LPCTSTR password = NULL);
+	
+private:
+	HINSTANCE m_hInstance;              // 应用实例（SetAppInstance 设置）
+	CDuiString m_strResourcePath;       // 资源路径
+	HANDLE m_hZipHandle;                // zip句柄
+	CUIFile m_zipfile;					// zip文件操作
+};
 
 } // namespace DuiLib
 

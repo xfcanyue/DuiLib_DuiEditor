@@ -1,4 +1,4 @@
-// GridURLCell.cpp: implementation of the CGridURLCell class.
+﻿// GridURLCell.cpp: implementation of the CGridURLCell class.
 //
 //////////////////////////////////////////////////////////////////////
 

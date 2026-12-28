@@ -1,4 +1,4 @@
-#if !defined(AFX_GRIDCELLCOMBO_H__ECD42822_16DF_11D1_992F_895E185F9C72__INCLUDED_)
+ï»¿#if !defined(AFX_GRIDCELLCOMBO_H__ECD42822_16DF_11D1_992F_895E185F9C72__INCLUDED_)
 #define AFX_GRIDCELLCOMBO_H__ECD42822_16DF_11D1_992F_895E185F9C72__INCLUDED_
 
 #if _MSC_VER >= 1000
@@ -56,12 +56,12 @@ public:
 public:
     void  SetOptions(const CStringArray& ar);
 
-	//Çå³ıÁĞ±í
+	//æ¸…é™¤åˆ—è¡¨
 	void ResetContent();
-	//²åÈëµ½×îÎ²
+	//æ’å…¥åˆ°æœ€å°¾
 	void  AddString(const CString &str, int nItemData=0);
 
-	//Ñ¡ÔñÏîÄ¿
+	//é€‰æ‹©é¡¹ç›®
 	BOOL SelectString(const CString &str);
 
     void  SetStyle(DWORD dwStyle)           { m_dwStyle = dwStyle; }

@@ -279,7 +279,7 @@ void CDialogCalendar::Notify(TNotifyUI& msg)
 					m_st.wYear = m_btnDays[i]->m_st.wYear;
 					m_st.wMonth = m_btnDays[i]->m_st.wMonth;
 					m_st.wDay = m_btnDays[i]->m_st.wDay;
-					CDateTimeWndSDL::GetDayOfWeek(m_st);
+					CDateTimeWndSdl::GetDayOfWeek(m_st);
 					m_bOK = uiTrue;
 					Close(IDOK);
 					return;
@@ -379,6 +379,6 @@ int CDialogCalendar::GetFirstDayOfWeek(int year, int month)
 	return (w + 6) % 7;
 }
 
-} // namespace DuiLib{
+} // namespace DuiLib
 #endif //#ifdef DUILIB_SDL
 

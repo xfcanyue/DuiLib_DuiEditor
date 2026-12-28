@@ -1,4 +1,4 @@
-// GridCellCheck.cpp : implementation file
+Ôªø// GridCellCheck.cpp : implementation file
 //
 // MFC Grid Control - Main grid cell class
 //
@@ -97,7 +97,7 @@ BOOL CGridCellCheck::Draw(CDC* pDC, int nRow, int nCol, CRect rect,  BOOL bErase
     //CRect CheckRect = GetCheckPlacement();
     //rect.left = CheckRect.right;
 
-    // enough room to draw? ø’º‰≤ªπª≤ªª≠
+    // enough room to draw? Á©∫Èó¥‰∏çÂ§ü‰∏çÁîª
      //if (CheckRect.Width() < rect.Width() && CheckRect.Height() < rect.Height()) {
 
     // Do the draw 
@@ -113,7 +113,7 @@ BOOL CGridCellCheck::Draw(CDC* pDC, int nRow, int nCol, CRect rect,  BOOL bErase
 
 void CGridCellCheck::OnClick(CPoint PointCellRelative)
 {
-	//¥Àµ•‘™∏Ò≤ª‘ –Ì±‡º≠  Added by Liqs99
+	//Ê≠§ÂçïÂÖÉÊ†º‰∏çÂÖÅËÆ∏ÁºñËæë  Added by Liqs99
 	if(!m_bEditable)	return;
 
 	// PointCellRelative is relative to the topleft of the cell. Convert to client coords
@@ -126,7 +126,7 @@ void CGridCellCheck::OnClick(CPoint PointCellRelative)
 
 	// GetCheckPlacement returns the checkbox dimensions in client coords. Only check/
 	// uncheck if the user clicked in the box
-	//±ªŒ“◊¢ ÕµÙ£¨µ„ª˜µ•‘™∏ÒæÕø…“‘—°‘Ò
+	//Ë¢´ÊàëÊ≥®ÈáäÊéâÔºåÁÇπÂáªÂçïÂÖÉÊ†ºÂ∞±ÂèØ‰ª•ÈÄâÊã©
 	//if (GetCheckPlacement().PtInRect(PointCellRelative))
 	//{
 		m_bChecked = !m_bChecked;
@@ -134,7 +134,7 @@ void CGridCellCheck::OnClick(CPoint PointCellRelative)
 //	}
 	
 		//////////////////////////////////////////////
-		//∑¢ÀÕ–≈œ¢∏¯÷˜¥∞ø⁄£¨Added By Liqs99
+		//ÂèëÈÄÅ‰ø°ÊÅØÁªô‰∏ªÁ™óÂè£ÔºåAdded By Liqs99
 		CString str;
 		str.Format(_T("%d"), GetCheck());
 		

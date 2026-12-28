@@ -20,19 +20,19 @@ public:
 		Create(m_pOwner->GetManager()->GetPaintWindow(), _T(""), uStyle, 0, 0, 0, 0, NULL);
 	}
 
-	virtual LPCTSTR GetWindowClassName() const
+	virtual LPCTSTR GetWindowClassName() const override
 	{
 		return _T("ChildWindow");
 	}
 
-	void OnFinalMessage(HWND hWnd)
+	virtual void OnFinalMessage(HWND hWnd) override
 	{
 		m_pOwner->m_pWindow = NULL;
 		CWindowWnd::OnFinalMessage(hWnd);
 		delete this;
 	}
 
-	LRESULT HandleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
+	virtual LRESULT HandleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam) override
 	{
 		LRESULT lRes = 0;
 		uiBool bHandled = uiFalse;
@@ -55,7 +55,7 @@ public:
 				m_pm.Render()->DrawColor(ps.rcPaint, CDuiSize(0,0), 0xFF000000);
 			else
 				m_pm.Render()->DrawColor(ps.rcPaint, CDuiSize(0,0), m_pOwner->GetBkColor());
-			::BitBlt(ps.hdc, rcPaint.left, rcPaint.top, rcPaint.right - rcPaint.left, rcPaint.bottom - rcPaint.top, m_pm.Render()->GetDC(), rcPaint.left, rcPaint.top, SRCCOPY);
+			::BitBlt(ps.hdc, rcPaint.left, rcPaint.top, rcPaint.GetWidth(), rcPaint.GetHeight(), m_pm.Render()->GetDC(), rcPaint.left, rcPaint.top, SRCCOPY);
 
 			::EndPaint(m_hWnd, &ps);
 		}
@@ -80,29 +80,22 @@ public:
 	{
 		CDuiRect rcPos = m_pOwner->GetPos();
 		CDuiRect rcInset = m_pOwner->GetInset();
-		rcPos.left += rcInset.left;
-		rcPos.top += rcInset.top;
-		rcPos.right -= rcInset.right;
-		rcPos.bottom -= rcInset.bottom;
+		rcPos.SetInset(rcInset);
 
 		CContainerUI* pParent = m_pOwner;
 		CDuiRect rcParent;
 		while( pParent = (CContainerUI*)pParent->GetParent() ) {
 			if( !pParent->IsVisible() ) {
-				rcPos.left = rcPos.top = rcPos.right = rcPos.bottom = 0;
+				rcPos.Empty();
 				break;
 			}
 			CDuiString s = pParent->GetName();
 			//rcParent = pParent->GetClientPos();
 			rcParent = pParent->GetPos(); //子窗口不可超出父窗口区域，所以不要计入滚动条
 			CDuiRect rcInset = pParent->GetInset();
-			rcParent.left += rcInset.left;
-			rcParent.top += rcInset.top;
-			rcParent.right -= rcInset.right;
-			rcParent.bottom -= rcInset.bottom;
-			//if( !::IntersectRect(&rcPos, &rcPos, &rcParent) ) {
+			rcParent.SetInset(rcInset);
 			if( !rcPos.Intersect(rcPos, rcParent) ) {
-				rcPos.left = rcPos.top = rcPos.right = rcPos.bottom = 0;
+				rcPos.Empty();
 				break;
 			}
 		}
@@ -153,7 +146,7 @@ void CChildWindowUI::SetInternVisible(bool bVisible)
 
 LPCTSTR CChildWindowUI::GetClass() const
 {
-	return _T("ChildWindowUI");
+	return _T("ChildWindow");
 }
 
 LPVOID CChildWindowUI::GetInterface(LPCTSTR pstrName)
@@ -174,10 +167,8 @@ void CChildWindowUI::SetPos(CDuiRect rc, bool bNeedInvalidate)
 	if(m_pWindow && ::IsWindow(m_pWindow->GetHWND()))
 	{
 		CDuiRect rcPos = ((CChildWnd *)m_pWindow)->CalPos();
-		::SetWindowPos(m_pWindow->GetHWND(), NULL, rcPos.left, rcPos.top, rcPos.right - rcPos.left, 
-			rcPos.bottom - rcPos.top, SWP_NOZORDER | SWP_NOACTIVATE);   
-// 		::SetWindowPos(m_pWindow->GetHWND(), NULL, rc.left, rc.top, rc.right - rc.left, 
-// 			rc.bottom - rc.top, SWP_NOZORDER | SWP_NOACTIVATE);  
+		::SetWindowPos(m_pWindow->GetHWND(), NULL, rcPos.left, rcPos.top, rcPos.GetWidth(),
+			rcPos.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);
 	}
 }
 
@@ -188,8 +179,8 @@ void CChildWindowUI::Move(CDuiSize szOffset, bool bNeedInvalidate)
 	if(m_pWindow && ::IsWindow(m_pWindow->GetHWND()))
 	{
 		CDuiRect rcPos = ((CChildWnd *)m_pWindow)->CalPos();
-		::SetWindowPos(m_pWindow->GetHWND(), NULL, rcPos.left, rcPos.top, rcPos.right - rcPos.left, 
-			rcPos.bottom - rcPos.top, SWP_NOZORDER | SWP_NOACTIVATE);  
+		::SetWindowPos(m_pWindow->GetHWND(), NULL, rcPos.left, rcPos.top, rcPos.GetWidth(),
+			rcPos.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);
 	}
 }
 
@@ -234,6 +225,6 @@ void CChildWindowUI::RefreshWindow()
 		::InvalidateRect(m_pWindow->GetHWND(), NULL, uiTrue);
 }
 
-}
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32
 

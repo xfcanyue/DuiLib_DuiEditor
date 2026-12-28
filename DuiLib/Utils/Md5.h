@@ -99,6 +99,6 @@ private:
 	void MD5_memset (unsigned char* output,int value,unsigned int len);
 };
 
-} //namespace DuiLib
+} // namespace DuiLib
 
 #endif

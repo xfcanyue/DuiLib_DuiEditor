@@ -24,7 +24,8 @@ public:
 
 
 	//CImageBoxUI *m_pImageBox;
-	CProgressUI *m_pProgress;
+	CProgressUI *m_pProgress1;
+	CProgressUI *m_pProgress2;
 
 	CStdStringPtrMap m_MenuInfos; //²Ëµ¥Ñ¡ÖÐ×´Ì¬
 	BOOL m_bCheckmenu_cmd_2;

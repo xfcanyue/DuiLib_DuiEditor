@@ -234,16 +234,16 @@
 		52E713B62FDCF7AE003701EB /* DpiSdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713B42FDCF7AD003701EB /* DpiSdl.cpp */; };
 		52E713B92FDCF808003701EB /* UIClipSdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713B72FDCF808003701EB /* UIClipSdl.h */; };
 		52E713BA2FDCF808003701EB /* UIClipSdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713B82FDCF808003701EB /* UIClipSdl.cpp */; };
-		52E713BD2FDCF816003701EB /* UIObject_Sdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713BB2FDCF816003701EB /* UIObject_Sdl.cpp */; };
-		52E713BE2FDCF816003701EB /* UIObject_Sdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713BC2FDCF816003701EB /* UIObject_Sdl.h */; };
-		52E713C12FDCF823003701EB /* UIRender_Sdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713BF2FDCF822003701EB /* UIRender_Sdl.cpp */; };
-		52E713C22FDCF823003701EB /* UIRender_Sdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713C02FDCF822003701EB /* UIRender_Sdl.h */; };
-		52E713C52FDCF833003701EB /* UIRenderFactory_Sdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713C32FDCF833003701EB /* UIRenderFactory_Sdl.h */; };
-		52E713C62FDCF833003701EB /* UIRenderFactory_Sdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713C42FDCF833003701EB /* UIRenderFactory_Sdl.cpp */; };
-		52E713C92FDCF862003701EB /* UIManagerSDL.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713C72FDCF862003701EB /* UIManagerSDL.cpp */; };
-		52E713CA2FDCF862003701EB /* UIManagerSDL.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713C82FDCF862003701EB /* UIManagerSDL.h */; };
-		52E713CD2FDCF86F003701EB /* UIWindowSDL.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713CB2FDCF86F003701EB /* UIWindowSDL.h */; };
-		52E713CE2FDCF86F003701EB /* UIWindowSDL.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713CC2FDCF86F003701EB /* UIWindowSDL.cpp */; };
+		52E713BD2FDCF816003701EB /* UIObject_sdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713BB2FDCF816003701EB /* UIObject_sdl.cpp */; };
+		52E713BE2FDCF816003701EB /* UIObject_sdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713BC2FDCF816003701EB /* UIObject_sdl.h */; };
+		52E713C12FDCF823003701EB /* UIRender_sdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713BF2FDCF822003701EB /* UIRender_sdl.cpp */; };
+		52E713C22FDCF823003701EB /* UIRender_sdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713C02FDCF822003701EB /* UIRender_sdl.h */; };
+		52E713C52FDCF833003701EB /* UIRenderFactory_sdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713C32FDCF833003701EB /* UIRenderFactory_sdl.h */; };
+		52E713C62FDCF833003701EB /* UIRenderFactory_sdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713C42FDCF833003701EB /* UIRenderFactory_sdl.cpp */; };
+		52E713C92FDCF862003701EB /* UIManagerSdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713C72FDCF862003701EB /* UIManagerSdl.cpp */; };
+		52E713CA2FDCF862003701EB /* UIManagerSdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713C82FDCF862003701EB /* UIManagerSdl.h */; };
+		52E713CD2FDCF86F003701EB /* UIWindowSdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713CB2FDCF86F003701EB /* UIWindowSdl.h */; };
+		52E713CE2FDCF86F003701EB /* UIWindowSdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713CC2FDCF86F003701EB /* UIWindowSdl.cpp */; };
 		52E713D12FDCF8B2003701EB /* UIComboWndSdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713CF2FDCF8B2003701EB /* UIComboWndSdl.cpp */; };
 		52E713D22FDCF8B2003701EB /* UIComboWndSdl.h in Headers */ = {isa = PBXBuildFile; fileRef = 52E713D02FDCF8B2003701EB /* UIComboWndSdl.h */; };
 		52E713D52FDCF8C1003701EB /* UIDateTimeWndSdl.cpp in Sources */ = {isa = PBXBuildFile; fileRef = 52E713D32FDCF8C1003701EB /* UIDateTimeWndSdl.cpp */; };
@@ -506,16 +506,16 @@
 		52E713B42FDCF7AD003701EB /* DpiSdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = DpiSdl.cpp; path = ../../../DuiLib/Utils/DpiSdl.cpp; sourceTree = "<group>"; };
 		52E713B72FDCF808003701EB /* UIClipSdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIClipSdl.h; path = ../../../DuiLib/Render/UIClipSdl.h; sourceTree = "<group>"; };
 		52E713B82FDCF808003701EB /* UIClipSdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIClipSdl.cpp; path = ../../../DuiLib/Render/UIClipSdl.cpp; sourceTree = "<group>"; };
-		52E713BB2FDCF816003701EB /* UIObject_Sdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIObject_Sdl.cpp; path = ../../../DuiLib/Render/UIObject_Sdl.cpp; sourceTree = "<group>"; };
-		52E713BC2FDCF816003701EB /* UIObject_Sdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIObject_Sdl.h; path = ../../../DuiLib/Render/UIObject_Sdl.h; sourceTree = "<group>"; };
-		52E713BF2FDCF822003701EB /* UIRender_Sdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIRender_Sdl.cpp; path = ../../../DuiLib/Render/UIRender_Sdl.cpp; sourceTree = "<group>"; };
-		52E713C02FDCF822003701EB /* UIRender_Sdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIRender_Sdl.h; path = ../../../DuiLib/Render/UIRender_Sdl.h; sourceTree = "<group>"; };
-		52E713C32FDCF833003701EB /* UIRenderFactory_Sdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIRenderFactory_Sdl.h; path = ../../../DuiLib/Render/UIRenderFactory_Sdl.h; sourceTree = "<group>"; };
-		52E713C42FDCF833003701EB /* UIRenderFactory_Sdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIRenderFactory_Sdl.cpp; path = ../../../DuiLib/Render/UIRenderFactory_Sdl.cpp; sourceTree = "<group>"; };
-		52E713C72FDCF862003701EB /* UIManagerSDL.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIManagerSDL.cpp; path = ../../../DuiLib/Core/UIManagerSDL.cpp; sourceTree = "<group>"; };
-		52E713C82FDCF862003701EB /* UIManagerSDL.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIManagerSDL.h; path = ../../../DuiLib/Core/UIManagerSDL.h; sourceTree = "<group>"; };
-		52E713CB2FDCF86F003701EB /* UIWindowSDL.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIWindowSDL.h; path = ../../../DuiLib/Core/UIWindowSDL.h; sourceTree = "<group>"; };
-		52E713CC2FDCF86F003701EB /* UIWindowSDL.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIWindowSDL.cpp; path = ../../../DuiLib/Core/UIWindowSDL.cpp; sourceTree = "<group>"; };
+		52E713BB2FDCF816003701EB /* UIObject_sdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIObject_sdl.cpp; path = ../../../DuiLib/Render/UIObject_sdl.cpp; sourceTree = "<group>"; };
+		52E713BC2FDCF816003701EB /* UIObject_sdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIObject_sdl.h; path = ../../../DuiLib/Render/UIObject_sdl.h; sourceTree = "<group>"; };
+		52E713BF2FDCF822003701EB /* UIRender_sdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIRender_sdl.cpp; path = ../../../DuiLib/Render/UIRender_sdl.cpp; sourceTree = "<group>"; };
+		52E713C02FDCF822003701EB /* UIRender_sdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIRender_sdl.h; path = ../../../DuiLib/Render/UIRender_sdl.h; sourceTree = "<group>"; };
+		52E713C32FDCF833003701EB /* UIRenderFactory_sdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIRenderFactory_sdl.h; path = ../../../DuiLib/Render/UIRenderFactory_sdl.h; sourceTree = "<group>"; };
+		52E713C42FDCF833003701EB /* UIRenderFactory_sdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIRenderFactory_sdl.cpp; path = ../../../DuiLib/Render/UIRenderFactory_sdl.cpp; sourceTree = "<group>"; };
+		52E713C72FDCF862003701EB /* UIManagerSdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIManagerSdl.cpp; path = ../../../DuiLib/Core/UIManagerSdl.cpp; sourceTree = "<group>"; };
+		52E713C82FDCF862003701EB /* UIManagerSdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIManagerSdl.h; path = ../../../DuiLib/Core/UIManagerSdl.h; sourceTree = "<group>"; };
+		52E713CB2FDCF86F003701EB /* UIWindowSdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIWindowSdl.h; path = ../../../DuiLib/Core/UIWindowSdl.h; sourceTree = "<group>"; };
+		52E713CC2FDCF86F003701EB /* UIWindowSdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIWindowSdl.cpp; path = ../../../DuiLib/Core/UIWindowSdl.cpp; sourceTree = "<group>"; };
 		52E713CF2FDCF8B2003701EB /* UIComboWndSdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIComboWndSdl.cpp; path = ../../../DuiLib/Control/UIComboWndSdl.cpp; sourceTree = "<group>"; };
 		52E713D02FDCF8B2003701EB /* UIComboWndSdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIComboWndSdl.h; path = ../../../DuiLib/Control/UIComboWndSdl.h; sourceTree = "<group>"; };
 		52E713D32FDCF8C1003701EB /* UIDateTimeWndSdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIDateTimeWndSdl.cpp; path = ../../../DuiLib/Control/UIDateTimeWndSdl.cpp; sourceTree = "<group>"; };
@@ -806,14 +806,14 @@
 				10F0E61C2A491E3A0013A3B1 /* UIObject_gdi.cpp */,
 				10F0E60E2A491E360013A3B1 /* UIObject_gdi.h */,
 				10F0E6072A491E340013A3B1 /* UIObject_gdiplus.cpp */,
-				52E713BF2FDCF822003701EB /* UIRender_Sdl.cpp */,
-				52E713C42FDCF833003701EB /* UIRenderFactory_Sdl.cpp */,
-				52E713C32FDCF833003701EB /* UIRenderFactory_Sdl.h */,
-				52E713C02FDCF822003701EB /* UIRender_Sdl.h */,
+				52E713BF2FDCF822003701EB /* UIRender_sdl.cpp */,
+				52E713C42FDCF833003701EB /* UIRenderFactory_sdl.cpp */,
+				52E713C32FDCF833003701EB /* UIRenderFactory_sdl.h */,
+				52E713C02FDCF822003701EB /* UIRender_sdl.h */,
 				10F0E6092A491E340013A3B1 /* UIObject_gdiplus.h */,
 				52E713B82FDCF808003701EB /* UIClipSdl.cpp */,
-				52E713BB2FDCF816003701EB /* UIObject_Sdl.cpp */,
-				52E713BC2FDCF816003701EB /* UIObject_Sdl.h */,
+				52E713BB2FDCF816003701EB /* UIObject_sdl.cpp */,
+				52E713BC2FDCF816003701EB /* UIObject_sdl.h */,
 				52E713B72FDCF808003701EB /* UIClipSdl.h */,
 				10F0E6162A491E380013A3B1 /* UIRender_gdi.cpp */,
 				10F0E60F2A491E360013A3B1 /* UIRender_gdi.h */,
@@ -850,10 +850,10 @@
 				10F0E6452A491E570013A3B1 /* UIManager.cpp */,
 				10F0E65C2A491E5D0013A3B1 /* UIManager.h */,
 				10F0E6502A491E5A0013A3B1 /* UIManagerWin32.cpp */,
-				52E713C72FDCF862003701EB /* UIManagerSDL.cpp */,
-				52E713CC2FDCF86F003701EB /* UIWindowSDL.cpp */,
-				52E713CB2FDCF86F003701EB /* UIWindowSDL.h */,
-				52E713C82FDCF862003701EB /* UIManagerSDL.h */,
+				52E713C72FDCF862003701EB /* UIManagerSdl.cpp */,
+				52E713CC2FDCF86F003701EB /* UIWindowSdl.cpp */,
+				52E713CB2FDCF86F003701EB /* UIWindowSdl.h */,
+				52E713C82FDCF862003701EB /* UIManagerSdl.h */,
 				10F0E6522A491E5A0013A3B1 /* UIManagerWin32.h */,
 				10F0E6562A491E5B0013A3B1 /* UIResourceManager.cpp */,
 				10F0E6412A491E560013A3B1 /* UIResourceManager.h */,
@@ -919,7 +919,7 @@
 				10F0E6AD2A4972B00013A3B1 /* Utils.h in Headers */,
 				10F0E5EA2A491E080013A3B1 /* DPI.h in Headers */,
 				10F0E6062A491E090013A3B1 /* stb_image.h in Headers */,
-				52E713BE2FDCF816003701EB /* UIObject_Sdl.h in Headers */,
+				52E713BE2FDCF816003701EB /* UIObject_sdl.h in Headers */,
 				10F0E57C2A491D940013A3B1 /* UIText.h in Headers */,
 				10F0E6282A491E3B0013A3B1 /* UIObject_gdi.h in Headers */,
 				10F0E6602A491E5F0013A3B1 /* UIControl.h in Headers */,
@@ -963,14 +963,14 @@
 				52E713AD2FDCF78C003701EB /* UIDialogCalendar.h in Headers */,
 				10F0E5912A491D940013A3B1 /* UIColorPalette.h in Headers */,
 				10F0E57D2A491D940013A3B1 /* UICombo.h in Headers */,
-				52E713CD2FDCF86F003701EB /* UIWindowSDL.h in Headers */,
+				52E713CD2FDCF86F003701EB /* UIWindowSdl.h in Headers */,
 				10F0E5302A491D930013A3B1 /* UIDateTime.h in Headers */,
 				52E714792FDD3AED003701EB /* UITracker.h in Headers */,
 				10F0E66F2A491E5F0013A3B1 /* UIContainer.h in Headers */,
 				10F0E66B2A491E5F0013A3B1 /* UIFile.h in Headers */,
 				10F0E55E2A491D940013A3B1 /* UIGifAnim.h in Headers */,
 				10F0E66D2A491E5F0013A3B1 /* UIWindowWin32.h in Headers */,
-				52E713CA2FDCF862003701EB /* UIManagerSDL.h in Headers */,
+				52E713CA2FDCF862003701EB /* UIManagerSdl.h in Headers */,
 				10F0E6812A491E5F0013A3B1 /* UIManager.h in Headers */,
 				10F0E5872A491D940013A3B1 /* UIPictureBox.h in Headers */,
 				10F0E53C2A491D930013A3B1 /* UITabCtrl.h in Headers */,
@@ -983,7 +983,7 @@
 				10F0E6042A491E090013A3B1 /* UIApplication.h in Headers */,
 				10F0E6C92A4975650013A3B1 /* UITreeView.h in Headers */,
 				10F0E6662A491E5F0013A3B1 /* UIResourceManager.h in Headers */,
-				52E713C52FDCF833003701EB /* UIRenderFactory_Sdl.h in Headers */,
+				52E713C52FDCF833003701EB /* UIRenderFactory_sdl.h in Headers */,
 				10F0E5392A491D930013A3B1 /* UIProgress.h in Headers */,
 				10F0E6632A491E5F0013A3B1 /* UIGlobal.h in Headers */,
 				52E714712FDD3A5C003701EB /* UIShadowSdl.h in Headers */,
@@ -997,7 +997,7 @@
 				52E713E02FDCF9DA003701EB /* UIlib.h in Headers */,
 				10F0E54B2A491D930013A3B1 /* UIActiveX.h in Headers */,
 				52E713D62FDCF8C1003701EB /* UIDateTimeWndSdl.h in Headers */,
-				52E713C22FDCF823003701EB /* UIRender_Sdl.h in Headers */,
+				52E713C22FDCF823003701EB /* UIRender_sdl.h in Headers */,
 				10F0E66E2A491E5F0013A3B1 /* UIScript.h in Headers */,
 				10F0E5422A491D930013A3B1 /* UIRollTextEx.h in Headers */,
 				10F0E6222A491E3B0013A3B1 /* UIRenderFactory_gdiplus.h in Headers */,
@@ -1093,11 +1093,11 @@
 				52E713AA2FDCF75A003701EB /* UIFrameWndSdl.cpp in Sources */,
 				10F0E58A2A491D940013A3B1 /* UIMenu.cpp in Sources */,
 				10F0E6012A491E090013A3B1 /* UIApplication.cpp in Sources */,
-				52E713C12FDCF823003701EB /* UIRender_Sdl.cpp in Sources */,
+				52E713C12FDCF823003701EB /* UIRender_sdl.cpp in Sources */,
 				52E713D92FDCF8D0003701EB /* UIEditWndSdl.cpp in Sources */,
 				10F0E5F82A491E090013A3B1 /* UIApplicationWin32.cpp in Sources */,
 				10F0E5622A491D940013A3B1 /* UITabCtrl.cpp in Sources */,
-				52E713C62FDCF833003701EB /* UIRenderFactory_Sdl.cpp in Sources */,
+				52E713C62FDCF833003701EB /* UIRenderFactory_sdl.cpp in Sources */,
 				10F0E56F2A491D940013A3B1 /* UIFadeButton.cpp in Sources */,
 				10F0E5822A491D940013A3B1 /* UIDateTime.cpp in Sources */,
 				10F0E49F2A491BB10013A3B1 /* StdAfx.cpp in Sources */,
@@ -1105,7 +1105,7 @@
 				10F0E56D2A491D940013A3B1 /* UIIconButton.cpp in Sources */,
 				10F0E6692A491E5F0013A3B1 /* UIXmlNode.cpp in Sources */,
 				10F0E5672A491D940013A3B1 /* TxtWinHost.cpp in Sources */,
-				52E713CE2FDCF86F003701EB /* UIWindowSDL.cpp in Sources */,
+				52E713CE2FDCF86F003701EB /* UIWindowSdl.cpp in Sources */,
 				10F0E62C2A491E3B0013A3B1 /* UIClipWin32.cpp in Sources */,
 				10F0E6352A491E3B0013A3B1 /* UIRenderFactory_gdiplus.cpp in Sources */,
 				10F0E4B72A491D4D0013A3B1 /* IGridUI.cpp in Sources */,
@@ -1139,7 +1139,7 @@
 				10F0E6762A491E5F0013A3B1 /* UIWindowWin32.cpp in Sources */,
 				10F0E5682A491D940013A3B1 /* UITree.cpp in Sources */,
 				10F0E6B52A4972B00013A3B1 /* UIShadowWin32.cpp in Sources */,
-				52E713BD2FDCF816003701EB /* UIObject_Sdl.cpp in Sources */,
+				52E713BD2FDCF816003701EB /* UIObject_sdl.cpp in Sources */,
 				10F0E6302A491E3B0013A3B1 /* UIRender_gdi.cpp in Sources */,
 				10F0E6712A491E5F0013A3B1 /* UIFile.cpp in Sources */,
 				10F0E6002A491E090013A3B1 /* TrayIcon.cpp in Sources */,
@@ -1167,7 +1167,7 @@
 				10F0E6AB2A4972B00013A3B1 /* Utils.cpp in Sources */,
 				52E714702FDD3A5C003701EB /* UIShadowSdl.cpp in Sources */,
 				10F0E53F2A491D930013A3B1 /* UIGrid.cpp in Sources */,
-				52E713C92FDCF862003701EB /* UIManagerSDL.cpp in Sources */,
+				52E713C92FDCF862003701EB /* UIManagerSdl.cpp in Sources */,
 				10F0E5442A491D930013A3B1 /* UIComboWndWin32.cpp in Sources */,
 				52E7147C2FDD3AFF003701EB /* UISpin.cpp in Sources */,
 				10F0E5722A491D940013A3B1 /* UIEdit.cpp in Sources */,

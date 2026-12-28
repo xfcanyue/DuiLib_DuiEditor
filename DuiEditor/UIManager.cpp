@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+ï»¿#include "StdAfx.h"
 #include "UIManager.h"
 
 #include "DuiEditor.h"
@@ -28,7 +28,7 @@ BOOL CUIManager::IsUiWindow(xml_node node)
 	return FALSE;
 }
 
-xml_node CUIManager::FindContainer(xml_node node) //»ñÈ¡¿Ø¼þ¶ÔÓ¦µÄÈÝÆ÷
+xml_node CUIManager::FindContainer(xml_node node) //èŽ·å–æŽ§ä»¶å¯¹åº”çš„å®¹å™¨
 {
 	xml_node nodeContainner = node.parent();
 	while (nodeContainner)
@@ -59,7 +59,7 @@ BOOL CUIManager::SelectItem(CControlUI *pControl)
 		return FALSE;
 	}
 	
-	//ÍùÉÏ»ØËÝ£¬Åöµ½TabLayout¶¼ÇÐ»»¹ýÀ´
+	//å¾€ä¸Šå›žæº¯ï¼Œç¢°åˆ°TabLayoutéƒ½åˆ‡æ¢è¿‡æ¥
 	CControlUI *pControlTemp = pControl;
 	CControlUI *pParent = pControl->GetParent();
 	while(pParent)
@@ -73,7 +73,7 @@ BOOL CUIManager::SelectItem(CControlUI *pControl)
 		pParent = pParent->GetParent();
 	}
 
-	//ÅÐ¶Ïµ±Ç°°´Å¥ÊÇ·ñ°ó¶¨ÁËTabLayout ºÍ BindTabIndex
+	//åˆ¤æ–­å½“å‰æŒ‰é’®æ˜¯å¦ç»‘å®šäº†TabLayout å’Œ BindTabIndex
 	if(pControl->GetInterface(DUI_CTR_BUTTON))
 	{
 		CButtonUI *pButton = static_cast<CButtonUI*>(pControl->GetInterface(DUI_CTR_BUTTON));
@@ -93,11 +93,11 @@ BOOL CUIManager::SelectItem(CControlUI *pControl)
 // 		}
 	}
 
-	if(::GetKeyState(VK_CONTROL)>=0) //Ã»ÓÐ°´ÏÂCtrl¼ü
+	if(::GetKeyState(VK_CONTROL)>=0) //æ²¡æœ‰æŒ‰ä¸‹Ctrlé”®
 	{	
-		if(!GetUiTracker()->IsSelected(pControl))//µ±Ç°µã»÷µÄ¿Ø¼þÊÇÎ´Ñ¡ÖÐµÄ
+		if(!GetUiTracker()->IsSelected(pControl))//å½“å‰ç‚¹å‡»çš„æŽ§ä»¶æ˜¯æœªé€‰ä¸­çš„
 			GetUiTracker()->RemoveAll();
-		else if(GetUiTracker()->m_pFocused->m_pControl != pControl) //µ±Ç°µã»÷µÄ¿Ø¼þ²»ÊÇ½¹µã¿Ø¼þ
+		else if(GetUiTracker()->m_pFocused == NULL || GetUiTracker()->m_pFocused->m_pControl != pControl) //å½“å‰ç‚¹å‡»çš„æŽ§ä»¶ä¸æ˜¯ç„¦ç‚¹æŽ§ä»¶
 			GetUiTracker()->RemoveAll();
 	}
 	
@@ -189,7 +189,7 @@ BOOL CUIManager::UpdateControlUI(CControlUI *pControl)
 	GetUiTracker()->UpdateRect(nodeControl);
 	GetUiWindow()->InvalidateEx();
 
-	//¸Ä¶¯ÊôÐÔÖ®ºó£¬¼´Ê±Ë¢ÐÂxml
+	//æ”¹åŠ¨å±žæ€§ä¹‹åŽï¼Œå³æ—¶åˆ·æ–°xml
 	/*
 	if(GetCodeView())
 	{
@@ -201,8 +201,8 @@ BOOL CUIManager::UpdateControlUI(CControlUI *pControl)
 	return TRUE;
 }
 
-//´ÓxmlÖÐ»ñÈ¡pos²ÎÊý£¬ÓÉÓÚdpiµÄÔ­Òò£¬ÕâÀàÊýÖµÖ±½Ó´ÓxmlÖÐ»ñµÃ
-//°´ÕÕCContolUI::SetAttribute()½âÎöË³Ðò, posÏÈ½âÎö, È»ºówidth,height¡£Ò²¾ÍÊÇwidth,height»á¸²¸Çpos´óÐ¡¡£
+//ä»Žxmlä¸­èŽ·å–poså‚æ•°ï¼Œç”±äºŽdpiçš„åŽŸå› ï¼Œè¿™ç±»æ•°å€¼ç›´æŽ¥ä»Žxmlä¸­èŽ·å¾—
+//æŒ‰ç…§CContolUI::SetAttribute()è§£æžé¡ºåº, poså…ˆè§£æž, ç„¶åŽwidth,heightã€‚ä¹Ÿå°±æ˜¯width,heightä¼šè¦†ç›–poså¤§å°ã€‚
 CDuiRect CUIManager::GetRectFromXml(xml_node node)
 {
 	xml_attribute attrPos = node.attribute(XTEXT("pos"));
@@ -226,7 +226,7 @@ BOOL CUIManager::UpdateControlPos(xml_node node, CRect rect, BOOL bUpdateWithHei
 	CControlUI *pControl = (CControlUI *)node.get_tag();
 	if(!pControl)	return FALSE;
 
-	//¸Ä±äÖ÷´°¿Ú´óÐ¡
+	//æ”¹å˜ä¸»çª—å£å¤§å°
 	if(pControl == GetUiFrom()) 
 	{
 		SetUIFormWindowSize(rect.Width(), rect.Height());
@@ -238,7 +238,7 @@ BOOL CUIManager::UpdateControlPos(xml_node node, CRect rect, BOOL bUpdateWithHei
 	}
 
 	CDuiRect rc = rect;
-	//float¿Ø¼þ
+	//floatæŽ§ä»¶
 	if(pControl->IsFloat())
 	{
 // 		CRect rcParent = pControl->GetParent()->GetPos();
@@ -260,7 +260,7 @@ BOOL CUIManager::UpdateControlPos(xml_node node, CRect rect, BOOL bUpdateWithHei
 		rc.ResetOffset();
 	}
 	/*
-	//float¿Ø¼þ
+	//floatæŽ§ä»¶
 	if(pControl->IsFloat())
 	{
 		if(!pControl->GetParent())	return FALSE;
@@ -272,7 +272,7 @@ BOOL CUIManager::UpdateControlPos(xml_node node, CRect rect, BOOL bUpdateWithHei
 		rcControl.top = rect.top - rcParent.top;//rcParent.top - rect.top;//rect.top - rcParent.top;
 		rcControl.bottom = rcControl.top + rect.Height();
 
-		pControl->SetAttribute(_T("pos"), RectToString(rcControl)); //²»ÄÜµ÷ÓÃpControl->SetPos();
+		pControl->SetAttribute(_T("pos"), RectToString(rcControl)); //ä¸èƒ½è°ƒç”¨pControl->SetPos();
 		UpdateControlUI(pControl);
 
 		CRect rcNewPos = rcControl; //pControl->GetPos();
@@ -286,14 +286,14 @@ BOOL CUIManager::UpdateControlPos(xml_node node, CRect rect, BOOL bUpdateWithHei
 		return TRUE;
 	}
 
-	//·Çfloat¿Ø¼þ±È½ÏÌØÊâ, UI¿â×Ô¶¯²¼¾Ö.
+	//éžfloatæŽ§ä»¶æ¯”è¾ƒç‰¹æ®Š, UIåº“è‡ªåŠ¨å¸ƒå±€.
 	CDuiRect rcDoc(XML2T(node.attribute(XTEXT("pos")).as_string(XTEXT("0,0,0,0"))));
 	rcDoc.left = 0;
 	rcDoc.right = rect.Width();
 	rcDoc.top = 0;
 	rcDoc.bottom = rect.Height();
 	*/
-	pControl->SetAttribute(_T("pos"), rc.ToString());	//²»ÄÜµ÷ÓÃpControl->SetPos();
+	pControl->SetAttribute(_T("pos"), rc.ToString());	//ä¸èƒ½è°ƒç”¨pControl->SetPos();
 	UpdateControlUI(pControl);
 
 	if(bUpdateWithHeight)
@@ -311,7 +311,7 @@ BOOL CUIManager::UpdateControlWidth(xml_node node, int width)
 	CControlUI *pControl = (CControlUI *)node.get_tag();
 	if(!pControl)	return FALSE;
 
-	//¸Ä±äÖ÷´°¿Ú´óÐ¡
+	//æ”¹å˜ä¸»çª—å£å¤§å°
 	if(pControl == GetUiFrom()) 
 	{
 		SIZE szForm = GetUiFrom()->GetInitSize();
@@ -335,7 +335,7 @@ BOOL CUIManager::UpdateControlWidth(xml_node node, int width)
 		return UpdateControlPos(node, rc);
 	}
 
-	//·Çfloat¿Ø¼þ±È½ÏÌØÊâ, UI¿â×Ô¶¯²¼¾Ö.
+	//éžfloatæŽ§ä»¶æ¯”è¾ƒç‰¹æ®Š, UIåº“è‡ªåŠ¨å¸ƒå±€.
 	CDuiRect rcDoc;
 	xml_attribute attrPos = node.attribute(XTEXT("pos"));
 	xml_attribute attrWidth = node.attribute(XTEXT("width"));
@@ -352,7 +352,7 @@ BOOL CUIManager::UpdateControlWidth(xml_node node, int width)
 		rcDoc.top = 0;	rcDoc.bottom = attrHeight.as_int();
 	}
 	*/
-	pControl->SetAttribute(_T("pos"), rc.ToString());	//²»ÄÜµ÷ÓÃpControl->SetPos();
+	pControl->SetAttribute(_T("pos"), rc.ToString());	//ä¸èƒ½è°ƒç”¨pControl->SetPos();
 	UpdateControlUI(pControl);
 
 	g_duiProp.AddAttribute(node, _T("pos"), rc, this);
@@ -366,7 +366,7 @@ BOOL CUIManager::UpdateControlHeight(xml_node node, int height)
 	CControlUI *pControl = (CControlUI *)node.get_tag();
 	if(!pControl)	return FALSE;
 
-	//¸Ä±äÖ÷´°¿Ú´óÐ¡
+	//æ”¹å˜ä¸»çª—å£å¤§å°
 	if(pControl == GetUiFrom()) 
 	{
 		SIZE szForm = GetUiFrom()->GetInitSize();
@@ -390,7 +390,7 @@ BOOL CUIManager::UpdateControlHeight(xml_node node, int height)
 		return UpdateControlPos(node, rc);
 	}
 
-	//·Çfloat¿Ø¼þ±È½ÏÌØÊâ, UI¿â×Ô¶¯²¼¾Ö.
+	//éžfloatæŽ§ä»¶æ¯”è¾ƒç‰¹æ®Š, UIåº“è‡ªåŠ¨å¸ƒå±€.
 	CDuiRect rcDoc;
 	xml_attribute attrPos = node.attribute(XTEXT("pos"));
 	xml_attribute attrWidth = node.attribute(XTEXT("width"));
@@ -407,7 +407,7 @@ BOOL CUIManager::UpdateControlHeight(xml_node node, int height)
 	}
 	*/
 
-	pControl->SetAttribute(_T("pos"), rc.ToString());	//²»ÄÜµ÷ÓÃpControl->SetPos();
+	pControl->SetAttribute(_T("pos"), rc.ToString());	//ä¸èƒ½è°ƒç”¨pControl->SetPos();
 	UpdateControlUI(pControl);
 
 	g_duiProp.AddAttribute(node, _T("pos"), rc, this);
@@ -433,7 +433,7 @@ BOOL CUIManager::UpdateControlUI(xml_node node)
 
 BOOL CUIManager::UpdateControlUI(xml_node node, xml_attribute attr)
 {
-	//¸üÐÂStyleÊôÐÔ
+	//æ›´æ–°Styleå±žæ€§
 	if(CompareString(node.name(), _T("Style")))
 	{
 		CString strStyleName = XML2T(node.attribute(XTEXT("name")).as_string());
@@ -443,10 +443,10 @@ BOOL CUIManager::UpdateControlUI(xml_node node, xml_attribute attr)
 		return TRUE;
 	}
 
-	//¸üÐÂFontÊôÐÔ
+	//æ›´æ–°Fontå±žæ€§
 	if( CompareString(node.name(), _T("Font")) )
 	{
-		int id			= node.attribute(XTEXT("id")).as_int(-1);
+		CString id			= XML2T(node.attribute(XTEXT("id")).as_string());
 		CString FontName = XML2T(node.attribute(XTEXT("name")).value());
 		int size		= node.attribute(XTEXT("size")).as_int(0);
 		bool bold		= node.attribute(XTEXT("bold")).as_bool();
@@ -455,9 +455,15 @@ BOOL CUIManager::UpdateControlUI(xml_node node, xml_attribute attr)
 		bool defaultfont = node.attribute(XTEXT("default")).as_bool();
 		bool shared		= node.attribute(XTEXT("shared")).as_bool();
 
-		if( id >= 0 ) {
-			GetManager()->AddFont(id, FontName, size, bold, underline, italic, shared);
-			if( defaultfont ) GetManager()->SetDefaultFont(FontName, GetManager()->GetDPIObj()->ScaleInt(size), bold, underline, italic, shared);
+		if( !id.IsEmpty() && id != _T("-1") ) {
+			TFontInfo info;
+			info.id = id;
+			info.sFontName = FontName;
+			info.iSize = size;
+			info.bBold = bold;
+			info.bUnderline = underline;
+			info.bItalic = italic;
+			GetManager()->AddFontInfo(info, defaultfont, shared);
 		}
 	}
 
@@ -465,7 +471,7 @@ BOOL CUIManager::UpdateControlUI(xml_node node, xml_attribute attr)
 	CControlUI *pControl = (CControlUI *)node.get_tag();
 	if(pControl)
 	{
-		if(pControl == GetUiFrom()) //¸Ä±ä´°¿Ú´óÐ¡
+		if(pControl == GetUiFrom()) //æ”¹å˜çª—å£å¤§å°
 		{
 			if(CompareString(attr.name(), _T("size")))
 			{
@@ -521,17 +527,23 @@ BOOL CUIManager::UpdateControlUI(xml_node node, xml_attribute attr)
 
 BOOL CUIManager::DeleteControl(xml_node node)
 {
+	if(!node) return FALSE;
 	if(g_duiProp.IsWindowForm(node))
 		return FALSE;
 
 	CControlUI *pControl = (CControlUI *)node.get_tag();
 	xml_node nodeContainer = node.parent();
 
-	//ÓÐÃ»ÓÐÓïÑÔ°üÒªÉ¾³ýµÄ£¬Èç¹ûÓÐ£¬×ö³öÌáÊ¾
+	// Drop this node (and any tracked descendants) from the selection
+	// tracker before its control is destroyed.
+	if(GetUiTracker())
+		GetUiTracker()->RemoveSubtree(node);
+
+	//æœ‰æ²¡æœ‰è¯­è¨€åŒ…è¦åˆ é™¤çš„ï¼Œå¦‚æžœæœ‰ï¼Œåšå‡ºæç¤º
 	BOOL bDeleteLangText = FALSE;
 	if(IsNeedDeleteLangText(node))
 	{
-		if(AfxMessageBox(_T("ÊÇ·ñÉ¾³ýÏà¹ØµÄÓïÑÔ°üÄÚÈÝ£¿\r\n´ËÄÚÈÝÉ¾³ýÎÞ·¨³·Ïú¡£"), MB_OKCANCEL) == IDOK)
+		if(AfxMessageBox(_T("æ˜¯å¦åˆ é™¤ç›¸å…³çš„è¯­è¨€åŒ…å†…å®¹ï¼Ÿ\r\næ­¤å†…å®¹åˆ é™¤æ— æ³•æ’¤é”€ã€‚"), MB_OKCANCEL) == IDOK)
 			bDeleteLangText = TRUE;
 	}
 
@@ -551,8 +563,11 @@ BOOL CUIManager::DeleteControl(xml_node node)
 	if(g_duiProp.IsContainerUI(nodeContainer) || g_duiProp.IsWindowForm(nodeContainer))
 	{
 		CContainerUI *pContainer = (CContainerUI *)nodeContainer.get_tag();
-		pContainer->Remove(pControl);
-		pContainer->NeedUpdate();
+		if(pContainer)
+		{
+			pContainer->Remove(pControl);
+			pContainer->NeedUpdate();
+		}
 	}
 
 	

@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+Ôªø#include "StdAfx.h"
 #include "UIKeyBoard.h"
 
 namespace DuiLib
@@ -15,7 +15,7 @@ CKeyButtonUI::CKeyButtonUI()
 
 LPCTSTR CKeyButtonUI::GetClass() const
 {
-	return _T("KeyButtonUI");
+	return _T("KeyButton");
 }
 
 LPVOID CKeyButtonUI::GetInterface(LPCTSTR pstrName)
@@ -125,19 +125,21 @@ bool CKeyButtonUI::DoPaint(UIRender *pRender, const CDuiRect& rcPaint, CControlU
 
 void CKeyButtonUI::PaintText(UIRender *pRender)
 {
-	if( m_dwTextColor == 0 ) m_dwTextColor = m_pManager->GetDefaultFontColor();
-	if( m_dwDisabledTextColor == 0 ) m_dwDisabledTextColor = m_pManager->GetDefaultDisabledColor();
+	if( m_dwTextColor.IsTransparent() ) m_dwTextColor = m_pManager->GetDefaultFontColor();
+	if( m_dwDisabledTextColor.IsTransparent() ) m_dwDisabledTextColor = m_pManager->GetDefaultDisabledColor();
 
 
-	DWORD clrColor = IsEnabled()?m_pKeyBoard->GetKeyTextColor():m_dwDisabledTextColor;
+	CDuiColor clrColor = IsEnabled()?m_pKeyBoard->GetKeyTextColor():m_dwDisabledTextColor;
 
-	if( IsPushedState() && (m_pKeyBoard->GetKeyPushedTextColor() != 0) )
+	if( IsPushedState() && !m_pKeyBoard->GetKeyPushedTextColor().IsTransparent() )
 		clrColor = m_pKeyBoard->GetKeyPushedTextColor();
-	else if( IsSelectedState() && (m_pKeyBoard->GetKeyPushedTextColor() != 0) )
+	else if( IsSelectedState() && !m_pKeyBoard->GetKeyPushedTextColor().IsTransparent() )
 		clrColor = m_pKeyBoard->GetKeyPushedTextColor();
 
 	UINT uTextStyle = m_uTextStyle;
 	uTextStyle |= DT_NOPREFIX;
+
+	RefUIFont pFont = m_pKeyBoard->GetRuntimeFont();
 
 	CDuiRect rc = m_rcItem;
 	if(IsOemKey())
@@ -148,7 +150,7 @@ void CKeyButtonUI::PaintText(UIRender *pRender)
 		rc1.right = rc.right;
 		rc1.top = rc.bottom - (rc.bottom - rc.top)/2;
 		rc1.bottom =  rc.bottom;
-		pRender->DrawText(rc1, GetTextPadding(), sText1, clrColor, m_pKeyBoard->GetFont(m_vkCode), uTextStyle);
+		pRender->DrawText(rc1, GetTextPadding(), sText1, clrColor, pFont, uTextStyle);
 
 		CDuiString sText2 = m_chShift;
 		CDuiRect rc2;
@@ -156,7 +158,7 @@ void CKeyButtonUI::PaintText(UIRender *pRender)
 		rc2.right = rc.right;
 		rc2.top = rc.top;
 		rc2.bottom =  rc.bottom - (rc.bottom - rc.top)/2;
-		pRender->DrawText(rc2, GetTextPadding(), sText2, clrColor, m_pKeyBoard->GetFont(m_vkCode), uTextStyle);
+		pRender->DrawText(rc2, GetTextPadding(), sText2, clrColor, pFont, uTextStyle);
 
 	}
 	else
@@ -164,33 +166,33 @@ void CKeyButtonUI::PaintText(UIRender *pRender)
 		CDuiString sText = GetText();
 		if( sText.IsEmpty() ) return;
 
-		pRender->DrawText(rc, GetTextPadding(), sText, clrColor, m_pKeyBoard->GetFont(m_vkCode), m_uTextStyle);
+		pRender->DrawText(rc, GetTextPadding(), sText, clrColor, pFont, m_uTextStyle);
 	}
 }
 
 void CKeyButtonUI::PaintBkColor(UIRender *pRender)
 {
 	if( !IsEnabled() ) {
-		if(m_dwDisabledBkColor != 0) {
+		if(!m_dwDisabledBkColor.IsTransparent()) {
 			pRender->DrawColor(m_rcPaint, GetBorderRound(), GetAdjustColor(m_dwDisabledBkColor));
 			return;
 		}
 	}
 	else if( IsPushedState() ) {
-		if(m_pKeyBoard->GetKeyPushedBkColor() != 0) {
+		if(!m_pKeyBoard->GetKeyPushedBkColor().IsTransparent()) {
 			pRender->DrawColor(m_rcPaint, GetBorderRound(), GetAdjustColor(m_pKeyBoard->GetKeyPushedBkColor()));
 			return;
 		}
 	}
 	else if( IsSelectedState() ) {
-		if(m_pKeyBoard->GetKeyPushedBkColor() != 0) 
+		if(!m_pKeyBoard->GetKeyPushedBkColor().IsTransparent()) 
 		{
 			pRender->DrawColor(m_rcPaint, GetBorderRound(), GetAdjustColor(m_pKeyBoard->GetKeyPushedBkColor()));
 			return;
 		}
 	}
 	else {
-		if(m_pKeyBoard->GetKeyBkColor() != 0) {
+		if(!m_pKeyBoard->GetKeyBkColor().IsTransparent()) {
 			pRender->DrawColor(m_rcPaint, GetBorderRound(), GetAdjustColor(m_pKeyBoard->GetKeyBkColor()));
 			return;
 		}
@@ -201,14 +203,14 @@ void CKeyButtonUI::PaintBkColor(UIRender *pRender)
 
 void CKeyButtonUI::PaintBorder(UIRender *pRender)
 {
-	DWORD dwColor = 0;
+	CDuiColor dwColor;
 
 	if( IsPushedState() ) 
 		dwColor = m_pKeyBoard->GetKeyPushedBorderColor();
 	else
 		dwColor = m_pKeyBoard->GetKeyBorderColor();
 
-	if(dwColor == 0)	
+	if(dwColor.IsTransparent())	
 	{
 		__super::PaintBorder(pRender);
 		return;
@@ -229,7 +231,7 @@ CKeyBoardUI::CKeyBoardUI(void)
 	m_nKeyPadding = 5;
 	m_nKeyWidth = 80;
 	m_nKeyHeight = 80;
-	m_iFontEnterControl = -1;
+	m_iFontEnterControl = _T("-1");
 	m_nKeyBorderSize = 1;
 	m_cxKeyBorderRound.cx = 5;
 	m_cxKeyBorderRound.cy = 5;
@@ -256,7 +258,7 @@ CKeyBoardUI::~CKeyBoardUI(void)
 
 LPCTSTR CKeyBoardUI::GetClass() const
 {
-	return _T("KeyBoardUI");
+	return _T("KeyBoard");
 }
 
 LPVOID CKeyBoardUI::GetInterface(LPCTSTR pstrName)
@@ -280,7 +282,7 @@ void CKeyBoardUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 	if( _tcsicmp(pstrName, _T("keywidth")) == 0 ) SetKeyWidth(_ttoi(pstrValue));
 	else if( _tcsicmp(pstrName, _T("keyheight")) == 0 ) SetKeyHeight(_ttoi(pstrValue));
 	else if( _tcsicmp(pstrName, _T("keypadding")) == 0 ) SetKeyPadding(_ttoi(pstrValue));
-	else if( _tcsicmp(pstrName, _T("font")) == 0 ) SetFont(_ttoi(pstrValue));
+	else if( _tcsicmp(pstrName, _T("font")) == 0 ) SetFont(pstrValue);
 	else if( _tcsicmp(pstrName, _T("keybordersize")) == 0 ) SetKeyBorderSize(_ttoi(pstrValue));
 	else if( _tcsicmp(pstrName, _T("keyborderround")) == 0 ) {
 		SIZE cxyRound = { 0 };
@@ -291,45 +293,27 @@ void CKeyBoardUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 	}
 	else if( _tcsicmp(pstrName, _T("keytextcolor")) == 0 )
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetKeyTextColor(clrColor);
+		SetKeyTextColor(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("keybkcolor")) == 0 )
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetKeyBkColor(clrColor);
+		SetKeyBkColor(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("keybordercolor")) == 0 )
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetKeyBorderColor(clrColor);
+		SetKeyBorderColor(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("keypushedtextcolor")) == 0 )
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetKeyPushedTextColor(clrColor);
+		SetKeyPushedTextColor(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("keypushedbkcolor")) == 0 )
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetKeyPushedBkColor(clrColor);
+		SetKeyPushedBkColor(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("keypushedbordercolor")) == 0 )
 	{
-		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-		LPTSTR pstr = NULL;
-		DWORD clrColor = _tcstoul(pstrValue, &pstr, 16);
-		SetKeyPushedBorderColor(clrColor);
+		SetKeyPushedBorderColor(pstrValue);
 	}
 	else if( _tcsicmp(pstrName, _T("bindfocuscontrolname")) == 0 )
 	{
@@ -349,7 +333,7 @@ void CKeyBoardUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 	}
 	else if( _tcsicmp(pstrName, _T("entercontrolfont")) == 0 )
 	{
-		SetEnterControlFont(_ttoi(pstrValue));
+		SetEnterControlFont(pstrValue);
 	}
 	else __super::SetAttribute(pstrName, pstrValue);
 }
@@ -582,7 +566,7 @@ CDuiString CKeyBoardUI::GetKeyText(BYTE vkCode)
 	switch (vkCode)
 	{
 	case  VK_BACK:
-		sText = _T("°˚");
+		sText = _T("‚Üê");
 		break;
 	case  VK_TAB: 
 		sText = _T("Tab");
@@ -614,16 +598,16 @@ CDuiString CKeyBoardUI::GetKeyText(BYTE vkCode)
 		sText = _T("Del");
 		break;
 	case  VK_UP: 
-		sText = _T("°¸");
+		sText = _T("‚Üë");
 		break;
 	case  VK_DOWN: 
-		sText = _T("°˝");
+		sText = _T("‚Üì");
 		break;
 	case  VK_LEFT: 
-		sText = _T("°˚");
+		sText = _T("‚Üê");
 		break;
 	case  VK_RIGHT:
-		sText = _T("°˙");
+		sText = _T("‚Üí");
 		break;
 	default:
 		break;
@@ -632,18 +616,5 @@ CDuiString CKeyBoardUI::GetKeyText(BYTE vkCode)
 	return sText;
 }
 
-
-int CKeyBoardUI::GetFont(BYTE vkCode)
-{
-	if(vkCode == VK_RETURN)
-	{
-		if(GetEnterControlFont() <= -1)
-			return CControlUI::GetFont();
-
-		return GetEnterControlFont();
-	}
-	
-	return CControlUI::GetFont();
-}
 
 }

@@ -10,7 +10,8 @@ public:
 	void Parse(xml_node doc, xml_node xml);
 	
 protected:
-	void ParseNode(xml_node nodeParent1, xml_node nodeParent2, xml_node node1, xml_node node2);
+	void ParseNode(xml_node node1, xml_node node2);
+	void ParseChildren(xml_node nodeParent1, xml_node nodeParent2);
 	void ParseAttributes(xml_node node1, xml_node node2, xml_attribute attr1, xml_attribute attr2);
 	BOOL CompareNodeName(xml_node node1, xml_node node2);
 	BOOL CompareAttrName(xml_attribute attr1, xml_attribute attr2);

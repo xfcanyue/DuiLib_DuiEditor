@@ -7,6 +7,8 @@
 #include "FormSciEditor.h"
 #include "FormGridList.h"
 
+static const int kDpiScales[] = { 100, 125, 150, 175, 200, 225, 250, 275, 300, 350, 400, 450, 500 };
+
 CMainFrame::CMainFrame(void)
 {
 	AttachVirtualForm(new CFormAdvanceControl);
@@ -51,10 +53,12 @@ void CMainFrame::InitWindow()
 	//OpenZip(_T(""), NULL);
 	//绑定控件指针
 	//UI_BINDCONTROL(CImageBoxUI, m_pImageBox, _T("imagebox_1"));
-	UI_BINDCONTROL(CProgressUI, m_pProgress, _T("progress_1"));
+	UI_BINDCONTROL(CProgressUI, m_pProgress1, _T("progress_1"));
+	UI_BINDCONTROL(CProgressUI, m_pProgress2, _T("progress_2"));
 
 	//进度条
-	//m_pProgress->SetTimer(1, 200);
+	m_pProgress1->SetTimer(1, 200);
+	m_pProgress2->SetTimer(1, 200);
 
 	CDuiString strText;
 	strText += _T("\r\n我");
@@ -90,9 +94,21 @@ bool CMainFrame::OnCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 bool CMainFrame::OnMenuCommand(const MenuCmd *cmd)
 {
 	CString str;
+
 	str.Format(_T("你点击了菜单: name=%s, text=%s"), cmd->szName, cmd->szText);
 	InsertMsgUI(str);
 
+	for (int i = 0; i < (int)(sizeof(kDpiScales) / sizeof(kDpiScales[0])); ++i)
+	{
+		CString sName;
+		sName.Format(_T("dpi_%d"), kDpiScales[i]);
+		if (IsMenuCommand(cmd, sName))
+		{
+			GetManager()->SetDPI(MulDiv(kDpiScales[i], 96, 100));
+			GetManager()->ResetDPIAssets();
+			return true;
+		}
+	}
 	if(IsMenuCommand(cmd, _T("menu_cmd_2")))
 	{
 		//更新本地菜单选中状态
@@ -242,6 +258,16 @@ bool CMainFrame::OnMenuUpdateCommandUI(CMenuCmdUI *cmdUI)
 		cmdUI->SetCheck(CPaintManagerUI::GetRenderEngineType() == DuiLib_Render_GdiPlus);
 		return true;
 	}
+	for (int i = 0; i < (int)(sizeof(kDpiScales) / sizeof(kDpiScales[0])); ++i)
+	{
+		CString sName;
+		sName.Format(_T("dpi_%d"), kDpiScales[i]);
+		if (IsMenuCommand(cmdUI, sName))
+		{
+			cmdUI->SetCheck((int)GetManager()->GetDPIObj()->GetScale() == kDpiScales[i]);
+			return true;
+		}
+	}
 	if(IsMenuCommand(cmdUI, _T("menu_lang")))
 	{
 		CFileFind finder;
@@ -318,31 +344,11 @@ void CMainFrame::OnNotifyClick(TNotifyUI& msg)
 		m_pMenuWnd = CreateMenu(_T("Menu.xml"));
 	}
 
-	if(IsControl(msg, _T("dpi_96")))
+	if(IsControl(msg, _T("btn_dpi")))
 	{
-		GetManager()->SetDPI(96);
-		GetManager()->ResetDPIAssets();
+		m_pMenuWnd = CreateMenu(_T("MenuDpi.xml"));
 	}
-	if(IsControl(msg, _T("dpi_120")))
-	{
-		GetManager()->SetDPI(120);
-		GetManager()->ResetDPIAssets();
-	}
-	if(IsControl(msg, _T("dpi_144")))
-	{
-		GetManager()->SetDPI(144);
-		GetManager()->ResetDPIAssets();
-	}
-	if(IsControl(msg, _T("dpi_168")))
-	{
-		GetManager()->SetDPI(168);
-		GetManager()->ResetDPIAssets();
-	}
-	if(IsControl(msg, _T("dpi_192")))
-	{
-		GetManager()->SetDPI(192);
-		GetManager()->ResetDPIAssets();
-	}
+
 
 	if(IsControl(msg, _T("btn_test_script_dialog")))
 	{
@@ -358,11 +364,17 @@ void CMainFrame::OnNotifyClick(TNotifyUI& msg)
 
 void CMainFrame::OnNotifyTimer(TNotifyUI& msg)
 {
-	if(msg.pSender == m_pProgress)
+	if(msg.pSender == m_pProgress1)
 	{
-		int nNewValue = m_pProgress->GetValue() + 1;
-		if(nNewValue > m_pProgress->GetMaxValue()) nNewValue = m_pProgress->GetMinValue();
-		m_pProgress->SetValue(nNewValue);
+		int nNewValue = m_pProgress1->GetValue() + 1;
+		if(nNewValue > m_pProgress1->GetMaxValue()) nNewValue = m_pProgress1->GetMinValue();
+		m_pProgress1->SetValue(nNewValue);
+	}
+	else if(msg.pSender == m_pProgress2)
+	{
+		int nNewValue = m_pProgress2->GetValue() + 1;
+		if(nNewValue > m_pProgress2->GetMaxValue()) nNewValue = m_pProgress2->GetMinValue();
+		m_pProgress2->SetValue(nNewValue);
 	}
 }
 

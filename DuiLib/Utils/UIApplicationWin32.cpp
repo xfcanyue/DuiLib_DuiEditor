@@ -6,8 +6,6 @@ namespace DuiLib{
 CUIApplicationWin32::CUIApplicationWin32(void)
 {
 	m_hInstance = NULL;
-	m_bCachedResourceZip = false;
-	m_uZipResourceID = 0;
 
 	m_bSingleApplication = false;
 	m_hMutexApplication = NULL;
@@ -32,9 +30,6 @@ bool CUIApplicationWin32::InitInstance(HINSTANCE hInstance)
 	// 初始化UI管理器
 	CPaintManagerUI::SetInstance(hInstance);
 	m_strAppPath = CPaintManagerUI::GetInstancePath();
-
-	// 初始化资源
-	InitResource();
 
 	// 是否单例运行程序
 	if(m_bSingleApplication && (!m_GuidAppName.IsEmpty()) )
@@ -711,5 +706,5 @@ uiBool CUIAppConfig::LoadControl(CXmlNodeUI nodeParent, CTabLayoutUI *pControl, 
 	return uiTrue;
 }
 
-} //namespace DuiLib{
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32

@@ -33,10 +33,22 @@ public:
 	int m_nCols;
 	int m_nFixedRows;
 	int m_nFixedCols;
+	int m_nDefaultRowHeight;
+	int m_nDefaultColWidth;
+	BOOL m_bReadOnly;
 	BOOL m_bListMode;
 	BOOL m_bSingleRowSelection;
 	BOOL m_bViewListNumber;
 	BOOL m_bViewRowLine;
 	BOOL m_bViewColLine;
+
+	BOOL m_bAdjustColWidth;
+	BOOL m_bAdjustRowHeight;
+	BOOL m_bFitColByText;
+	BOOL m_bFitLastColumn;
+	BOOL m_bFitAllColumns;
+	BOOL m_bFistAllRows;
+	BOOL m_bCheckBoxSelection;
+	BOOL m_bSorHeader;
 };
 

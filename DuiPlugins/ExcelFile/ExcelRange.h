@@ -1,21 +1,21 @@
-#pragma once
-// CRange °ü×°Àà
+ï»¿#pragma once
+// CRange åŒ…è£…ç±»
 
 class CExcelRange : public COleDispatchDriver
 {
 public:
-	CExcelRange(){} // µ÷ÓÃ COleDispatchDriver Ä¬ÈÏ¹¹Ôìº¯Êı
+	CExcelRange(){} // è°ƒç”¨ COleDispatchDriver é»˜è®¤æ„é€ å‡½æ•°
 	CExcelRange(LPDISPATCH pDispatch) : COleDispatchDriver(pDispatch) {}
 	CExcelRange(const CExcelRange& dispatchSrc) : COleDispatchDriver(dispatchSrc) {}
 
-	// ÌØĞÔ
+	// ç‰¹æ€§
 public:
 
-	// ²Ù×÷
+	// æ“ä½œ
 public:
 
 
-	// Range ·½·¨
+	// Range æ–¹æ³•
 public:
 	LPDISPATCH get_Application()
 	{
@@ -1259,7 +1259,7 @@ public:
 		return result;
 	}
 
-	// Range ÊôĞÔ
+	// Range å±æ€§
 public:
 
 };

@@ -117,7 +117,7 @@ public:
 	virtual ~CUIApplicationWin32(void);
 
 public:
-	virtual bool InitInstance(HINSTANCE hInstance);
+	virtual bool InitInstance(HINSTANCE hInstance) override;
 	virtual void Run() override;
 
 public:
@@ -148,7 +148,7 @@ public:
 	// Sets an arbitrary binary value to INI file or registry.
 	virtual uiBool WriteProfileBinary(LPCTSTR lpszSection, LPCTSTR lpszEntry, LPBYTE pData, UINT nBytes);
 protected:
-	virtual int ExitInstance();
+	virtual int ExitInstance() override;
 
 public:
 	CUIAppRegistryKey RegistryKey;
@@ -165,5 +165,5 @@ public:
 	UINT m_UIAPP_SINGLEAPPLICATION_MSG;
 };
 
-}  //namespace DuiLib {
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32

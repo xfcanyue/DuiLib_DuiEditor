@@ -1,5 +1,4 @@
 ﻿#include "StdAfx.h"
-#include "IGridUI.h"
 
 namespace DuiLib
 {
@@ -365,5 +364,5 @@ void ITreeUI::_DeleteAllItem(TNodeData *pNodeData)
 
 
 
-} //namespace
+} // namespace DuiLib
 

@@ -85,7 +85,7 @@ void CFormSciEditor::InitWindow()
 #ifdef _DEBUG
 	//载入当前的布局文件
 	CFile file;
-	if(file.Open(GetManager()->GetResourcePath() + GetMainWnd()->GetSkinFile(), CFile::modeRead))
+	if(file.Open(CResourceManager::Instance().GetResourcePath() + GetMainWnd()->GetSkinFile(), CFile::modeRead))
 	{
 		UINT buflen = (UINT)file.GetLength();
 

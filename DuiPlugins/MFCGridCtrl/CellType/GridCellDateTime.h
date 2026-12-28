@@ -1,4 +1,4 @@
-// GridCellDateTime.h: interface for the CGridCellDateTime class.
+﻿// GridCellDateTime.h: interface for the CGridCellDateTime class.
 //  
 // Provides the implementation for a datetime picker cell type of the
 // grid control.

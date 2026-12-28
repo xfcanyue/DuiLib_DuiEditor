@@ -1,22 +1,22 @@
-#pragma once
+ï»¿#pragma once
 
-// CBorders °ü×°Àà
+// CBorders åŒ…è£…ç±»
 
 class CExcelBorders : public COleDispatchDriver
 {
 public:
-	CExcelBorders(){} // µ÷ÓÃ COleDispatchDriver Ä¬ÈÏ¹¹Ôìº¯Êı
+	CExcelBorders(){} // è°ƒç”¨ COleDispatchDriver é»˜è®¤æ„é€ å‡½æ•°
 	CExcelBorders(LPDISPATCH pDispatch) : COleDispatchDriver(pDispatch) {}
 	CExcelBorders(const CExcelBorders& dispatchSrc) : COleDispatchDriver(dispatchSrc) {}
 
-	// ÌØĞÔ
+	// ç‰¹æ€§
 public:
 
-	// ²Ù×÷
+	// æ“ä½œ
 public:
 
 
-	// Borders ·½·¨
+	// Borders æ–¹æ³•
 public:
 	LPDISPATCH get_Application()
 	{
@@ -118,7 +118,7 @@ public:
 		return result;
 	}
 
-	// Borders ÊôĞÔ
+	// Borders å±æ€§
 public:
 
 };

@@ -193,6 +193,19 @@
          */
         #define SDL_MAIN_EXPORTED
 
+    #elif defined(SDL_PLATFORM_OPENHARMONY)
+        /* On HarmonyOS/OpenHarmony SDL does a lot of work to gain control of the app. */
+        #define SDL_MAIN_NEEDED
+
+        /* As this is launched from ArkTS, the real entry point (main() function)
+           is outside of the the binary built from this code.
+           This define makes sure that, unlike on other platforms, SDL_main.h
+           and SDL_main_impl.h export an `SDL_main()` function (to be called
+           from ArkTS, sort of), but don't implement a native
+           `int main(int argc, char* argv[])` or similar.
+         */
+        #define SDL_MAIN_EXPORTED
+
     #elif defined(SDL_PLATFORM_EMSCRIPTEN)
         /* On Emscripten, SDL provides a main function that converts URL
            parameters that start with "SDL_" to environment variables, so
@@ -218,6 +231,19 @@
         #define SDL_PS2_SKIP_IOP_RESET() \
            void reset_IOP(); \
            void reset_IOP() {}
+
+    #elif defined(SDL_PLATFORM_DOS)
+        /*
+          On DOS, SDL provides a main function that sets up memory
+          page locking (code, data, stack are locked, future
+          malloc calls are not locked), and sets up the "fat DS"
+          trick, so we can use C pointers from protected mode that
+          access conventional memory. SDL _requires_ the "fat DS"
+          trick!
+
+          If you provide this yourself, you may define SDL_MAIN_HANDLED
+        */
+        #define SDL_MAIN_AVAILABLE
 
     #elif defined(SDL_PLATFORM_3DS)
         /*
@@ -452,8 +478,9 @@ extern SDLMAIN_DECLSPEC SDL_AppResult SDLCALL SDL_AppEvent(void *appstate, SDL_E
  *
  * This function is called once by SDL before terminating the program.
  *
- * This function will be called in all cases, even if SDL_AppInit requests
- * termination at startup.
+ * This function will be called in all normal cases, even if SDL_AppInit
+ * requests termination at startup. This function will not be called for
+ * abnormal process termination, such as a segfault or other crash.
  *
  * This function should not go into an infinite mainloop; it should
  * deinitialize any resources necessary, perform whatever shutdown activities,
@@ -469,6 +496,13 @@ extern SDLMAIN_DECLSPEC SDL_AppResult SDLCALL SDL_AppEvent(void *appstate, SDL_E
  * resources to it should be cleaned up here.
  *
  * This function is called by SDL on the main thread.
+ *
+ * Note that as of SDL 3.6.0, on mobile platforms, this function will be
+ * called if the system is terminating the app mid-run. In this case, `result`
+ * will be set to SDL_APP_CONTINUE to signify that this was not the app
+ * requesting termination due to either a successful or failed run. This
+ * operates as an alternative to registering an event watcher to monitor for
+ * SDL_EVENT_TERMINATING, if the app is using the main callbacks anyway.
  *
  * \param appstate an optional pointer, provided by the app in SDL_AppInit.
  * \param result the result code that terminated the app (success or failure).
@@ -664,12 +698,14 @@ extern SDL_DECLSPEC void SDLCALL SDL_UnregisterApp(void);
 /**
  * Callback from the application to let the suspend continue.
  *
- * This should be called from an event watch in response to an
- * `SDL_EVENT_DID_ENTER_BACKGROUND` event.
+ * This should be called in response to an `SDL_EVENT_DID_ENTER_BACKGROUND`
+ * event, which can be detected via event watch. However, do NOT call this
+ * function directly from within an event watch callback. Instead, wait until
+ * the app has suppressed all rendering operations, then call this from the
+ * application render thread.
  *
- * When using SDL_Render, your event watch should be added _after_ creating
- * the `SDL_Renderer`; this allows the timing of the D3D12 command queue
- * suspension to execute in the correct order.
+ * When using SDL_Render, this should be called after calling
+ * SDL_GDKSuspendRenderer.
  *
  * When using SDL_GPU, this should be called after calling SDL_GDKSuspendGPU.
  *

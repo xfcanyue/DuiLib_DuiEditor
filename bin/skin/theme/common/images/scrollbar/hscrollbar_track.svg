@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 横向滚动条 rail：2 条竖线，无边框，fillcolor 仅覆盖线条 -->
+<!-- 侧边上下边距各 3px（rail 高 12 的 1/4），竖线高 6px、厚 4px -->
+<!-- 两条线紧邻：x=6 + x=14，间隔 4px（viewBox 内），居中对称 -->
+<!-- PaintRail 高固定 12，viewBox 高 12 → 竖向不缩放 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="12" viewBox="0 0 24 12">
+  <rect x="6"  y="3" width="4" height="6" fill="#000000"/>
+  <rect x="14" y="3" width="4" height="6" fill="#000000"/>
+</svg>

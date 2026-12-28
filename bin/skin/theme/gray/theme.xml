@@ -1,0 +1,1373 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!--
+	Gray 主题（CMFCVisualManagerVS2008 风格）
+
+	VS2008 / Office 2007 经典蓝银渐变：
+		画布/列表底  #FFFFFF    面板/菜单底  #ECEEF4 (冷调蓝灰)
+		标题栏渐变   #D4E2F7 → #A8C0E8 (经典蓝)
+		输入框底     #FFFFFF    按钮渐变     #FAFAFA → #E2E5EC
+		边框         #B4BED0 (蓝灰)  悬停边框  #335C9A (经典蓝)
+		主文本       #1A1A1A    次文本       #5A5A5A
+		禁用文本     #999999
+		选中行底     #D4E2F7 (淡蓝)  整体选中  #335C9A (深邃蓝)
+		焦点边框     #335C9A    链接         #335C9A
+-->
+<theme name="gray">
+
+	<!-- ==================== 主题颜色 Color ==================== -->
+	<!-- Image colors -->
+	<Color name="color::normalimage" clr="0xFF5A5A5A" />
+	<Color name="color::hotimage" clr="0xFF335C9A" />
+	<Color name="color::pushedimage" clr="0xFF264A80" />
+	<Color name="color::focusedimage" clr="0xFF335C9A" />
+	<Color name="color::disabledimage" clr="0xFFB4BED0" />
+	<Color name="color::selectedimage" clr="0xFF335C9A" />
+	<Color name="color::selectedhotimage" clr="0xFF264A80" />
+	<Color name="color::selectedpushedimage" clr="0xFF1E3A66" />
+	<Color name="color::selecteddisabledimage" clr="0xFFB4BED0" />
+
+	<!-- Text colors -->
+	<Color name="color::normaltext" clr="0xFF1A1A1A" />
+	<Color name="color::hottext" clr="0xFF1A1A1A" />
+	<Color name="color::pushedtext" clr="0xFF264A80" />
+	<Color name="color::focusedtext" clr="0xFF335C9A" />
+	<Color name="color::disabledtext" clr="0xFF999999" />
+	<Color name="color::selectedtext" clr="0xFFFFFFFF" />
+	<Color name="color::selectedhottext" clr="0xFFFFFFFF" />
+	<Color name="color::selectedpushedtext" clr="0xFFFFFFFF" />
+	<Color name="color::selecteddisabledtext" clr="0xFF999999" />
+
+	<!-- Border colors -->
+	<Color name="color::normalborder" clr="0xFFB4BED0" />
+	<Color name="color::hotborder" clr="0xFF335C9A" />
+	<Color name="color::pushedborder" clr="0xFF264A80" />
+	<Color name="color::focusedborder" clr="0xFF335C9A" />
+	<Color name="color::disabledborder" clr="0xFFD5DCE8" />
+	<Color name="color::selectedborder" clr="0xFF335C9A" />
+	<Color name="color::selectedhotborder" clr="0xFF264A80" />
+	<Color name="color::selectedpushedborder" clr="0xFF1E3A66" />
+	<Color name="color::selecteddisabledborder" clr="0xFFD5DCE8" />
+
+	<!-- Background colors -->
+	<Color name="color::normalbkcolor" clr="0xFFFFFFFF" />
+	<Color name="color::hotbkcolor" clr="0xFFD4E2F7" />
+	<Color name="color::pushedbkcolor" clr="0xFFB8CCEB" />
+	<Color name="color::focusedbkcolor" clr="0xFFFFFFFF" />
+	<Color name="color::disabledbkcolor" clr="0xFFF0F2F8" />
+	<Color name="color::selectedbkcolor" clr="0xFF335C9A" />
+	<Color name="color::selectedhotbkcolor" clr="0xFF264A80" />
+	<Color name="color::selectedpushedbkcolor" clr="0xFF1E3A66" />
+	<Color name="color::selecteddisabledbkcolor" clr="0xFFF0F2F8" />
+
+
+	<!-- ==================== 字体 ==================== -->
+	<!-- 语义字体（font::*） -->
+	<Font id="font::title" name="微软雅黑" size="24" bold="true" shared="true" />
+	<Font id="font::subtitle" name="微软雅黑" size="16" shared="true" />
+	<Font id="font::body" name="微软雅黑" size="12" default="true" shared="true" />
+	<Font id="font::caption" name="微软雅黑" size="11" shared="true" />
+	<Font id="font::small" name="微软雅黑" size="10" shared="true" />
+	<Font id="font::code" name="Consolas" size="12" shared="true" />
+
+	<!-- HTML 风格标题（font::h1 ~ font::h6） -->
+	<Font id="font::h1" name="微软雅黑" size="32" bold="true" shared="true" />
+	<Font id="font::h2" name="微软雅黑" size="24" bold="true" shared="true" />
+	<Font id="font::h3" name="微软雅黑" size="20" bold="true" shared="true" />
+	<Font id="font::h4" name="微软雅黑" size="16" bold="true" shared="true" />
+	<Font id="font::h5" name="微软雅黑" size="14" bold="true" shared="true" />
+	<Font id="font::h6" name="微软雅黑" size="12" bold="true" shared="true" />
+
+	<!-- ==================== 窗口级默认值 ==================== -->
+	<Window
+		defaultfontcolor   = "0xFF1A1A1A"
+		disabledfontcolor  = "0xFF999999"
+		linkfontcolor      = "0xFF335C9A"
+		linkhoverfontcolor = "0xFF264A80"
+		selectedcolor      = "0xFF335C9A"
+		shadowcolor        = "0xFF808080"
+		sizebox="0,0,4,4"
+		caption="0,0,0,20"
+	/>
+
+	<Window.caption class="HorizontalLayout"
+		height             = "20"
+		valign             = "vcenter"
+		gradient           = "ver"
+		bkcolor            = "0xFFD4E2F7"
+		bkcolor2           = "0xFFA8C0E8"
+		bkcolor3           = "0xFF8CA9D8"
+	/>
+
+	<Window.body
+		gradient           = "ver"
+		bkcolor            = "0xFFFFFFFF"
+		bkcolor2           = "0xFFF0F2F8"
+	/>
+
+	<!-- ==================== 滚动条 ==================== -->
+	<!-- VS2008 滚动条：16px 宽 + 两端箭头按钮 + 冷调蓝灰 -->
+	<VScrollBar
+		width="12"
+		showbutton1="false"
+		showbutton2="false"
+		railnormalimage    = "file='theme/common/images/scrollbar/vscrollbar_track.svg' width='12' height='24' fillcolor='#FFECEEF4'"
+		thumbnormalimage   = "file='theme/common/images/scrollbar/vscrollbar_thumb.svg' width='12' height='60' fillcolor='#FFC4C9D4' corner='5,5,5,5'"
+		thumbhotimage      = "file='theme/common/images/scrollbar/vscrollbar_thumb.svg' width='12' height='60' fillcolor='#FFA8B0C0' corner='5,5,5,5'"
+		thumbpushedimage   = "file='theme/common/images/scrollbar/vscrollbar_thumb.svg' width='12' height='60' fillcolor='#FF8890A4' corner='5,5,5,5'"
+	/>
+
+	<HScrollBar
+		height="12"
+		hor="true"
+		showbutton1="false"
+		showbutton2="false"
+		railnormalimage    = "file='theme/common/images/scrollbar/hscrollbar_track.svg' width='24' height='12' fillcolor='#FFECEEF4'"
+		thumbnormalimage   = "file='theme/common/images/scrollbar/hscrollbar_thumb.svg' width='60' height='12' fillcolor='#FFC4C9D4' corner='5,5,5,5'"
+		thumbhotimage      = "file='theme/common/images/scrollbar/hscrollbar_thumb.svg' width='60' height='12' fillcolor='#FFA8B0C0' corner='5,5,5,5'"
+		thumbpushedimage   = "file='theme/common/images/scrollbar/hscrollbar_thumb.svg' width='60' height='12' fillcolor='#FF8890A4' corner='5,5,5,5'"
+	/>
+
+	<!-- ==================== 文本 ==================== -->
+	<Label
+		autocalcwidth      = "true"
+		textpadding        = "0,0,2,0"
+		textcolor          = "0xFF1A1A1A"
+		disabledtextcolor  = "0xFF999999"
+	/>
+
+	<Text
+		textcolor          = "0xFF5A5A5A"
+		hottextcolor       = "0xFF1A1A1A"
+		disabledtextcolor  = "0xFF999999"
+	/>
+
+	<RollText
+		textcolor          = "0xFF1A1A1A"
+		disabledtextcolor  = "0xFF999999"
+	/>
+
+	<!-- ==================== 按钮 ==================== -->
+	<Button
+		gradient="ver"
+		bkcolor="0xFFFAFAFA"
+		bkcolor2="0xFFE2E5EC"
+		hotbkcolor="0xFFD4E2F7"
+		pushedbkcolor="#FFB8CCEB"
+		disabledbkcolor    = "0xFFF0F2F8"
+		textcolor="#FF1A1A1A"
+		hottextcolor="#FF1A1A1A"
+		pushedtextcolor    = "0xFF264A80"
+		focusedtextcolor   = "0xFF335C9A"
+		disabledtextcolor  = "0xFF999999"
+		bordercolor        = "0xFFB4BED0"
+		hotbordercolor     = "0xFF335C9A"
+		pushedbordercolor  = "0xFF264A80"
+		disablebordercolor = "0xFFD5DCE8"
+		textpadding = "20,0,20,0"
+		borderround        = "2,2"
+		cursor             = "hand"
+		autocalcwidth="true"
+	/>
+	<Button.shap.round2
+		normalimage = "file='theme/common/images/button/rect.svg' round='2' fillcolor='#FAFAFA' fillcolor2='#E2E5EC' fillgradient='ver'"
+		hotimage = "file='theme/common/images/button/rect.svg' round='2' fillcolor='#D4E2F7' fillcolor2='#E2E5EC' fillgradient='ver'"
+		pushedimage = "file='theme/common/images/button/rect.svg' round='2' fillcolor='#B8CCEB' fillcolor2='#E2E5EC' fillgradient='ver'"
+		disabledimage = "file='theme/common/images/button/rect.svg' round='2' fillcolor='#F0F2F8' fillcolor2='#E2E5EC' fillgradient='ver'"
+		textcolor = "#1A1A1A"
+		hottextcolor = "#1A1A1A"
+		pushedtextcolor = "#264A80"
+		disabledtextcolor = "#999999"
+		textpadding = "20,0,20,0"
+		cursor = "hand"
+		autocalcwidth = "true"
+	/>
+	<Button.shap.round5
+		normalimage = "file='theme/common/images/button/rect.svg' round='5' fillcolor='#FAFAFA' fillcolor2='#E2E5EC' fillgradient='ver'"
+		hotimage = "file='theme/common/images/button/rect.svg' round='5' fillcolor='#D4E2F7' fillcolor2='#E2E5EC' fillgradient='ver'"
+		pushedimage = "file='theme/common/images/button/rect.svg' round='5' fillcolor='#B8CCEB' fillcolor2='#E2E5EC' fillgradient='ver'"
+		disabledimage = "file='theme/common/images/button/rect.svg' round='5' fillcolor='#F0F2F8' fillcolor2='#E2E5EC' fillgradient='ver'"
+		textcolor = "#1A1A1A"
+		hottextcolor = "#1A1A1A"
+		pushedtextcolor = "#264A80"
+		disabledtextcolor = "#999999"
+		textpadding = "20,0,20,0"
+		cursor = "hand"
+		autocalcwidth = "true"
+	/>
+	<Button.shap.round10
+		normalimage = "file='theme/common/images/button/rect.svg' round='10' fillcolor='#FAFAFA' fillcolor2='#E2E5EC' fillgradient='ver'"
+		hotimage = "file='theme/common/images/button/rect.svg' round='10' fillcolor='#D4E2F7' fillcolor2='#E2E5EC' fillgradient='ver'"
+		pushedimage = "file='theme/common/images/button/rect.svg' round='10' fillcolor='#B8CCEB' fillcolor2='#E2E5EC' fillgradient='ver'"
+		disabledimage = "file='theme/common/images/button/rect.svg' round='10' fillcolor='#F0F2F8' fillcolor2='#E2E5EC' fillgradient='ver'"
+		textcolor = "#1A1A1A"
+		hottextcolor = "#1A1A1A"
+		pushedtextcolor = "#264A80"
+		disabledtextcolor = "#999999"
+		textpadding = "20,0,20,0"
+		cursor = "hand"
+		autocalcwidth = "true"
+	/>
+	<Button.shap.round20
+		normalimage = "file='theme/common/images/button/rect.svg' round='20' fillcolor='#FAFAFA' fillcolor2='#E2E5EC' fillgradient='ver'"
+		hotimage = "file='theme/common/images/button/rect.svg' round='20' fillcolor='#D4E2F7' fillcolor2='#E2E5EC' fillgradient='ver'"
+		pushedimage = "file='theme/common/images/button/rect.svg' round='20' fillcolor='#B8CCEB' fillcolor2='#E2E5EC' fillgradient='ver'"
+		disabledimage = "file='theme/common/images/button/rect.svg' round='20' fillcolor='#F0F2F8' fillcolor2='#E2E5EC' fillgradient='ver'"
+		textcolor = "#1A1A1A"
+		hottextcolor = "#1A1A1A"
+		pushedtextcolor = "#264A80"
+		disabledtextcolor = "#999999"
+		textpadding = "20,0,20,0"
+		cursor = "hand"
+		autocalcwidth = "true"
+	/>
+	<Button.shap.circle
+		normalimage = "file='theme/common/images/button/circle.svg' fillcolor='#FAFAFA' fillcolor2='#E2E5EC' fillgradient='ver'"
+		hotimage = "file='theme/common/images/button/circle.svg' fillcolor='#D4E2F7' fillcolor2='#E2E5EC' fillgradient='ver'"
+		pushedimage = "file='theme/common/images/button/circle.svg' fillcolor='#B8CCEB' fillcolor2='#E2E5EC' fillgradient='ver'"
+		disabledimage = "file='theme/common/images/button/circle.svg' fillcolor='#F0F2F8' fillcolor2='#E2E5EC' fillgradient='ver'"
+		textcolor = "#1A1A1A"
+		hottextcolor = "#1A1A1A"
+		pushedtextcolor = "#264A80"
+		disabledtextcolor = "#999999"
+		textpadding = "20,0,20,0"
+		cursor = "hand"
+	/>
+
+
+	<Button.window.min class="Button"
+		bkcolor     = "#00000000"
+		hotbkcolor  = "#1A000000"
+		pushedbkcolor = "#33000000"
+		normalimage = "file='theme/common/images/window/minimize.svg' fillcolor='#FF1A1A1A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage    = "file='theme/common/images/window/minimize.svg' fillcolor='#FF335C9A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/window/minimize.svg' fillcolor='#FF264A80' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+
+	<Button.window.max class="Button"
+		bkcolor     = "#00000000"
+		hotbkcolor  = "#1A000000"
+		pushedbkcolor = "#33000000"
+		normalimage = "file='theme/common/images/window/maximize.svg' fillcolor='#FF1A1A1A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage    = "file='theme/common/images/window/maximize.svg' fillcolor='#FF335C9A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/window/maximize.svg' fillcolor='#FF264A80' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+
+	<Button.window.restore class="Button"
+		bkcolor     = "#00000000"
+		hotbkcolor  = "#1A000000"
+		pushedbkcolor = "#33000000"
+		normalimage = "file='theme/common/images/window/restore.svg' fillcolor='#FF1A1A1A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage    = "file='theme/common/images/window/restore.svg' fillcolor='#FF335C9A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/window/restore.svg' fillcolor='#FF264A80' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+
+	<Button.window.close class="Button"
+		bkcolor     = "#00000000"
+		hotbkcolor  = "#FFE81123"
+		pushedbkcolor = "#FFC50F1F"
+		normalimage = "file='theme/common/images/window/close.svg' fillcolor='#FF1A1A1A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage    = "file='theme/common/images/window/close.svg' fillcolor='#FFE34F4F' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/window/close.svg' fillcolor='#FFFFFFFF' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+
+	<Button.window.menu class="Button"
+		bkcolor     = "#00000000"
+		hotbkcolor  = "#1A000000"
+		pushedbkcolor = "#33000000"
+		normalimage = "file='theme/common/images/window/menu.svg' fillcolor='#FF1A1A1A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage    = "file='theme/common/images/window/menu.svg' fillcolor='#FF335C9A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/window/menu.svg' fillcolor='#FF264A80' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+
+	<Button.window.menu2 class="Button"
+		bkcolor     = "#00000000"
+		hotbkcolor  = "#1A000000"
+		pushedbkcolor = "#33000000"
+		normalimage = "file='theme/common/images/window/menu2.svg' fillcolor='#FF1A1A1A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage    = "file='theme/common/images/window/menu2.svg' fillcolor='#FF335C9A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/window/menu2.svg' fillcolor='#FF264A80' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+
+	<Button.window.theme class="Button"
+		bkcolor     = "#00000000"
+		hotbkcolor  = "#1A000000"
+		pushedbkcolor = "#33000000"
+		normalimage = "file='theme/common/images/window/theme.svg' fillcolor='#FF1A1A1A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage    = "file='theme/common/images/window/theme.svg' fillcolor='#FF335C9A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/window/theme.svg' fillcolor='#FF264A80' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+
+	<Button.window.skin class="Button"
+		bkcolor     = "#00000000"
+		hotbkcolor  = "#1A000000"
+		pushedbkcolor = "#33000000"
+		normalimage = "file='theme/common/images/window/skin.svg' fillcolor='#FF1A1A1A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage    = "file='theme/common/images/window/skin.svg' fillcolor='#FF335C9A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/window/skin.svg' fillcolor='#FF264A80' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+
+	<Button.window.about class="Button"
+		bkcolor     = "#00000000"
+		hotbkcolor  = "#1A000000"
+		pushedbkcolor = "#33000000"
+		normalimage = "file='theme/common/images/window/about.svg' fillcolor='#FF1A1A1A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage    = "file='theme/common/images/window/about.svg' fillcolor='#FF1A1A1A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/window/about.svg' fillcolor='#FF666666' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+
+	<IconButton
+		bkcolor            = "0x00000000"
+		hotbkcolor         = "0xFFD4E2F7"
+		pushedbkcolor      = "0xFFB8CCEB"
+		textcolor          = "0xFF1A1A1A"
+		hottextcolor       = "0xFF1A1A1A"
+		pushedtextcolor    = "0xFF264A80"
+	/>
+
+	<!-- ==================== 选择框 ==================== -->
+	<CheckBox
+		autocalcwidth = "true"
+		align = "center"
+		valign = "vcenter"
+		textpadding           = "20,0,0,0"
+		normalimage           = "file='theme/common/images/checkbox/check_off.svg' width='16' height='16' fillcolor='#FF5A5A5A' dest='0,0,16,16' valign='vcenter'"
+		hotimage              = "file='theme/common/images/checkbox/check_off.svg' width='16' height='16' fillcolor='#FF335C9A' dest='0,0,16,16' valign='vcenter'"
+		pushedimage           = "file='theme/common/images/checkbox/check_off.svg' width='16' height='16' fillcolor='#FF264A80' dest='0,0,16,16' valign='vcenter'"
+		selectedimage         = "file='theme/common/images/checkbox/check_on.svg' width='16' height='16' fillcolor='#FF335C9A' dest='0,0,16,16' valign='vcenter'"
+		selectedhotimage      = "file='theme/common/images/checkbox/check_on.svg' width='16' height='16' fillcolor='#FF264A80' dest='0,0,16,16' valign='vcenter'"
+		selectedpushedimage   = "file='theme/common/images/checkbox/check_on.svg' width='16' height='16' fillcolor='#FF1E3A66' dest='0,0,16,16' valign='vcenter'"
+		disabledimage         = "file='theme/common/images/checkbox/check_off.svg' width='16' height='16' fillcolor='#FFB4BED0' dest='0,0,16,16' valign='vcenter'"
+		selecteddisabledimage = "file='theme/common/images/checkbox/check_on.svg' width='16' height='16' fillcolor='#FFB4BED0' dest='0,0,16,16' valign='vcenter'"
+	/>
+	<CheckBox.radio
+		autocalcwidth = "true"
+		align = "left"
+		valign = "vcenter"
+		textpadding = "20,0,0,0"
+		normalimage = "file='theme/common/images/checkbox/radio_off.svg' fillcolor='#FF5A5A5A' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		hotimage = "file='theme/common/images/checkbox/radio_off.svg' fillcolor='#FF335C9A' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/checkbox/radio_off.svg' fillcolor='#FF264A80' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		selectedimage = "file='theme/common/images/checkbox/radio_on.svg' fillcolor='#FF335C9A' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		selectedhotimage = "file='theme/common/images/checkbox/radio_on.svg' fillcolor='#FF264A80' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		selectedpushedimage = "file='theme/common/images/checkbox/radio_on.svg' fillcolor='#FF1E3A66' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		disabledimage = "file='theme/common/images/checkbox/radio_off.svg' fillcolor='#FFB4BED0' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		selecteddisabledimage = "file='theme/common/images/checkbox/radio_on.svg' fillcolor='#FFB4BED0' dest='0,0,16,16' valign='vcenter' width='16' height='16'" />
+	<CheckBox.square
+		autocalcwidth = "true"
+		align = "left"
+		valign = "vcenter"
+		textpadding = "20,0,0,0"
+		normalimage = "file='theme/common/images/checkbox/square_off.svg' fillcolor='#FF5A5A5A' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		hotimage = "file='theme/common/images/checkbox/square_off.svg' fillcolor='#FF335C9A' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		pushedimage = "file='theme/common/images/checkbox/square_off.svg' fillcolor='#FF264A80' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		selectedimage = "file='theme/common/images/checkbox/square_on.svg' fillcolor='#FF335C9A' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		selectedhotimage = "file='theme/common/images/checkbox/square_on.svg' fillcolor='#FF264A80' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		selectedpushedimage = "file='theme/common/images/checkbox/square_on.svg' fillcolor='#FF1E3A66' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		disabledimage = "file='theme/common/images/checkbox/square_off.svg' fillcolor='#FFB4BED0' dest='0,0,16,16' valign='vcenter' width='16' height='16'"
+		selecteddisabledimage = "file='theme/common/images/checkbox/square_on.svg' fillcolor='#FFB4BED0' dest='0,0,16,16' valign='vcenter' width='16' height='16'" />
+	<CheckBox.switch.square
+		normalimage = "file='theme/common/images/checkbox/switch_square_off.svg' fillcolor='#FF5A5A5A' strokecolor='#FFFFFFFF'"
+		hotimage = "file='theme/common/images/checkbox/switch_square_off.svg' fillcolor='#FF335C9A' strokecolor='#FFFFFFFF'"
+		pushedimage = "file='theme/common/images/checkbox/switch_square_off.svg' fillcolor='#FF264A80' strokecolor='#FFFFFFFF'"
+		selectedimage = "file='theme/common/images/checkbox/switch_square_on.svg' fillcolor='#FF335C9A' strokecolor='#FFFFFFFF'"
+		selectedhotimage = "file='theme/common/images/checkbox/switch_square_on.svg' fillcolor='#FF264A80' strokecolor='#FFFFFFFF'"
+		selectedpushedimage = "file='theme/common/images/checkbox/switch_square_on.svg' fillcolor='#FF1E3A66' strokecolor='#FFFFFFFF'"
+		disabledimage = "file='theme/common/images/checkbox/switch_square_off.svg' fillcolor='#FFB4BED0' strokecolor='#FFFFFFFF'"
+		selecteddisabledimage = "file='theme/common/images/checkbox/switch_square_on.svg' fillcolor='#FFB4BED0' strokecolor='#FFFFFFFF'" />
+	<CheckBox.switch.oval
+		normalimage = "file='theme/common/images/checkbox/switch_oval_off.svg' fillcolor='#FF5A5A5A' strokecolor='#FFFFFFFF'"
+		hotimage = "file='theme/common/images/checkbox/switch_oval_off.svg' fillcolor='#FF335C9A' strokecolor='#FFFFFFFF'"
+		pushedimage = "file='theme/common/images/checkbox/switch_oval_off.svg' fillcolor='#FF264A80' strokecolor='#FFFFFFFF'"
+		selectedimage = "file='theme/common/images/checkbox/switch_oval_on.svg' fillcolor='#FF335C9A' strokecolor='#FFFFFFFF'"
+		selectedhotimage = "file='theme/common/images/checkbox/switch_oval_on.svg' fillcolor='#FF264A80' strokecolor='#FFFFFFFF'"
+		selectedpushedimage = "file='theme/common/images/checkbox/switch_oval_on.svg' fillcolor='#FF1E3A66' strokecolor='#FFFFFFFF'"
+		disabledimage = "file='theme/common/images/checkbox/switch_oval_off.svg' fillcolor='#FFB4BED0' strokecolor='#FFFFFFFF'"
+		selecteddisabledimage = "file='theme/common/images/checkbox/switch_oval_on.svg' fillcolor='#FFB4BED0' strokecolor='#FFFFFFFF'" />
+
+	<!-- VS2008 Tab: 选中 Tab 有蓝色下划线，非选中是冷调灰 -->
+	<TabCtrl
+		bkcolor              = "0x00000000"
+		normalimage          = "file='theme/common/images/tabctrl/tab.svg' fillcolor='#F7F8FA' fillcolor2='#E2E5EC' fillgradient='ver' strokecolor='#B4BED0'"
+		hotimage             = "file='theme/common/images/tabctrl/tab.svg' fillcolor='#D4E2F7' fillcolor2='#B9CEEE' fillgradient='ver' strokecolor='#335C9A'"
+		pushedimage          = "file='theme/common/images/tabctrl/tab.svg' fillcolor='#B8CCEB' fillcolor2='#98B5E0' fillgradient='ver' strokecolor='#264A80'"
+		selectedimage        = "file='theme/common/images/tabctrl/tab.svg' fillcolor='#FFFFFF' fillcolor2='#F0F4FB' fillgradient='ver' strokecolor='#335C9A'"
+		disabledimage        = "file='theme/common/images/tabctrl/tab.svg' fillcolor='#F0F2F8' fillcolor2='#E0E5F0' fillgradient='ver' strokecolor='#D5DEEB'"
+		textcolor            = "0xFF5A5A5A"
+		hottextcolor         = "0xFF1A1A1A"
+		selectedtextcolor    = "0xFF335C9A"
+		disabledtextcolor    = "0xFF999999"
+		textpadding          = "10,0,10,0"
+		cursor               = "hand"
+		align = "center"
+		valign = "vcenter"
+	/>
+
+	<!-- ==================== 输入类 ==================== -->
+	<Edit
+		bkcolor            = "0xFFFFFFFF"
+		nativebkcolor      = "0xFFFFFFFF"
+		textcolor          = "0xFF1A1A1A"
+		nativetextcolor    = "0xFF1A1A1A"
+		disabledtextcolor  = "0xFF999999"
+		bordercolor        = "0xFFB4BED0"
+		hotbordercolor     = "0xFF335C9A"
+		focusbordercolor   = "0xFF335C9A"
+		disablebordercolor = "0xFFD5DCE8"
+		bordersize         = "1"
+	/>
+
+	<IPAddress
+		bkcolor            = "0xFFFFFFFF"
+		textcolor          = "0xFF1A1A1A"
+		disabledtextcolor  = "0xFF999999"
+		bordercolor        = "0xFFB4BED0"
+		hotbordercolor     = "0xFF335C9A"
+		focusbordercolor   = "0xFF335C9A"
+		disablebordercolor = "0xFFD5DCE8"
+		bordersize         = "1"
+	/>
+
+	<RichEdit
+		bkcolor            = "0xFFFFFFFF"
+		textcolor          = "0xFF1A1A1A"
+		disabledtextcolor  = "0xFF999999"
+		tipvaluecolor      = "0xFF999999"
+		bordercolor        = "0xFFB4BED0"
+		hotbordercolor     = "0xFF335C9A"
+		focusbordercolor   = "0xFF335C9A"
+		disablebordercolor = "0xFFD5DCE8"
+		bordersize         = "1"
+		inset              = "4,0,4,0"
+	/>
+
+	<!-- ==================== 下拉框 ==================== -->
+	<Combo
+		bkcolor                 = "0xFFFFFFFF"
+		disabledbkcolor         = "0xFFF0F2F8"
+		pushedbkcolor           = "0xFFD4E2F7"
+		textcolor               = "0xFF1A1A1A"
+		pushedtextcolor         = "0xFF264A80"
+		disabledtextcolor       = "0xFF999999"
+		bordersize 				= "1"
+		bordercolor             = "0xFFB4BED0"
+		hotbordercolor          = "0xFF335C9A"
+		focusbordercolor        = "0xFF335C9A"
+		disablebordercolor      = "0xFFD5DCE8"
+		pushedbordercolor       = "0xFF264A80"
+		itembkcolor             = "0xFFFFFFFF"
+		itemselectedbkcolor     = "0xFF335C9A"
+		itemhotbkcolor          = "0xFFD4E2F7"
+		itemdisabledbkcolor     = "0xFFF0F2F8"
+		itemtextcolor           = "0xFF1A1A1A"
+		itemselectedtextcolor   = "0xFFFFFFFF"
+		itemhottextcolor        = "0xFF1A1A1A"
+		itemdisabledtextcolor   = "0xFF999999"
+		dropbuttonsize          = "12,12"
+		dropbuttonnormalimage   = "file='theme/common/images/combo/arrow_triangle.svg' width='16' height='16' fillcolor='#FF5A5A5A'"
+		dropbuttonhotimage      = "file='theme/common/images/combo/arrow_triangle.svg' width='16' height='16' fillcolor='#FF335C9A'"
+		dropbuttonpushedimage   = "file='theme/common/images/combo/arrow_triangle.svg' width='16' height='16' fillcolor='#FF264A80'"
+		dropbuttonfocusedimage  = "file='theme/common/images/combo/arrow_triangle.svg' width='16' height='16' fillcolor='#FF264A80'"
+		dropbuttondisabledimage = "file='theme/common/images/combo/arrow_triangle.svg' width='16' height='16' fillcolor='#FFB4BED0'"
+	/>
+	<Combo.chevron parent="Combo"
+		dropbuttonnormalimage = "file='theme/common/images/combo/arrow_chevron.svg' fillcolor='#FF5A5A5A'"
+		dropbuttonhotimage = "file='theme/common/images/combo/arrow_chevron.svg' fillcolor='#FF335C9A'"
+		dropbuttonpushedimage = "file='theme/common/images/combo/arrow_chevron.svg' fillcolor='#FF264A80'"
+		dropbuttonfocusedimage = "file='theme/common/images/combo/arrow_chevron.svg' fillcolor='#FF264A80'"
+		dropbuttondisabledimage = "file='theme/common/images/combo/arrow_chevron.svg' fillcolor='#FFB4BED0'" />
+
+	<ComboEx parent="Combo" />
+
+	<DateTime parent="Edit" textpadding="6,0,6,0" />
+	<DateTimeEx parent="DateTime" />
+
+	<Spin
+		width              = "16"
+		btnup              = "cursor=&quot;hand&quot; bordersize=&quot;0&quot; leftbordersize=&quot;1&quot; topbordersize=&quot;1&quot; rightbordersize=&quot;1&quot; bordercolor=&quot;#FFB4BED0&quot; hotbordercolor=&quot;#FF335C9A&quot; pushedbordercolor=&quot;#FF264A80&quot; disablebordercolor=&quot;#FFD5DCE8&quot; normalimage=&quot;file='theme/common/images/spin/spin_up.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FF5A5A5A'&quot; hotimage=&quot;file='theme/common/images/spin/spin_up.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FF335C9A'&quot; pushedimage=&quot;file='theme/common/images/spin/spin_up.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FF264A80'&quot; disabledimage=&quot;file='theme/common/images/spin/spin_up.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FFB4BED0'&quot;"
+		btndown            = "cursor=&quot;hand&quot; bordersize=&quot;0&quot; leftbordersize=&quot;1&quot; topbordersize=&quot;1&quot; rightbordersize=&quot;1&quot; bottombordersize=&quot;1&quot; bordercolor=&quot;#FFB4BED0&quot; hotbordercolor=&quot;#FF335C9A&quot; pushedbordercolor=&quot;#FF264A80&quot; disablebordercolor=&quot;#FFD5DCE8&quot; normalimage=&quot;file='theme/common/images/spin/spin_down.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FF5A5A5A'&quot; hotimage=&quot;file='theme/common/images/spin/spin_down.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FF335C9A'&quot; pushedimage=&quot;file='theme/common/images/spin/spin_down.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FF264A80'&quot; disabledimage=&quot;file='theme/common/images/spin/spin_down.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FFB4BED0'&quot;"
+	/>
+
+	<!-- ==================== 进度 / 滑块 ==================== -->
+	<Progress
+		bkcolor            = "0xFFECEEF4"
+		bkcolor2           = "0xFFE1E5EE"
+		gradient           = "ver"
+		bordersize         = "1"
+		bordercolor        = "0xFFB4BED0"
+		borderround        = "2,2"
+		forecolor          = "0xFF335C9A"
+		textcolor          = "0xFF1A1A1A"
+	/>
+
+	<Slider
+		bkcolor            = "0xFFECEEF4"
+		bkcolor2           = "0xFFE1E5EE"
+		gradient           = "ver"
+		borderround        = "2,2"
+		forecolor          = "0xFF335C9A"
+		textcolor          = "0xFF1A1A1A"
+		thumbsize          = "14,14"
+		foreimage          = "file='theme/common/images/slider/thumb.svg' width='14' height='14' fillcolor='#FFFFFFFF' strokecolor='#FF335C9A'"
+		hotforeimage       = "file='theme/common/images/slider/thumb.svg' width='14' height='14' fillcolor='#FFFFFFFF' strokecolor='#FF4A77BD'"
+		disabledforeimage  = "file='theme/common/images/slider/thumb.svg' width='14' height='14' fillcolor='#FFE1E5EE' strokecolor='#FFB4BED0'"
+	/>
+
+	<!-- ==================== 列表 ==================== -->
+	<List
+		bkcolor               = "0xFFFFFFFF"
+		textcolor             = "0xFF1A1A1A"
+		bordercolor           = "0xFFB4BED0"
+		bordersize            = "1"
+		itembkcolor           = "0xFFFFFFFF"
+		itemselectedbkcolor   = "0xFF335C9A"
+		itemhotbkcolor        = "0xFFD4E2F7"
+		itemdisabledbkcolor   = "0xFFF0F2F8"
+		itemtextcolor         = "0xFF1A1A1A"
+		itemselectedtextcolor = "0xFFFFFFFF"
+		itemhottextcolor      = "0xFF1A1A1A"
+		itemdisabledtextcolor = "0xFF999999"
+	/>
+
+	<ListHeader
+		bkcolor            = "0xFFECEEF4"
+		textcolor          = "0xFF1A1A1A"
+		bordercolor        = "0xFFB4BED0"
+		bordersize         = "1"
+	/>
+
+	<ListHeaderItem
+		bkcolor            = "0xFFECEEF4"
+		hotbkcolor         = "0xFFD4E2F7"
+		pushedbkcolor      = "0xFFB8CCEB"
+		textcolor          = "0xFF1A1A1A"
+		bordercolor        = "0xFFB4BED0"
+	/>
+
+	<ListLabelElement
+		bkcolor            = "0x00000000"
+		hotbkcolor         = "0xFFD4E2F7"
+		selectedbkcolor    = "0xFF335C9A"
+		textcolor          = "0xFF1A1A1A"
+		hottextcolor       = "0xFF1A1A1A"
+		selectedtextcolor  = "0xFFFFFFFF"
+		disabledtextcolor  = "0xFF999999"
+	/>
+
+	<ListTextElement
+		bkcolor            = "0x00000000"
+		hotbkcolor         = "0xFFD4E2F7"
+		selectedbkcolor    = "0xFF335C9A"
+		textcolor          = "0xFF1A1A1A"
+		hottextcolor       = "0xFF1A1A1A"
+		selectedtextcolor  = "0xFFFFFFFF"
+		disabledtextcolor  = "0xFF999999"
+	/>
+
+	<ListContainerElement
+		bkcolor            = "0x00000000"
+		hotbkcolor         = "0xFFD4E2F7"
+		selectedbkcolor    = "0xFF335C9A"
+		textcolor          = "0xFF1A1A1A"
+		selectedtextcolor  = "0xFFFFFFFF"
+	/>
+
+	<!-- ==================== 树 ==================== -->
+	<TreeView
+		bkcolor               = "0xFFFFFFFF"
+		textcolor             = "0xFF1A1A1A"
+		bordercolor           = "0xFFB4BED0"
+		disablebordercolor    = "0xFFD5DCE8"
+		bordersize            = "1"
+		itembkcolor           = "0xFFFFFFFF"
+		itemselectedbkcolor   = "0xFF335C9A"
+		itemhotbkcolor        = "0xFFD4E2F7"
+		itemtextcolor         = "0xFF1A1A1A"
+		itemhottextcolor      = "0xFF264A80"
+		selitemtextcolor      = "0xFFFFFFFF"
+		selitemhottextcolor   = "0xFFFFFFFF"
+	/>
+
+	<TreeNode
+		bkcolor             = "0x00000000"
+		textcolor           = "0xFF1A1A1A"
+		itemtextcolor       = "0xFF1A1A1A"
+		itemhottextcolor    = "0xFF264A80"
+		selitemtextcolor    = "0xFFFFFFFF"
+		selitemhottextcolor = "0xFFFFFFFF"
+		folderattr          = "cursor=&quot;hand&quot; bkcolor=&quot;0x00000000&quot; normalimage=&quot;file='theme/common/images/tree/folder_closed.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FF5A5A5A'&quot; hotimage=&quot;file='theme/common/images/tree/folder_closed.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FF335C9A'&quot; selectedimage=&quot;file='theme/common/images/tree/folder_open.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FF5A5A5A'&quot; selectedhotimage=&quot;file='theme/common/images/tree/folder_open.svg' width='12' height='12' dest='0,0,12,12' align='center' valign='vcenter' fillcolor='#FF335C9A'&quot;"
+		checkboxattr        = "cursor=&quot;hand&quot; normalimage=&quot;file='theme/common/images/checkbox/square_off.svg' width='16' height='16' dest='0,0,16,16' align='center' valign='vcenter' fillcolor='#FF5A5A5A'&quot; hotimage=&quot;file='theme/common/images/checkbox/square_off.svg' width='16' height='16' dest='0,0,16,16' align='center' valign='vcenter' fillcolor='#FF335C9A'&quot; selectedimage=&quot;file='theme/common/images/checkbox/square_on.svg' width='16' height='16' dest='0,0,16,16' align='center' valign='vcenter' fillcolor='#FF335C9A'&quot; selectedhotimage=&quot;file='theme/common/images/checkbox/square_on.svg' width='16' height='16' dest='0,0,16,16' align='center' valign='vcenter' fillcolor='#FF264A80'&quot;"
+	/>
+
+	<Tree
+		bkcolor               = "0xFFFFFFFF"
+		textcolor             = "0xFF1A1A1A"
+		bordercolor           = "0xFFB4BED0"
+		disablebordercolor    = "0xFFD5DCE8"
+		bordersize            = "1"
+		indentwidth           = "32"
+		viewline              = "true"
+		nodeheight            = "32"
+		multiselect           = "false"
+		childpadding          = "0"
+	/>
+
+	<TreeItemFolder
+		cursor                = "hand"
+		bkcolor               = "0x00000000"
+		width                 = "16"
+		height                = "16"
+		normalimage           = "file='theme/common/images/tree/folder_closed.svg' width='16' height='16' dest='0,0,16,16' valign='vcenter' fillcolor='#FF5A5A5A'"
+		hotimage              = "file='theme/common/images/tree/folder_closed.svg' width='16' height='16' dest='0,0,16,16' valign='vcenter' fillcolor='#FF335C9A'"
+		selectedimage         = "file='theme/common/images/tree/folder_open.svg' width='16' height='16' dest='0,0,16,16' valign='vcenter' fillcolor='#FF5A5A5A'"
+		selectedhotimage      = "file='theme/common/images/tree/folder_open.svg' width='16' height='16' dest='0,0,16,16' valign='vcenter' fillcolor='#FF335C9A'"
+	/>
+
+	<TreeItemCheckBox
+		cursor                = "hand"
+		width                 = "16"
+		height                = "16"
+		normalimage           = "file='theme/common/images/checkbox/square_off.svg' width='16' height='16' dest='0,0,16,16' valign='vcenter' fillcolor='#FF5A5A5A'"
+		hotimage              = "file='theme/common/images/checkbox/square_off.svg' width='16' height='16' dest='0,0,16,16' valign='vcenter' fillcolor='#FF335C9A'"
+		selectedimage         = "file='theme/common/images/checkbox/square_on.svg' width='16' height='16' dest='0,0,16,16' valign='vcenter' fillcolor='#FF335C9A'"
+		selectedhotimage      = "file='theme/common/images/checkbox/square_on.svg' width='16' height='16' dest='0,0,16,16' valign='vcenter' fillcolor='#FF264A80'"
+	/>
+
+	<TreeItemIcon
+		width                 = "16"
+		height                = "16"
+	/>
+
+	<TreeItemText
+		bkcolor               = "0x00000000"
+		hotbkcolor            = "0xFFD4E2F7"
+		selectedbkcolor       = "0xFF335C9A"
+		textcolor             = "0xFF1A1A1A"
+		hottextcolor          = "0xFF264A80"
+		selectedtextcolor     = "0xFFFFFFFF"
+		disabledtextcolor     = "0xFF999999"
+		textpadding           = "4,0,4,0"
+	/>
+
+	<TreeItem
+		bkcolor               = "0x00000000"
+		hotbkcolor            = "0xFFD4E2F7"
+		selectedbkcolor       = "0xFF335C9A"
+		textcolor             = "0xFF1A1A1A"
+		hottextcolor          = "0xFF264A80"
+		selectedtextcolor     = "0xFFFFFFFF"
+		disabledtextcolor     = "0xFF999999"
+	/>
+
+	<!-- ==================== 菜单 ==================== -->
+	<Menu
+		bkcolor                = "0xFFFFFFFF"
+		bordercolor            = "0xFFB4BED0"
+		bordersize             = "1"
+		iconbkcolor            = "0xFFECEEF4"
+		itemtextcolor          = "0xFF1A1A1A"
+		itemhottextcolor       = "0xFF1A1A1A"
+		itemselectedtextcolor  = "0xFFFFFFFF"
+		itemdisabledtextcolor  = "0xFF999999"
+		itemhotbkcolor         = "0xFFD4E2F7"
+		itemselectedbkcolor    = "0xFF335C9A"
+		itemdisabledbkcolor    = "0xFFF0F2F8"
+		expandicon             = "icon::forward.normal"
+		checkicon              = "icon::ok.normal"
+		inset                  = "0,2,2,2"
+		itemtextpadding        = "30,0,10,0"
+	/>
+
+	<MenuElement
+		linecolor          = "0xFFD5DCE8"
+		bordersize         = "0"
+	/>
+
+	<!-- ==================== 分组 ==================== -->
+	<GroupBox
+		bkcolor            = "0x00000000"
+		bordercolor        = "0xFFB4BED0"
+		disablebordercolor = "0xFFD5DCE8"
+		bordersize         = "1"
+		borderround        = "2,2"
+		textcolor          = "0xFF1A1A1A"
+		disabledtextcolor  = "0xFF999999" />
+
+	<!-- ==================== 其它 ==================== -->
+	<Picture
+		bkcolor            = "0x00000000"
+		bordercolor        = "0xFFB4BED0"
+	/>
+
+	<!-- ==================== 跟踪框 Tracker ==================== -->
+	<Tracker
+		bkcolor            = "0x00000000"
+		bordercolor        = "0xFF000000"
+	/>
+
+	<!-- ==================== Grid ==================== -->
+	<Grid
+		bkcolor               = "0xFFFFFFFF"
+		bordercolor           = "0xFFB4BED0"
+		rowheight             = "30"
+		linecolor             = "0xFFECEEF4"
+		ascendingimage        = "file='theme/common/images/grid/sort_up.svg' fillcolor='#FF1A1A1A' dest='0,0,12,12' width='12' height='12'"
+		descendingimage       = "file='theme/common/images/grid/sort_down.svg' fillcolor='#FF1A1A1A' dest='0,0,12,12' width='12' height='12'"
+		sortenableimage       = "file='theme/common/images/grid/sort_enable.svg' fillcolor='#FF1A1A1A' dest='0,0,12,12' width='12' height='12'"
+	/>
+
+	<GridHeader />
+	<GridBody />
+	<GridFixedRow />
+	<GridFixedCell
+		noprefix="true"
+		bkcolor="0xFFDCE4F0"
+	/>
+
+	<GridFixedCellCheckBox 
+		autocalcwidth = "true"
+		align = "center"
+		valign = "vcenter"
+		textpadding           = "20,0,0,0"
+		bkcolor="0xFFDCE4F0"
+		hotbkcolor="0xFFEAF0F7"
+		pushedbkcolor="0x00000000"
+		selectedbkcolor="0x00000000"
+		disabledbkcolor="0x00000000"
+		normalimage           = "file='theme/common/images/checkbox/check_off.svg' fillcolor='#FF5A5A5A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage              = "file='theme/common/images/checkbox/check_off.svg' fillcolor='#FF213C64' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage           = "file='theme/common/images/checkbox/check_off.svg' fillcolor='#FF18304F' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		selectedimage         = "file='theme/common/images/checkbox/check_on.svg' fillcolor='#FF213C64' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		selectedhotimage      = "file='theme/common/images/checkbox/check_on.svg' fillcolor='#FF18304F' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		selectedpushedimage   = "file='theme/common/images/checkbox/check_on.svg' fillcolor='#FF132542' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		disabledimage         = "file='theme/common/images/checkbox/check_off.svg' fillcolor='#FFB4BED0' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		selecteddisabledimage = "file='theme/common/images/checkbox/check_on.svg' fillcolor='#FFB4BED0' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+
+	<GridRow
+		selectedbkcolor="0xFF335C9A"
+		selectedtextcolor="0xFFFFFFFF"
+		hotbkcolor="0xFFEAF0F7"
+		hottextcolor="0xFF1A1A1A"
+	/>
+
+	<GridCell
+		selectedbkcolor="0xFF335C9A"
+		selectedtextcolor="0xFFFFFFFF"
+		hotbkcolor="0xFFEAF0F7"
+		hottextcolor="0xFF1A1A1A"
+		noprefix="true"
+	/>
+
+	<GridCellEdit parent="Edit" />
+	<GridCellCheckBox 
+		autocalcwidth = "true"
+		align = "center"
+		valign = "vcenter"
+		textpadding           = "20,0,0,0"
+		bkcolor = "0x00000000"
+		hotbkcolor = "0xFFEAF0F7"
+		pushedbkcolor = "0x00000000"
+		selectedbkcolor = "0x00000000"
+		disabledbkcolor = "0x00000000"
+		normalimage           = "file='theme/common/images/checkbox/check_off.svg' fillcolor='#FF5A5A5A' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		hotimage              = "file='theme/common/images/checkbox/check_off.svg' fillcolor='#FF213C64' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		pushedimage           = "file='theme/common/images/checkbox/check_off.svg' fillcolor='#FF18304F' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		selectedimage         = "file='theme/common/images/checkbox/check_on.svg' fillcolor='#FF213C64' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		selectedhotimage      = "file='theme/common/images/checkbox/check_on.svg' fillcolor='#FF18304F' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		selectedpushedimage   = "file='theme/common/images/checkbox/check_on.svg' fillcolor='#FF132542' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		disabledimage         = "file='theme/common/images/checkbox/check_off.svg' fillcolor='#FFB4BED0' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+		selecteddisabledimage = "file='theme/common/images/checkbox/check_on.svg' fillcolor='#FFB4BED0' dest='0,0,16,16' align='center' valign='vcenter' width='16' height='16'"
+	/>
+	<GridCellCombo parent="Combo" />
+	<GridCellDateTime parent="DateTime" />
+	<GridCellPicture inset="1,1,1,1" />
+	<GridCellContainer />
+
+
+	<!-- ==================== 图标 Icon 定义 ==================== -->
+	<Icon name="icon::add.normal" image="file='theme/common/images/icon/add.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::add.hot" image="file='theme/common/images/icon/add.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::add.pushed" image="file='theme/common/images/icon/add.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::add.focused" image="file='theme/common/images/icon/add.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::add.disabled" image="file='theme/common/images/icon/add.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::add.selected" image="file='theme/common/images/icon/add.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::add.selectedhot" image="file='theme/common/images/icon/add.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::add.selectedpushed" image="file='theme/common/images/icon/add.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::add.selecteddisabled" image="file='theme/common/images/icon/add.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::back.normal" image="file='theme/common/images/icon/back.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::back.hot" image="file='theme/common/images/icon/back.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::back.pushed" image="file='theme/common/images/icon/back.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::back.focused" image="file='theme/common/images/icon/back.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::back.disabled" image="file='theme/common/images/icon/back.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::back.selected" image="file='theme/common/images/icon/back.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::back.selectedhot" image="file='theme/common/images/icon/back.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::back.selectedpushed" image="file='theme/common/images/icon/back.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::back.selecteddisabled" image="file='theme/common/images/icon/back.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::back_solid.normal" image="file='theme/common/images/icon/back_solid.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::back_solid.hot" image="file='theme/common/images/icon/back_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::back_solid.pushed" image="file='theme/common/images/icon/back_solid.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::back_solid.focused" image="file='theme/common/images/icon/back_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::back_solid.disabled" image="file='theme/common/images/icon/back_solid.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::back_solid.selected" image="file='theme/common/images/icon/back_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::back_solid.selectedhot" image="file='theme/common/images/icon/back_solid.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::back_solid.selectedpushed" image="file='theme/common/images/icon/back_solid.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::back_solid.selecteddisabled" image="file='theme/common/images/icon/back_solid.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::calendar.normal" image="file='theme/common/images/icon/calendar.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::calendar.hot" image="file='theme/common/images/icon/calendar.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::calendar.pushed" image="file='theme/common/images/icon/calendar.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::calendar.focused" image="file='theme/common/images/icon/calendar.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::calendar.disabled" image="file='theme/common/images/icon/calendar.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::calendar.selected" image="file='theme/common/images/icon/calendar.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::calendar.selectedhot" image="file='theme/common/images/icon/calendar.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::calendar.selectedpushed" image="file='theme/common/images/icon/calendar.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::calendar.selecteddisabled" image="file='theme/common/images/icon/calendar.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::cancel.normal" image="file='theme/common/images/icon/cancel.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::cancel.hot" image="file='theme/common/images/icon/cancel.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::cancel.pushed" image="file='theme/common/images/icon/cancel.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::cancel.focused" image="file='theme/common/images/icon/cancel.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::cancel.disabled" image="file='theme/common/images/icon/cancel.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::cancel.selected" image="file='theme/common/images/icon/cancel.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::cancel.selectedhot" image="file='theme/common/images/icon/cancel.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::cancel.selectedpushed" image="file='theme/common/images/icon/cancel.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::cancel.selecteddisabled" image="file='theme/common/images/icon/cancel.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::clear.normal" image="file='theme/common/images/icon/clear.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::clear.hot" image="file='theme/common/images/icon/clear.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::clear.pushed" image="file='theme/common/images/icon/clear.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::clear.focused" image="file='theme/common/images/icon/clear.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::clear.disabled" image="file='theme/common/images/icon/clear.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::clear.selected" image="file='theme/common/images/icon/clear.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::clear.selectedhot" image="file='theme/common/images/icon/clear.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::clear.selectedpushed" image="file='theme/common/images/icon/clear.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::clear.selecteddisabled" image="file='theme/common/images/icon/clear.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::clock.normal" image="file='theme/common/images/icon/clock.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::clock.hot" image="file='theme/common/images/icon/clock.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::clock.pushed" image="file='theme/common/images/icon/clock.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::clock.focused" image="file='theme/common/images/icon/clock.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::clock.disabled" image="file='theme/common/images/icon/clock.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::clock.selected" image="file='theme/common/images/icon/clock.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::clock.selectedhot" image="file='theme/common/images/icon/clock.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::clock.selectedpushed" image="file='theme/common/images/icon/clock.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::clock.selecteddisabled" image="file='theme/common/images/icon/clock.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::close.normal" image="file='theme/common/images/icon/close.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::close.hot" image="file='theme/common/images/icon/close.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::close.pushed" image="file='theme/common/images/icon/close.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::close.focused" image="file='theme/common/images/icon/close.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::close.disabled" image="file='theme/common/images/icon/close.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::close.selected" image="file='theme/common/images/icon/close.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::close.selectedhot" image="file='theme/common/images/icon/close.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::close.selectedpushed" image="file='theme/common/images/icon/close.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::close.selecteddisabled" image="file='theme/common/images/icon/close.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::copy.normal" image="file='theme/common/images/icon/copy.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::copy.hot" image="file='theme/common/images/icon/copy.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::copy.pushed" image="file='theme/common/images/icon/copy.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::copy.focused" image="file='theme/common/images/icon/copy.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::copy.disabled" image="file='theme/common/images/icon/copy.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::copy.selected" image="file='theme/common/images/icon/copy.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::copy.selectedhot" image="file='theme/common/images/icon/copy.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::copy.selectedpushed" image="file='theme/common/images/icon/copy.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::copy.selecteddisabled" image="file='theme/common/images/icon/copy.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::cut.normal" image="file='theme/common/images/icon/cut.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::cut.hot" image="file='theme/common/images/icon/cut.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::cut.pushed" image="file='theme/common/images/icon/cut.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::cut.focused" image="file='theme/common/images/icon/cut.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::cut.disabled" image="file='theme/common/images/icon/cut.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::cut.selected" image="file='theme/common/images/icon/cut.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::cut.selectedhot" image="file='theme/common/images/icon/cut.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::cut.selectedpushed" image="file='theme/common/images/icon/cut.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::cut.selecteddisabled" image="file='theme/common/images/icon/cut.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::delete.normal" image="file='theme/common/images/icon/delete.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::delete.hot" image="file='theme/common/images/icon/delete.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::delete.pushed" image="file='theme/common/images/icon/delete.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::delete.focused" image="file='theme/common/images/icon/delete.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::delete.disabled" image="file='theme/common/images/icon/delete.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::delete.selected" image="file='theme/common/images/icon/delete.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::delete.selectedhot" image="file='theme/common/images/icon/delete.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::delete.selectedpushed" image="file='theme/common/images/icon/delete.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::delete.selecteddisabled" image="file='theme/common/images/icon/delete.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::down.normal" image="file='theme/common/images/icon/down.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::down.hot" image="file='theme/common/images/icon/down.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::down.pushed" image="file='theme/common/images/icon/down.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::down.focused" image="file='theme/common/images/icon/down.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::down.disabled" image="file='theme/common/images/icon/down.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::down.selected" image="file='theme/common/images/icon/down.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::down.selectedhot" image="file='theme/common/images/icon/down.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::down.selectedpushed" image="file='theme/common/images/icon/down.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::down.selecteddisabled" image="file='theme/common/images/icon/down.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::down_solid.normal" image="file='theme/common/images/icon/down_solid.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::down_solid.hot" image="file='theme/common/images/icon/down_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::down_solid.pushed" image="file='theme/common/images/icon/down_solid.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::down_solid.focused" image="file='theme/common/images/icon/down_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::down_solid.disabled" image="file='theme/common/images/icon/down_solid.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::down_solid.selected" image="file='theme/common/images/icon/down_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::down_solid.selectedhot" image="file='theme/common/images/icon/down_solid.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::down_solid.selectedpushed" image="file='theme/common/images/icon/down_solid.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::down_solid.selecteddisabled" image="file='theme/common/images/icon/down_solid.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::download.normal" image="file='theme/common/images/icon/download.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::download.hot" image="file='theme/common/images/icon/download.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::download.pushed" image="file='theme/common/images/icon/download.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::download.focused" image="file='theme/common/images/icon/download.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::download.disabled" image="file='theme/common/images/icon/download.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::download.selected" image="file='theme/common/images/icon/download.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::download.selectedhot" image="file='theme/common/images/icon/download.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::download.selectedpushed" image="file='theme/common/images/icon/download.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::download.selecteddisabled" image="file='theme/common/images/icon/download.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::duilib.normal" image="file='theme/common/images/icon/duilib.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::duilib.hot" image="file='theme/common/images/icon/duilib.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::duilib.pushed" image="file='theme/common/images/icon/duilib.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::duilib.focused" image="file='theme/common/images/icon/duilib.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::duilib.disabled" image="file='theme/common/images/icon/duilib.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::duilib.selected" image="file='theme/common/images/icon/duilib.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::duilib.selectedhot" image="file='theme/common/images/icon/duilib.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::duilib.selectedpushed" image="file='theme/common/images/icon/duilib.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::duilib.selecteddisabled" image="file='theme/common/images/icon/duilib.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::edit.normal" image="file='theme/common/images/icon/edit.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::edit.hot" image="file='theme/common/images/icon/edit.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::edit.pushed" image="file='theme/common/images/icon/edit.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::edit.focused" image="file='theme/common/images/icon/edit.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::edit.disabled" image="file='theme/common/images/icon/edit.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::edit.selected" image="file='theme/common/images/icon/edit.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::edit.selectedhot" image="file='theme/common/images/icon/edit.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::edit.selectedpushed" image="file='theme/common/images/icon/edit.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::edit.selecteddisabled" image="file='theme/common/images/icon/edit.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::export.normal" image="file='theme/common/images/icon/export.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::export.hot" image="file='theme/common/images/icon/export.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::export.pushed" image="file='theme/common/images/icon/export.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::export.focused" image="file='theme/common/images/icon/export.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::export.disabled" image="file='theme/common/images/icon/export.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::export.selected" image="file='theme/common/images/icon/export.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::export.selectedhot" image="file='theme/common/images/icon/export.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::export.selectedpushed" image="file='theme/common/images/icon/export.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::export.selecteddisabled" image="file='theme/common/images/icon/export.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::file.normal" image="file='theme/common/images/icon/file.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::file.hot" image="file='theme/common/images/icon/file.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::file.pushed" image="file='theme/common/images/icon/file.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::file.focused" image="file='theme/common/images/icon/file.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::file.disabled" image="file='theme/common/images/icon/file.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::file.selected" image="file='theme/common/images/icon/file.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::file.selectedhot" image="file='theme/common/images/icon/file.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::file.selectedpushed" image="file='theme/common/images/icon/file.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::file.selecteddisabled" image="file='theme/common/images/icon/file.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::first.normal" image="file='theme/common/images/icon/first.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::first.hot" image="file='theme/common/images/icon/first.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::first.pushed" image="file='theme/common/images/icon/first.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::first.focused" image="file='theme/common/images/icon/first.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::first.disabled" image="file='theme/common/images/icon/first.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::first.selected" image="file='theme/common/images/icon/first.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::first.selectedhot" image="file='theme/common/images/icon/first.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::first.selectedpushed" image="file='theme/common/images/icon/first.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::first.selecteddisabled" image="file='theme/common/images/icon/first.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::forward.normal" image="file='theme/common/images/icon/forward.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::forward.hot" image="file='theme/common/images/icon/forward.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::forward.pushed" image="file='theme/common/images/icon/forward.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::forward.focused" image="file='theme/common/images/icon/forward.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::forward.disabled" image="file='theme/common/images/icon/forward.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::forward.selected" image="file='theme/common/images/icon/forward.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::forward.selectedhot" image="file='theme/common/images/icon/forward.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::forward.selectedpushed" image="file='theme/common/images/icon/forward.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::forward.selecteddisabled" image="file='theme/common/images/icon/forward.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::forward_solid.normal" image="file='theme/common/images/icon/forward_solid.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::forward_solid.hot" image="file='theme/common/images/icon/forward_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::forward_solid.pushed" image="file='theme/common/images/icon/forward_solid.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::forward_solid.focused" image="file='theme/common/images/icon/forward_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::forward_solid.disabled" image="file='theme/common/images/icon/forward_solid.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::forward_solid.selected" image="file='theme/common/images/icon/forward_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::forward_solid.selectedhot" image="file='theme/common/images/icon/forward_solid.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::forward_solid.selectedpushed" image="file='theme/common/images/icon/forward_solid.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::forward_solid.selecteddisabled" image="file='theme/common/images/icon/forward_solid.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::fullscreen.normal" image="file='theme/common/images/icon/fullscreen.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::fullscreen.hot" image="file='theme/common/images/icon/fullscreen.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::fullscreen.pushed" image="file='theme/common/images/icon/fullscreen.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::fullscreen.focused" image="file='theme/common/images/icon/fullscreen.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::fullscreen.disabled" image="file='theme/common/images/icon/fullscreen.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::fullscreen.selected" image="file='theme/common/images/icon/fullscreen.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::fullscreen.selectedhot" image="file='theme/common/images/icon/fullscreen.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::fullscreen.selectedpushed" image="file='theme/common/images/icon/fullscreen.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::fullscreen.selecteddisabled" image="file='theme/common/images/icon/fullscreen.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::heart.normal" image="file='theme/common/images/icon/heart.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::heart.hot" image="file='theme/common/images/icon/heart.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::heart.pushed" image="file='theme/common/images/icon/heart.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::heart.focused" image="file='theme/common/images/icon/heart.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::heart.disabled" image="file='theme/common/images/icon/heart.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::heart.selected" image="file='theme/common/images/icon/heart.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::heart.selectedhot" image="file='theme/common/images/icon/heart.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::heart.selectedpushed" image="file='theme/common/images/icon/heart.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::heart.selecteddisabled" image="file='theme/common/images/icon/heart.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::help.normal" image="file='theme/common/images/icon/help.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::help.hot" image="file='theme/common/images/icon/help.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::help.pushed" image="file='theme/common/images/icon/help.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::help.focused" image="file='theme/common/images/icon/help.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::help.disabled" image="file='theme/common/images/icon/help.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::help.selected" image="file='theme/common/images/icon/help.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::help.selectedhot" image="file='theme/common/images/icon/help.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::help.selectedpushed" image="file='theme/common/images/icon/help.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::help.selecteddisabled" image="file='theme/common/images/icon/help.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::home.normal" image="file='theme/common/images/icon/home.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::home.hot" image="file='theme/common/images/icon/home.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::home.pushed" image="file='theme/common/images/icon/home.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::home.focused" image="file='theme/common/images/icon/home.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::home.disabled" image="file='theme/common/images/icon/home.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::home.selected" image="file='theme/common/images/icon/home.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::home.selectedhot" image="file='theme/common/images/icon/home.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::home.selectedpushed" image="file='theme/common/images/icon/home.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::home.selecteddisabled" image="file='theme/common/images/icon/home.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::import.normal" image="file='theme/common/images/icon/import.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::import.hot" image="file='theme/common/images/icon/import.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::import.pushed" image="file='theme/common/images/icon/import.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::import.focused" image="file='theme/common/images/icon/import.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::import.disabled" image="file='theme/common/images/icon/import.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::import.selected" image="file='theme/common/images/icon/import.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::import.selectedhot" image="file='theme/common/images/icon/import.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::import.selectedpushed" image="file='theme/common/images/icon/import.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::import.selecteddisabled" image="file='theme/common/images/icon/import.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::info.normal" image="file='theme/common/images/icon/info.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::info.hot" image="file='theme/common/images/icon/info.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::info.pushed" image="file='theme/common/images/icon/info.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::info.focused" image="file='theme/common/images/icon/info.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::info.disabled" image="file='theme/common/images/icon/info.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::info.selected" image="file='theme/common/images/icon/info.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::info.selectedhot" image="file='theme/common/images/icon/info.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::info.selectedpushed" image="file='theme/common/images/icon/info.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::info.selecteddisabled" image="file='theme/common/images/icon/info.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::last.normal" image="file='theme/common/images/icon/last.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::last.hot" image="file='theme/common/images/icon/last.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::last.pushed" image="file='theme/common/images/icon/last.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::last.focused" image="file='theme/common/images/icon/last.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::last.disabled" image="file='theme/common/images/icon/last.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::last.selected" image="file='theme/common/images/icon/last.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::last.selectedhot" image="file='theme/common/images/icon/last.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::last.selectedpushed" image="file='theme/common/images/icon/last.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::last.selecteddisabled" image="file='theme/common/images/icon/last.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::loop.normal" image="file='theme/common/images/icon/loop.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::loop.hot" image="file='theme/common/images/icon/loop.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::loop.pushed" image="file='theme/common/images/icon/loop.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::loop.focused" image="file='theme/common/images/icon/loop.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::loop.disabled" image="file='theme/common/images/icon/loop.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::loop.selected" image="file='theme/common/images/icon/loop.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::loop.selectedhot" image="file='theme/common/images/icon/loop.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::loop.selectedpushed" image="file='theme/common/images/icon/loop.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::loop.selecteddisabled" image="file='theme/common/images/icon/loop.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::maximize.normal" image="file='theme/common/images/icon/maximize.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::maximize.hot" image="file='theme/common/images/icon/maximize.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::maximize.pushed" image="file='theme/common/images/icon/maximize.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::maximize.focused" image="file='theme/common/images/icon/maximize.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::maximize.disabled" image="file='theme/common/images/icon/maximize.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::maximize.selected" image="file='theme/common/images/icon/maximize.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::maximize.selectedhot" image="file='theme/common/images/icon/maximize.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::maximize.selectedpushed" image="file='theme/common/images/icon/maximize.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::maximize.selecteddisabled" image="file='theme/common/images/icon/maximize.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::menu.normal" image="file='theme/common/images/icon/menu.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::menu.hot" image="file='theme/common/images/icon/menu.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::menu.pushed" image="file='theme/common/images/icon/menu.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::menu.focused" image="file='theme/common/images/icon/menu.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::menu.disabled" image="file='theme/common/images/icon/menu.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::menu.selected" image="file='theme/common/images/icon/menu.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::menu.selectedhot" image="file='theme/common/images/icon/menu.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::menu.selectedpushed" image="file='theme/common/images/icon/menu.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::menu.selecteddisabled" image="file='theme/common/images/icon/menu.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::message.normal" image="file='theme/common/images/icon/message.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::message.hot" image="file='theme/common/images/icon/message.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::message.pushed" image="file='theme/common/images/icon/message.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::message.focused" image="file='theme/common/images/icon/message.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::message.disabled" image="file='theme/common/images/icon/message.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::message.selected" image="file='theme/common/images/icon/message.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::message.selectedhot" image="file='theme/common/images/icon/message.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::message.selectedpushed" image="file='theme/common/images/icon/message.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::message.selecteddisabled" image="file='theme/common/images/icon/message.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::minimize.normal" image="file='theme/common/images/icon/minimize.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::minimize.hot" image="file='theme/common/images/icon/minimize.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::minimize.pushed" image="file='theme/common/images/icon/minimize.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::minimize.focused" image="file='theme/common/images/icon/minimize.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::minimize.disabled" image="file='theme/common/images/icon/minimize.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::minimize.selected" image="file='theme/common/images/icon/minimize.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::minimize.selectedhot" image="file='theme/common/images/icon/minimize.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::minimize.selectedpushed" image="file='theme/common/images/icon/minimize.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::minimize.selecteddisabled" image="file='theme/common/images/icon/minimize.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::more.normal" image="file='theme/common/images/icon/more.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::more.hot" image="file='theme/common/images/icon/more.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::more.pushed" image="file='theme/common/images/icon/more.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::more.focused" image="file='theme/common/images/icon/more.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::more.disabled" image="file='theme/common/images/icon/more.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::more.selected" image="file='theme/common/images/icon/more.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::more.selectedhot" image="file='theme/common/images/icon/more.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::more.selectedpushed" image="file='theme/common/images/icon/more.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::more.selecteddisabled" image="file='theme/common/images/icon/more.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::mute.normal" image="file='theme/common/images/icon/mute.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::mute.hot" image="file='theme/common/images/icon/mute.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::mute.pushed" image="file='theme/common/images/icon/mute.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::mute.focused" image="file='theme/common/images/icon/mute.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::mute.disabled" image="file='theme/common/images/icon/mute.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::mute.selected" image="file='theme/common/images/icon/mute.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::mute.selectedhot" image="file='theme/common/images/icon/mute.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::mute.selectedpushed" image="file='theme/common/images/icon/mute.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::mute.selecteddisabled" image="file='theme/common/images/icon/mute.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::new.normal" image="file='theme/common/images/icon/new.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::new.hot" image="file='theme/common/images/icon/new.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::new.pushed" image="file='theme/common/images/icon/new.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::new.focused" image="file='theme/common/images/icon/new.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::new.disabled" image="file='theme/common/images/icon/new.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::new.selected" image="file='theme/common/images/icon/new.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::new.selectedhot" image="file='theme/common/images/icon/new.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::new.selectedpushed" image="file='theme/common/images/icon/new.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::new.selecteddisabled" image="file='theme/common/images/icon/new.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::next.normal" image="file='theme/common/images/icon/next.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::next.hot" image="file='theme/common/images/icon/next.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::next.pushed" image="file='theme/common/images/icon/next.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::next.focused" image="file='theme/common/images/icon/next.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::next.disabled" image="file='theme/common/images/icon/next.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::next.selected" image="file='theme/common/images/icon/next.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::next.selectedhot" image="file='theme/common/images/icon/next.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::next.selectedpushed" image="file='theme/common/images/icon/next.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::next.selecteddisabled" image="file='theme/common/images/icon/next.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::next_track.normal" image="file='theme/common/images/icon/next_track.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::next_track.hot" image="file='theme/common/images/icon/next_track.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::next_track.pushed" image="file='theme/common/images/icon/next_track.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::next_track.focused" image="file='theme/common/images/icon/next_track.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::next_track.disabled" image="file='theme/common/images/icon/next_track.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::next_track.selected" image="file='theme/common/images/icon/next_track.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::next_track.selectedhot" image="file='theme/common/images/icon/next_track.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::next_track.selectedpushed" image="file='theme/common/images/icon/next_track.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::next_track.selecteddisabled" image="file='theme/common/images/icon/next_track.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::notification.normal" image="file='theme/common/images/icon/notification.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::notification.hot" image="file='theme/common/images/icon/notification.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::notification.pushed" image="file='theme/common/images/icon/notification.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::notification.focused" image="file='theme/common/images/icon/notification.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::notification.disabled" image="file='theme/common/images/icon/notification.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::notification.selected" image="file='theme/common/images/icon/notification.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::notification.selectedhot" image="file='theme/common/images/icon/notification.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::notification.selectedpushed" image="file='theme/common/images/icon/notification.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::notification.selecteddisabled" image="file='theme/common/images/icon/notification.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::ok.normal" image="file='theme/common/images/icon/ok.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::ok.hot" image="file='theme/common/images/icon/ok.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::ok.pushed" image="file='theme/common/images/icon/ok.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::ok.focused" image="file='theme/common/images/icon/ok.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::ok.disabled" image="file='theme/common/images/icon/ok.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::ok.selected" image="file='theme/common/images/icon/ok.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::ok.selectedhot" image="file='theme/common/images/icon/ok.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::ok.selectedpushed" image="file='theme/common/images/icon/ok.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::ok.selecteddisabled" image="file='theme/common/images/icon/ok.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::open.normal" image="file='theme/common/images/icon/open.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::open.hot" image="file='theme/common/images/icon/open.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::open.pushed" image="file='theme/common/images/icon/open.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::open.focused" image="file='theme/common/images/icon/open.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::open.disabled" image="file='theme/common/images/icon/open.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::open.selected" image="file='theme/common/images/icon/open.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::open.selectedhot" image="file='theme/common/images/icon/open.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::open.selectedpushed" image="file='theme/common/images/icon/open.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::open.selecteddisabled" image="file='theme/common/images/icon/open.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::paste.normal" image="file='theme/common/images/icon/paste.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::paste.hot" image="file='theme/common/images/icon/paste.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::paste.pushed" image="file='theme/common/images/icon/paste.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::paste.focused" image="file='theme/common/images/icon/paste.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::paste.disabled" image="file='theme/common/images/icon/paste.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::paste.selected" image="file='theme/common/images/icon/paste.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::paste.selectedhot" image="file='theme/common/images/icon/paste.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::paste.selectedpushed" image="file='theme/common/images/icon/paste.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::paste.selecteddisabled" image="file='theme/common/images/icon/paste.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::pause.normal" image="file='theme/common/images/icon/pause.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::pause.hot" image="file='theme/common/images/icon/pause.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::pause.pushed" image="file='theme/common/images/icon/pause.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::pause.focused" image="file='theme/common/images/icon/pause.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::pause.disabled" image="file='theme/common/images/icon/pause.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::pause.selected" image="file='theme/common/images/icon/pause.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::pause.selectedhot" image="file='theme/common/images/icon/pause.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::pause.selectedpushed" image="file='theme/common/images/icon/pause.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::pause.selecteddisabled" image="file='theme/common/images/icon/pause.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::pin.normal" image="file='theme/common/images/icon/pin.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::pin.hot" image="file='theme/common/images/icon/pin.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::pin.pushed" image="file='theme/common/images/icon/pin.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::pin.focused" image="file='theme/common/images/icon/pin.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::pin.disabled" image="file='theme/common/images/icon/pin.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::pin.selected" image="file='theme/common/images/icon/pin.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::pin.selectedhot" image="file='theme/common/images/icon/pin.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::pin.selectedpushed" image="file='theme/common/images/icon/pin.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::pin.selecteddisabled" image="file='theme/common/images/icon/pin.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::play.normal" image="file='theme/common/images/icon/play.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::play.hot" image="file='theme/common/images/icon/play.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::play.pushed" image="file='theme/common/images/icon/play.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::play.focused" image="file='theme/common/images/icon/play.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::play.disabled" image="file='theme/common/images/icon/play.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::play.selected" image="file='theme/common/images/icon/play.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::play.selectedhot" image="file='theme/common/images/icon/play.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::play.selectedpushed" image="file='theme/common/images/icon/play.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::play.selecteddisabled" image="file='theme/common/images/icon/play.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::prev.normal" image="file='theme/common/images/icon/prev.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::prev.hot" image="file='theme/common/images/icon/prev.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::prev.pushed" image="file='theme/common/images/icon/prev.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::prev.focused" image="file='theme/common/images/icon/prev.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::prev.disabled" image="file='theme/common/images/icon/prev.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::prev.selected" image="file='theme/common/images/icon/prev.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::prev.selectedhot" image="file='theme/common/images/icon/prev.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::prev.selectedpushed" image="file='theme/common/images/icon/prev.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::prev.selecteddisabled" image="file='theme/common/images/icon/prev.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::prev_track.normal" image="file='theme/common/images/icon/prev_track.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::prev_track.hot" image="file='theme/common/images/icon/prev_track.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::prev_track.pushed" image="file='theme/common/images/icon/prev_track.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::prev_track.focused" image="file='theme/common/images/icon/prev_track.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::prev_track.disabled" image="file='theme/common/images/icon/prev_track.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::prev_track.selected" image="file='theme/common/images/icon/prev_track.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::prev_track.selectedhot" image="file='theme/common/images/icon/prev_track.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::prev_track.selectedpushed" image="file='theme/common/images/icon/prev_track.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::prev_track.selecteddisabled" image="file='theme/common/images/icon/prev_track.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::print.normal" image="file='theme/common/images/icon/print.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::print.hot" image="file='theme/common/images/icon/print.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::print.pushed" image="file='theme/common/images/icon/print.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::print.focused" image="file='theme/common/images/icon/print.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::print.disabled" image="file='theme/common/images/icon/print.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::print.selected" image="file='theme/common/images/icon/print.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::print.selectedhot" image="file='theme/common/images/icon/print.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::print.selectedpushed" image="file='theme/common/images/icon/print.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::print.selecteddisabled" image="file='theme/common/images/icon/print.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::redo.normal" image="file='theme/common/images/icon/redo.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::redo.hot" image="file='theme/common/images/icon/redo.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::redo.pushed" image="file='theme/common/images/icon/redo.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::redo.focused" image="file='theme/common/images/icon/redo.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::redo.disabled" image="file='theme/common/images/icon/redo.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::redo.selected" image="file='theme/common/images/icon/redo.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::redo.selectedhot" image="file='theme/common/images/icon/redo.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::redo.selectedpushed" image="file='theme/common/images/icon/redo.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::redo.selecteddisabled" image="file='theme/common/images/icon/redo.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::refresh.normal" image="file='theme/common/images/icon/refresh.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::refresh.hot" image="file='theme/common/images/icon/refresh.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::refresh.pushed" image="file='theme/common/images/icon/refresh.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::refresh.focused" image="file='theme/common/images/icon/refresh.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::refresh.disabled" image="file='theme/common/images/icon/refresh.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::refresh.selected" image="file='theme/common/images/icon/refresh.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::refresh.selectedhot" image="file='theme/common/images/icon/refresh.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::refresh.selectedpushed" image="file='theme/common/images/icon/refresh.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::refresh.selecteddisabled" image="file='theme/common/images/icon/refresh.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::reset.normal" image="file='theme/common/images/icon/reset.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::reset.hot" image="file='theme/common/images/icon/reset.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::reset.pushed" image="file='theme/common/images/icon/reset.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::reset.focused" image="file='theme/common/images/icon/reset.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::reset.disabled" image="file='theme/common/images/icon/reset.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::reset.selected" image="file='theme/common/images/icon/reset.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::reset.selectedhot" image="file='theme/common/images/icon/reset.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::reset.selectedpushed" image="file='theme/common/images/icon/reset.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::reset.selecteddisabled" image="file='theme/common/images/icon/reset.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::restore.normal" image="file='theme/common/images/icon/restore.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::restore.hot" image="file='theme/common/images/icon/restore.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::restore.pushed" image="file='theme/common/images/icon/restore.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::restore.focused" image="file='theme/common/images/icon/restore.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::restore.disabled" image="file='theme/common/images/icon/restore.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::restore.selected" image="file='theme/common/images/icon/restore.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::restore.selectedhot" image="file='theme/common/images/icon/restore.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::restore.selectedpushed" image="file='theme/common/images/icon/restore.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::restore.selecteddisabled" image="file='theme/common/images/icon/restore.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::save.normal" image="file='theme/common/images/icon/save.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::save.hot" image="file='theme/common/images/icon/save.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::save.pushed" image="file='theme/common/images/icon/save.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::save.focused" image="file='theme/common/images/icon/save.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::save.disabled" image="file='theme/common/images/icon/save.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::save.selected" image="file='theme/common/images/icon/save.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::save.selectedhot" image="file='theme/common/images/icon/save.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::save.selectedpushed" image="file='theme/common/images/icon/save.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::save.selecteddisabled" image="file='theme/common/images/icon/save.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::saveas.normal" image="file='theme/common/images/icon/saveas.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::saveas.hot" image="file='theme/common/images/icon/saveas.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::saveas.pushed" image="file='theme/common/images/icon/saveas.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::saveas.focused" image="file='theme/common/images/icon/saveas.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::saveas.disabled" image="file='theme/common/images/icon/saveas.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::saveas.selected" image="file='theme/common/images/icon/saveas.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::saveas.selectedhot" image="file='theme/common/images/icon/saveas.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::saveas.selectedpushed" image="file='theme/common/images/icon/saveas.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::saveas.selecteddisabled" image="file='theme/common/images/icon/saveas.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::search.normal" image="file='theme/common/images/icon/search.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::search.hot" image="file='theme/common/images/icon/search.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::search.pushed" image="file='theme/common/images/icon/search.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::search.focused" image="file='theme/common/images/icon/search.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::search.disabled" image="file='theme/common/images/icon/search.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::search.selected" image="file='theme/common/images/icon/search.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::search.selectedhot" image="file='theme/common/images/icon/search.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::search.selectedpushed" image="file='theme/common/images/icon/search.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::search.selecteddisabled" image="file='theme/common/images/icon/search.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::settings.normal" image="file='theme/common/images/icon/settings.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::settings.hot" image="file='theme/common/images/icon/settings.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::settings.pushed" image="file='theme/common/images/icon/settings.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::settings.focused" image="file='theme/common/images/icon/settings.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::settings.disabled" image="file='theme/common/images/icon/settings.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::settings.selected" image="file='theme/common/images/icon/settings.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::settings.selectedhot" image="file='theme/common/images/icon/settings.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::settings.selectedpushed" image="file='theme/common/images/icon/settings.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::settings.selecteddisabled" image="file='theme/common/images/icon/settings.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::share.normal" image="file='theme/common/images/icon/share.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::share.hot" image="file='theme/common/images/icon/share.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::share.pushed" image="file='theme/common/images/icon/share.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::share.focused" image="file='theme/common/images/icon/share.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::share.disabled" image="file='theme/common/images/icon/share.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::share.selected" image="file='theme/common/images/icon/share.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::share.selectedhot" image="file='theme/common/images/icon/share.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::share.selectedpushed" image="file='theme/common/images/icon/share.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::share.selecteddisabled" image="file='theme/common/images/icon/share.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::star.normal" image="file='theme/common/images/icon/star.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::star.hot" image="file='theme/common/images/icon/star.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::star.pushed" image="file='theme/common/images/icon/star.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::star.focused" image="file='theme/common/images/icon/star.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::star.disabled" image="file='theme/common/images/icon/star.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::star.selected" image="file='theme/common/images/icon/star.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::star.selectedhot" image="file='theme/common/images/icon/star.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::star.selectedpushed" image="file='theme/common/images/icon/star.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::star.selecteddisabled" image="file='theme/common/images/icon/star.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::stop.normal" image="file='theme/common/images/icon/stop.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::stop.hot" image="file='theme/common/images/icon/stop.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::stop.pushed" image="file='theme/common/images/icon/stop.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::stop.focused" image="file='theme/common/images/icon/stop.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::stop.disabled" image="file='theme/common/images/icon/stop.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::stop.selected" image="file='theme/common/images/icon/stop.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::stop.selectedhot" image="file='theme/common/images/icon/stop.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::stop.selectedpushed" image="file='theme/common/images/icon/stop.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::stop.selecteddisabled" image="file='theme/common/images/icon/stop.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::undo.normal" image="file='theme/common/images/icon/undo.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::undo.hot" image="file='theme/common/images/icon/undo.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::undo.pushed" image="file='theme/common/images/icon/undo.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::undo.focused" image="file='theme/common/images/icon/undo.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::undo.disabled" image="file='theme/common/images/icon/undo.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::undo.selected" image="file='theme/common/images/icon/undo.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::undo.selectedhot" image="file='theme/common/images/icon/undo.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::undo.selectedpushed" image="file='theme/common/images/icon/undo.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::undo.selecteddisabled" image="file='theme/common/images/icon/undo.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::up.normal" image="file='theme/common/images/icon/up.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::up.hot" image="file='theme/common/images/icon/up.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::up.pushed" image="file='theme/common/images/icon/up.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::up.focused" image="file='theme/common/images/icon/up.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::up.disabled" image="file='theme/common/images/icon/up.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::up.selected" image="file='theme/common/images/icon/up.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::up.selectedhot" image="file='theme/common/images/icon/up.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::up.selectedpushed" image="file='theme/common/images/icon/up.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::up.selecteddisabled" image="file='theme/common/images/icon/up.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::up_solid.normal" image="file='theme/common/images/icon/up_solid.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::up_solid.hot" image="file='theme/common/images/icon/up_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::up_solid.pushed" image="file='theme/common/images/icon/up_solid.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::up_solid.focused" image="file='theme/common/images/icon/up_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::up_solid.disabled" image="file='theme/common/images/icon/up_solid.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::up_solid.selected" image="file='theme/common/images/icon/up_solid.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::up_solid.selectedhot" image="file='theme/common/images/icon/up_solid.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::up_solid.selectedpushed" image="file='theme/common/images/icon/up_solid.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::up_solid.selecteddisabled" image="file='theme/common/images/icon/up_solid.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::upload.normal" image="file='theme/common/images/icon/upload.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::upload.hot" image="file='theme/common/images/icon/upload.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::upload.pushed" image="file='theme/common/images/icon/upload.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::upload.focused" image="file='theme/common/images/icon/upload.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::upload.disabled" image="file='theme/common/images/icon/upload.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::upload.selected" image="file='theme/common/images/icon/upload.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::upload.selectedhot" image="file='theme/common/images/icon/upload.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::upload.selectedpushed" image="file='theme/common/images/icon/upload.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::upload.selecteddisabled" image="file='theme/common/images/icon/upload.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::user.normal" image="file='theme/common/images/icon/user.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::user.hot" image="file='theme/common/images/icon/user.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::user.pushed" image="file='theme/common/images/icon/user.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::user.focused" image="file='theme/common/images/icon/user.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::user.disabled" image="file='theme/common/images/icon/user.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::user.selected" image="file='theme/common/images/icon/user.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::user.selectedhot" image="file='theme/common/images/icon/user.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::user.selectedpushed" image="file='theme/common/images/icon/user.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::user.selecteddisabled" image="file='theme/common/images/icon/user.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::volume.normal" image="file='theme/common/images/icon/volume.svg' fillcolor='#FF5A5A5A' strokecolor='#FF5A5A5A'" />
+	<Icon name="icon::volume.hot" image="file='theme/common/images/icon/volume.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::volume.pushed" image="file='theme/common/images/icon/volume.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::volume.focused" image="file='theme/common/images/icon/volume.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::volume.disabled" image="file='theme/common/images/icon/volume.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+	<Icon name="icon::volume.selected" image="file='theme/common/images/icon/volume.svg' fillcolor='#FF335C9A' strokecolor='#FF335C9A'" />
+	<Icon name="icon::volume.selectedhot" image="file='theme/common/images/icon/volume.svg' fillcolor='#FF264A80' strokecolor='#FF264A80'" />
+	<Icon name="icon::volume.selectedpushed" image="file='theme/common/images/icon/volume.svg' fillcolor='#FF1E3A66' strokecolor='#FF1E3A66'" />
+	<Icon name="icon::volume.selecteddisabled" image="file='theme/common/images/icon/volume.svg' fillcolor='#FFB4BED0' strokecolor='#FFB4BED0'" />
+</theme>

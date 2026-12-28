@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+ï»¿#include "StdAfx.h"
 #include "UIKeyBoardNumber.h"
 
 namespace DuiLib
@@ -67,7 +67,7 @@ CDuiString CKeyBoardNumberUI::GetKeyText(BYTE vkCode)
 	switch (vkCode)
 	{
 	case  VK_BACK:
-		sText = _T("¡û");
+		sText = _T("â†");
 		break;
 	case  VK_TAB: 
 		sText = _T("Tab");
@@ -100,16 +100,16 @@ CDuiString CKeyBoardNumberUI::GetKeyText(BYTE vkCode)
 		sText = _T("Del");
 		break;
 	case  VK_UP: 
-		sText = _T("¡ü");
+		sText = _T("â†‘");
 		break;
 	case  VK_DOWN: 
-		sText = _T("¡ı");
+		sText = _T("â†“");
 		break;
 	case  VK_LEFT: 
-		sText = _T("¡û");
+		sText = _T("â†");
 		break;
 	case  VK_RIGHT:
-		sText = _T("¡ú");
+		sText = _T("â†’");
 		break;
 	default:
 		break;

@@ -6,9 +6,9 @@ namespace DuiLib{
 
 //////////////////////////////////////////////////////////////////////////
 // 静态 HitTest 回调函数
-	static SDL_HitTestResult SDLCALL HitTestCallback(SDL_Window* window, const SDL_Point* pt, void* userdata)
+static SDL_HitTestResult SDLCALL HitTestCallback(SDL_Window* window, const SDL_Point* pt, void* userdata)
 	{
-		CUIFrameWndSDL* pThis = (CUIFrameWndSDL*)userdata;
+		CUIFrameWndSdl* pThis = (CUIFrameWndSdl*)userdata;
 		if (!pThis) return SDL_HITTEST_NORMAL;
 
 		// 获取窗口客户区大小
@@ -34,13 +34,13 @@ namespace DuiLib{
 		if (onRight) return SDL_HITTEST_RESIZE_RIGHT;
 
 		// 标题栏区域检测
-		CPaintManagerSDLUI* pManager = pThis->GetManager();
+		CPaintManagerSdlUI* pManager = pThis->GetManager();
 		if (pManager)
 		{
 			CDuiRect rcClient;
 			pManager->GetClientRect(&rcClient);
 			CDuiRect rcCaption = pManager->GetCaptionRect();
-			rcCaption = pManager->GetDPIObj()->ScaleRect(rcCaption);
+			rcCaption = pManager->GetDPIObj()->LogicalToPixelThickness(rcCaption);
 			rcCaption.left = rcClient.left + rcCaption.left;
 			rcCaption.right = rcClient.right - rcCaption.right;
 			rcCaption.top = rcClient.top + rcCaption.top;
@@ -61,22 +61,22 @@ namespace DuiLib{
 		return SDL_HITTEST_NORMAL;
 	}
 
-CUIFrameWndSDL::CUIFrameWndSDL(void)
+CUIFrameWndSdl::CUIFrameWndSdl(void)
 {
-	
+
 }
 
-CUIFrameWndSDL::~CUIFrameWndSDL(void)
+CUIFrameWndSdl::~CUIFrameWndSdl(void)
 {
-	
+
 }
 
-LRESULT CUIFrameWndSDL::HandleCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CUIFrameWndSdl::HandleCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	return CUIFrameWndBase::HandleCustomMessage(uMsg, wParam, lParam, bHandled);
 }
 
-LRESULT CUIFrameWndSDL::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CUIFrameWndSdl::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	// 关联UI管理器
 	GetManager()->Init(GetHWND(), GetManagerName(), this);
@@ -86,14 +86,9 @@ LRESULT CUIFrameWndSDL::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool
 	// 创建主窗口
 	CControlUI* pRoot=NULL;
 	CDialogBuilder builder;
-	CDuiString sSkinType = GetSkinType();
-	if (!sSkinType.IsEmpty()) {
-		STRINGorID xml(_ttoi(GetSkinFile().GetData()));
-		pRoot = builder.Create(xml, sSkinType, this, GetManager());
-	}
-	else {
-		pRoot = builder.Create(GetSkinFile().GetData(), NULL, this, GetManager());
-	}
+	CUIFile f;
+	f.LoadFile(GetSkinFile());
+	pRoot = builder.Create(f, GetManager());
 
 	if (pRoot == NULL) 
 	{
@@ -119,7 +114,7 @@ LRESULT CUIFrameWndSDL::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool
 	return 0;
 }
 
-LRESULT CUIFrameWndSDL::OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CUIFrameWndSdl::OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	CDuiPoint ptEvent(lParam);
 
@@ -159,7 +154,7 @@ LRESULT CUIFrameWndSDL::OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, uiB
 	return 0;
 }
 
-LRESULT CUIFrameWndSDL::OnSysCommand(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CUIFrameWndSdl::OnSysCommand(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	if (wParam == SC_MINIMIZE)
 	{
@@ -189,6 +184,6 @@ LRESULT CUIFrameWndSDL::OnSysCommand(UINT uMsg, WPARAM wParam, LPARAM lParam, ui
 	return 0;
 }
 
-} //namespace DuiLib{
+} // namespace DuiLib
 #endif //#ifdef DUILIB_SDL
 

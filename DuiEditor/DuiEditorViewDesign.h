@@ -1,5 +1,5 @@
-
-// DuiEditorView.h : CDuiEditorView ÀàµÄ½Ó¿Ú
+ï»¿
+// DuiEditorView.h : CDuiEditorView ç±»çš„æ¥å£
 //
 
 #pragma once
@@ -9,31 +9,33 @@
 class CUIManager;
 class CDuiEditorViewDesign : public CScrollView
 {
-protected: // ½ö´ÓĞòÁĞ»¯´´½¨
+protected: // ä»…ä»åºåˆ—åŒ–åˆ›å»º
 	CDuiEditorViewDesign();
 	DECLARE_DYNCREATE(CDuiEditorViewDesign)
 
-// ÌØĞÔ
+// ç‰¹æ€§
 public:
 	CDuiEditorDoc* GetDocument() const;
 
 	int m_zoom;
-	int m_nFormatInsert;	//²åÈëÄ£Ê½ÆÕÍ¨µÄ»òÕß¾ø¶Ô¶¨Î»µÄ
-	BOOL m_bShowUiPreview;	//ÊÇ·ñÔÚ±à¼­½çÃæÏÔÊ¾UIĞ§¹û
-	BOOL m_bViewRuleBar;	//ÊÇ·ñÏÔÊ¾±ê³ß
-	BOOL m_bViewGrid;		//ÊÇ·ñÏÔÊ¾Íø¸ñ
-	BOOL m_bViewMouse;		//ÊÇ·ñÏÔÊ¾Êó±êÏß
+	int m_nFormatInsert;	//æ’å…¥æ¨¡å¼æ™®é€šçš„æˆ–è€…ç»å¯¹å®šä½çš„
+	BOOL m_bShowUiPreview;	//æ˜¯å¦åœ¨ç¼–è¾‘ç•Œé¢æ˜¾ç¤ºUIæ•ˆæœ
+	BOOL m_bViewRuleBar;	//æ˜¯å¦æ˜¾ç¤ºæ ‡å°º
+	BOOL m_bViewGrid;		//æ˜¯å¦æ˜¾ç¤ºç½‘æ ¼
+	BOOL m_bViewMouse;		//æ˜¯å¦æ˜¾ç¤ºé¼ æ ‡çº¿
 
 	PROCESS_INFORMATION m_piProcInfo; 
 	STARTUPINFO m_siStartInfo; 
 
 	CStringArray m_arrTempStyles;
+	CStringArray m_arrTempThemes;
 
 	struct tagFontMenu
 	{
 		UINT cmdID;
 		CString attrName;
-		UIFont *pFontInfo;
+		const TFontInfo *pFontInfo;
+		bool bDefault;
 	};
 	std::map<UINT, tagFontMenu *> m_mapFontMenu;
 public:
@@ -42,23 +44,23 @@ public:
 private:
 	CUIManager *m_pUIManager;
 	int _nMaxResourceID;
-// ²Ù×÷
+// æ“ä½œ
 public:
 	void InitView();
 	BOOL IsViewRuleBar() { return m_bViewRuleBar; }
-// ÖØĞ´
+// é‡å†™
 protected:
-	virtual void OnDraw(CDC* pDC);  // ÖØĞ´ÒÔ»æÖÆ¸ÃÊÓÍ¼
-	virtual void OnInitialUpdate(); // ¹¹ÔìºóµÚÒ»´Îµ÷ÓÃ
+	virtual void OnDraw(CDC* pDC);  // é‡å†™ä»¥ç»˜åˆ¶è¯¥è§†å›¾
+	virtual void OnInitialUpdate(); // æ„é€ åç¬¬ä¸€æ¬¡è°ƒç”¨
 
 	void ShowShadowUI(CDuiEditorViewDesign *pView, BOOL bShow);
-// ÊµÏÖ
+// å®ç°
 public:
 	virtual ~CDuiEditorViewDesign();
 
 protected:
 	BOOL m_bMouseTracking;
-// Éú³ÉµÄÏûÏ¢Ó³Éäº¯Êı
+// ç”Ÿæˆçš„æ¶ˆæ¯æ˜ å°„å‡½æ•°
 protected:
 	afx_msg void OnContextMenu(CWnd* pWnd, CPoint point);
 	DECLARE_MESSAGE_MAP()
@@ -202,6 +204,10 @@ public:
 	afx_msg BOOL OnStyleListRange(UINT uID);
 	afx_msg void OnUpdateStyleListRange(CCmdUI *pCmdUI);
 
+	afx_msg void OnUpdateThemeList(CCmdUI *pCmdUI);
+	afx_msg BOOL OnThemeListRange(UINT uID);
+	afx_msg void OnUpdateThemeListRange(CCmdUI *pCmdUI);
+
 	CString GetFontAttributeName(UINT uFontType);
 	void UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType);
 	afx_msg void OnUpdateFontList(CCmdUI *pCmdUI);
@@ -222,7 +228,7 @@ public:
 	afx_msg void OnUpdateFormatMoveRight(CCmdUI *pCmdUI);
 };
 
-#ifndef _DEBUG  // DuiEditorView.cpp ÖĞµÄµ÷ÊÔ°æ±¾
+#ifndef _DEBUG  // DuiEditorView.cpp ä¸­çš„è°ƒè¯•ç‰ˆæœ¬
 inline CDuiEditorDoc* CDuiEditorViewDesign::GetDocument() const
    { return reinterpret_cast<CDuiEditorDoc*>(m_pDocument); }
 #endif

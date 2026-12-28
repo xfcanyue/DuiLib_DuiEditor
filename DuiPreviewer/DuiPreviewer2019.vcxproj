@@ -184,102 +184,39 @@
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <OutDir>..\bin\</OutDir>
-    <LinkIncremental>true</LinkIncremental>
-    <TargetName>DuiPreviewer_ad</TargetName>
-    <IntDir>.\Build\Debug\</IntDir>
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)Build_$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)Build_$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|Win32'">$(ProjectName)_ud</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|x64'">$(ProjectName)_x64ud</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|ARM64'">$(ProjectName)_arm64ud</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|Win32'">$(ProjectName)_usd</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|x64'">$(ProjectName)_x64usd</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|ARM64'">$(ProjectName)_arm64usd</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|Win32'">$(ProjectName)_u</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|x64'">$(ProjectName)_x64u</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|ARM64'">$(ProjectName)_arm64u</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|Win32'">$(ProjectName)_us</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|x64'">$(ProjectName)_x64us</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|ARM64'">$(ProjectName)_arm64us</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(ProjectName)_d</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(ProjectName)_x64d</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Debug|ARM64'">$(ProjectName)_arm64d</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(ProjectName)</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(ProjectName)_x64</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'">$(ProjectName)_arm64</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsDebug|Win32'">$(ProjectName)_sd</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsDebug|x64'">$(ProjectName)_x64sd</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsDebug|ARM64'">$(ProjectName)_arm64sd</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsRelease|Win32'">$(ProjectName)_s</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsRelease|x64'">$(ProjectName)_x64s</TargetName>
+    <TargetName Condition="'$(Configuration)|$(Platform)'=='xsRelease|ARM64'">$(ProjectName)_arm64s</TargetName>
   </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <LinkIncremental>true</LinkIncremental>
-    <TargetName>DuiPreviewer_ad</TargetName>
-    <IntDir>.\Build\x64\Debug\</IntDir>
-    <OutDir>..\bin\</OutDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <OutDir>..\bin\</OutDir>
-    <LinkIncremental>false</LinkIncremental>
-    <TargetName>DuiPreviewer_a</TargetName>
-    <IntDir>.\Build\Release\</IntDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <LinkIncremental>false</LinkIncremental>
-    <TargetName>DuiPreviewer_a</TargetName>
-    <IntDir>.\Build\x64\Release\</IntDir>
-    <OutDir>..\bin\</OutDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|Win32'">
-    <OutDir>..\bin\</OutDir>
-    <LinkIncremental>true</LinkIncremental>
-    <TargetName>DuiPreviewerd</TargetName>
-    <IntDir>.\Build\Debug_u\</IntDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|x64'">
-    <LinkIncremental>true</LinkIncremental>
-    <TargetName>DuiPreviewerd</TargetName>
-    <IntDir>.\Build\x64\Debug_u\</IntDir>
-    <OutDir>..\bin\</OutDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|Win32'">
-    <OutDir>..\bin\</OutDir>
-    <LinkIncremental>false</LinkIncremental>
-    <TargetName>DuiPreviewer</TargetName>
-    <IntDir>.\Build\Release_u\</IntDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|x64'">
-    <LinkIncremental>false</LinkIncremental>
-    <TargetName>DuiPreviewer</TargetName>
-    <IntDir>.\Build\x64\Release_u\</IntDir>
-    <OutDir>..\bin\</OutDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|Win32'">
-    <OutDir>..\bin\</OutDir>
-    <LinkIncremental>true</LinkIncremental>
-    <TargetName>DuiPreviewer_sd</TargetName>
-    <IntDir>.\Build\xsDebug\</IntDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|x64'">
-    <LinkIncremental>true</LinkIncremental>
-    <TargetName>DuiPreviewer_sd</TargetName>
-    <IntDir>.\Build\x64\xsDebug\</IntDir>
-    <OutDir>..\bin\</OutDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsRelease|Win32'">
-    <OutDir>..\bin\</OutDir>
-    <LinkIncremental>false</LinkIncremental>
-    <TargetName>DuiPreviewer_s</TargetName>
-    <IntDir>.\Build\xsRelease\</IntDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsRelease|x64'">
-    <LinkIncremental>false</LinkIncremental>
-    <TargetName>DuiPreviewer_s</TargetName>
-    <IntDir>.\Build\x64\xsRelease\</IntDir>
-    <OutDir>..\bin\</OutDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|Win32'">
-    <OutDir>..\bin\</OutDir>
-    <LinkIncremental>true</LinkIncremental>
-    <TargetName>DuiPreviewer_usd</TargetName>
-    <IntDir>.\Build\xsDebug_u\</IntDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|x64'">
-    <LinkIncremental>true</LinkIncremental>
-    <TargetName>DuiPreviewer_usd</TargetName>
-    <IntDir>.\Build\x64\xsDebug_u\</IntDir>
-    <OutDir>..\bin\</OutDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|Win32'">
-    <OutDir>..\bin\</OutDir>
-    <LinkIncremental>false</LinkIncremental>
-    <TargetName>DuiPreviewer_us</TargetName>
-    <IntDir>.\Build\xsRelease_u\</IntDir>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|x64'">
-    <LinkIncremental>false</LinkIncremental>
-    <TargetName>DuiPreviewer_us</TargetName>
-    <IntDir>.\Build\x64\xsRelease_u\</IntDir>
-    <OutDir>..\bin\</OutDir>
-  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <Link>
+      <OutputFile>$(ProjectDir)../bin/$(TargetFileName)</OutputFile>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>

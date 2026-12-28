@@ -37,26 +37,25 @@ CDuiRect CTrackerUI::GetRect()
 
 CDuiRect CTrackerUI::GetSizerRect(int iIndex)
 {
-	LONG lMiddleX = (m_rcItem.left + m_rcItem.right) / 2;
-	LONG lMiddleY = (m_rcItem.top + m_rcItem.bottom) / 2;
+	CDuiPoint ptMiddle = m_rcItem.CenterPoint();
 	LONG SIZER_WIDTH = m_rcInset.left*2;
 	switch( iIndex ) {
 	case 0:
 		return CDuiRect(m_rcItem.left, m_rcItem.top, m_rcItem.left + SIZER_WIDTH, m_rcItem.top + SIZER_WIDTH);
 	case 1:
-		return CDuiRect(lMiddleX - SIZER_WIDTH/2, m_rcItem.top, lMiddleX + SIZER_WIDTH/2, m_rcItem.top + SIZER_WIDTH);
+		return CDuiRect(ptMiddle.x - SIZER_WIDTH/2, m_rcItem.top, ptMiddle.x + SIZER_WIDTH/2, m_rcItem.top + SIZER_WIDTH);
 	case 2:
 		return CDuiRect(m_rcItem.right - SIZER_WIDTH, m_rcItem.top, m_rcItem.right, m_rcItem.top + SIZER_WIDTH);
 	case 3:
-		return CDuiRect(m_rcItem.left, lMiddleY - SIZER_WIDTH/2, m_rcItem.left + SIZER_WIDTH, lMiddleY + SIZER_WIDTH/2);
+		return CDuiRect(m_rcItem.left, ptMiddle.y - SIZER_WIDTH/2, m_rcItem.left + SIZER_WIDTH, ptMiddle.y + SIZER_WIDTH/2);
 	case 4:
 		break;
 	case 5:
-		return CDuiRect(m_rcItem.right - SIZER_WIDTH, lMiddleY - SIZER_WIDTH/2, m_rcItem.right, lMiddleY + SIZER_WIDTH/2);
+		return CDuiRect(m_rcItem.right - SIZER_WIDTH, ptMiddle.y - SIZER_WIDTH/2, m_rcItem.right, ptMiddle.y + SIZER_WIDTH/2);
 	case 6:
 		return CDuiRect(m_rcItem.left, m_rcItem.bottom - SIZER_WIDTH, m_rcItem.left + SIZER_WIDTH, m_rcItem.bottom);
 	case 7:
-		return CDuiRect(lMiddleX - SIZER_WIDTH/2, m_rcItem.bottom - SIZER_WIDTH, lMiddleX + SIZER_WIDTH/2, m_rcItem.bottom);
+		return CDuiRect(ptMiddle.x - SIZER_WIDTH/2, m_rcItem.bottom - SIZER_WIDTH, ptMiddle.x + SIZER_WIDTH/2, m_rcItem.bottom);
 	case 8:
 		return CDuiRect(m_rcItem.right - SIZER_WIDTH, m_rcItem.bottom - SIZER_WIDTH, m_rcItem.right, m_rcItem.bottom);
 	default:
@@ -154,14 +153,8 @@ void CTrackerUI::PaintBorder(UIRender *pRender)
 {
 	for (int i = 0; i < 9; ++i) 
 	{
-		pRender->DrawColor( GetSizerRect(i), CDuiSize(0, 0), m_dwBorderColor);
+		pRender->DrawColor( GetSizerRect(i), CDuiSize(0, 0), GetRuntimeBorderColor());
 	}
-// 	RECT rc = m_rcItem;
-// 	rc.left += m_rcInset.left;
-// 	rc.top += m_rcInset.left;
-// 	rc.right -= m_rcInset.left;
-// 	rc.bottom -= m_rcInset.left;
-// 	pRender->DrawRect( rc, m_rcBorderSize.left, m_dwBorderColor, GetBorderStyle());
 	CContainerUI::PaintBorder(pRender);
 }
 
@@ -194,10 +187,7 @@ void CTrackerUI::MoveRect(int cx, int cy)
 		}
 	}
 
-	rcCurPos.bottom += cy;
-	rcCurPos.top += cy;
-	rcCurPos.left += cx;
-	rcCurPos.right += cx;
+	rcCurPos.Offset(cx, cy);
 
 	//位置变化才发送消息
 	if (cy || cx) {
@@ -292,11 +282,11 @@ void CTrackerUI::SizeRect(int movex, int movey)
 		return;
 	}
 
-	rcCurPos.left = (firstx < otherx) ? firstx : otherx;
-	rcCurPos.right = (firstx > otherx) ? firstx : otherx;
-
-	rcCurPos.top = (firsty < othery) ? firsty : othery;
-	rcCurPos.bottom = (firsty > othery) ? firsty : othery;
+	rcCurPos.SetRect(
+		(firstx < otherx) ? firstx : otherx,
+		(firsty < othery) ? firsty : othery,
+		(firstx > otherx) ? firstx : otherx,
+		(firsty > othery) ? firsty : othery);
 
 	//位置变化才发送消息
 	if ((m_rcNewPos.left!= rcCurPos.left) || (m_rcNewPos.top != rcCurPos.top) || (m_rcNewPos.bottom != rcCurPos.bottom) || (m_rcNewPos.right != rcCurPos.right) ){
@@ -382,18 +372,4 @@ void CTrackerUI::DoEvent(TEventUI& event)
 	CContainerUI::DoEvent(event);
 }
 
-//
-//void CCanvasContainerUI::DoPostPaint(HDC hDC, const RECT& rcPaint)
-//{
-//	if ((m_uButtonState & UISTATE_CAPTURED) != 0) {
-//		CDuiRect rcParent = m_pParent->GetPos();
-//		RECT rcUpdate = { 0 };
-//		rcUpdate.left = m_rcNewPos.left < rcParent.left ? rcParent.left : m_rcNewPos.left;
-//		rcUpdate.top = m_rcNewPos.top < rcParent.top ? rcParent.top : m_rcNewPos.top;
-//		rcUpdate.right = m_rcNewPos.right > rcParent.right ? rcParent.right : m_rcNewPos.right;
-//		rcUpdate.bottom = m_rcNewPos.bottom > rcParent.bottom ? rcParent.bottom : m_rcNewPos.bottom;
-//		CRenderEngine::DrawColor(hDC, rcUpdate, 0x11000000);
-//	}
-//}
-
-};
+}; // namespace DuiLib

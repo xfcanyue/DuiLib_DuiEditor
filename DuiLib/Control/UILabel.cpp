@@ -4,184 +4,142 @@
 //#include <atlconv.h>
 namespace DuiLib
 {
-	//////////////////////////////////////////////////////////////////////////
-	IMPLEMENT_DUICONTROL(CLabelHLayoutUI)
+//////////////////////////////////////////////////////////////////////////
+IMPLEMENT_DUICONTROL(CLabelHLayoutUI)
 
-	LPCTSTR CLabelHLayoutUI::GetClass() const
+LPCTSTR CLabelHLayoutUI::GetClass() const
+{
+	return _T("LabelHLayout");
+}
+
+LPVOID CLabelHLayoutUI::GetInterface(LPCTSTR pstrName)
+{
+	if( _tcsicmp(pstrName, DUI_CTR_LABEL_HLAYOUT) == 0 ) return static_cast<CLabelHLayoutUI*>(this);
+	return CHorizontalLayoutUI::GetInterface(pstrName);
+}
+
+//////////////////////////////////////////////////////////////////////////
+IMPLEMENT_DUICONTROL(CLabelVLayoutUI)
+
+LPCTSTR CLabelVLayoutUI::GetClass() const
+{
+	return _T("LabelVLayout");
+}
+
+LPVOID CLabelVLayoutUI::GetInterface(LPCTSTR pstrName)
+{
+	if( _tcsicmp(pstrName, DUI_CTR_LABEL_VLAYOUT) == 0 ) return static_cast<CLabelVLayoutUI*>(this);
+	return CVerticalLayoutUI::GetInterface(pstrName);
+}
+
+//////////////////////////////////////////////////////////////////////////
+IMPLEMENT_DUICONTROL(CLabelLayoutUI)
+
+LPCTSTR CLabelLayoutUI::GetClass() const
+{
+	return _T("LabelLayout");
+}
+
+LPVOID CLabelLayoutUI::GetInterface(LPCTSTR pstrName)
+{
+	if( _tcsicmp(pstrName, DUI_CTR_LABEL_LAYOUT) == 0 ) return static_cast<CLabelLayoutUI*>(this);
+	return CDynamicLayoutUI::GetInterface(pstrName);
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+IMPLEMENT_DUICONTROL(CLabelUI)
+
+CLabelUI::CLabelUI()
+{
+	m_uTextStyle = DT_VCENTER | DT_SINGLELINE;
+}
+
+CLabelUI::~CLabelUI()
+{
+}
+
+LPCTSTR CLabelUI::GetClass() const
+{
+	return _T("Label");
+}
+
+LPVOID CLabelUI::GetInterface(LPCTSTR pstrName)
+{
+	if( _tcsicmp(pstrName, DUI_CTR_LABEL) == 0 ) return static_cast<CLabelUI*>(this);
+	return CControlUI::GetInterface(pstrName);
+}
+
+UINT CLabelUI::GetControlFlags() const
+{
+	return IsEnabled() ? UIFLAG_SETCURSOR : 0;
+}
+
+CDuiSize CLabelUI::EstimateSize(CDuiSize szAvailable)
+{
+	if (IsAutoCalcWidth() || IsAutoCalcHeight()) 
 	{
-		return _T("LabelHLayoutUI");
-	}
+		CDuiSize szFact = szAvailable;
 
-	LPVOID CLabelHLayoutUI::GetInterface(LPCTSTR pstrName)
-	{
-		if( _tcsicmp(pstrName, DUI_CTR_LABEL_HLAYOUT) == 0 ) return static_cast<CLabelHLayoutUI*>(this);
-		return CHorizontalLayoutUI::GetInterface(pstrName);
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	IMPLEMENT_DUICONTROL(CLabelVLayoutUI)
-
-	LPCTSTR CLabelVLayoutUI::GetClass() const
-	{
-		return _T("LabelVLayoutUI");
-	}
-
-	LPVOID CLabelVLayoutUI::GetInterface(LPCTSTR pstrName)
-	{
-		if( _tcsicmp(pstrName, DUI_CTR_LABEL_VLAYOUT) == 0 ) return static_cast<CLabelVLayoutUI*>(this);
-		return CVerticalLayoutUI::GetInterface(pstrName);
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-	IMPLEMENT_DUICONTROL(CLabelLayoutUI)
-
-	LPCTSTR CLabelLayoutUI::GetClass() const
-	{
-		return _T("LabelLayoutUI");
-	}
-
-	LPVOID CLabelLayoutUI::GetInterface(LPCTSTR pstrName)
-	{
-		if( _tcsicmp(pstrName, DUI_CTR_LABEL_LAYOUT) == 0 ) return static_cast<CLabelLayoutUI*>(this);
-		return CDynamicLayoutUI::GetInterface(pstrName);
-	}
-
-	//////////////////////////////////////////////////////////////////////////
-
-	IMPLEMENT_DUICONTROL(CLabelUI)
-
-	CLabelUI::CLabelUI()
-	{
-		m_uTextStyle = DT_VCENTER | DT_SINGLELINE;
-	}
-
-	CLabelUI::~CLabelUI()
-	{
-	}
-
-	LPCTSTR CLabelUI::GetClass() const
-	{
-		return _T("LabelUI");
-	}
-
-	LPVOID CLabelUI::GetInterface(LPCTSTR pstrName)
-	{
-		if( _tcsicmp(pstrName, DUI_CTR_LABEL) == 0 ) return static_cast<CLabelUI*>(this);
-		return CControlUI::GetInterface(pstrName);
-	}
+		if(IsAutoCalcWidth())
+		{
+			CDuiRect rcText = szAvailable;
+			GetManager()->Render()->DrawText(rcText, GetTextPadding(), GetText(), m_dwTextColor, GetRuntimeFont(), DT_CALCRECT | m_uTextStyle);
+			szFact.cx = rcText.GetWidth();
+		}
 	
-	UINT CLabelUI::GetControlFlags() const
-	{
-		return IsEnabled() ? UIFLAG_SETCURSOR : 0;
-	}
-
-	CDuiSize CLabelUI::EstimateSize(CDuiSize szAvailable)
-	{
-		if (IsAutoCalcWidth() || IsAutoCalcHeight()) 
-		{		
-			if(IsAutoCalcWidth())
-			{
-				CDuiRect rcText(0, 0, szAvailable.cx, szAvailable.cy);
-				GetManager()->Render()->DrawText(rcText, GetTextPadding(), GetText(), m_dwTextColor, m_iFont, DT_CALCRECT | m_uTextStyle);
-				m_cxyFixed.cx = rcText.right - rcText.left;
-			}
+		if(IsAutoCalcHeight())
+		{
+			int h = GetFontHeight();
+			CDuiRect rcTextPadding = GetTextPadding();
+			szFact.cy = rcTextPadding.top + rcTextPadding.bottom + h + LogicalToPixel(4);
+		}
 		
-			if(IsAutoCalcHeight())
-			{
-				int h = GetManager()->GetFontHeight(GetFont());
-				CDuiRect rcTextPadding = GetTextPadding();
-				m_cxyFixed.cy = rcTextPadding.top + rcTextPadding.bottom + h + 4;		
-			}
-			
-// 			if(m_pManager)
-// 				return GetManager()->GetDPIObj()->ScaleSize(m_cxyFixed);
-			return m_cxyFixed;
-		}
-
-		//注释掉了，不需要自动计算高度，modify by liqs99
-		//if( m_cxyFixed.cy == 0 ) return CDuiSize(GetManager()->GetDPIObj()->Scale(m_cxyFixed.cx), m_pManager->GetFontInfo(GetFont())->tm.tmHeight + 4);
-		return CControlUI::EstimateSize(szAvailable);
+		return szFact;
 	}
 
-	void CLabelUI::DoEvent(TEventUI& event)
+	//注释掉了，不需要自动计算高度，modify by liqs99
+	return CControlUI::EstimateSize(szAvailable);
+}
+
+void CLabelUI::DoEvent(TEventUI& event)
+{
+	if( event.Type == UIEVENT_SETFOCUS ) 
 	{
-		if( event.Type == UIEVENT_SETFOCUS ) 
-		{
-			SetFocusState(true);
-			return;
-		}
-		if( event.Type == UIEVENT_KILLFOCUS ) 
-		{
-			SetFocusState(false);
-			return;
-		}
-		CControlUI::DoEvent(event);
-	}
-
-	void CLabelUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
-	{
-		CControlUI::SetAttribute(pstrName, pstrValue);
-	}
-
-	void CLabelUI::PaintText(UIRender *pRender)
-	{
-		CDuiString sText = GetText();
-		if(sText.IsEmpty()) return;
-
-		CDuiRect rcText = m_rcItem;
-		CDuiColor dwColor = 0;
-		int iFont = -1;
-		CDuiRect rcTextPadding = GetTextPadding();
-
-		if(IsPushedState())
-		{
-			CDuiRect rc = GetPushedTextPadding();
-			if(!rc.IsNull()) rcTextPadding = rc;
-		}
-
-		//////////////////////////////////////////////////////////////////////////
-		if( !IsEnabled() )
-			iFont = GetDisabledFont();
-
-		else if( IsSelectedState() )
-			iFont = GetSelectedFont();
-
-		else if( IsPushedState() )
-			iFont = GetPushedFont();
-
-		else if( IsHotState() )
-			iFont = GetHotFont();
-
-		else if( IsFocused() )
-			iFont = GetFocusedFont();
-
-		if(iFont == -1)
-			iFont = GetFont();
-
-		//////////////////////////////////////////////////////////////////////////
-		if( !IsEnabled() )
-			dwColor = GetDisabledTextColor();
-
-		else if( IsSelectedState() )
-			dwColor = GetSelectedTextColor();
-
-		else if( IsPushedState() )
-			dwColor = GetPushedTextColor();
-
-		else if( IsHotState() )
-			dwColor = GetHotTextColor();
-
-		else if( IsFocused() )
-			dwColor = GetFocusedTextColor();
-
-		if(dwColor == 0)
-			dwColor = GetTextColor();
-
-		if(dwColor == 0 && m_pManager)
-			dwColor = m_pManager->GetDefaultFontColor();
-
-		pRender->DrawText(rcText, rcTextPadding, sText, dwColor, iFont, GetTextStyle());
+		SetFocusState(true);
 		return;
 	}
+	if( event.Type == UIEVENT_KILLFOCUS ) 
+	{
+		SetFocusState(false);
+		return;
+	}
+	CControlUI::DoEvent(event);
 }
+
+void CLabelUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
+{
+	CControlUI::SetAttribute(pstrName, pstrValue);
+}
+
+void CLabelUI::PaintText(UIRender *pRender)
+{
+	CDuiString sText = GetText();
+	if(sText.IsEmpty()) return;
+
+	CDuiRect rcText = m_rcItem;
+	CDuiColor dwColor = GetRuntimeTextColor();
+	RefUIFont pFont = GetRuntimeFont();
+	CDuiRect rcTextPadding = GetTextPadding();
+
+	if(IsPushedState())
+	{
+		CDuiRect rc = GetPushedTextPadding();
+		if(!rc.IsNull()) rcTextPadding = rc;
+	}
+
+
+	pRender->DrawText(rcText, rcTextPadding, sText, dwColor, pFont, GetTextStyle());
+}
+} // namespace DuiLib
 

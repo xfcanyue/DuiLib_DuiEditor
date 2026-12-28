@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 
 namespace DuiLib
 {
@@ -34,7 +34,7 @@ private:
 	TCHAR m_ch; 
 	TCHAR m_chShift;
 	BYTE m_vkCode;
-	bool m_bControl; //ÊÇ·ñ¿ØÖÆ°´Å¥
+	bool m_bControl; //æ˜¯å¦æ§åˆ¶æŒ‰é’®
 	CKeyBoardUI *m_pKeyBoard;
 };
 
@@ -50,7 +50,7 @@ public:
 	LPVOID GetInterface(LPCTSTR pstrName);
 
 	void SetBindFocusControl(CControlUI *pFocusEdit);
-	void SetBindEnterControl(CControlUI *pEnterButton); //ÉèÖÃ»Ø³µ¼ü°ó¶¨µÄ¿Ø¼ş
+	void SetBindEnterControl(CControlUI *pEnterButton); //è®¾ç½®å›è½¦é”®ç»‘å®šçš„æ§ä»¶
 
 	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue);
 
@@ -69,23 +69,23 @@ public:
 	void SetKeyBorderRound(SIZE cxyRound) { m_cxKeyBorderRound = cxyRound; }
 	SIZE GetKeyBorderRound() const		{ return m_cxKeyBorderRound; }
 
-	void SetKeyTextColor(DWORD nColor)	{ m_dwKeyTextColor = nColor; }
-	DWORD GetKeyTextColor()				{ return m_dwKeyTextColor; }
+	void SetKeyTextColor(CDuiColor clrColor)	{ m_dwKeyTextColor = clrColor; }
+	CDuiColor GetKeyTextColor()				{ return m_dwKeyTextColor; }
 
-	void SetKeyBkColor(DWORD nColor)	{ m_dwKeyBkColor = nColor; }
-	DWORD GetKeyBkColor()				{ return m_dwKeyBkColor; }
+	void SetKeyBkColor(CDuiColor clrColor)	{ m_dwKeyBkColor = clrColor; }
+	CDuiColor GetKeyBkColor()				{ return m_dwKeyBkColor; }
 
-	void SetKeyBorderColor(DWORD nColor)		{ m_dwKeyBorderColor = nColor; }
-	DWORD GetKeyBorderColor()					{ return m_dwKeyBorderColor; }
+	void SetKeyBorderColor(CDuiColor clrColor)		{ m_dwKeyBorderColor = clrColor; }
+	CDuiColor GetKeyBorderColor()					{ return m_dwKeyBorderColor; }
 
-	void SetKeyPushedTextColor(DWORD nColor)	{ m_dwKeyPushedTextColor = nColor; }
-	DWORD GetKeyPushedTextColor()				{ return m_dwKeyPushedTextColor; }
+	void SetKeyPushedTextColor(CDuiColor clrColor)	{ m_dwKeyPushedTextColor = clrColor; }
+	CDuiColor GetKeyPushedTextColor()				{ return m_dwKeyPushedTextColor; }
 
-	void SetKeyPushedBkColor(DWORD nColor)		{ m_dwKeyPushedBkColor = nColor; }
-	DWORD GetKeyPushedBkColor()					{ return m_dwKeyPushedBkColor; }
+	void SetKeyPushedBkColor(CDuiColor clrColor)		{ m_dwKeyPushedBkColor = clrColor; }
+	CDuiColor GetKeyPushedBkColor()					{ return m_dwKeyPushedBkColor; }
 
-	void SetKeyPushedBorderColor(DWORD nColor)	{ m_dwKeyPushedBorderColor = nColor; }
-	DWORD GetKeyPushedBorderColor()				{ return m_dwKeyPushedBorderColor; }
+	void SetKeyPushedBorderColor(CDuiColor clrColor)	{ m_dwKeyPushedBorderColor = clrColor; }
+	CDuiColor GetKeyPushedBorderColor()				{ return m_dwKeyPushedBorderColor; }
 
 	void SetBindFocusControlName(LPCTSTR sName)	{ m_sBindFocusControlName = sName; }
 	LPCTSTR GetBindFocusControlName()			{ return m_sBindFocusControlName; }
@@ -93,14 +93,14 @@ public:
 	void SetBindEnterControlName(LPCTSTR sName)	{ m_sBindEnterControlName = sName; }
 	LPCTSTR GetBindEnterControlName()			{ return m_sBindEnterControlName; }
 
-	void SetEnterControlName(LPCTSTR pstrName)  { m_sEnterControlName = pstrName; } //ÉèÖÃ»Ø³µ¼üµÄ¿Ø¼şÃû×Ö
-	LPCTSTR GetEnterControlName()				{ return m_sEnterControlName; }		//»ñÈ¡»Ø³µ¼üµÄ¿Ø¼şÃû×Ö
+	void SetEnterControlName(LPCTSTR pstrName)  { m_sEnterControlName = pstrName; } //è®¾ç½®å›è½¦é”®çš„æ§ä»¶åå­—
+	LPCTSTR GetEnterControlName()				{ return m_sEnterControlName; }		//è·å–å›è½¦é”®çš„æ§ä»¶åå­—
 
-	void SetEnterControlText(LPCTSTR pstrName)  { m_sEnterControlText = pstrName; } //ÉèÖÃ»Ø³µ¼üµÄÎÄ±¾
-	LPCTSTR GetEnterControlText()				{ return m_sEnterControlText; }		//»ñÈ¡»Ø³µ¼üµÄÎÄ±¾
+	void SetEnterControlText(LPCTSTR pstrName)  { m_sEnterControlText = pstrName; } //è®¾ç½®å›è½¦é”®çš„æ–‡æœ¬
+	LPCTSTR GetEnterControlText()				{ return m_sEnterControlText; }		//è·å–å›è½¦é”®çš„æ–‡æœ¬
 
-	void SetEnterControlFont(int iFont)	{ m_iFontEnterControl = iFont; }
-	int  GetEnterControlFont()			{ return m_iFontEnterControl; }
+	void SetEnterControlFont(LPCTSTR iFont)	{ m_iFontEnterControl = iFont != NULL ? iFont : _T("-1"); }
+	CDuiString GetEnterControlFont()			{ return m_iFontEnterControl; }
 protected:
 	virtual int CalcKeyBoardWidth();
 	virtual int CalcKeyBoardHeight();
@@ -114,7 +114,7 @@ protected:
 
 	void OnKeyPress(CKeyButtonUI *pKey);
 	CControlUI* GetBindFocusControl();
-	CControlUI* GetBindEnterControl(); //»ñµÃ»Ø³µ¼ü°ó¶¨µÄ°´Å¥
+	CControlUI* GetBindEnterControl(); //è·å¾—å›è½¦é”®ç»‘å®šçš„æŒ‰é’®
 
 public:
 	void SetCapsON(bool bOn)	{ m_bCapsOn = bOn;	}
@@ -126,31 +126,30 @@ public:
 	virtual bool IsCtrlON()		{ return m_bCtrlOn; }
 	virtual bool IsAltON()		{ return m_bAltOn;	}
 	virtual CDuiString GetKeyText(BYTE vkCode);
-	virtual int GetFont(BYTE vkCode);
 private:
 	CHorizontalLayoutUI *m_pLine[6];
 	int m_nlines;
 	int m_nKeyWidth;
 	int m_nKeyHeight;
 	int m_nKeyPadding;
-	int m_iFontEnterControl;
+	CDuiString m_iFontEnterControl;
 	int m_nKeyBorderSize;
 	SIZE m_cxKeyBorderRound;
-	DWORD m_dwKeyTextColor;
-	DWORD m_dwKeyBkColor;
-	DWORD m_dwKeyBorderColor;
-	DWORD m_dwKeyPushedTextColor;
-	DWORD m_dwKeyPushedBkColor;
-	DWORD m_dwKeyPushedBorderColor;
+	CDuiColor m_dwKeyTextColor;
+	CDuiColor m_dwKeyBkColor;
+	CDuiColor m_dwKeyBorderColor;
+	CDuiColor m_dwKeyPushedTextColor;
+	CDuiColor m_dwKeyPushedBkColor;
+	CDuiColor m_dwKeyPushedBorderColor;
 
 	CDuiString m_sBindFocusControlName;
 	CDuiString m_sBindEnterControlName;
 
-	CDuiString m_sEnterControlName;		//»Ø³µ¼ü¿Ø¼şµÄÃû×Ö
-	CDuiString m_sEnterControlText;		//»Ø³µ¼üµÄÎÄ×Ö
+	CDuiString m_sEnterControlName;		//å›è½¦é”®æ§ä»¶çš„åå­—
+	CDuiString m_sEnterControlText;		//å›è½¦é”®çš„æ–‡å­—
 
-	CControlUI *m_pFocus;		//ÊäÈë´°¿Ú
-	CControlUI *m_pBindEnterButton; //½ÓÊÕ»Ø³µÊÂ¼şµÄ°´Å¥
+	CControlUI *m_pFocus;		//è¾“å…¥çª—å£
+	CControlUI *m_pBindEnterButton; //æ¥æ”¶å›è½¦äº‹ä»¶çš„æŒ‰é’®
 
 private:
 	bool m_bCapsOn;

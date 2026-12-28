@@ -84,12 +84,12 @@ xml_node_type_ui CXmlNodeUI::type() const
 	return impnodetype(impxmlnode(_root).type());
 }
 
-LPCTSTR CXmlNodeUI::name() const
+CDuiString CXmlNodeUI::name() const
 {
 	return impxmlnode(_root).name();
 }
 
-LPCTSTR CXmlNodeUI::value() const
+CDuiString CXmlNodeUI::value() const
 {
 	return impxmlnode(_root).value();
 }

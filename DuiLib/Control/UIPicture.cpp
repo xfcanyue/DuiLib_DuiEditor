@@ -39,7 +39,7 @@ CPictureUI::~CPictureUI(void)
 
 LPCTSTR CPictureUI::GetClass() const
 {
-	return _T("PictureUI");
+	return _T("Picture");
 }
 
 LPVOID	CPictureUI::GetInterface(LPCTSTR pstrName)
@@ -88,10 +88,7 @@ void CPictureUI::DoEvent(TEventUI& event)
 			SetCaptureState(true);
 			if(IsEnableTrackRect())
 			{
-				m_rcTracker.left = event.ptMouse.x;
-				m_rcTracker.top = event.ptMouse.y;
-				m_rcTracker.right = event.ptMouse.x;
-				m_rcTracker.bottom = event.ptMouse.y;
+				m_rcTracker.SetRect(event.ptMouse, event.ptMouse);
 				Invalidate();
 			}
 		}
@@ -129,44 +126,20 @@ void CPictureUI::DoEvent(TEventUI& event)
 void CPictureUI::PaintBkImage(UIRender *pRender)
 {
 	CContainerUI::PaintBkImage(pRender);
+	if (m_frames.empty()) return;
 
-	if(m_nFramePosition >= m_frames.GetSize())
+	if(m_nFramePosition >= m_frames.size())
 		m_nFramePosition = 0;
-
-	UIImage *pImageInfo = (UIImage *)m_frames.GetAt(m_nFramePosition);
-	if(!pImageInfo) return;
-	TDrawInfo defaultDrawInfo;
-	TDrawInfo *pDrawInfo = &defaultDrawInfo;
-	std::map<UIImage *, TDrawInfo *>::iterator it = m_map.find(pImageInfo);
-	if(it != m_map.end())
-	{
-		pDrawInfo = it->second;
-	}
+ 
+	RefUIImage &pImageInfo = m_frames[m_nFramePosition];
 
 	CDuiRect rcItem = m_rcItem;
 	CDuiRect rcDest = m_rcItem;
-	if( pDrawInfo->rcDest.left != 0 || pDrawInfo->rcDest.top != 0 ||
-		pDrawInfo->rcDest.right != 0 || pDrawInfo->rcDest.bottom != 0 ) {
-			rcDest.left = rcItem.left + pDrawInfo->rcDest.left;
-			rcDest.top = rcItem.top + pDrawInfo->rcDest.top;
-			rcDest.right = rcItem.left + pDrawInfo->rcDest.right;
-			if( rcDest.right > rcItem.right ) rcDest.right = rcItem.right;
-			rcDest.bottom = rcItem.top + pDrawInfo->rcDest.bottom;
-			if( rcDest.bottom > rcItem.bottom ) rcDest.bottom = rcItem.bottom;
-	}
-
-	CDuiRect rcSource = pDrawInfo->rcSource;
-	if( rcSource.left == 0 && rcSource.right == 0 && rcSource.top == 0 && rcSource.bottom == 0 ) {
-		rcSource.right = pImageInfo->nWidth;
-		rcSource.bottom = pImageInfo->nHeight;
-	}
-	if (rcSource.right > pImageInfo->nWidth) rcSource.right = pImageInfo->nWidth;
-	if (rcSource.bottom > pImageInfo->nHeight) rcSource.bottom = pImageInfo->nHeight;
-
+	CDuiRect rcSource(0,0,pImageInfo->GetWidth(), pImageInfo->GetHeight());
 	CDuiRect rcCorner;
-	pRender->DrawBitmap(pImageInfo->bitmap, rcDest, m_rcPaint, rcSource, rcCorner, GetManager()->IsLayered() ? true : pImageInfo->bAlpha, pDrawInfo->uFade, pDrawInfo->bHole, pDrawInfo->bTiledX, pDrawInfo->bTiledY);
+	pRender->DrawBitmap(pImageInfo->bitmap, rcDest, m_rcPaint, rcSource, rcCorner, GetManager()->IsLayered() ? true : pImageInfo->bAlpha, 255, false, false, false);
 
-	if(IsAutoPlay() && m_idEventTimer == 0 && m_frames.GetSize() > 1)
+	if(IsAutoPlay() && m_idEventTimer == 0 && m_frames.size() > 1)
 	{
 		StartAnim();
 	}
@@ -219,11 +192,12 @@ void CPictureUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 
 HBITMAP CPictureUI::GetHBitmap()
 {
-	if(m_nFramePosition >= m_frames.GetSize())
+	if (m_frames.empty()) return NULL;
+	if(m_nFramePosition >= m_frames.size())
 		m_nFramePosition = 0;
-	UIImage *pImageInfo = (UIImage *)m_frames.GetAt(m_nFramePosition);
-	if(!pImageInfo) return NULL;
-	return pImageInfo->bitmap->GetHBITMAP();
+	RefUIImage pImage = (RefUIImage)m_frames[m_nFramePosition];
+	if(!pImage) return NULL;
+	return pImage->bitmap->GetHBITMAP();
 }
 
 bool CPictureUI::LoadHBitmap(HBITMAP hBitmap)
@@ -249,22 +223,7 @@ bool CPictureUI::LoadFile(LPCTSTR pstrImage)
 void CPictureUI::RemoveAllImages()
 {
 	StopAnim();
-
-	m_map.clear();
-
-	for (int i=0; i<m_frames.GetSize(); i++)
-	{
-		UIImage *bitmap = (UIImage *)m_frames.GetAt(i);
-		bitmap->Release();
-	}
-	m_frames.Empty();
-
-	for (int i=0; i<m_arrDrawInfo.GetSize(); i++)
-	{
-		TDrawInfo *pDrawInfo = (TDrawInfo *)m_arrDrawInfo.GetAt(i);
-		delete pDrawInfo;
-	}
-	m_arrDrawInfo.Empty();
+	m_frames.clear();
 }
 
 void CPictureUI::SetFrameDelay(int nDelay)
@@ -292,11 +251,12 @@ void CPictureUI::SetAutoSize(bool bIsAuto)
 	if(m_bIsAutoSize)
 	{
 		CDuiSize sz;
-		for (int i=0; i<m_frames.GetSize(); i++)
+		for (int i=0; i<m_frames.size(); i++)
 		{
-			UIImage *pImageInfo = (UIImage *)m_frames.GetAt(i);
-			if(pImageInfo->nWidth > sz.cx)	sz.cx = pImageInfo->nWidth;
-			if(pImageInfo->nHeight > sz.cy)	sz.cy = pImageInfo->nHeight;
+			RefUIImage &pImage = m_frames[i]; 
+			if(pImage == NULL) continue;
+			if(pImage->nWidth > sz.cx)	sz.cx = pImage->nWidth;
+			if(pImage->nHeight > sz.cy)	sz.cy = pImage->nHeight;
 		}
 		SetFixedWidth(sz.cx);
 		SetFixedHeight(sz.cy);
@@ -307,29 +267,26 @@ bool CPictureUI::IsAutoSize() const			{ return m_bIsAutoSize; }
 CDuiRect CPictureUI::GetTrackRect()
 {
 	CDuiRect rcPos = GetPos();
-	CDuiRect rc;
-	rc.left = m_rcTracker.left - rcPos.left;
-	rc.top = m_rcTracker.top - rcPos.top;
-	rc.right = rc.left + m_rcTracker.GetWidth();
-	rc.bottom = rc.top + m_rcTracker.GetHeight();
+	CDuiRect rc = m_rcTracker;
+	rc.Offset(-rcPos.left, -rcPos.top);
 	return rc;
 }
 
 void CPictureUI::StartAnim()
 {
-	if(m_idEventTimer == 0 && m_frames.GetSize() > 1)
+	if(m_idEventTimer == 0 && m_frames.size() > 1)
 	{
 		int nDelay = m_nDelay;
-		if(nDelay <= 0) {
-			if(m_frames.GetSize() > 0) {
-				UIImage *pImageInfo = (UIImage *)m_frames.GetAt(0);
-				nDelay = pImageInfo->delay;
+		if(nDelay <= 0) 
+		{
+			if(m_frames.size() > 0) 
+			{
+				RefUIImage& pImage = m_frames[0];
+				if(pImage != NULL) nDelay = pImage->delay;
 			}
 		}
 		if(nDelay > 0)
 		{
-// 			m_idEventTimer = ::SetTimer(NULL, NULL, m_nDelay, TimerProc);		
-// 			g_MapTimerID_TO_CPictureUI[m_idEventTimer] = this;
 			m_idEventTimer = 100;
 			GetManager()->SetTimer(this, m_idEventTimer, m_nDelay);
 		}
@@ -354,7 +311,7 @@ void CPictureUI::OnTimer(UINT_PTR idEvent)
 	if(m_idEventTimer == idEvent)
 	{
 		++m_nFramePosition;
-		if(m_nFramePosition >= m_frames.GetSize())
+		if(m_nFramePosition >= m_frames.size())
 			m_nFramePosition = 0;
 		if(!IsVisible())return;
 		Invalidate();
@@ -369,14 +326,9 @@ bool CPictureUI::__SetHBitmap(HBITMAP hBitmap)
 //	BITMAP bm;
 //	::GetObject(hBitmap, sizeof(bm), &bm);
 
-	UIImage* data = UIGlobal::CreateImage();
+	RefUIImage data = MakeRefPtr<UIImage>(UIGlobal::CreateImage());
 	data->CreateImage(hBitmap, false);
-
-	if(!m_frames.Add(data))
-	{
-		data->Release(); 
-		return false;
-	}
+	m_frames.push_back(data);
 	SetAutoSize(IsAutoSize());
 	return true;
 }
@@ -385,87 +337,35 @@ bool CPictureUI::__SetHBitmap(HBITMAP hBitmap)
 bool CPictureUI::__LoadImageFromMemory(LPBYTE pData, DWORD dwSize)
 {
 	//尝试解析GIF
-	CStdRefPtr<UIImage> gifLoader = UIGlobal::CreateImage();
-	CStdPtrArray arrImageInfo;
+	RefUIImage gifLoader = MakeRefPtr<UIImage>(UIGlobal::CreateImage());
+	std::vector<RefUIImage> arrImageInfo;
 	if(gifLoader->LoadGifImageFromMemory(pData, dwSize, arrImageInfo))
 	{
-		for (int i=0; i<arrImageInfo.GetSize(); i++)
+		for (int i=0; i<arrImageInfo.size(); i++)
 		{
-			UIImage *pImageInfo = (UIImage *)arrImageInfo.GetAt(i);
-			if(!m_frames.Add(pImageInfo))
-			{
-				pImageInfo->Release(); 
-				return false;
-			}
+			RefUIImage& pImage = arrImageInfo[i];
+			m_frames.push_back(pImage);
 		}
 		return true;
 	}
 
-	UIImage *pImageInfo = UIGlobal::CreateImage();
-	pImageInfo->LoadImageFromMemory(pData, dwSize, CDuiColor(), 0, 0, CDuiColor(), GetManager());
-	if(!pImageInfo) return false;
-	if(!m_frames.Add(pImageInfo))
-	{
-		pImageInfo->Release(); 
-		return false;
-	}
+	RefUIImage pImage = MakeRefPtr<UIImage>(UIGlobal::CreateImage());
+	pImage->LoadImageFromMemory(pData, dwSize, NULL, CDuiColor(), GetManager());
+	if (!pImage) return false;
+	m_frames.push_back(pImage);
+
 	SetAutoSize(IsAutoSize());
 	return true;
 }
 
 bool CPictureUI::__LoadFile(LPCTSTR pstrImage)
 {
-	bool bRet = false;
 	CUIFile file;
-	UIImage *pImageInfo = UIGlobal::CreateImage();
-
-	TDrawInfo *pDrawInfo = new TDrawInfo;
-	pDrawInfo->Parse(pstrImage, NULL, GetManager());
-
-	do 
+	if(!file.LoadFile(pstrImage))
 	{
-		//文件载入内存
-		if(!file.LoadFile(pDrawInfo->sImageName.GetData()))
-			break;
-
-		//尝试解析GIF
-		CStdRefPtr<UIImage> gifLoader = MakeRefPtr<UIImage>(UIGlobal::CreateImage());
-		CStdPtrArray arrImageInfo;
-		if(gifLoader->LoadGifImageFromMemory(file.GetData(), file.GetSize(), arrImageInfo))
-		{
-			for (int i=0; i<arrImageInfo.GetSize(); i++)
-			{
-				UIImage *pImageInfo2 = (UIImage *)arrImageInfo.GetAt(i);
-				m_frames.Add(pImageInfo2);
-				m_map[pImageInfo2] = pDrawInfo;
-			}
-			m_arrDrawInfo.Add(pDrawInfo);
-			pDrawInfo = NULL;
-			bRet = true;
-			break;
-		}
-
-		//尝试其他格式的图像
-		if(!pImageInfo->LoadImageFromMemory(file.GetData(), file.GetSize(), pDrawInfo->dwMask, pDrawInfo->width, pDrawInfo->height, pDrawInfo->fillcolor, GetManager()))
-		{
-			break;
-		}
-
-		if(m_frames.Add(pImageInfo) && m_arrDrawInfo.Add(pDrawInfo))
-		{
-			m_map[pImageInfo] = pDrawInfo;
-			pImageInfo = NULL;
-			pDrawInfo = NULL;
-			bRet = true;
-			break;
-		}
-
-	} while (false);
-
-	if(pImageInfo)	{ pImageInfo->Release(); }
-	if(pDrawInfo)	delete pDrawInfo;
-	SetAutoSize(IsAutoSize());
-	return bRet;
+		return false;
+	}
+	return LoadImageFromMemory(file.GetData(), file.GetSize());
 }
 
-}
+} // namespace DuiLib

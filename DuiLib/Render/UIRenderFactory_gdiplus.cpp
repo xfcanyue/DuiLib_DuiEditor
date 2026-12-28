@@ -10,44 +10,44 @@
 #ifdef DUILIB_WIN32
 namespace DuiLib {
 
-	//////////////////////////////////////////////////////////////////////////
-	//
-	//
-	UIRender *UIRenderFactory_gdiplus::CreateRenderTarget()
-	{
-		return new UIRender_gdiplus;
-	}
+//////////////////////////////////////////////////////////////////////////
+//
+//
+UIRender *UIRenderFactory_gdiplus::CreateRenderTarget()
+{
+	return new UIRender_gdiplus;
+}
 
-	UIFont *UIRenderFactory_gdiplus::CreateFont()
-	{
-		return new UIFont_gdiplus;
-	}
+UIFont *UIRenderFactory_gdiplus::CreateFont()
+{
+	return new UIFont_gdiplus;
+}
 
-	UIPen *UIRenderFactory_gdiplus::CreatePen()
-	{
-		return new UIPen_gdiplus;
-	}
+UIPen *UIRenderFactory_gdiplus::CreatePen()
+{
+	return new UIPen_gdiplus;
+}
 
-	UIBitmap *UIRenderFactory_gdiplus::CreateBitmap()
-	{
-		return new UIBitmap_gdiplus;
-	}
+UIBitmap *UIRenderFactory_gdiplus::CreateBitmap()
+{
+	return new UIBitmap_gdiplus;
+}
 
-	UIBrush *UIRenderFactory_gdiplus::CreateBrush()
-	{
-		return new UIBrush_gdiplus;
-	}
+UIBrush *UIRenderFactory_gdiplus::CreateBrush()
+{
+	return new UIBrush_gdiplus;
+}
 
-	UIImage *UIRenderFactory_gdiplus::CreateImage()
-	{
-		return new UIImage_gdiplus;
-	}
+UIImage *UIRenderFactory_gdiplus::CreateImage()
+{
+	return new UIImage_gdiplus;
+}
 
-	
 
-	//////////////////////////////////////////////////////////////////////////
-	//
-	//
+
+//////////////////////////////////////////////////////////////////////////
+//
+//
 
 
 

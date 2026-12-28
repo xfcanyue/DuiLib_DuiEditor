@@ -64,10 +64,10 @@ protected:
 
 	CDuiString m_sEncoding;
 
-	CBufferUI m_qrText;
+	CDuiBuffer m_qrText;
 	CDuiRect m_rcCode;
 	CStdRefPtr<UIRender> m_qrRender;
 };
 
-}
+} // namespace DuiLib
 

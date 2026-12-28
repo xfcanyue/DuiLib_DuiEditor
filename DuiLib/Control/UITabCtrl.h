@@ -5,31 +5,31 @@
 
 namespace DuiLib
 {
-	class UILIB_API CTabCtrlUI : public COptionUI
-	{
-		DECLARE_DUICONTROL(CTabCtrlUI)
-	public:
-		CTabCtrlUI();
-		~CTabCtrlUI();
+class UILIB_API CTabCtrlUI : public COptionUI
+{
+	DECLARE_DUICONTROL(CTabCtrlUI)
+public:
+	CTabCtrlUI();
+	~CTabCtrlUI();
 
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 
-		virtual bool Activate() override;
-		virtual void DoEvent(TEventUI& event) override;
+	virtual bool Activate() override;
+	virtual void DoEvent(TEventUI& event) override;
 
-		virtual bool IsSelected() const override;	
-		virtual bool IsSelectedState() const override;
-		virtual void BindTriggerTabSel(int _SetSelectIndex = -1) override;	
+	virtual bool IsSelected() const override;	
+	virtual bool IsSelectedState() const override;
+	virtual void BindTriggerTabSel(int _SetSelectIndex = -1) override;	
 
-		void SetActiveMouseOn(bool bActive); //鼠标悬停时切换页面
-		bool IsActiveMouseOn();
+	void SetActiveMouseOn(bool bActive); //鼠标悬停时切换页面
+	bool IsActiveMouseOn();
 
-		virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
+	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
 
-	protected:
-		bool		m_bActiveMouseOn;
-	};
+protected:
+	bool		m_bActiveMouseOn;
+};
 
 } // namespace DuiLib
 

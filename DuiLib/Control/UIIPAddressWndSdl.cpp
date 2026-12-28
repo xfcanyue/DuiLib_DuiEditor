@@ -7,9 +7,10 @@
 namespace DuiLib
 {
 
-CIPAddressWndSDL::CIPAddressWndSDL()
-	: m_pOwner(nullptr)
+CIPAddressWndSdl::CIPAddressWndSdl(CIPAddressUI* pOwner)
+	: CIPAddressWnd(pOwner)
 	, m_nIndex(0)
+	, m_bShowCaret(uiFalse)
 	, m_bDrawCaret(true)
 	, m_caretTimerID(101)
 	, m_bDragging(false)
@@ -19,20 +20,17 @@ CIPAddressWndSDL::CIPAddressWndSDL()
 	m_nCaretHeight = 18;
 }
 
-CIPAddressWndSDL::~CIPAddressWndSDL()
+CIPAddressWndSdl::~CIPAddressWndSdl()
 {
 }
 
-DWORD CIPAddressWndSDL::GetLocalIpAddress()
+DWORD CIPAddressWndSdl::GetLocalIpAddress()
 {
 	return UIMAKEIPADDRESS(127, 0, 0, 1);
 }
 
-void CIPAddressWndSDL::Init(CIPAddressUI* pOwner)
+void CIPAddressWndSdl::Init()
 {
-	m_pOwner = pOwner;
-	m_pOwner->m_nIPUpdateFlag = IP_NONE;
-
 	// 获取当前 IP 值
 	m_dwOldIp = m_pOwner->GetIP();
 	m_vSegments[0].sValue = HIBYTE(HIWORD(m_dwOldIp));
@@ -40,13 +38,20 @@ void CIPAddressWndSDL::Init(CIPAddressUI* pOwner)
 	m_vSegments[2].sValue = HIBYTE(LOWORD(m_dwOldIp));
 	m_vSegments[3].sValue = LOBYTE(LOWORD(m_dwOldIp));
 
-
+	// 初始状态：第一个段全选，等待用户输入覆盖
+	for (int i = 0; i < 4; i++)
+	{
+		m_vSegments[i].curPos = 0;
+		m_vSegments[i].selStart = 0;
+		m_vSegments[i].selEnd = 0;
+	}
 	m_nIndex = 0;
+	m_bShowCaret = uiFalse;
 
 	if (m_hWnd == NULL)
 	{
 		CDuiRect rc = CalPos();
-		CWindowSDL* pParentWnd = (CWindowSDL*)m_pOwner->GetManager()->GetWindow();
+		CWindowSdl* pParentWnd = (CWindowSdl*)m_pOwner->GetManager()->GetWindow();
 		UIWND pWindow = Create(pParentWnd->GetHWND(), NULL, UI_WNDSTYLE_CHILD, 0,
 			rc.left, rc.top, rc.GetWidth(), rc.GetHeight());
 		if (!pWindow) return;
@@ -61,16 +66,8 @@ void CIPAddressWndSDL::Init(CIPAddressUI* pOwner)
 	GetManager()->SetTimer(m_pOwner, m_caretTimerID, 800);
 }
 
-CDuiRect CIPAddressWndSDL::CalPos()
+void CIPAddressWndSdl::OnFinalMessage(UIWND hWnd)
 {
-	CDuiRect rcPos = m_pOwner->GetPos();
-	rcPos.Deflate(1, 1, 1, 1);
-	return rcPos;
-}
-
-void CIPAddressWndSDL::OnFinalMessage(UIWND hWnd)
-{
-	m_pOwner->m_pWindow = NULL;
 	// 通知主控件更新 IP 值
 	m_pOwner->SetIP(UIMAKEIPADDRESS(m_vSegments[0].sValue.toInt(), m_vSegments[1].sValue.toInt(),
 		m_vSegments[2].sValue.toInt(), m_vSegments[3].sValue.toInt()));
@@ -78,7 +75,7 @@ void CIPAddressWndSDL::OnFinalMessage(UIWND hWnd)
 	delete this;
 }
 
-uiBool CIPAddressWndSDL::OnSdlEvent(const void* pEvent)
+uiBool CIPAddressWndSdl::OnSdlEvent(const void* pEvent)
 {
 	SDL_Event* ev = (SDL_Event*)pEvent;
 
@@ -91,13 +88,22 @@ uiBool CIPAddressWndSDL::OnSdlEvent(const void* pEvent)
 			if (m_bShowCaret)
 				DeleteSelection();
 			else
+			{
 				m_vSegments[m_nIndex].sValue.Empty(); //全选状态时，输入前先清空
+				m_vSegments[m_nIndex].curPos = 0;
+				m_vSegments[m_nIndex].selStart = 0;
+				m_vSegments[m_nIndex].selEnd = 0;
+			}
 
 			int n = m_vSegments[m_nIndex].sValue.toInt();
 			n = n * 10 + s.toInt();
 			if (n > 255)
 			{
 				m_vSegments[m_nIndex].sValue = 255;
+				m_vSegments[m_nIndex].curPos = 3;   // 光标跳到 "255" 末尾
+				m_vSegments[m_nIndex].selStart = 0;
+				m_vSegments[m_nIndex].selEnd = 0;
+				if (!m_bShowCaret) m_bShowCaret = uiTrue;
 			}
 			else if (n > 99) //3位数，进入下一段
 			{
@@ -133,52 +139,24 @@ uiBool CIPAddressWndSDL::OnSdlEvent(const void* pEvent)
 	}
 	else if (ev->type == SDL_EVENT_WINDOW_EXPOSED)
 	{
-		CDuiRect rcClient;
-		GetClientRect(&rcClient);
-
-		rcClient.SetPadding(m_pOwner->GetTextPadding());
-
-		CDuiRect rcPointBase = rcClient;
-		GetManager()->Render()->DrawText(rcPointBase, CDuiRect(), 
-			_T("."), CDuiColor(), m_pOwner->GetFont(),
-			DT_CALCRECT| DT_CENTER | DT_VCENTER | DT_SINGLELINE, 
-			CDuiColor());
-
-		m_nFontHeight = GetManager()->GetFontHeight(m_pOwner->GetFont());
-		m_nCaretHeight = m_nFontHeight + 6;
-		if (m_nCaretHeight > rcClient.GetHeight()) m_nCaretHeight = rcClient.GetHeight();
-
-		int segmentsPerSize = (rcClient.GetWidth() - (rcPointBase.GetWidth() * 3)) / 4;
-		int right = rcClient.left;
-		for (int i=0; i<4; i++)
-		{
-			m_vSegments[i].rc.left = right;  right += segmentsPerSize;
-			m_vSegments[i].rc.top = rcClient.top;
-			m_vSegments[i].rc.right = right;
-			m_vSegments[i].rc.bottom = rcClient.bottom;
-
-			if (i < 3)
-			{
-				m_rcPoints[i].left = right;		right += rcPointBase.GetWidth();
-				m_rcPoints[i].top = rcClient.top;
-				m_rcPoints[i].right = right;
-				m_rcPoints[i].bottom = rcClient.bottom;
-			}
-		}
+		CalcSegmentRects();
 		return uiFalse;
 	}
 	return uiFalse;
 }
 
-LRESULT CIPAddressWndSDL::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CIPAddressWndSdl::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	m_pm.SetForceUseSharedRes(true);
 	m_pm.Init(m_hWnd, NULL, this);
+	// 同步主窗口 DPI scale，否则 popup 窗口字体按 1.0 scale 比主窗口小
+	m_pm.GetDPIObj()->SetScale(m_pOwner->GetManager()->GetDPIObj()->GetScale());
+	CalcSegmentRects();
 	ShowAndActivateChildWindow();
 	return 0;
 }
 
-LRESULT CIPAddressWndSDL::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CIPAddressWndSdl::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	CDuiRect rcClient;
 	GetClientRect(&rcClient);
@@ -188,12 +166,14 @@ LRESULT CIPAddressWndSDL::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBoo
 	pRender->BeginPaint();
 	pRender->Resize(rcClient);
 
-	// 背景
-	pRender->DrawColor(rcClient, CDuiSize(0, 0), 0xFFFFFFFF);
+	// 背景，跟随宿主的背景色，未设置时回落白色
+	CDuiColor bkColor = m_pOwner->GetBkColor();
+	if (bkColor.IsTransparent()) bkColor = 0xFFFFFFFF;
+	pRender->DrawColor(rcClient, CDuiSize(0, 0), bkColor);
 
 	// 字体
 	CDuiColor textColor = m_pOwner->GetTextColor();
-	if (textColor == 0) textColor = GetManager()->GetDefaultFontColor();
+	if (textColor.IsTransparent()) textColor = GetManager()->GetDefaultFontColor();
 
 	// 四个段
 	for (int i = 0; i < 4; i++)
@@ -209,18 +189,14 @@ LRESULT CIPAddressWndSDL::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBoo
 					int end = MAX(m_vSegments[i].selStart, m_vSegments[i].selEnd);
 					int xStart = GetCharXPos(start);
 					int xEnd = GetCharXPos(end);
-					CDuiRect rcSel;
-					rcSel.left = xStart;
-					rcSel.right = xEnd;
 					CDuiRect rcCaret = GetCaretPos(); //用光标的高度来绘制高亮区域
-					rcSel.top = rcCaret.top;
-					rcSel.bottom = rcCaret.bottom;
+					CDuiRect rcSel(xStart, rcCaret.top, xEnd, rcCaret.bottom);
 					CDuiColor selColor(255, 0, 120, 215); //0xFF3399FF; // 选择高亮色
 					pRender->DrawColor(rcSel, CDuiSize(0, 0), selColor);
 
 					//居中显示,先计算出绘制文本的区域
 					CDuiSize szTotalString = GetManager()->Render()->GetTextSize(m_vSegments[i].sValue.toString(),
-						m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+						m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 					int curX = m_vSegments[i].rc.left + (m_vSegments[i].rc.GetWidth() - szTotalString.cx) / 2;
 
 					// 逐字符绘制
@@ -228,7 +204,7 @@ LRESULT CIPAddressWndSDL::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBoo
 					for (int i = 0; i < displayText.GetLength(); ++i)
 					{
 						CDuiString ch = displayText.Mid(i, 1);
-						CDuiSize sz = pRender->GetTextSize(ch.toString(), m_pOwner->GetFont(), DT_LEFT | DT_VCENTER);
+						CDuiSize sz = pRender->GetTextSize(ch.toString(), m_pOwner->GetRuntimeFont(), DT_LEFT | DT_VCENTER);
 						if (sz.cy == 0) continue;
 
 						// 判断当前字符是否在选中范围内
@@ -240,53 +216,53 @@ LRESULT CIPAddressWndSDL::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBoo
 						CDuiRect rcChar = m_vSegments[i].rc;
 						rcChar.left = curX;
 						rcChar.right = rcChar.left + sz.cx;
-						pRender->DrawText(rcChar, CDuiRect(0, 0, 0, 0), ch, color, m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+						pRender->DrawText(rcChar, CDuiRect(0, 0, 0, 0), ch, color, m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
 						curX += sz.cx;
 					}
 				}
 				else
 				{
-					pRender->DrawText(m_vSegments[i].rc, CDuiRect(), m_vSegments[i].sValue, textColor, m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+					pRender->DrawText(m_vSegments[i].rc, CDuiRect(), m_vSegments[i].sValue, textColor, m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 				}
 			}
 			else
 			{
 				// 全选状态时, 绘制高亮背景
 				CDuiColor selColor(255, 0, 120, 215);
-				CDuiRect rcSel = m_vSegments[i].rc;
-				rcSel.top = (rcClient.GetHeight() - m_nCaretHeight) / 2;
-				rcSel.bottom = rcSel.top + m_nCaretHeight;
+				int top = m_vSegments[i].rc.top + (m_vSegments[i].rc.GetHeight() - m_nCaretHeight) / 2;
+				CDuiRect rcSel(GetCharXPos(0), top,
+					GetCharXPos(m_vSegments[i].sValue.GetLength()), top + m_nCaretHeight);
 				pRender->DrawColor(rcSel, CDuiSize(), selColor);
 
 				CDuiColor selectedColor = 0xFFFFFFFF; // 反白显示为白色
-				pRender->DrawText(m_vSegments[i].rc, CDuiRect(), m_vSegments[i].sValue, selectedColor, m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+				pRender->DrawText(m_vSegments[i].rc, CDuiRect(), m_vSegments[i].sValue, selectedColor, m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 			}			
 		}
 		else
 		{
-			pRender->DrawText(m_vSegments[i].rc, CDuiRect(), m_vSegments[i].sValue, textColor, m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+			pRender->DrawText(m_vSegments[i].rc, CDuiRect(), m_vSegments[i].sValue, textColor, m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		}
 	}
 
 	//3个点
 	for (int i=0; i<3; i++)
 	{
-		pRender->DrawText(m_rcPoints[i], CDuiRect(), _T("."), textColor, m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+		pRender->DrawText(m_rcPoints[i], CDuiRect(), _T("."), textColor, m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 	}
 
 	// 绘制光标（在焦点段末尾）
 	if (m_bShowCaret && m_bDrawCaret)
 	{
 		CDuiRect rcCaret = GetCaretPos();
-		pRender->DrawRect(rcCaret, 1, 0xFF000000);
+		pRender->DrawRect(rcCaret, 1, textColor);
 	}
 
 	pRender->EndPaint();
 	return 0;
 }
 
-LRESULT CIPAddressWndSDL::OnKeyDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CIPAddressWndSdl::OnKeyDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	switch (wParam)
 	{
@@ -351,7 +327,7 @@ LRESULT CIPAddressWndSDL::OnKeyDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiB
 	return 0;
 }
 
-LRESULT CIPAddressWndSDL::OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CIPAddressWndSdl::OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	CDuiPoint pt(lParam);
 
@@ -382,7 +358,7 @@ LRESULT CIPAddressWndSDL::OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam,
 	return 0;
 }
 
-LRESULT CIPAddressWndSDL::OnLButtonUp(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CIPAddressWndSdl::OnLButtonUp(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	if (m_bDragging)
 	{
@@ -399,7 +375,34 @@ LRESULT CIPAddressWndSDL::OnLButtonUp(UINT uMsg, WPARAM wParam, LPARAM lParam, u
 	return 0;
 }
 
-LRESULT CIPAddressWndSDL::OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CIPAddressWndSdl::OnLButtonDBClick(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+{
+	CDuiPoint pt(lParam);
+	for (int i = 0; i < 4; i++)
+	{
+		if (m_vSegments[i].rc.PtInRect(pt))
+		{
+			// 第一次点击可能已 SetCapture / m_bDragging = true，清掉避免干扰
+			if (GetManager()->IsCaptured())
+				GetManager()->ReleaseCapture();
+			m_bDragging = false;
+
+			m_nIndex = i;
+			m_bShowCaret = uiFalse;   // 唯一的"全选"标志
+
+			// 选区字段保持相等，防止 OnPaint 误入"部分选区"分支
+			m_vSegments[i].curPos = 0;
+			m_vSegments[i].selStart = 0;
+			m_vSegments[i].selEnd = 0;
+
+			Invalidate();
+			break;
+		}
+	}
+	return 0;
+}
+
+LRESULT CIPAddressWndSdl::OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	if (!m_bDragging) return 0;
 
@@ -415,14 +418,14 @@ LRESULT CIPAddressWndSDL::OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, u
 	return 0;
 }
 
-LRESULT CIPAddressWndSDL::OnSetFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CIPAddressWndSdl::OnSetFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	SDL_StartTextInput(m_hWnd);
 	GetManager()->SetCursor(DUI_IBEAM);
 	return 0;
 }
 
-LRESULT CIPAddressWndSDL::OnKillFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CIPAddressWndSdl::OnKillFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	GetManager()->KillTimer(m_pOwner, m_caretTimerID);
 	SDL_StopTextInput(m_hWnd);
@@ -432,14 +435,14 @@ LRESULT CIPAddressWndSDL::OnKillFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, u
 	return 0;
 }
 
-LRESULT CIPAddressWndSDL::OnTimer(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CIPAddressWndSdl::OnTimer(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	m_bDrawCaret = !m_bDrawCaret;
 	Invalidate();
 	return 0;
 }
 
-void CIPAddressWndSDL::SetFocusSegment(int index, uiBool bDrawCaret)
+void CIPAddressWndSdl::SetFocusSegment(int index, uiBool bDrawCaret)
 {
 	if (index >= 4)
 		m_nIndex = 0;
@@ -449,7 +452,7 @@ void CIPAddressWndSDL::SetFocusSegment(int index, uiBool bDrawCaret)
 	Invalidate();
 }
 
-void CIPAddressWndSDL::DeleteBackward()
+void CIPAddressWndSdl::DeleteBackward()
 {
 	if (!m_bShowCaret) //全选状态
 	{
@@ -506,7 +509,7 @@ void CIPAddressWndSDL::DeleteBackward()
 	Invalidate();
 }
 
-void CIPAddressWndSDL::DeleteForward()
+void CIPAddressWndSdl::DeleteForward()
 {
 	if (m_vSegments[m_nIndex].sValue == _T("0"))
 		return;
@@ -544,7 +547,7 @@ void CIPAddressWndSDL::DeleteForward()
 	Invalidate();
 }
 
-void CIPAddressWndSDL::DeleteSelection()
+void CIPAddressWndSdl::DeleteSelection()
 {
 	if (m_vSegments[m_nIndex].selStart == m_vSegments[m_nIndex].selEnd) return;
 	int start = MIN(m_vSegments[m_nIndex].selStart, m_vSegments[m_nIndex].selEnd);
@@ -554,7 +557,7 @@ void CIPAddressWndSDL::DeleteSelection()
 	m_vSegments[m_nIndex].selStart = m_vSegments[m_nIndex].selEnd = m_vSegments[m_nIndex].curPos;
 }
 
-void CIPAddressWndSDL::MoveLeft()
+void CIPAddressWndSdl::MoveLeft()
 {
 	if (!m_bShowCaret) //全选时
 	{
@@ -574,7 +577,7 @@ void CIPAddressWndSDL::MoveLeft()
 	m_vSegments[m_nIndex].curPos--;
 }
 
-void CIPAddressWndSDL::MoveRight()
+void CIPAddressWndSdl::MoveRight()
 {
 	if (!m_bShowCaret) //全选时
 	{
@@ -594,21 +597,21 @@ void CIPAddressWndSDL::MoveRight()
 	m_vSegments[m_nIndex].curPos++;
 }
 
-void CIPAddressWndSDL::MoveHome()
+void CIPAddressWndSdl::MoveHome()
 {
 	SetFocusSegment(0, uiFalse);
 }
 
-void CIPAddressWndSDL::MoveEnd()
+void CIPAddressWndSdl::MoveEnd()
 {
 	SetFocusSegment(3, uiFalse);
 }
 
-int CIPAddressWndSDL::GetCharPosFromPoint(const CDuiPoint& pt)
+int CIPAddressWndSdl::GetCharPosFromPoint(const CDuiPoint& pt)
 {
 	CDuiRect rcClient = m_vSegments[m_nIndex].rc;
 	CDuiSize szTotalString = GetManager()->Render()->GetTextSize(m_vSegments[m_nIndex].sValue.toString(), 
-		m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+		m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 	CDuiRect rcTotalText = rcClient;
 	rcTotalText.left = m_vSegments[m_nIndex].rc.left + (rcClient.GetWidth() - szTotalString.cx) / 2;
 	rcTotalText.right = rcTotalText.left + szTotalString.cx;
@@ -622,7 +625,7 @@ int CIPAddressWndSDL::GetCharPosFromPoint(const CDuiPoint& pt)
 	for (int i = 0; i < displayText.GetLength(); ++i)
 	{
 		CDuiString ch = displayText.Mid(i, 1);
-		CDuiSize sz = GetManager()->Render()->GetTextSize(ch.toString(), m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+		CDuiSize sz = GetManager()->Render()->GetTextSize(ch.toString(), m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		CDuiRect rcText;
 		if (x < curX + sz.cx / 2) // 中点判断
 			return i;
@@ -631,11 +634,11 @@ int CIPAddressWndSDL::GetCharPosFromPoint(const CDuiPoint& pt)
 	return displayText.GetLength();
 }
 
-int CIPAddressWndSDL::GetCharXPos(int charIndex)
+int CIPAddressWndSdl::GetCharXPos(int charIndex)
 {
 	CDuiRect rcClient = m_vSegments[m_nIndex].rc;
 	CDuiSize szTotalString = GetManager()->Render()->GetTextSize(m_vSegments[m_nIndex].sValue.toString(),
-		m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+		m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 	CDuiRect rcTotalText = rcClient;
 	rcTotalText.left = m_vSegments[m_nIndex].rc.left + (rcClient.GetWidth() - szTotalString.cx) / 2;
 	rcTotalText.right = rcTotalText.left + szTotalString.cx;
@@ -643,11 +646,11 @@ int CIPAddressWndSDL::GetCharXPos(int charIndex)
 	if (charIndex <= 0) return rcTotalText.left;
 
 	CDuiString textBefore = m_vSegments[m_nIndex].sValue.Left(charIndex);
-	CDuiSize sz = GetManager()->Render()->GetTextSize(textBefore.toString(), m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+	CDuiSize sz = GetManager()->Render()->GetTextSize(textBefore.toString(), m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 	return sz.cx + rcTotalText.left;
 }
 
-CDuiRect CIPAddressWndSDL::GetCaretPos()
+CDuiRect CIPAddressWndSdl::GetCaretPos()
 {
 	CDuiRect rcCaret;
 	int x = GetCharXPos(m_vSegments[m_nIndex].curPos);
@@ -655,11 +658,44 @@ CDuiRect CIPAddressWndSDL::GetCaretPos()
 
 	CDuiRect rcClient = m_vSegments[m_nIndex].rc;
 
-	rcCaret.left = x;
-	rcCaret.right = x + 1;
-	rcCaret.top = rcClient.top + (rcClient.GetHeight() - m_nCaretHeight) / 2;
-	rcCaret.bottom = rcCaret.top + m_nCaretHeight;
+	int top = rcClient.top + (rcClient.GetHeight() - m_nCaretHeight) / 2;
+	rcCaret.SetRect(x, top, x + 1, top + m_nCaretHeight);
 	return rcCaret;
+}
+
+void CIPAddressWndSdl::CalcSegmentRects()
+{
+	CDuiRect rcClient;
+	GetClientRect(&rcClient);
+	if (rcClient.IsEmpty()) return;
+
+	rcClient.SetPadding(m_pOwner->GetTextPadding());
+
+	CDuiRect rcPointBase = rcClient;
+	GetManager()->Render()->DrawText(rcPointBase, CDuiRect(),
+		_T("."), CDuiColor(), m_pOwner->GetRuntimeFont(),
+		DT_CALCRECT | DT_CENTER | DT_VCENTER | DT_SINGLELINE,
+		CDuiColor());
+
+	m_nFontHeight = m_pOwner->GetFontHeight();
+	m_nCaretHeight = m_nFontHeight + 6;
+	if (m_nCaretHeight > rcClient.GetHeight()) m_nCaretHeight = rcClient.GetHeight();
+
+	int segmentsPerSize = (rcClient.GetWidth() - (rcPointBase.GetWidth() * 3)) / 4;
+	int right = rcClient.left;
+	for (int i = 0; i < 4; i++)
+	{
+		m_vSegments[i].rc.SetRect(right, rcClient.top,
+			right + segmentsPerSize, rcClient.bottom);
+		right += segmentsPerSize;
+
+		if (i < 3)
+		{
+			m_rcPoints[i].SetRect(right, rcClient.top,
+				right + rcPointBase.GetWidth(), rcClient.bottom);
+			right += rcPointBase.GetWidth();
+		}
+	}
 }
 
 } // namespace DuiLib

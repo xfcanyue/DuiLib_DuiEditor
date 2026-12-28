@@ -29,7 +29,9 @@
 #ifdef SDL_JOYSTICK_HIDAPI_STEAM
 
 // Define this if you want to log all packets from the controller
-// #define DEBUG_STEAM_PROTOCOL
+#if 0
+#define DEBUG_STEAM_PROTOCOL
+#endif
 
 #define SDL_HINT_JOYSTICK_HIDAPI_STEAM_PAIRING_ENABLED    "SDL_JOYSTICK_HIDAPI_STEAM_PAIRING_ENABLED"
 
@@ -75,17 +77,9 @@ typedef struct SteamControllerStateInternal_t
     short sRightPadX;
     short sRightPadY;
 
-    // Center pad coordinates
-    short sCenterPadX;
-    short sCenterPadY;
-
     // Left analog stick coordinates
     short sLeftStickX;
     short sLeftStickY;
-
-    // Right analog stick coordinates
-    short sRightStickX;
-    short sRightStickY;
 
     unsigned short sTriggerL;
     unsigned short sTriggerR;
@@ -173,7 +167,7 @@ typedef struct
 #define offsetof(s, m) (size_t) & (((s *)0)->m)
 
 #ifdef DEBUG_STEAM_CONTROLLER
-#define DPRINTF(format, ...) printf(format, ##__VA_ARGS__)
+#define DPRINTF(format, ...) SDL_Log(format, ##__VA_ARGS__)
 #define HEXDUMP(ptr, len)    hexdump(ptr, len)
 #else
 #define DPRINTF(format, ...)
@@ -249,7 +243,7 @@ static int WriteSegmentToSteamControllerPacketAssembler(SteamControllerPacketAss
         }
 
         if (nSegmentLength != MAX_REPORT_SEGMENT_SIZE) {
-            printf("Bad segment size! %d\n", nSegmentLength);
+            SDL_Log("Bad segment size! %d", nSegmentLength);
             hexdump(pSegment, nSegmentLength);
             ResetSteamControllerPacketAssembler(pAssembler);
             return -1;
@@ -397,7 +391,7 @@ static int GetFeatureReport(SDL_HIDAPI_Device *dev, unsigned char uBuffer[65])
                 }
             }
         }
-        printf("Could not get a full ble packet after %d retries\n", nRetries);
+        SDL_Log("Could not get a full ble packet after %d retries", nRetries);
         return -1;
     } else {
         SDL_memset(uBuffer, 0, 65);
@@ -463,7 +457,7 @@ static bool ResetSteamController(SDL_HIDAPI_Device *dev, bool bSuppressErrorSpew
     res = SetFeatureReport(dev, buf, 2);
     if (res < 0) {
         if (!bSuppressErrorSpew) {
-            printf("GET_ATTRIBUTES_VALUES failed for controller %p\n", dev);
+            SDL_Log("GET_ATTRIBUTES_VALUES failed for controller %p", dev);
         }
         return false;
     }
@@ -474,7 +468,7 @@ static bool ResetSteamController(SDL_HIDAPI_Device *dev, bool bSuppressErrorSpew
     if (res < 0 || buf[1] != ID_GET_ATTRIBUTES_VALUES) {
         HEXDUMP(buf, res);
         if (!bSuppressErrorSpew) {
-            printf("Bad GET_ATTRIBUTES_VALUES response for controller %p\n", dev);
+            SDL_Log("Bad GET_ATTRIBUTES_VALUES response for controller %p", dev);
         }
         return false;
     }
@@ -482,7 +476,7 @@ static bool ResetSteamController(SDL_HIDAPI_Device *dev, bool bSuppressErrorSpew
     nAttributesLength = buf[2];
     if (nAttributesLength > res) {
         if (!bSuppressErrorSpew) {
-            printf("Bad GET_ATTRIBUTES_VALUES response for controller %p\n", dev);
+            SDL_Log("Bad GET_ATTRIBUTES_VALUES response for controller %p", dev);
         }
         return false;
     }
@@ -517,7 +511,7 @@ static bool ResetSteamController(SDL_HIDAPI_Device *dev, bool bSuppressErrorSpew
     res = SetFeatureReport(dev, buf, 2);
     if (res < 0) {
         if (!bSuppressErrorSpew) {
-            printf("CLEAR_DIGITAL_MAPPINGS failed for controller %p\n", dev);
+            SDL_Log("CLEAR_DIGITAL_MAPPINGS failed for controller %p", dev);
         }
         return false;
     }
@@ -529,7 +523,7 @@ static bool ResetSteamController(SDL_HIDAPI_Device *dev, bool bSuppressErrorSpew
     res = SetFeatureReport(dev, buf, 3);
     if (res < 0) {
         if (!bSuppressErrorSpew) {
-            printf("LOAD_DEFAULT_SETTINGS failed for controller %p\n", dev);
+            SDL_Log("LOAD_DEFAULT_SETTINGS failed for controller %p\n", dev);
         }
         return false;
     }
@@ -539,7 +533,7 @@ static bool ResetSteamController(SDL_HIDAPI_Device *dev, bool bSuppressErrorSpew
     buf[3 + nSettings * 3] = SETTING;                      \
     buf[3 + nSettings * 3 + 1] = ((uint16_t)VALUE) & 0xFF; \
     buf[3 + nSettings * 3 + 2] = ((uint16_t)VALUE) >> 8;   \
-    ++nSettings;
+    ++nSettings
 
     SDL_zero(buf);
     buf[1] = ID_SET_SETTINGS_VALUES;
@@ -559,7 +553,7 @@ static bool ResetSteamController(SDL_HIDAPI_Device *dev, bool bSuppressErrorSpew
     res = SetFeatureReport(dev, buf, 3 + nSettings * 3);
     if (res < 0) {
         if (!bSuppressErrorSpew) {
-            printf("SET_SETTINGS failed for controller %p\n", dev);
+            SDL_Log("SET_SETTINGS failed for controller %p", dev);
         }
         return false;
     }
@@ -575,13 +569,13 @@ static bool ResetSteamController(SDL_HIDAPI_Device *dev, bool bSuppressErrorSpew
         buf[3] = 0;
         res = SetFeatureReport(dev, buf, 4);
         if (res < 0) {
-            printf("GET_DIGITAL_MAPPINGS failed for controller %p\n", dev);
+            SDL_Log("GET_DIGITAL_MAPPINGS failed for controller %p\n", dev);
             return false;
         }
 
         res = ReadResponse(dev, buf, ID_GET_DIGITAL_MAPPINGS);
         if (res < 0 || buf[1] != ID_GET_DIGITAL_MAPPINGS) {
-            printf("Bad GET_DIGITAL_MAPPINGS response for controller %p\n", dev);
+            SDL_Log("Bad GET_DIGITAL_MAPPINGS response for controller %p", dev);
             return false;
         }
 
@@ -594,7 +588,7 @@ static bool ResetSteamController(SDL_HIDAPI_Device *dev, bool bSuppressErrorSpew
     }
 
     if (!bMappingsCleared && !bSuppressErrorSpew) {
-        printf("Warning: CLEAR_DIGITAL_MAPPINGS never completed for controller %p\n", dev);
+        SDL_Log("Warning: CLEAR_DIGITAL_MAPPINGS never completed for controller %p", dev);
     }
 
     // Set our new mappings
@@ -611,7 +605,7 @@ static bool ResetSteamController(SDL_HIDAPI_Device *dev, bool bSuppressErrorSpew
     res = SetFeatureReport(dev, buf, 9);
     if (res < 0) {
         if (!bSuppressErrorSpew) {
-            printf("SET_DIGITAL_MAPPINGS failed for controller %p\n", dev);
+            SDL_Log("SET_DIGITAL_MAPPINGS failed for controller %p", dev);
         }
         return false;
     }
@@ -1011,6 +1005,13 @@ typedef struct
     Uint64 sensor_timestamp;
     Uint64 pairing_time;
 
+    bool left_touch_down;
+    float left_touch_x;
+    float left_touch_y;
+    bool right_touch_down;
+    float right_touch_x;
+    float right_touch_y;
+
     SteamControllerPacketAssembler m_assembler;
     SteamControllerStateInternal_t m_state;
     SteamControllerStateInternal_t m_last_state;
@@ -1269,6 +1270,9 @@ static bool HIDAPI_DriverSteam_OpenJoystick(SDL_HIDAPI_Device *device, SDL_Joyst
     SDL_PrivateJoystickAddSensor(joystick, SDL_SENSOR_GYRO, update_rate_in_hz);
     SDL_PrivateJoystickAddSensor(joystick, SDL_SENSOR_ACCEL, update_rate_in_hz);
 
+    SDL_PrivateJoystickAddTouchpad(joystick, 1);
+    SDL_PrivateJoystickAddTouchpad(joystick, 1);
+
     SDL_AddHintCallback(SDL_HINT_JOYSTICK_HIDAPI_STEAM_HOME_LED,
                         SDL_HomeLEDHintChanged, ctx);
 
@@ -1346,6 +1350,21 @@ static bool ControllerConnected(SDL_HIDAPI_Device *device, SDL_Joystick **joysti
     *joystick = SDL_GetJoystickFromID(device->joysticks[0]);
     ctx->connected = true;
     return true;
+}
+
+static float FilterTouch(float newValue, float oldValue)
+{
+    const float jitter = 256.0f / (1 << 16);
+    if (newValue > (oldValue - jitter * 0.5f) && newValue < (oldValue + jitter * 0.5f)) {
+        return oldValue;
+    }
+    if (newValue > (oldValue - jitter) && newValue < (oldValue + jitter)) {
+        return oldValue * 0.75f + newValue * 0.25f;
+    }
+    if (newValue > (oldValue - jitter * 2.0f) && newValue < (oldValue + jitter * 2.0f)) {
+        return (oldValue + newValue) * 0.5f;
+    }
+    return newValue;
 }
 
 static void ControllerDisconnected(SDL_HIDAPI_Device *device, SDL_Joystick **joystick)
@@ -1468,6 +1487,46 @@ static bool HIDAPI_DriverSteam_UpdateDevice(SDL_HIDAPI_Device *device)
             SDL_SendJoystickAxis(timestamp, joystick, SDL_GAMEPAD_AXIS_LEFTY, ~ctx->m_state.sLeftStickY);
             SDL_SendJoystickAxis(timestamp, joystick, SDL_GAMEPAD_AXIS_RIGHTX, ctx->m_state.sRightPadX);
             SDL_SendJoystickAxis(timestamp, joystick, SDL_GAMEPAD_AXIS_RIGHTY, ~ctx->m_state.sRightPadY);
+
+            // Note that the left pad is normally mapped to D-Pad, so you should ignore that input if you use the touchpad instead.
+            {
+                const bool down = (ctx->m_state.ulButtons & STEAM_LEFTPAD_FINGERDOWN_MASK) ? true : false;
+                if (down || ctx->left_touch_down) {
+                    const bool clicked = (ctx->m_state.ulButtons & STEAM_BUTTON_LEFTPAD_CLICKED_MASK) ? true : false;
+                    const float leftX = (float)ctx->m_state.sLeftPadX / (1 << 16) + 0.5f;
+                    const float leftY = -(float)ctx->m_state.sLeftPadY / (1 << 16) + 0.5f;
+                    float pressure = down ? 0.5f : 0.0f;
+                    if (clicked) {
+                        pressure += 0.5f;
+                    }
+                    if (down) {
+                        ctx->left_touch_x = FilterTouch(leftX, ctx->left_touch_x);
+                        ctx->left_touch_y = FilterTouch(leftY, ctx->left_touch_y);
+                    }
+                    SDL_SendJoystickTouchpad(timestamp, joystick, 0, 0, down, ctx->left_touch_x, ctx->left_touch_y, pressure);
+                    ctx->left_touch_down = down;
+                }
+            }
+
+            // Note that the right pad is normally mapped to right thumbstick, so you should ignore that input if you use the touchpad instead.
+            {
+                const bool down = (ctx->m_state.ulButtons & STEAM_RIGHTPAD_FINGERDOWN_MASK) ? true : false;
+                if (down || ctx->right_touch_down) {
+                    const bool clicked = (ctx->m_state.ulButtons & STEAM_BUTTON_RIGHTPAD_CLICKED_MASK) ? true : false;
+                    const float rightX = (float)ctx->m_state.sRightPadX / (1 << 16) + 0.5f;
+                    const float rightY = -(float)ctx->m_state.sRightPadY / (1 << 16) + 0.5f;
+                    float pressure = down ? 0.5f : 0.0f;
+                    if (clicked) {
+                        pressure += 0.5f;
+                    }
+                    if (down) {
+                        ctx->right_touch_x = FilterTouch(rightX, ctx->right_touch_x);
+                        ctx->right_touch_y = FilterTouch(rightY, ctx->right_touch_y);
+                    }
+                    SDL_SendJoystickTouchpad(timestamp, joystick, 1, 0, down, ctx->right_touch_x, ctx->right_touch_y, pressure);
+                    ctx->right_touch_down = down;
+                }
+            }
 
             if (ctx->report_sensors) {
                 float values[3];

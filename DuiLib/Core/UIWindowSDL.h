@@ -9,14 +9,16 @@ namespace DuiLib {
 /////////////////////////////////////////////////////////////////////////////////////
 //
 
-class UILIB_API CWindowSDL : public CWindowWnd
+class UILIB_API CWindowSdl : public CWindowWnd
 {
 public:
 	struct WindowInfo {
 		UINT windowID;			 // SDL_WindowID windowID;
 		UIWND sdlWindow;		 // SDL_Window* window;
-		CWindowWnd* pDuiWindow;  // 关联的CWindowSDL*
-		uiBool isMainWindow;       // 是否为主窗口
+		CWindowWnd* pDuiWindow;  // 关联的CWindowSdl*
+		uiBool isMainWindow;     // 是否为主窗口
+		bool bDirty;			 // 标记窗口是否需要绘制
+		bool bWakePosted;		 // 标记是否已经发送唤醒
 	};
 	struct SdlSendMessage
 	{
@@ -31,11 +33,14 @@ public:
 	};
 
 public:
-	CWindowSDL();
-	virtual ~CWindowSDL();
+	CWindowSdl();
+protected:
+	virtual ~CWindowSdl();
 
+public:
 	static UINT m_EVENT_SEND_MESSAGE;
-	static UINT m_EVENT_POST_MESSAGE;
+	static UINT m_EVENT_POST_MESSAGE; //仅作预留，实际不用。
+	static UINT m_EVENT_PAINT_WAKE; //唤醒事件，目前只作绘制窗口时。
 
 	virtual UIWND Create(UIWND hwndParent, LPCTSTR pstrName, DWORD dwStyle, DWORD dwExStyle, int x = 0, int y = 0, int cx = 0, int cy = 0);
 
@@ -84,6 +89,11 @@ public:
 	// 设定主窗口
 	static uiBool SetMainWindow(UINT windowID);
 
+	static bool PostDirtyWindow(UINT windowID);
+	static bool MarkDirtyWindow(UINT windowID);
+	static bool ClearDirtyPosted(UINT windowID);
+	static void PaintDirtyWindow();
+
 	static uiBool IsWindow(UIWND hWnd);
 	static uiBool IsChildWindow(UIWND hWnd);
 	static UIWND GetParentWindow(UIWND hWnd);
@@ -94,6 +104,7 @@ public:
 	static uiBool GetMessage(PVOID ev, MSG* msg);
 	static uiBool TranslateMessage(PVOID ev, MSG* msg);
 	static LRESULT DispatchMessage(PVOID ev, MSG* msg);
+
 protected:
 	static std::map<UINT, WindowInfo> m_smap;
 	static CDuiLock m_smap_lock; 

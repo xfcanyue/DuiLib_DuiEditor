@@ -15,7 +15,7 @@ CComboExUI::~CComboExUI(void)
 
 LPCTSTR CComboExUI::GetClass() const
 {
-	return _T("ComboExUI");
+	return _T("ComboEx");
 }
 
 LPVOID CComboExUI::GetInterface(LPCTSTR pstrName)
@@ -24,5 +24,5 @@ LPVOID CComboExUI::GetInterface(LPCTSTR pstrName)
 	return CComboUI::GetInterface(pstrName);
 }
 
-}
+} // namespace DuiLib
 

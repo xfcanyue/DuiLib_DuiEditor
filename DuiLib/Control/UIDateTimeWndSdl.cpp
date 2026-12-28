@@ -7,134 +7,121 @@
 namespace DuiLib
 {
 
-void CDateTimeWndSDL::GetDayOfWeek(SYSTEMTIME &st)
+void CDateTimeWndSdl::GetDayOfWeek(SYSTEMTIME &st)
 {
 	static int t[] = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 };
-	st.wYear -= st.wMonth < 3;
-	st.wDayOfWeek = (st.wYear + st.wYear / 4 - st.wYear / 100 + st.wYear / 400 + t[st.wMonth - 1] + st.wDay) % 7;
+// 	st.wYear -= st.wMonth < 3;
+// 	st.wDayOfWeek = (st.wYear + st.wYear / 4 - st.wYear / 100 + st.wYear / 400 + t[st.wMonth - 1] + st.wDay) % 7;
+	int y = st.wYear - (st.wMonth < 3 ? 1 : 0);
+	st.wDayOfWeek = (y + y / 4 - y / 100 + y / 400 + t[st.wMonth - 1] + st.wDay) % 7;
 }
 
-int CDateTimeWndSDL::GetDayOfWeek(int y, int m, int d)
+int CDateTimeWndSdl::GetDayOfWeek(int y, int m, int d)
 {
 	static int t[] = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 };
 	y -= m < 3;
 	return (y + y / 4 - y / 100 + y / 400 + t[m - 1] + d) % 7;
 }
 
-CDateTimeWndSDL::CDateTimeWndSDL()
+CDateTimeWndSdl::CDateTimeWndSdl(CDateTimeUI* pOwner)
+	: CDateTimeWnd(pOwner)
+	, m_nIndex(0)
+	, m_bReplaceInput(true)
+	, m_pWindowDropDown(NULL)
 {
-	m_pOwner = NULL;
-	m_uFormatStyle = DTS_TIMEFORMAT;
-	m_nIndex = 0;
 	m_sSeparator = _T("-");
-	m_pWindowDropDown = NULL;
-
 	memset(&m_TimerUpButton, 0, sizeof(TIMERINFO));
 	memset(&m_TimerDownButton, 0, sizeof(TIMERINFO));
 }
 
-void CDateTimeWndSDL::Init(CDateTimeUI* pOwner, CDuiRect rcBase, UINT uFormatStyle)
+void CDateTimeWndSdl::Init(CDuiRect rcBase, UINT uFormatStyle)
 {
-	m_pOwner = pOwner;
 	m_uFormatStyle = uFormatStyle;
-	m_oldDateTime = m_pOwner->GetTime();
+	m_oldSysTime = m_pOwner->GetTime();
 
 	if (m_uFormatStyle == DTS_TIMEFORMAT)
 	{
-		m_vSegments[0].sValue = m_oldDateTime.wHour;
-		m_vSegments[1].sValue = m_oldDateTime.wMinute;
-		m_vSegments[2].sValue = m_oldDateTime.wSecond;
+		m_vSegments[0].sValue = m_oldSysTime.wHour;
+		m_vSegments[1].sValue = m_oldSysTime.wMinute;
+		m_vSegments[2].sValue = m_oldSysTime.wSecond;
 		m_sSeparator = _T(":");
 	}
 	else
 	{
-		m_vSegments[0].sValue = m_oldDateTime.wYear;
-		m_vSegments[1].sValue = m_oldDateTime.wMonth;
-		m_vSegments[2].sValue = m_oldDateTime.wDay;
+		m_vSegments[0].sValue = m_oldSysTime.wYear;
+		m_vSegments[1].sValue = m_oldSysTime.wMonth;
+		m_vSegments[2].sValue = m_oldSysTime.wDay;
 		m_sSeparator = _T("-");
 	}
 
 	m_nIndex = 0;
+	m_bReplaceInput = true;
 
 	CDuiRect rc = CalPos(rcBase);
-	CWindowSDL* pParentWnd = (CWindowSDL*)m_pOwner->GetManager()->GetWindow();
+	CWindowSdl* pParentWnd = (CWindowSdl*)m_pOwner->GetManager()->GetWindow();
 	UIWND pWindow = Create(pParentWnd->GetHWND(), NULL, UI_WNDSTYLE_CHILD, 0,
 		rc.left, rc.top, rc.GetWidth(), rc.GetHeight());
 	if (!pWindow) return;
 
-	// 显示窗口并获取焦点
 	ShowWindow(true, true);
-	SDL_RaiseWindow(m_hWnd);
+
 	SDL_StartTextInput(m_hWnd);
 }
 
-void CDateTimeWndSDL::OnFinalMessage(UIWND hWnd)
+void CDateTimeWndSdl::OnFinalMessage(UIWND hWnd)
 {
-	m_pOwner->m_pWindowDate = NULL;
-	m_pOwner->m_pWindowTime = NULL;
-
-	SYSTEMTIME st = m_oldDateTime;
+	SYSTEMTIME st = m_oldSysTime;
 	if (m_uFormatStyle == DTS_TIMEFORMAT)
 	{
 		st.wHour = m_vSegments[0].sValue.toInt();
 		st.wMinute = m_vSegments[1].sValue.toInt();
 		st.wSecond = m_vSegments[2].sValue.toInt();
-		GetDayOfWeek(st);
 	}
 	else
 	{
 		st.wYear = m_vSegments[0].sValue.toInt();
 		st.wMonth = m_vSegments[1].sValue.toInt();
 		st.wDay = m_vSegments[2].sValue.toInt();
+
+		if (st.wYear < 1)   st.wYear = 1;
+		if (st.wYear > 9999) st.wYear = 9999;
+		if (st.wMonth < 1)   st.wMonth = 1;
+		if (st.wMonth > 12)  st.wMonth = 12;
+
+		int maxDay = GetMaxDay(st.wYear, st.wMonth);
+		if (st.wDay > maxDay) st.wDay = maxDay;
+		if (st.wDay < 1) st.wDay = 1;
+
+		GetDayOfWeek(st);
 	}
 
 	m_pOwner->SetTime(&st);
 	m_pOwner->Invalidate();
-	m_pOwner->GetManager()->SetFocus(NULL);
+	//m_pOwner->GetManager()->SetFocus(NULL);
+	if (!HasSiblingWindow() && m_pOwner->GetManager()->GetFocus() == m_pOwner)
+	{
+		m_pOwner->GetManager()->SetFocus(NULL);
+	}
 	delete this;
 }
 
-CDuiRect CDateTimeWndSDL::CalPos(CDuiRect rcBase)
-{
-	CDuiRect rcPos = rcBase;//m_pOwner->GetPos();
-	rcPos.Deflate(1, 1, 1, 1);
-
-	CControlUI* pParent = m_pOwner;
-	CDuiRect rcParent;
-	while (pParent = pParent->GetParent())
-	{
-		if (!pParent->IsVisible())
-		{
-			rcPos.left = rcPos.top = rcPos.right = rcPos.bottom = 0;
-			break;
-		}
-		rcParent = pParent->GetClientPos();
-		if (!rcPos.Intersect(rcPos, rcParent))
-		{
-			rcPos.left = rcPos.top = rcPos.right = rcPos.bottom = 0;
-			break;
-		}
-	}
-
-	return rcPos;
-}
-
-void CDateTimeWndSDL::CloseCalendar()
+void CDateTimeWndSdl::CloseCalendar()
 {
 	m_pWindowDropDown = NULL;
 }
 
-void CDateTimeWndSDL::SetDate(int year, int month, int day)
+void CDateTimeWndSdl::SetDate(int year, int month, int day)
 {
 	if (m_uFormatStyle != DTS_TIMEFORMAT)
 	{
 		m_vSegments[0].sValue = year;
 		m_vSegments[1].sValue = month;
 		m_vSegments[2].sValue = day;
+		ClampDay();
 	}
 }
 
-uiBool CDateTimeWndSDL::OnSdlEvent(const void* pEvent)
+uiBool CDateTimeWndSdl::OnSdlEvent(const void* pEvent)
 {
 	SDL_Event* ev = (SDL_Event*)pEvent;
 
@@ -144,15 +131,20 @@ uiBool CDateTimeWndSDL::OnSdlEvent(const void* pEvent)
 		CDuiString s = CDuiStringUtf8(ev->text.text);
 		if (s.GetLength() == 1 && s[0] >= _T('0') && s[0] <= _T('9'))
 		{
-			int n = m_vSegments[m_nIndex].sValue.toInt();
-			n = n * 10 + s.toInt();
-			if (CheckInput(n))
+			if (m_bReplaceInput)
 			{
-				m_vSegments[m_nIndex].sValue = n;
-			}
-			else // 输入不合法, 只使用当前的输入
-			{
+				// 首次输入：直接覆盖
 				m_vSegments[m_nIndex].sValue = s;
+				m_bReplaceInput = false;
+			}
+			else
+			{
+				// 后续输入：尝试追加
+				int n = m_vSegments[m_nIndex].sValue.toInt() * 10 + s.toInt();
+				if (CheckInput(n))
+					m_vSegments[m_nIndex].sValue = n;
+				else
+					m_vSegments[m_nIndex].sValue = s; // 超界则用新输入覆盖
 			}
 			Invalidate();
 		}
@@ -176,77 +168,24 @@ uiBool CDateTimeWndSDL::OnSdlEvent(const void* pEvent)
 	}
 	else if (ev->type == SDL_EVENT_WINDOW_EXPOSED)
 	{
-		CDuiRect rcClient;
-		GetClientRect(&rcClient);
-		rcClient.SetPadding(m_pOwner->GetTextPadding());
-
-		CDuiRect rcPointBase = rcClient;
-		GetManager()->Render()->DrawText(rcPointBase, CDuiRect(),
-			m_sSeparator, CDuiColor(), m_pOwner->GetFont(),
-			DT_CALCRECT | DT_CENTER | DT_VCENTER | DT_SINGLELINE,
-			CDuiColor());
-
-		int btnWidth = 20;// rcClient.GetHeight() - 4;
-		int btnPadding = 2;
-
-		if (m_uFormatStyle == DTS_TIMEFORMAT)
-		{
-			int btnHeight = (rcClient.GetHeight() - 4) / 2;
-
-			// 上按钮矩形
-			m_rcUpButton.left = rcClient.right - btnWidth - btnPadding;
-			m_rcUpButton.top = rcClient.top + btnPadding;
-			m_rcUpButton.right = rcClient.right - btnPadding;
-			m_rcUpButton.bottom = m_rcUpButton.top + btnHeight;
-
-			// 下按钮矩形
-			m_rcDownButton.left = rcClient.right - btnWidth - btnPadding;
-			m_rcDownButton.top = m_rcUpButton.bottom;
-			m_rcDownButton.right = rcClient.right - btnPadding;
-			m_rcDownButton.bottom = m_rcDownButton.top + btnHeight;
-		}
-		else
-		{
-			// 日期模式：下拉按钮（一个向下箭头）
-			m_rcDropDownButton.left = rcClient.right - btnWidth - btnPadding;
-			m_rcDropDownButton.top = rcClient.top + btnPadding;
-			m_rcDropDownButton.right = rcClient.right - btnPadding;
-			m_rcDropDownButton.bottom = rcClient.bottom - btnPadding;
-		}
-
-		//每个字段的宽度
-		int segmentsPerSize = (rcClient.GetWidth() - btnWidth - (rcPointBase.GetWidth() * 2)) / 3;
-
-		int right = rcClient.left;
-		for (int i = 0; i < 3; i++)
-		{
-			m_vSegments[i].rc.left = right;  right += segmentsPerSize;
-			m_vSegments[i].rc.top = rcClient.top;
-			m_vSegments[i].rc.right = right;
-			m_vSegments[i].rc.bottom = rcClient.bottom;
-
-			if (i < 2)
-			{
-				m_rcPoints[i].left = right;		right += rcPointBase.GetWidth();
-				m_rcPoints[i].top = rcClient.top;
-				m_rcPoints[i].right = right;
-				m_rcPoints[i].bottom = rcClient.bottom;
-			}
-		}
+		CalcSegmentRects();
 		return uiFalse;
 	}
 	return uiFalse;
 }
 
-LRESULT CDateTimeWndSDL::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CDateTimeWndSdl::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	m_pm.SetForceUseSharedRes(true);
 	m_pm.Init(m_hWnd, NULL, this);
+	// 同步主窗口 DPI scale，否则 popup 窗口字体按 1.0 scale 比主窗口小
+	m_pm.GetDPIObj()->SetScale(m_pOwner->GetManager()->GetDPIObj()->GetScale());
+	CalcSegmentRects();
 	ShowAndActivateChildWindow();
 	return 0;
 }
 
-LRESULT CDateTimeWndSDL::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CDateTimeWndSdl::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	CDuiRect rcClient;
 	GetClientRect(&rcClient);
@@ -261,7 +200,7 @@ LRESULT CDateTimeWndSDL::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool
 
 	// 字体
 	CDuiColor textColor = m_pOwner->GetTextColor();
-	if (textColor == 0) textColor = GetManager()->GetDefaultFontColor();
+	if (textColor.IsTransparent()) textColor = GetManager()->GetDefaultFontColor();
 
 	// 四个段
 	for (int i = 0; i < 3; i++)
@@ -271,22 +210,22 @@ LRESULT CDateTimeWndSDL::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool
 			// 全选状态时, 绘制高亮背景
 			CDuiColor selColor(255, 0, 120, 215);
 			CDuiRect rcText = m_vSegments[i].rc;
-			pRender->DrawText(rcText, CDuiRect(), m_vSegments[i].sValue, CDuiColor(), m_pOwner->GetFont(), DT_CALCRECT | DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+			pRender->DrawText(rcText, CDuiRect(), m_vSegments[i].sValue, CDuiColor(), m_pOwner->GetRuntimeFont(), DT_CALCRECT | DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 			pRender->DrawColor(rcText, CDuiSize(), selColor);
 
 			CDuiColor selectedColor = 0xFFFFFFFF; // 反白显示为白色
-			pRender->DrawText(m_vSegments[i].rc, CDuiRect(), m_vSegments[i].sValue, selectedColor, m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+			pRender->DrawText(m_vSegments[i].rc, CDuiRect(), m_vSegments[i].sValue, selectedColor, m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		}
 		else
 		{
-			pRender->DrawText(m_vSegments[i].rc, CDuiRect(), m_vSegments[i].sValue, textColor, m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+			pRender->DrawText(m_vSegments[i].rc, CDuiRect(), m_vSegments[i].sValue, textColor, m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		}
 	}
 
 	//2个点
 	for (int i = 0; i < 2; i++)
 	{
-		pRender->DrawText(m_rcPoints[i], CDuiRect(), m_sSeparator, textColor, m_pOwner->GetFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+		pRender->DrawText(m_rcPoints[i], CDuiRect(), m_sSeparator, textColor, m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 	}
 
 	// 绘制按钮
@@ -307,7 +246,7 @@ LRESULT CDateTimeWndSDL::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool
 	return 0;
 }
 
-LRESULT CDateTimeWndSDL::OnKeyDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CDateTimeWndSdl::OnKeyDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	switch (wParam)
 	{
@@ -334,9 +273,18 @@ LRESULT CDateTimeWndSDL::OnKeyDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBo
 			Close();
 			break;
 		case VK_ESCAPE:
-			m_vSegments[0].sValue = m_oldDateTime.wYear;
-			m_vSegments[1].sValue = m_oldDateTime.wMonth;
-			m_vSegments[2].sValue = m_oldDateTime.wDay;
+			if (m_uFormatStyle == DTS_TIMEFORMAT)
+			{
+				m_vSegments[0].sValue = m_oldSysTime.wHour;
+				m_vSegments[1].sValue = m_oldSysTime.wMinute;
+				m_vSegments[2].sValue = m_oldSysTime.wSecond;
+			}
+			else
+			{
+				m_vSegments[0].sValue = m_oldSysTime.wYear;
+				m_vSegments[1].sValue = m_oldSysTime.wMonth;
+				m_vSegments[2].sValue = m_oldSysTime.wDay;
+			}
 			m_pOwner->GetManager()->SetFocus(NULL);
 			Close();  // 取消编辑，不保存
 			break;
@@ -347,7 +295,7 @@ LRESULT CDateTimeWndSDL::OnKeyDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBo
 	return 0;
 }
 
-LRESULT CDateTimeWndSDL::OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CDateTimeWndSdl::OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	CDuiPoint pt(lParam);
 
@@ -415,7 +363,7 @@ LRESULT CDateTimeWndSDL::OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, 
 	return 0;
 }
 
-LRESULT CDateTimeWndSDL::OnLButtonUp(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CDateTimeWndSdl::OnLButtonUp(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	CDuiPoint pt(lParam);
 
@@ -467,7 +415,7 @@ LRESULT CDateTimeWndSDL::OnLButtonUp(UINT uMsg, WPARAM wParam, LPARAM lParam, ui
 	return 0;
 }
 
-LRESULT CDateTimeWndSDL::OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CDateTimeWndSdl::OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	CDuiPoint pt(lParam);
 	bool bHotChanged = false;
@@ -525,15 +473,15 @@ LRESULT CDateTimeWndSDL::OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, ui
 	return 0;
 }
 
-LRESULT CDateTimeWndSDL::OnSetFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CDateTimeWndSdl::OnSetFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
-	DUITRACE(_T("CDateTimeWndSDL::OnSetFocus wParam=%p"), wParam);
+	DUITRACE(_T("CDateTimeWndSdl::OnSetFocus wParam=%p"), wParam);
 	SDL_StartTextInput(m_hWnd);
 	GetManager()->SetCursor(DUI_IBEAM);
 	return 0;
 }
 
-LRESULT CDateTimeWndSDL::OnKillFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CDateTimeWndSdl::OnKillFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	SDL_StopTextInput(m_hWnd);
 	GetManager()->SetCursor(DUI_ARROW);
@@ -553,7 +501,7 @@ LRESULT CDateTimeWndSDL::OnKillFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, ui
 	return 0;
 }
 
-LRESULT CDateTimeWndSDL::OnTimer(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+LRESULT CDateTimeWndSdl::OnTimer(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	if (wParam == m_TimerUpButton.uWinTimer)
 	{
@@ -570,54 +518,55 @@ LRESULT CDateTimeWndSDL::OnTimer(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool
 	return 0;
 }
 
-void CDateTimeWndSDL::SetFocusSegment(int index)
+void CDateTimeWndSdl::SetFocusSegment(int index)
 {
 	if (index >= 3)
 		m_nIndex = 0;
 	else
 		m_nIndex = index;
+	m_bReplaceInput = true; // 切换段后，下一次输入覆盖
 	Invalidate();
 }
 
-void CDateTimeWndSDL::DeleteBackward()
+void CDateTimeWndSdl::DeleteBackward()
 {
 
 }
 
-void CDateTimeWndSDL::DeleteForward()
+void CDateTimeWndSdl::DeleteForward()
 {
 
 }
 
-void CDateTimeWndSDL::DeleteSelection()
+void CDateTimeWndSdl::DeleteSelection()
 {
 
 }
 
-void CDateTimeWndSDL::MoveLeft()
+void CDateTimeWndSdl::MoveLeft()
 {
 	if (m_nIndex > 0)
 		SetFocusSegment(m_nIndex - 1);
 }
 
-void CDateTimeWndSDL::MoveRight()
+void CDateTimeWndSdl::MoveRight()
 {
 	if (m_nIndex < 2)
 		SetFocusSegment(m_nIndex + 1);
 	return;
 }
 
-void CDateTimeWndSDL::MoveHome()
+void CDateTimeWndSdl::MoveHome()
 {
 	SetFocusSegment(0);
 }
 
-void CDateTimeWndSDL::MoveEnd()
+void CDateTimeWndSdl::MoveEnd()
 {
 	SetFocusSegment(2);
 }
 
-uiBool CDateTimeWndSDL::CheckInput(int n)
+uiBool CDateTimeWndSdl::CheckInput(int n)
 {
 	if (m_uFormatStyle == DTS_TIMEFORMAT) // 时间选取框
 	{
@@ -648,44 +597,98 @@ uiBool CDateTimeWndSDL::CheckInput(int n)
 		{
 			int nYear = m_vSegments[0].sValue.toInt(2000);
 			int nMonth = m_vSegments[1].sValue.toInt(1);
-			int maxDay = 31;
-
-			switch (nMonth)
-			{
-				case 1:  // 1 月
-				case 3:  // 3 月
-				case 5:  // 5 月
-				case 7:  // 7 月
-				case 8:  // 8 月
-				case 10: // 10 月
-				case 12: // 12 月
-					maxDay = 31;
-					break;
-				case 4:  // 4 月
-				case 6:  // 6 月
-				case 9:  // 9 月
-				case 11: // 11 月
-					maxDay = 30;
-					break;
-				case 2:  // 2 月（需判断润年）
-					{
-						// 润年规则：能被4整除且不能被100整除，或者能被400整除
-						uiBool bLeap = ((nYear % 4 == 0) && (nYear % 100 != 0)) || (nYear % 400 == 0);
-						maxDay = bLeap ? 29 : 28;
-						break;
-					}
-				default:
-					return uiFalse; // 未知月份
-			}
-			return (n >= 1) && (n <= maxDay);
+			return (n >= 1) && (n <= GetMaxDay(nYear, nMonth));
 		}
 	}
 
 	return uiFalse;
 }
 
+int CDateTimeWndSdl::GetMaxDay(int nYear, int nMonth)
+{
+	switch (nMonth)
+	{
+		case 1: case 3: case 5: case 7: case 8: case 10: case 12:
+			return 31;
+		case 4: case 6: case 9: case 11:
+			return 30;
+		case 2:
+			{
+				uiBool bLeap = ((nYear % 4 == 0) && (nYear % 100 != 0)) || (nYear % 400 == 0);
+				return bLeap ? 29 : 28;
+			}
+		default:
+			return 31;
+	}
+}
+
+void CDateTimeWndSdl::ClampDay()
+{
+	if (m_uFormatStyle == DTS_TIMEFORMAT) return;   // TIME 模式无 Day
+
+	int nYear = m_vSegments[0].sValue.toInt(2000);
+	int nMonth = m_vSegments[1].sValue.toInt(1);
+	int nDay = m_vSegments[2].sValue.toInt(1);
+
+	int maxDay = GetMaxDay(nYear, nMonth);
+	if (nDay > maxDay)
+		m_vSegments[2].sValue = maxDay;
+}
+
+void CDateTimeWndSdl::CalcSegmentRects()
+{
+	CDuiRect rcClient;
+	GetClientRect(&rcClient);
+	if (rcClient.IsEmpty()) return;
+
+	rcClient.SetPadding(m_pOwner->GetTextPadding());
+
+	CDuiRect rcPointBase = rcClient;
+	GetManager()->Render()->DrawText(rcPointBase, CDuiRect(),
+		m_sSeparator, CDuiColor(), m_pOwner->GetRuntimeFont(),
+		DT_CALCRECT | DT_CENTER | DT_VCENTER | DT_SINGLELINE,
+		CDuiColor());
+
+	int btnWidth = 20;
+	int btnPadding = 2;
+
+	if (m_uFormatStyle == DTS_TIMEFORMAT)
+	{
+		int btnHeight = (rcClient.GetHeight() - 4) / 2;
+
+		m_rcUpButton.SetRect(rcClient.right - btnWidth - btnPadding,
+			rcClient.top + btnPadding, rcClient.right - btnPadding,
+			rcClient.top + btnPadding + btnHeight);
+
+		m_rcDownButton.SetRect(rcClient.right - btnWidth - btnPadding,
+			m_rcUpButton.bottom, rcClient.right - btnPadding,
+			m_rcUpButton.bottom + btnHeight);
+	}
+	else
+	{
+		m_rcDropDownButton.SetRect(rcClient.right - btnWidth - btnPadding,
+			rcClient.top + btnPadding, rcClient.right - btnPadding,
+			rcClient.bottom - btnPadding);
+	}
+
+	int segmentsPerSize = (rcClient.GetWidth() - btnWidth - (rcPointBase.GetWidth() * 2)) / 3;
+
+	int right = rcClient.left;
+	for (int i = 0; i < 3; i++)
+	{
+		m_vSegments[i].rc.SetRect(right, rcClient.top, right + segmentsPerSize, rcClient.bottom);
+		right += segmentsPerSize;
+
+		if (i < 2)
+		{
+			m_rcPoints[i].SetRect(right, rcClient.top, right + rcPointBase.GetWidth(), rcClient.bottom);
+			right += rcPointBase.GetWidth();
+		}
+	}
+}
+
 // 绘制上下微调按钮（箭头）
-void CDateTimeWndSDL::DrawButton(UIRender* pRender, const CDuiRect& rc, const TButtonState& state, bool bUp)
+void CDateTimeWndSdl::DrawButton(UIRender* pRender, const CDuiRect& rc, const TButtonState& state, bool bUp)
 {
 	CDuiColor bkColor = 0xFFEEEEEE;
 	CDuiColor borderColor = 0xFFAAAAAA;
@@ -704,22 +707,21 @@ void CDateTimeWndSDL::DrawButton(UIRender* pRender, const CDuiRect& rc, const TB
 	pRender->DrawRect(rc, 1, borderColor);
 
 	// 绘制箭头
-	int centerX = (rc.left + rc.right) / 2;
-	int centerY = (rc.top + rc.bottom) / 2;
+	CDuiPoint ptCenter = rc.CenterPoint();
 	int arrowSize = min(rc.GetWidth(), rc.GetHeight()) / 5;
 
 	CDuiPoint pts[3];
 	if (bUp)
 	{
-		pts[0].SetPoint(centerX, centerY - arrowSize );
-		pts[1].SetPoint(centerX - arrowSize, centerY + arrowSize );
-		pts[2].SetPoint(centerX + arrowSize, centerY + arrowSize );
+		pts[0].SetPoint(ptCenter.x, ptCenter.y - arrowSize );
+		pts[1].SetPoint(ptCenter.x - arrowSize, ptCenter.y + arrowSize );
+		pts[2].SetPoint(ptCenter.x + arrowSize, ptCenter.y + arrowSize );
 	}
 	else
 	{
-		pts[0].SetPoint(centerX, centerY + arrowSize );
-		pts[1].SetPoint(centerX - arrowSize, centerY - arrowSize );
-		pts[2].SetPoint(centerX + arrowSize, centerY - arrowSize );
+		pts[0].SetPoint(ptCenter.x, ptCenter.y + arrowSize );
+		pts[1].SetPoint(ptCenter.x - arrowSize, ptCenter.y - arrowSize );
+		pts[2].SetPoint(ptCenter.x + arrowSize, ptCenter.y - arrowSize );
 	}
 
 	pRender->DrawLine(pts[0].x, pts[0].y, pts[1].x, pts[1].y, 1, 0xFF000000);
@@ -727,7 +729,7 @@ void CDateTimeWndSDL::DrawButton(UIRender* pRender, const CDuiRect& rc, const TB
 	pRender->DrawLine(pts[2].x, pts[2].y, pts[0].x, pts[0].y, 1, 0xFF000000);
 }
 
-void CDateTimeWndSDL::DrawDropDownButton(UIRender* pRender, const CDuiRect& rc, const TButtonState& state)
+void CDateTimeWndSdl::DrawDropDownButton(UIRender* pRender, const CDuiRect& rc, const TButtonState& state)
 {
 	// 样式同上
 	CDuiColor bkColor = 0xFFEEEEEE;
@@ -744,20 +746,19 @@ void CDateTimeWndSDL::DrawDropDownButton(UIRender* pRender, const CDuiRect& rc, 
 	pRender->DrawRect(rc, 1, borderColor);
 
 	// 向下箭头
-	int centerX = (rc.left + rc.right) / 2;
-	int centerY = (rc.top + rc.bottom) / 2;
+	CDuiPoint ptCenter = rc.CenterPoint();
 	int arrowSize = min(rc.GetWidth(), rc.GetHeight()) / 5;
 
 	CDuiPoint pts[3] = {
-		{ centerX - arrowSize, centerY - arrowSize },
-		{ centerX + arrowSize, centerY - arrowSize },
-		{ centerX, centerY + arrowSize }
+		{ ptCenter.x - arrowSize, ptCenter.y - arrowSize },
+		{ ptCenter.x + arrowSize, ptCenter.y - arrowSize },
+		{ ptCenter.x, ptCenter.y + arrowSize }
 	};
 	for (int i = 0; i < 3; ++i)
 		pRender->DrawLine(pts[i].x, pts[i].y, pts[(i + 1) % 3].x, pts[(i + 1) % 3].y, 1, 0xFF000000);
 }
 
-void CDateTimeWndSDL::OnClickUpButton()
+void CDateTimeWndSdl::OnClickUpButton()
 {
 	// 增加当前段的值（小时/分钟/秒）
 	int curValue = m_vSegments[m_nIndex].sValue.toInt();
@@ -773,7 +774,7 @@ void CDateTimeWndSDL::OnClickUpButton()
 	Invalidate();
 }
 
-void CDateTimeWndSDL::OnClickDownButton()
+void CDateTimeWndSdl::OnClickDownButton()
 {
 	int curValue = m_vSegments[m_nIndex].sValue.toInt();
 	int newValue = curValue - 1;
@@ -784,7 +785,7 @@ void CDateTimeWndSDL::OnClickDownButton()
 	Invalidate();
 }
 
-void CDateTimeWndSDL::OnClickDropDown()
+void CDateTimeWndSdl::OnClickDropDown()
 {
 	if (m_pWindowDropDown)
 	{
@@ -810,9 +811,10 @@ void CDateTimeWndSDL::OnClickDropDown()
 
 	CDuiRect rcDlg;
 	dlg->GetWindowRect(&rcDlg);
-	rcDlg.left = rcWndParent.left + rcPos.left;
-	rcDlg.top = rcWndParent.top + rcPos.bottom;
-	dlg->SetWindowPos(rcDlg.left, rcDlg.top, szDlg.cx, szDlg.cy, 0);
+	int left = rcWndParent.left + rcPos.left;
+	int top = rcWndParent.top + rcPos.bottom;
+	rcDlg.SetRect(left, top, left + szDlg.cx, top + szDlg.cy);
+	dlg->SetWindowPos(left, top, szDlg.cx, szDlg.cy, 0);
 }
 
 } // namespace DuiLib

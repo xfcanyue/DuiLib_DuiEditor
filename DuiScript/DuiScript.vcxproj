@@ -686,7 +686,6 @@
     <ClInclude Include="RegPOINT.h" />
     <ClInclude Include="regRECT.h" />
     <ClInclude Include="regSIZE.h" />
-    <ClInclude Include="regTDrawInfo.h" />
     <ClInclude Include="RegTEvent.h" />
     <ClInclude Include="regTFontInfo.h" />
     <ClInclude Include="regTImageInfo.h" />

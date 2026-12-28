@@ -1,4 +1,4 @@
-#if !defined(AFX_GRIDCELLCHECK_H__ECD42822_16DF_11D1_992F_895E185F9C72__INCLUDED_)
+ï»¿#if !defined(AFX_GRIDCELLCHECK_H__ECD42822_16DF_11D1_992F_895E185F9C72__INCLUDED_)
 #define AFX_GRIDCELLCHECK_H__ECD42822_16DF_11D1_992F_895E185F9C72__INCLUDED_
 
 #if _MSC_VER >= 1000
@@ -52,14 +52,14 @@ public:
 
 	 virtual void  SetText(LPCTSTR szText);        
 
-	//´òÓ¡CheckBox£¬Added By Liqs99
+	//æ‰“å°CheckBoxï¼ŒAdded By Liqs99
 	virtual BOOL PrintCell(CDC* pDC, int nRow, int nCol, CRect rect);
-	CRect GetPrintCheckPlacement(CRect rect);//»ñµÃCheckBox´òÓ¡ÇøÓò
+	CRect GetPrintCheckPlacement(CRect rect);//è·å¾—CheckBoxæ‰“å°åŒºåŸŸ
 
 protected:
 	CRect GetCheckPlacement();
 
-	//ÖØÔØEdit£¬²»ÔÊĞí³öÏÖ±à¼­¿ò
+	//é‡è½½Editï¼Œä¸å…è®¸å‡ºç°ç¼–è¾‘æ¡†
 	virtual BOOL Edit(int nRow, int nCol, CRect rect, CPoint point, UINT nID, UINT nChar);
 
     virtual BOOL Draw(CDC* pDC, int nRow, int nCol, CRect rect, BOOL bEraseBkgnd = TRUE);

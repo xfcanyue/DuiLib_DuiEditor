@@ -3,17 +3,17 @@
 #ifdef DUILIB_SDL
 namespace DuiLib{
 
-CUIApplicationSDL::CUIApplicationSDL(void)
+CUIApplicationSdl::CUIApplicationSdl(void)
 {
 
 }
 
-CUIApplicationSDL::~CUIApplicationSDL(void)
+CUIApplicationSdl::~CUIApplicationSdl(void)
 {
 
 }
 
-bool CUIApplicationSDL::InitInstance(int argc, char* argv[])
+bool CUIApplicationSdl::InitInstance(int argc, char* argv[])
 {
 	m_strAppPath = CPaintManagerUI::GetInstancePath();
 
@@ -29,18 +29,21 @@ bool CUIApplicationSDL::InitInstance(int argc, char* argv[])
 		printf("Warning: Failed to set SDL_HINT_WINDOWS_CLOSE_ON_ALT_F4\n");
 	}
 
+	SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
+
+	#ifdef DUILIB_OHOS
+	SDL_SetMainReady();
+	#endif
 	if (!SDL_Init(SDL_INIT_VIDEO))
 		return false;
 
 	TTF_Init();
 	//GFX_Init();
 
-	// 初始化资源
-	InitResource();
 	return true;
 }
 
-void CUIApplicationSDL::Run()
+void CUIApplicationSdl::Run()
 {
 	if (m_pMainWnd)
 	{
@@ -48,10 +51,10 @@ void CUIApplicationSDL::Run()
 	}
 
 	// 消息循环
-	CPaintManagerSDLUI::MessageLoop();
+	CPaintManagerSdlUI::MessageLoop();
 }
 
-int CUIApplicationSDL::ExitInstance()
+int CUIApplicationSdl::ExitInstance()
 {
 	if (m_pMainWnd != NULL) { delete m_pMainWnd; m_pMainWnd = NULL; }
 	CPaintManagerUI::Term();
@@ -61,6 +64,6 @@ int CUIApplicationSDL::ExitInstance()
 	return 0;
 }
 
-} //namespace DuiLib{
+} // namespace DuiLib
 #endif //#ifdef DUILIB_SDL
 

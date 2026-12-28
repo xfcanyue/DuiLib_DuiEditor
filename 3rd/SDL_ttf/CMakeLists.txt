@@ -140,6 +140,7 @@ endif()
 add_library(${sdl3_ttf_target_name}
     src/SDL_hashtable.c
     src/SDL_hashtable_ttf.c
+    src/SDL_gl_textengine.c
     src/SDL_gpu_textengine.c
     src/SDL_renderer_textengine.c
     src/SDL_surface_textengine.c
@@ -381,6 +382,7 @@ if(SDLTTF_PLUTOSVG)
         set(BUILD_SHARED_LIBS OFF)
         set(PLUTOSVG_ENABLE_FREETYPE ON CACHE BOOL "plutosvg enable freetype" FORCE)
         set(PLUTOSVG_BUILD_EXAMPLES OFF CACHE BOOL "plutosvg build examples" FORCE)
+        set(PLUTOVG_ENABLE_IMAGE_WRITE OFF CACHE BOOL "plutovg enable image write" FORCE)
         set(PLUTOVG_BUILD_EXAMPLES OFF CACHE BOOL "plutovg build examples" FORCE)
         sdl_check_project_in_subfolder(external/plutovg plutovg SDLTTF_VENDORED)
         add_subdirectory(external/plutovg external/plutovg-build EXCLUDE_FROM_ALL)
@@ -576,15 +578,20 @@ if(SDLTTF_SAMPLES)
     add_sdl_ttf_example_executable(showfps examples/showfps.c)
     add_sdl_ttf_example_executable(testapp examples/testapp.c)
     add_sdl_ttf_example_executable(testgputext examples/testgputext.c)
+    add_sdl_ttf_example_executable(testgltext examples/testgltext.c)
 
     set(OpenGL_GL_PREFERENCE GLVND)
     find_package(OpenGL)
     if(TARGET OpenGL::OpenGL)
         target_compile_definitions(glfont PRIVATE HAVE_OPENGL)
         target_link_libraries(glfont PRIVATE OpenGL::OpenGL)
+        target_compile_definitions(testgltext PRIVATE HAVE_OPENGL)
+        target_link_libraries(testgltext PRIVATE OpenGL::OpenGL)
     elseif(TARGET OpenGL::GL)
         target_compile_definitions(glfont PRIVATE HAVE_OPENGL)
         target_link_libraries(glfont PRIVATE OpenGL::GL)
+        target_compile_definitions(testgltext PRIVATE HAVE_OPENGL)
+        target_link_libraries(testgltext PRIVATE OpenGL::GL)
     endif()
 endif()
 

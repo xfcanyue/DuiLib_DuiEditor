@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+ï»¿#include "StdAfx.h"
 #include "DuiEditor.h"
 #include "DuiProject.h"
 
@@ -18,7 +18,7 @@ void CDuiProject::InitProject(LPCTSTR lpszPathName)
 {
 	CString strPath = lpszPathName;
 
-	//ÍùÉÏ¼¶ÎÄ¼ş¼ĞÑ°ÕÒÏîÄ¿ÅäÖÃ£¬×î¶à»ØËİ5²ãµÄÎÄ¼ş¼Ğ
+	//å¾€ä¸Šçº§æ–‡ä»¶å¤¹å¯»æ‰¾é¡¹ç›®é…ç½®ï¼Œæœ€å¤šå›æº¯5å±‚çš„æ–‡ä»¶å¤¹
 	int maxLevel = 5;
 	int times = 1;
 	while(!CMyFilePath::IsFileExist(strPath + _T("project.dui")) && times < maxLevel)
@@ -27,7 +27,7 @@ void CDuiProject::InitProject(LPCTSTR lpszPathName)
 		times++;
 	}
 
-	if(times >= maxLevel) //Èç¹ûÕÒ²»µ½ÅäÖÃÎÄ¼ş£¬´Óµ±Ç°Ä¿Â¼´´½¨ĞÂµÄ¡£
+	if(times >= maxLevel) //å¦‚æœæ‰¾ä¸åˆ°é…ç½®æ–‡ä»¶ï¼Œä»å½“å‰ç›®å½•åˆ›å»ºæ–°çš„ã€‚
 	{
 		strPath = lpszPathName;
 	}
@@ -45,7 +45,7 @@ void CDuiProject::InitProject(LPCTSTR lpszPathName)
 		Save();
 	}
 		
-	CPaintManagerUI::SetResourcePath(strPath);
+	CResourceManager::Instance().SetResourcePath(strPath);
 	((CMainFrame *)AfxGetMainWnd())->m_wndFileView.m_wndFileView.InitFolder();
 	SetCurrentDirectory(strPath);
 	m_bHasLoadConfig = FALSE;
@@ -76,6 +76,7 @@ void CDuiProject::SetStartupFile(LPCTSTR fileName)
 
 void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 {
+	return; //ä¸è¦é»˜è®¤è½½å…¥äº†ã€‚
 	if(!pManager)	return;
 
 	xml_document xml;
@@ -102,33 +103,9 @@ void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 	{
 		if(node.type() != node_element)	continue;
 		pstrClass = XML2T(node.name());
-		if( _tcsicmp(pstrClass, _T("Image")) == 0 ) {
-			CString pImageName = NULL;
-			CString pImageResType = NULL;
-			bool shared = false;
-			DWORD mask = 0;
-			for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-				pstrName = XML2T(attr.name());
-				pstrValue = XML2T(attr.value());
-				if( _tcsicmp(pstrName, _T("name")) == 0 ) {
-					pImageName = pstrValue;
-				}
-				else if( _tcsicmp(pstrName, _T("restype")) == 0 ) {
-					pImageResType = pstrValue;
-				}
-				else if( _tcsicmp(pstrName, _T("mask")) == 0 ) {
-					if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-					mask = _tcstoul(pstrValue, &pstr, 16);
-				}
-				else if( _tcsicmp(pstrName, _T("shared")) == 0 ) {
-					shared = (_tcsicmp(pstrValue, _T("true")) == 0);
-				}
-			}
-			if( pImageName ) pManager->AddImage(pImageName, pImageResType, mask, false, shared);
-		}
-		else if( _tcsicmp(pstrClass, _T("Font")) == 0 ) {
-			int id = -1;
-			CString pFontName = NULL;
+		if( _tcsicmp(pstrClass, _T("Font")) == 0 ) {
+			CString id;
+			CString pFontName;
 			int size = 12;
 			bool bold = false;
 			bool underline = false;
@@ -139,7 +116,7 @@ void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 				pstrName = XML2T(attr.name());
 				pstrValue = XML2T(attr.value());
 				if( _tcsicmp(pstrName, _T("id")) == 0 ) {
-					id = _tcstol(pstrValue, &pstr, 10);
+					id = pstrValue;
 				}
 				else if( _tcsicmp(pstrName, _T("name")) == 0 ) {
 					pFontName = pstrValue;
@@ -163,10 +140,16 @@ void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 					shared = (_tcsicmp(pstrValue, _T("true")) == 0);
 				}
 			}
-			if( id >= 0 ) {
-				pManager->AddFont(id, pFontName, size, bold, underline, italic, shared);
-				if( defaultfont ) pManager->SetDefaultFont(pFontName, pManager->GetDPIObj()->ScaleInt(size), bold, underline, italic, shared);
-
+			if( !id.IsEmpty() && id != _T("-1") ) 
+			{
+				TFontInfo info;
+				info.id = (LPCTSTR)id;
+				if( !pFontName.IsEmpty() ) info.sFontName = (LPCTSTR)pFontName;
+				info.iSize = size;
+				info.bBold = bold;
+				info.bUnderline = underline;
+				info.bItalic = italic;
+				pManager->AddFontInfo(info, defaultfont, shared);
 			}
 		}
 		else if( _tcsicmp(pstrClass, _T("Default")) == 0 ) {
@@ -222,7 +205,7 @@ void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 				}
 			}
 			if (pstrPath) {
-				pManager->AddFontArray(pstrPath); 
+				CPaintManagerUI::ImportFont(pstrPath, _T("")); 
 
 			}
 		}

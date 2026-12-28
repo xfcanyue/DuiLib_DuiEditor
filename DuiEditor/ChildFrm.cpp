@@ -127,6 +127,8 @@ void CChildFrame::OnDesignerView()
 	m_split.SetViewMode(SPLIT_DESIGN);
 	m_split.RecalcLayout();
 
+	SetActiveView(GetUIManager()->GetDesignView());
+
 	CMainFrame *pMain = (CMainFrame *)AfxGetMainWnd();
 	pMain->ShowAllPane();
 }
@@ -145,6 +147,7 @@ void CChildFrame::OnDesignerCode()
 	m_split.SetViewMode(SPLIT_CODE);
 	m_split.RecalcLayout();
 
+	SetActiveView(GetUIManager()->GetCodeView());
 
 	CMainFrame *pMain = (CMainFrame *)AfxGetMainWnd();
 	pMain->HideAllPane();

@@ -1,10 +1,10 @@
-#pragma once
+ï»¿#pragma once
 
 namespace DuiLib
 {
 	static BOOL UIFile_LoadFile(LPCTSTR pStrImage, CUIFile &dest)
 	{
-		return dest.LoadFile(pStrImage, 0, NULL);
+		return dest.LoadFile(pStrImage);
 	}
 
 class regUIFile
@@ -69,7 +69,7 @@ public:
 		REG_METHOD_FUNPR(UIRender, bool, Resize, (int width, int height) );
 		REG_METHOD_FUNPR(UIRender, bool, Resize, (const CDuiRect &rc) );
 
-		//²Á³ýµ±Ç°»­²¼¡£
+		//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		REG_METHOD_FUNPR(UIRender, void, Clear, () );
 
 		REG_METHOD_FUNPR(UIRender, void, SaveDC, () );
@@ -85,50 +85,44 @@ public:
 		//stretch BitBlt
 		REG_METHOD_FUNPR(UIRender, BOOL, StretchBlt, (int x, int y, int nWidth, int nHeight, UIRender *pSrcRender, int xSrc, int ySrc, int nWidthSrc, int nHeightSrc, DWORD dwRop) );
 
-		//»æÖÆÎ»Í¼
+		//ï¿½ï¿½ï¿½ï¿½Î»Í¼
 		//REG_METHOD_FUNPR(UIRender, void, DrawBitmap, (HBITMAP hBitmap, const CDuiRect& rc, const CDuiRect& rcPaint, const CDuiRect& rcBmpPart, const CDuiRect& rcCorners, bool bAlpha, BYTE uFade, bool hole, bool xtiled, bool ytiled) );
 
-		//»­ÑÕÉ«(Ìî³äÑÕÉ«)
+		//ï¿½ï¿½ï¿½ï¿½É«(ï¿½ï¿½ï¿½ï¿½ï¿½É«)
 		REG_METHOD_FUNPR(UIRender, void, DrawColor, (const CDuiRect& rc, const CDuiSize &round, CDuiColor color) );
 
-		//»­½¥±äÉ«
+		//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É«
 		REG_METHOD_FUNPR(UIRender, void, DrawGradient, (const CDuiRect& rc, CDuiColor dwFirst, CDuiColor dwSecond, bool bVertical, int nSteps) );
 
-		//»­Ïß  MoveTo(rc.left, rc.top)£¬LineTo(rc.right, rc.bottom)
+		//ï¿½ï¿½ï¿½ï¿½  MoveTo(rc.left, rc.top)ï¿½ï¿½LineTo(rc.right, rc.bottom)
 		REG_METHOD_FUNPR(UIRender, void, DrawLine, (const CDuiRect& rc, int nSize, CDuiColor dwPenColor,int nStyle) );
 
-		//»­±ß¿ò
+		//ï¿½ï¿½ï¿½ß¿ï¿½
 		REG_METHOD_FUNPR(UIRender, void, DrawRect, (const CDuiRect& rc, int nSize, CDuiColor dwPenColor,int nStyle) );
 
-		//»­Ô²½Ç±ß¿ò
+		//ï¿½ï¿½Ô²ï¿½Ç±ß¿ï¿½
 		REG_METHOD_FUNPR(UIRender, void, DrawRoundRect, (const CDuiRect& rc, int nSize, const CDuiSize &round, CDuiColor dwPenColor,int nStyle) );
 
-		//»­ÍÖÔ²
+		//ï¿½ï¿½ï¿½ï¿½Ô²
 		REG_METHOD_FUNPR(UIRender, void, DrawEllipse, (const CDuiRect& rc, int nSize, CDuiColor dwPenColor, int nStyle) );
 
-		//»æÖÆÎÄ±¾
-		REG_METHOD_FUNPR(UIRender, void, DrawText, (CDuiRect& rc, const CDuiRect &rcTextPadding, LPCTSTR pstrText, CDuiColor dwTextColor, int iFont, UINT uStyle) );
+		//ï¿½ï¿½ï¿½ï¿½ï¿½Ä±ï¿½
+//		REG_METHOD_FUNPR(UIRender, void, DrawText, (CDuiRect& rc, const CDuiRect &rcTextPadding, LPCTSTR pstrText, CDuiColor dwTextColor, LPCTSTR iFont, UINT uStyle) );
 
-		//»æÖÆÎÄ×ÖµÄÕ¼ÓÃµÄ¿Õ¼ä´óÐ¡
-		REG_METHOD_FUNPR(UIRender, CDuiSize, GetTextSize, (LPCTSTR pstrText, int iFont, UINT uStyle) );
+		//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½Õ¼ï¿½ÃµÄ¿Õ¼ï¿½ï¿½Ð¡
+//		REG_METHOD_FUNPR(UIRender, CDuiSize, GetTextSize, (LPCTSTR pstrText, LPCTSTR iFont, UINT uStyle) );
 
 		//////////////////////////////////////////////////////////////////////////
 
-		//»­±³¾°É«
+		//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É«
 		REG_METHOD_FUNPR(UIRender, void, DrawBackColor, (const CDuiRect& rc, const CDuiSize &round, CDuiColor dwBackColor, CDuiColor dwBackColor2, CDuiColor dwBackColor3, bool bVertical) );
 
-		//»­±ß¿ò
+		//ï¿½ï¿½ï¿½ß¿ï¿½
 		REG_METHOD_FUNPR(UIRender, void, DrawBorder, (const CDuiRect &rcItem, int nBorderSize, CDuiSize szBorderRound, CDuiRect rcBorderSize, CDuiColor dwColor, int nBorderStyle) );
 
-		//»æÖÆ´ø±³¾°ÑÕÉ«µÄÎÄ±¾
-		REG_METHOD_FUNPR(UIRender, void, DrawText, (CDuiRect& rc, const CDuiRect &rcTextPadding, LPCTSTR pstrText,CDuiColor dwTextColor, int iFont, UINT uStyle, CDuiColor dwTextBKColor) );
+		//ï¿½ï¿½ï¿½Æ´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É«ï¿½ï¿½ï¿½Ä±ï¿½
+//		REG_METHOD_FUNPR(UIRender, void, DrawText, (CDuiRect& rc, const CDuiRect &rcTextPadding, LPCTSTR pstrText,CDuiColor dwTextColor, LPCTSTR iFont, UINT uStyle, CDuiColor dwTextBKColor) );
 
-		//¸ù¾ÝTDrawInfo»æÖÆÍ¼Ïñ
-		REG_METHOD_FUNPR(UIRender, bool, DrawImageInfo, (const CDuiRect& rcItem, const CDuiRect& rcPaint, const TDrawInfo* pDrawInfo, HINSTANCE instance) );
-
-		//¸ù¾Ý×Ö·û´®ÊôÐÔ»æÖÆÍ¼Ïñ
-		REG_METHOD_FUNPR(UIRender, bool, DrawImageString, (const CDuiRect& rcItem, const CDuiRect& rcPaint, LPCTSTR pStrImage, LPCTSTR pStrModify, HINSTANCE instance) );
-		
 	}
 };
 

@@ -8,137 +8,137 @@ using namespace std;
 
 namespace DuiLib
 {
-	class CTreeViewUI;
-	//class CCheckBoxUI;
-	//class CLabelUI;
-	//class COptionUI;
+class CTreeViewUI;
+//class CCheckBoxUI;
+//class CLabelUI;
+//class COptionUI;
 
-	class UILIB_API CTreeNodeUI : public CListContainerElementUI
-	{
-		DECLARE_DUICONTROL(CTreeNodeUI)
-	public:
-		CTreeNodeUI(CTreeNodeUI* _ParentNode = NULL);
-		~CTreeNodeUI(void);
+class UILIB_API CTreeNodeUI : public CListContainerElementUI
+{
+	DECLARE_DUICONTROL(CTreeNodeUI)
+public:
+	CTreeNodeUI(CTreeNodeUI* _ParentNode = NULL);
+	~CTreeNodeUI(void);
 
-	public:
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
-		virtual void SetManager(CPaintManagerUI* pManager, CControlUI* pParent, bool bInit = true) override;
-		virtual void DoEvent(TEventUI& event) override;
-		virtual void Invalidate() override;
-		virtual bool Select(bool bSelect = true) override;
-		virtual bool SelectMulti(bool bSelect = true) override;
+public:
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+	virtual void SetManager(CPaintManagerUI* pManager, CControlUI* pParent, bool bInit = true) override;
+	virtual void DoEvent(TEventUI& event) override;
+	virtual void Invalidate() override;
+	virtual bool Select(bool bSelect = true) override;
+	virtual bool SelectMulti(bool bSelect = true) override;
 
-		virtual bool Add(CControlUI* _pTreeNodeUI) override;
-		virtual bool AddAt(CControlUI* pControl, int iIndex) override;
-		virtual bool Remove(CControlUI* pControl, bool bDoNotDestroy=false) override;
+	virtual bool Add(CControlUI* _pTreeNodeUI) override;
+	virtual bool AddAt(CControlUI* pControl, int iIndex) override;
+	virtual bool Remove(CControlUI* pControl, bool bDoNotDestroy=false) override;
 
-		void SetVisibleTag(bool _IsVisible);
-		bool GetVisibleTag();
-		void SetItemText(LPCTSTR pstrValue);
-		CDuiString GetItemText();
-		void CheckBoxSelected(bool _Selected);
-		bool IsCheckBoxSelected() const;
-		bool IsHasChild() const;
-		long GetTreeLevel();
-		bool AddChildNode(CTreeNodeUI* _pTreeNodeUI);
-		bool RemoveNode(CTreeNodeUI* _pTreeNodeUI);
-		void SetParentNode(CTreeNodeUI* _pParentTreeNode);
-		CTreeNodeUI* GetParentNode();
-		long GetCountChild();
-		void SetTreeView(CTreeViewUI* _CTreeViewUI);
-		CTreeViewUI* GetTreeView();
-		CTreeNodeUI* GetChildNode(int _nIndex);
-		void SetVisibleFolderBtn(bool _IsVisibled);
-		bool GetVisibleFolderBtn();
-		void SetVisibleCheckBtn(bool _IsVisibled);
-		bool GetVisibleCheckBtn();
-		void SetItemTextColor(CDuiColor _dwItemTextColor);
-		CDuiColor GetItemTextColor() const;
-		void SetItemHotTextColor(CDuiColor _dwItemHotTextColor);
-		CDuiColor GetItemHotTextColor() const;
-		void SetSelItemTextColor(CDuiColor _dwSelItemTextColor);
-		CDuiColor GetSelItemTextColor() const;
-		void SetSelItemHotTextColor(CDuiColor _dwSelHotItemTextColor);
-		CDuiColor GetSelItemHotTextColor() const;
-		void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
+	void SetVisibleTag(bool _IsVisible);
+	bool GetVisibleTag();
+	void SetItemText(LPCTSTR pstrValue);
+	CDuiString GetItemText();
+	void CheckBoxSelected(bool _Selected);
+	bool IsCheckBoxSelected() const;
+	bool IsHasChild() const;
+	long GetTreeLevel();
+	bool AddChildNode(CTreeNodeUI* _pTreeNodeUI);
+	bool RemoveNode(CTreeNodeUI* _pTreeNodeUI);
+	void SetParentNode(CTreeNodeUI* _pParentTreeNode);
+	CTreeNodeUI* GetParentNode();
+	long GetCountChild();
+	void SetTreeView(CTreeViewUI* _CTreeViewUI);
+	CTreeViewUI* GetTreeView();
+	CTreeNodeUI* GetChildNode(int _nIndex);
+	void SetVisibleFolderBtn(bool _IsVisibled);
+	bool GetVisibleFolderBtn();
+	void SetVisibleCheckBtn(bool _IsVisibled);
+	bool GetVisibleCheckBtn();
+	void SetItemTextColor(CDuiColor _dwItemTextColor);
+	CDuiColor GetItemTextColor() const;
+	void SetItemHotTextColor(CDuiColor _dwItemHotTextColor);
+	CDuiColor GetItemHotTextColor() const;
+	void SetSelItemTextColor(CDuiColor _dwSelItemTextColor);
+	CDuiColor GetSelItemTextColor() const;
+	void SetSelItemHotTextColor(CDuiColor _dwSelHotItemTextColor);
+	CDuiColor GetSelItemHotTextColor() const;
+	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
 
-		CStdPtrArray GetTreeNodes();
-		int			 GetTreeIndex();
-		int			 GetNodeIndex();
+	CStdPtrArray GetTreeNodes();
+	int			 GetTreeIndex();
+	int			 GetNodeIndex();
 
-	public:
-		CHorizontalLayoutUI*	GetTreeNodeHoriznotal() const {return pHoriz;};
-		CCheckBoxUI*			GetFolderButton() const {return pFolderButton;};
-		CLabelUI*				GetDottedLine() const {return pDottedLine;};
-		CCheckBoxUI*			GetCheckBox() const {return pCheckBox;};
-		COptionUI*				GetItemButton() const {return pItemButton;};
+public:
+	CHorizontalLayoutUI*	GetTreeNodeHoriznotal() const {return pHoriz;};
+	CCheckBoxUI*			GetFolderButton() const {return pFolderButton;};
+	CLabelUI*				GetDottedLine() const {return pDottedLine;};
+	CCheckBoxUI*			GetCheckBox() const {return pCheckBox;};
+	COptionUI*				GetItemButton() const {return pItemButton;};
 
-	private:
-		CTreeNodeUI* GetLastNode();
-		CTreeNodeUI* CalLocation(CTreeNodeUI* _pTreeNodeUI);
+private:
+	CTreeNodeUI* GetLastNode();
+	CTreeNodeUI* CalLocation(CTreeNodeUI* _pTreeNodeUI);
 
-	private:
-		long	m_iTreeLavel;
-		bool	m_bIsVisable;
-		bool	m_bIsCheckBox;
-		CDuiColor	m_dwItemTextColor;
-		CDuiColor	m_dwItemHotTextColor;
-		CDuiColor	m_dwSelItemTextColor;
-		CDuiColor	m_dwSelItemHotTextColor;
+private:
+	long	m_iTreeLavel;
+	bool	m_bIsVisable;
+	bool	m_bIsCheckBox;
+	CDuiColor	m_dwItemTextColor;
+	CDuiColor	m_dwItemHotTextColor;
+	CDuiColor	m_dwSelItemTextColor;
+	CDuiColor	m_dwSelItemHotTextColor;
 
-		CTreeViewUI*			pTreeView;
-		CHorizontalLayoutUI*	pHoriz;
-		CCheckBoxUI*			pFolderButton;
-		CLabelUI*				pDottedLine;
-		CCheckBoxUI*			pCheckBox;
-		COptionUI*				pItemButton;
-		CTreeNodeUI*			pParentTreeNode;
-		CStdPtrArray			mTreeNodes;
-	};
+	CTreeViewUI*			pTreeView;
+	CHorizontalLayoutUI*	pHoriz;
+	CCheckBoxUI*			pFolderButton;
+	CLabelUI*				pDottedLine;
+	CCheckBoxUI*			pCheckBox;
+	COptionUI*				pItemButton;
+	CTreeNodeUI*			pParentTreeNode;
+	CStdPtrArray			mTreeNodes;
+};
 
-	class UILIB_API CTreeViewUI : public CListUI,public INotifyUI
-	{
-		DECLARE_DUICONTROL(CTreeViewUI)
-	public:
-		CTreeViewUI(void);
-		~CTreeViewUI(void);
+class UILIB_API CTreeViewUI : public CListUI,public INotifyUI
+{
+	DECLARE_DUICONTROL(CTreeViewUI)
+public:
+	CTreeViewUI(void);
+	~CTreeViewUI(void);
 
-	public:
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID	GetInterface(LPCTSTR pstrName) override;
+public:
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID	GetInterface(LPCTSTR pstrName) override;
 
-		virtual UINT GetListType() override;
-		virtual bool Add(CControlUI* pControl ) override;
-		virtual bool AddAt(CControlUI* pControl, int iIndex ) override;
-		virtual bool AddAt(CControlUI* pControl,CControlUI* _IndexNode) override;
-		virtual bool Remove(CControlUI* pControl, bool bDoNotDestroy=false) override;
-		virtual bool RemoveAt(int iIndex, bool bDoNotDestroy=false) override;
-		virtual void RemoveAll() override;
-		virtual bool OnCheckBoxChanged(void* param);
-		virtual bool OnFolderChanged(void* param);
-		virtual bool OnDBClickItem(void* param);
-		virtual bool SetItemCheckBox(bool _Selected,CTreeNodeUI* _TreeNode = NULL);
-		virtual void SetItemExpand(bool _Expanded,CTreeNodeUI* _TreeNode = NULL);
-		virtual void Notify(TNotifyUI& msg) override;
-		virtual void SetVisibleFolderBtn(bool _IsVisibled);
-		virtual bool GetVisibleFolderBtn();
-		virtual void SetVisibleCheckBtn(bool _IsVisibled);
-		virtual bool GetVisibleCheckBtn();
-		virtual void SetItemMinWidth(UINT _ItemMinWidth);
-		virtual UINT GetItemMinWidth();
-		virtual void SetItemTextColor(CDuiColor _dwItemTextColor);
-		virtual void SetItemHotTextColor(CDuiColor _dwItemHotTextColor);
-		virtual void SetSelItemTextColor(CDuiColor _dwSelItemTextColor);
-		virtual void SetSelItemHotTextColor(CDuiColor _dwSelHotItemTextColor);
-		
-		virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
-	private:
-		UINT m_uItemMinWidth;
-		bool m_bVisibleFolderBtn;
-		bool m_bVisibleCheckBtn;
-	};
-}
+	virtual UINT GetListType() override;
+	virtual bool Add(CControlUI* pControl ) override;
+	virtual bool AddAt(CControlUI* pControl, int iIndex ) override;
+	virtual bool AddAt(CControlUI* pControl,CControlUI* _IndexNode) override;
+	virtual bool Remove(CControlUI* pControl, bool bDoNotDestroy=false) override;
+	virtual bool RemoveAt(int iIndex, bool bDoNotDestroy=false) override;
+	virtual void RemoveAll() override;
+	virtual bool OnCheckBoxChanged(void* param);
+	virtual bool OnFolderChanged(void* param);
+	virtual bool OnDBClickItem(void* param);
+	virtual bool SetItemCheckBox(bool _Selected,CTreeNodeUI* _TreeNode = NULL);
+	virtual void SetItemExpand(bool _Expanded,CTreeNodeUI* _TreeNode = NULL);
+	virtual void Notify(TNotifyUI& msg) override;
+	virtual void SetVisibleFolderBtn(bool _IsVisibled);
+	virtual bool GetVisibleFolderBtn();
+	virtual void SetVisibleCheckBtn(bool _IsVisibled);
+	virtual bool GetVisibleCheckBtn();
+	virtual void SetItemMinWidth(UINT _ItemMinWidth);
+	virtual UINT GetItemMinWidth();
+	virtual void SetItemTextColor(CDuiColor _dwItemTextColor);
+	virtual void SetItemHotTextColor(CDuiColor _dwItemHotTextColor);
+	virtual void SetSelItemTextColor(CDuiColor _dwSelItemTextColor);
+	virtual void SetSelItemHotTextColor(CDuiColor _dwSelHotItemTextColor);
+	
+	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
+private:
+	UINT m_uItemMinWidth;
+	bool m_bVisibleFolderBtn;
+	bool m_bVisibleCheckBtn;
+};
+} // namespace DuiLib
 
 
 #endif // UITreeView_h__

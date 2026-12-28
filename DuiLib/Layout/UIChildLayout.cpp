@@ -3,58 +3,60 @@
 
 namespace DuiLib
 {
-	IMPLEMENT_DUICONTROL(CChildLayoutUI)
+IMPLEMENT_DUICONTROL(CChildLayoutUI)
 
-	CChildLayoutUI::CChildLayoutUI()
+CChildLayoutUI::CChildLayoutUI()
+{
+
+}
+
+void CChildLayoutUI::Init()
+{
+	if (!m_pstrXMLFile.IsEmpty())
 	{
-
-	}
-
-	void CChildLayoutUI::Init()
-	{
-		if (!m_pstrXMLFile.IsEmpty())
+		CDialogBuilder builder; 
+		CUIFile f;
+		f.LoadFile(m_pstrXMLFile);
+		CContainerUI* pChildWindow = static_cast<CContainerUI*>(builder.Create(f, m_pManager));
+		if (pChildWindow)
 		{
-			CDialogBuilder builder;
-			CContainerUI* pChildWindow = static_cast<CContainerUI*>(builder.Create(m_pstrXMLFile.GetData(), NULL, NULL, m_pManager));
-			if (pChildWindow)
-			{
-				this->Add(pChildWindow);
-			}
-			else
-			{
-				this->RemoveAll();
-			}
+			this->Add(pChildWindow);
+		}
+		else
+		{
+			this->RemoveAll();
 		}
 	}
+}
 
-	void CChildLayoutUI::SetAttribute( LPCTSTR pstrName, LPCTSTR pstrValue )
-	{
-		if( _tcsicmp(pstrName, _T("xmlfile")) == 0 )
-			SetChildLayoutXML(pstrValue);
-		else
-			CContainerUI::SetAttribute(pstrName,pstrValue);
-	}
+void CChildLayoutUI::SetAttribute( LPCTSTR pstrName, LPCTSTR pstrValue )
+{
+	if( _tcsicmp(pstrName, _T("xmlfile")) == 0 )
+		SetChildLayoutXML(pstrValue);
+	else
+		CContainerUI::SetAttribute(pstrName,pstrValue);
+}
 
-	void CChildLayoutUI::SetChildLayoutXML( DuiLib::CDuiString pXML )
-	{
-		m_pstrXMLFile=pXML;
-	}
+void CChildLayoutUI::SetChildLayoutXML(CDuiString pXML )
+{
+	m_pstrXMLFile=pXML;
+}
 
-	DuiLib::CDuiString CChildLayoutUI::GetChildLayoutXML()
-	{
-		return m_pstrXMLFile;
-	}
+CDuiString CChildLayoutUI::GetChildLayoutXML()
+{
+	return m_pstrXMLFile;
+}
 
-	LPVOID CChildLayoutUI::GetInterface( LPCTSTR pstrName )
-	{
-		if( _tcsicmp(pstrName, DUI_CTR_CHILDLAYOUT) == 0 ) return static_cast<CChildLayoutUI*>(this);
-		return CContainerUI::GetInterface(pstrName);
-	}
+LPVOID CChildLayoutUI::GetInterface( LPCTSTR pstrName )
+{
+	if( _tcsicmp(pstrName, DUI_CTR_CHILDLAYOUT) == 0 ) return static_cast<CChildLayoutUI*>(this);
+	return CContainerUI::GetInterface(pstrName);
+}
 
-	LPCTSTR CChildLayoutUI::GetClass() const
-	{
-		return _T("ChildLayoutUI");
-	}
+LPCTSTR CChildLayoutUI::GetClass() const
+{
+	return _T("ChildLayout");
+}
 } // namespace DuiLib
 
 

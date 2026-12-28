@@ -128,6 +128,10 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Lib)
 # 生成库
 add_library(DuiLib ${ALL_SOURCES})
 
+target_compile_definitions(DuiLib PUBLIC
+    $<$<CONFIG:Debug>:_DEBUG>
+)
+
 # 链接 SDL 相关库
 if(SDL3_FOUND AND SDL3_ttf_FOUND)
     # 使用导入目标（自动处理 include 路径和依赖）

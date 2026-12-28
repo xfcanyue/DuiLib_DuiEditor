@@ -1,4 +1,4 @@
-//#include "StdAfx.h"
+ï»¿//#include "StdAfx.h"
 #include "ExcelRangeEx.h"
 
 #include <comdef.h>
@@ -42,20 +42,20 @@ BOOL CExcelRangeEx::Merge()
 
 BOOL CExcelRangeEx::SetBorder()
 {
-	_variant_t v1;  //ÏßĞÍ
-	_variant_t v2;  //¿í¶È
-	_variant_t v3;  //ÑÕÉ«
+	_variant_t v1;  //çº¿å‹
+	_variant_t v2;  //å®½åº¦
+	_variant_t v3;  //é¢œè‰²
 
 	v1.vt=VT_I2;
-	v1.lVal=1; // ÏßµÄÑùÊ½£º- no line; 1-solid; 2-big dot;3-small dot;4-dash dot; 5-dash dot dot;  
+	v1.lVal=1; // çº¿çš„æ ·å¼ï¼š- no line; 1-solid; 2-big dot;3-small dot;4-dash dot; 5-dash dot dot;  
 
 	v2.vt=v1.vt;
-	v2.lVal=2; // ÏßµÄ´ÖÏ¸³Ì¶È
+	v2.lVal=2; // çº¿çš„ç²—ç»†ç¨‹åº¦
 
 	v3.vt=v1.vt;
 	v3.lVal=1; // 1-black;2-white;3-red;4-green;5-blue; 6-yellow; 7-pink;8-dark blue;  
 
-	_range.BorderAround(v1,v2,v3,vtMissing);//ÉèÖÃ±ß¿ò
+	_range.BorderAround(v1,v2,v3,vtMissing);//è®¾ç½®è¾¹æ¡†
 
 // 	CExcelBorders bds;
 // 	bds.AttachDispatch(_range.get_Borders());

@@ -48,7 +48,7 @@ CString CMyFilePath::Canonicalize(LPCTSTR lpszPathName)
 	if(bRet)
 	{
 		PathAddBackslash(newPath);
-		strPath = LSW2T(newPath);
+		strPath = newPath;
 	}
 	return strPath;
 }

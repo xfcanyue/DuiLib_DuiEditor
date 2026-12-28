@@ -10,7 +10,7 @@
 
 namespace DuiLib
 {
-	namespace uinner{
+namespace uinner{
 /////////////////////////////////////////////////////////////////////////////
 // 常量
 
@@ -141,7 +141,8 @@ private:
 	void SetFormatInfoPattern(int nPatternNo);
 	int CountPenalty();
 };
-}}
+} // namespace uinner
+} // namespace DuiLib
 /////////////////////////////////////////////////////////////////////////////
 
 #endif // !defined(AFX_QR_ENCODE_H__AC886DF7_C0AE_4C9F_AC7A_FCDA8CB1DD37__INCLUDED_)

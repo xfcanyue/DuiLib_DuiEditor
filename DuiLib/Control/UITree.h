@@ -48,7 +48,7 @@ public:
 public:
 	virtual LPCTSTR GetClass() const override;
 	virtual LPVOID	GetInterface(LPCTSTR pstrName) override;
-	UINT GetControlFlags() const override;
+	virtual UINT GetControlFlags() const override;
 
 	virtual void Refresh(bool bNeedUpdate = false) override;
 	virtual void SendNotify(LPCTSTR pstrMessage, WPARAM wParam = 0, LPARAM lParam = 0, bool bAsync = false) override;
@@ -77,7 +77,7 @@ protected:
 	CTreeBodyUI *m_pBody;
 };
 
-}
+} // namespace DuiLib
 
 
 #endif // UITreeViewEx_h__

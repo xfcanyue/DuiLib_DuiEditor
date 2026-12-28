@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+ï»¿#include "StdAfx.h"
 #include "UISciEdit.h"
 
 
@@ -72,11 +72,7 @@ namespace DuiLib
 		}
 		~CSciWndUI(void) 
 		{
-			if(m_pOwner)
-			{
-				if(m_pOwner->m_hSciLexer) ::FreeLibrary(m_pOwner->m_hSciLexer);
-				m_pOwner->m_hSciLexer = NULL;
-			}
+			
 		}
 
 		void Init(CSciEditUI* pOwner)
@@ -92,7 +88,7 @@ namespace DuiLib
 			}
 
 			Create(m_pOwner->GetManager()->GetPaintWindow(), NULL, WS_CHILD|WS_VISIBLE, 0, m_rcWindow.left, m_rcWindow.top, m_rcWindow.GetWidth(), m_rcWindow.GetHeight());
-			SetWindowLong(m_hWnd, GWL_EXSTYLE, GetWindowLong(m_hWnd, GWL_EXSTYLE) & ~(WS_EX_WINDOWEDGE | WS_EX_DLGMODALFRAME | WS_BORDER));  //È¥±ß¿ò		
+			SetWindowLong(m_hWnd, GWL_EXSTYLE, GetWindowLong(m_hWnd, GWL_EXSTYLE) & ~(WS_EX_WINDOWEDGE | WS_EX_DLGMODALFRAME | WS_BORDER));  //å»è¾¹æ¡†		
 		}
 
 		void SetPos(CDuiRect rc, bool bNeedInvalidate  = true)
@@ -109,7 +105,9 @@ namespace DuiLib
 		void OnFinalMessage(HWND hWnd)
 		{
 			DuiLibPaintManagerUI *pManager = (DuiLibPaintManagerUI *)m_pOwner->GetManager();
-			pManager->RemoveNativeWindow(m_hWnd);
+			pManager->RemoveNativeWindow(hWnd);
+			m_pOwner->m_pWindow = NULL;
+			delete this;
 		}
 
 		virtual LRESULT HandleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
@@ -170,7 +168,16 @@ CSciEditUI::CSciEditUI(void) : m_pWindow(0), m_nCodePage(SC_CP_UTF8),
 
 CSciEditUI::~CSciEditUI(void)
 {
-	if(m_pWindow) { delete m_pWindow; }
+	if (m_pWindow)
+	{
+		::DestroyWindow(m_pWindow->GetHWND()); 
+		m_pWindow = NULL;
+	}
+	if (m_hSciLexer)
+	{
+		::FreeLibrary(m_hSciLexer);
+		m_hSciLexer = NULL;
+	}
 }
 
 LPCTSTR CSciEditUI::GetClass() const
@@ -189,7 +196,7 @@ void CSciEditUI::DoInit()
 	m_pWindow = new CSciWndUI;
 	((CSciWndUI *)m_pWindow)->Init(this);
 
-	SendEditor(SCI_STYLESETFONT, STYLE_DEFAULT, (sptr_t)"Courier New");//(LPARAM)"Courier New");//"Î¢ÈíÑÅºÚ");
+	SendEditor(SCI_STYLESETFONT, STYLE_DEFAULT, (sptr_t)"Courier New");//(LPARAM)"Courier New");//"å¾®è½¯é›…é»‘");
 	sci_StyleSetSize(STYLE_DEFAULT, 12);//14);
 	sci_StyleSetFore(STYLE_DEFAULT,RGB(0,0,0));
 
@@ -201,20 +208,20 @@ void CSciEditUI::DoInit()
 		sci_StyleSetBack(i,	RGB(255,255,255));
 	}
 
-	//ÉèÖÃÑ¡ÖĞÎÄ±¾±³¾°É«
+	//è®¾ç½®é€‰ä¸­æ–‡æœ¬èƒŒæ™¯è‰²
 	sci_SetSelBack(STYLE_DEFAULT, RGB(0xA0,0xCA,0xF0));//RGB(0xA0,0xCA,0xF0));
 
 	sci_SetExtraDescent(1);
 	sci_SetExtraAscent(1);
 
-	//µ±Ç°ĞĞ¸ßÁÁÏÔÊ¾
+	//å½“å‰è¡Œé«˜äº®æ˜¾ç¤º
 	sci_SetCaretLineVisible(TRUE);
 	sci_SetCaretLineBack(RGB(215,215,247));
 
-	//×Ô¶¯µ÷Õû¹ö¶¯Ìõ¿í¶È
+	//è‡ªåŠ¨è°ƒæ•´æ»šåŠ¨æ¡å®½åº¦
 	sci_SetScrollWidthTracking(TRUE);
 
-	//¿ì½İ¼ü²»ÔÙÏÔÊ¾ÂÒÂë
+	//å¿«æ·é”®ä¸å†æ˜¾ç¤ºä¹±ç 
 	execute(SCI_CLEARCMDKEY, (WPARAM)('F'+(SCMOD_CTRL<<16)), SCI_NULL);
 	execute(SCI_CLEARCMDKEY, (WPARAM)('H'+(SCMOD_CTRL<<16)), SCI_NULL);
 	execute(SCI_CLEARCMDKEY, (WPARAM)('Z'+((SCMOD_CTRL|SCMOD_SHIFT)<<16)), SCI_NULL);
@@ -266,7 +273,7 @@ void CSciEditUI::OnSciNotify(SCNotification *pMsg)
 		break;
 	case SCN_SAVEPOINTREACHED:
 		break;
-	case SCN_SAVEPOINTLEFT: //ÎÄ¼ş±»ĞŞ¸Ä
+	case SCN_SAVEPOINTLEFT: //æ–‡ä»¶è¢«ä¿®æ”¹
 		break;
 	case SCN_MODIFYATTEMPTRO:
 		break;
@@ -278,7 +285,7 @@ void CSciEditUI::OnSciNotify(SCNotification *pMsg)
 		break;
 	case SCN_MODIFIED:
 		if( (pMsg->modificationType & SC_MOD_INSERTTEXT) || (pMsg->modificationType & SC_MOD_DELETETEXT) )
-		if(pMsg->linesAdded!=0 && sci_GetMarginWidthN(0)!=0) //×Ô¶¯µ÷ÕûĞĞºÅµÄ¿í¶È
+		if(pMsg->linesAdded!=0 && sci_GetMarginWidthN(0)!=0) //è‡ªåŠ¨è°ƒæ•´è¡Œå·çš„å®½åº¦
 		{
 			int lineNumber = sci_GetLineCount();
 			int charWidth = sci_TextWidth(STYLE_LINENUMBER, "9");
@@ -387,7 +394,7 @@ void CSciEditUI::SetViewLineNumber()
 		return;
 	}
 
-	//ĞĞºÅ
+	//è¡Œå·
 	sci_SetMarginTypeN(0, SC_MARGIN_NUMBER);
 	int lineNumber = sci_GetLineCount();
 	int charWidth = SendEditor(SCI_TEXTWIDTH, STYLE_LINENUMBER, LPARAM("9"));
@@ -395,8 +402,8 @@ void CSciEditUI::SetViewLineNumber()
 	tempLine.Format(_T("%d"), lineNumber);
 	sci_SetMarginWidthN(0,tempLine.GetLength()*charWidth+4);
 
-	sci_StyleSetBack(STYLE_LINENUMBER, UIARGB_2_RGB(m_dwLineNumberBkColor));
-	sci_StyleSetFore(STYLE_LINENUMBER, UIARGB_2_RGB(m_dwLineNumberColor));
+	sci_StyleSetBack(STYLE_LINENUMBER, m_dwLineNumberBkColor.ToCOLORREF());
+	sci_StyleSetFore(STYLE_LINENUMBER, m_dwLineNumberColor.ToCOLORREF());
 }
 
 void CSciEditUI::SetViewBreakPoint()
@@ -408,7 +415,7 @@ void CSciEditUI::SetViewBreakPoint()
 		return;
 	}
 
-	//¶Ïµã
+	//æ–­ç‚¹
 	sci_SetMarginTypeN(1, SC_MARGIN_SYMBOL);
 	sci_SetMarginWidthN(1, 10);
 	sci_SetMarginMaskN(1, 1);
@@ -423,13 +430,13 @@ void CSciEditUI::SetViewFolder()
 		return;
 	}
 
-	//´úÂëÕÛµş
-	sci_SetMarginTypeN(2, SC_MARGIN_SYMBOL);	//Ò³±ßÀàĞÍ
-	sci_SetMarginMaskN(2, SC_MASK_FOLDERS);	//Ò³±ßÑÚÂë
-	sci_SetMarginWidthN(2,20);				//Ò³±ß¿í¶È
-	sci_SetMarginSensitiveN(1, TRUE);		//Ò³±ßÏìÓ¦Êó±êµã»÷
+	//ä»£ç æŠ˜å 
+	sci_SetMarginTypeN(2, SC_MARGIN_SYMBOL);	//é¡µè¾¹ç±»å‹
+	sci_SetMarginMaskN(2, SC_MASK_FOLDERS);	//é¡µè¾¹æ©ç 
+	sci_SetMarginWidthN(2,20);				//é¡µè¾¹å®½åº¦
+	sci_SetMarginSensitiveN(1, TRUE);		//é¡µè¾¹å“åº”é¼ æ ‡ç‚¹å‡»
 
-	// ÕÛµş±êÇ©ÑùÊ½      
+	// æŠ˜å æ ‡ç­¾æ ·å¼      
 	SendEditor(SCI_MARKERDEFINE, SC_MARKNUM_FOLDER, SC_MARK_PIXMAP);  
 	SendEditor(SCI_MARKERDEFINE, SC_MARKNUM_FOLDEROPEN, SC_MARK_PIXMAP);  
 	SendEditor(SCI_MARKERDEFINE, SC_MARKNUM_FOLDEREND,  SC_MARK_PIXMAP);  
@@ -443,14 +450,14 @@ void CSciEditUI::SetViewFolder()
 	SendEditor(SCI_MARKERDEFINEPIXMAP, SC_MARKNUM_FOLDEREND, (sptr_t)plus_xpm);  
 	SendEditor(SCI_MARKERDEFINEPIXMAP, SC_MARKNUM_FOLDEROPENMID, (sptr_t)minus_xpm); 
 
-	// ÕÛµş±êÇ©ÑÕÉ«       
+	// æŠ˜å æ ‡ç­¾é¢œè‰²       
 	sci_MarkerSetFore(SC_MARKNUM_FOLDEROPEN,	RGB(0,0,255));
 	sci_MarkerSetFore(SC_MARKNUM_FOLDER,		RGB(0,0,255));
 	SendEditor(SCI_MARKERSETBACK, SC_MARKNUM_FOLDERSUB, 0xa0a0a0);  
 	SendEditor(SCI_MARKERSETBACK, SC_MARKNUM_FOLDERMIDTAIL, 0xa0a0a0);  
 	SendEditor(SCI_MARKERSETBACK, SC_MARKNUM_FOLDERTAIL, 0xa0a0a0);  
 
-	//Èç¹ûÕÛµş¾ÍÔÚÕÛµşĞĞµÄÏÂÃæ»­Ò»ÌõºáÏß  }  
+	//å¦‚æœæŠ˜å å°±åœ¨æŠ˜å è¡Œçš„ä¸‹é¢ç”»ä¸€æ¡æ¨ªçº¿  }  
 	sci_SetFoldFlags(SC_FOLDFLAG_LINEAFTER_CONTRACTED); 
 }
 
@@ -471,7 +478,7 @@ void CSciEditUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 		else if( _tcsicmp(pstrName, _T("KoreanJohab")) == 0 )
 			m_nCodePage = 1361;
 		if(IsValidSciApi())
-			sci_SetCodePage(m_nCodePage);	//Ä¬ÈÏÊ¹ÓÃUTF8±àÂë
+			sci_SetCodePage(m_nCodePage);	//é»˜è®¤ä½¿ç”¨UTF8ç¼–ç 
 	}
 	else if( _tcsicmp(pstrName, _T("linenumber")) == 0 )
 	{
@@ -483,7 +490,7 @@ void CSciEditUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 		while( *pstrValue > _T('\0') && *pstrValue <= _T(' ') ) pstrValue = ::CharNext(pstrValue);
 		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
 		LPTSTR pstr = NULL;
-		m_dwLineNumberColor = _tcstoul(pstrValue, &pstr, 16);
+		m_dwLineNumberColor = CDuiColor(_tcstoul(pstrValue, &pstr, 16));
 		SetViewLineNumber();
 	}
 	else if( _tcsicmp(pstrName, _T("linenumberbkcolor")) == 0 )
@@ -491,7 +498,7 @@ void CSciEditUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 		while( *pstrValue > _T('\0') && *pstrValue <= _T(' ') ) pstrValue = ::CharNext(pstrValue);
 		if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
 		LPTSTR pstr = NULL;
-		m_dwLineNumberBkColor = _tcstoul(pstrValue, &pstr, 16);
+		m_dwLineNumberBkColor = CDuiColor(_tcstoul(pstrValue, &pstr, 16));
 		SetViewLineNumber();
 	}
 	else if( _tcsicmp(pstrName, _T("breakpoint")) == 0 )

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 
 namespace DuiLib
 {
@@ -17,15 +17,15 @@ public:
 	CGridCell *GetCell(int nRow, int nCol);
 
 	CGridCtrl &Grid();
-	CGridCell &Cell(int nRow, int nCol);				//·µ»ØÆÕÍ¨µ¥Ôª¸ñÒıÓÃ
-	CGridCellCombo &ComboBox(int nRow, int nCol);		//·µ»ØComboBoxµ¥Ôª¸ñÒıÓÃ	
-	CGridCellCheck &CheckBox(int nRow, int nCol);		//·µ»ØCheckBoxµ¥Ôª¸ñÒıÓÃ	
-	CGridCellDateTime &DateTime(int nRow, int nCol);	//·µ»ØDateTimeµ¥Ôª¸ñÒıÓÃ
+	CGridCell &Cell(int nRow, int nCol);				//è¿”å›æ™®é€šå•å…ƒæ ¼å¼•ç”¨
+	CGridCellCombo &ComboBox(int nRow, int nCol);		//è¿”å›ComboBoxå•å…ƒæ ¼å¼•ç”¨	
+	CGridCellCheck &CheckBox(int nRow, int nCol);		//è¿”å›CheckBoxå•å…ƒæ ¼å¼•ç”¨	
+	CGridCellDateTime &DateTime(int nRow, int nCol);	//è¿”å›DateTimeå•å…ƒæ ¼å¼•ç”¨
 	
-	CGridDefaultCell &CellDef();			//·µ»ØÄ¬ÈÏµ¥Ôª¸ñÒıÓÃ
-	CGridDefaultCell &CellFixedRowDef();	//·µ»ØÄ¬ÈÏµ¥Ôª¸ñÒıÓÃ
-	CGridDefaultCell &CellFixedColDef();	//·µ»ØÄ¬ÈÏµ¥Ôª¸ñÒıÓÃ
-	CGridDefaultCell &CellFixedRowColDef();	//·µ»ØÄ¬ÈÏµ¥Ôª¸ñÒıÓÃ
+	CGridDefaultCell &CellDef();			//è¿”å›é»˜è®¤å•å…ƒæ ¼å¼•ç”¨
+	CGridDefaultCell &CellFixedRowDef();	//è¿”å›é»˜è®¤å•å…ƒæ ¼å¼•ç”¨
+	CGridDefaultCell &CellFixedColDef();	//è¿”å›é»˜è®¤å•å…ƒæ ¼å¼•ç”¨
+	CGridDefaultCell &CellFixedRowColDef();	//è¿”å›é»˜è®¤å•å…ƒæ ¼å¼•ç”¨
 	
 
 	virtual void DoInit();
@@ -38,7 +38,7 @@ public:
 	void OnGridNotify(UINT uMsg, WPARAM wParam, LPARAM lParam);
 public:
 	//////////////////////////////////////////////////////////////////////////
-	//ÊôĞÔ
+	//å±æ€§
 	//////////////////////////////////////////////////////////////////////////
 	void SetRowHeight(int nHeight);
 	int GetRowHeight();
@@ -68,37 +68,37 @@ public:
 	void SetViewListNumber(bool bView);
 	bool GetViewListNumber();
 
-	virtual void SetFont(int index) override;
+	virtual void SetFont(LPCTSTR index) override;
 
 	void SetVirtualGrid(bool bVirtual);
 	bool GetVirtualGrid();
 
-	void  SetGridBkColor(DWORD dwColor);
-	DWORD GetGridBkColor();
+	void  SetGridBkColor(CDuiColor clrColor);
+	CDuiColor GetGridBkColor();
 
-	void  SetGridLineColor(DWORD dwColor);
-	DWORD GetGridLineColor();
+	void  SetGridLineColor(CDuiColor clrColor);
+	CDuiColor GetGridLineColor();
 
 	void SetEnableHighLightBkColor(bool bValue);
 	bool GetEnableHighLightBkColor();
 
-	void SetHighLightBkColor(DWORD dwColor);
-	DWORD GetHighLightBkColor();
+	void SetHighLightBkColor(CDuiColor clrColor);
+	CDuiColor GetHighLightBkColor();
 
 	void SetEnableHighLightTextClr(bool bValue);
 	bool GetEnableHighLightTextClr();
 
-	void SetHighLightTextClr(DWORD dwColor);
-	DWORD GetHighLightTextClr();
+	void SetHighLightTextClr(CDuiColor clrColor);
+	CDuiColor GetHighLightTextClr();
 
 	void SetFocusCellBorder(bool bBorder);
 	bool GetFocusCellBorder();
 
-	void SetFocusCellBorderColor(DWORD dwColor);
-	DWORD GetFocusCellBorderColor();
+	void SetFocusCellBorderColor(CDuiColor clrColor);
+	CDuiColor GetFocusCellBorderColor();
 
 //////////////////////////////////////////////////////////////////////////
-//²Ù×÷
+//æ“ä½œ
 //////////////////////////////////////////////////////////////////////////
 public:
 	void Refresh();
@@ -129,17 +129,17 @@ private:
 	bool m_bListMode;
 	bool m_bViewListNo;
 
-	DWORD m_dwGridBkColor;
-	DWORD m_dwGridLineColor;
+	CDuiColor m_dwGridBkColor;
+	CDuiColor m_dwGridLineColor;
 
 
-	DWORD m_crHighLightBkColor;
+	CDuiColor m_crHighLightBkColor;
 	bool m_bHighLightBkColor;
-	DWORD m_crHighLightTextClr;
+	CDuiColor m_crHighLightTextClr;
 	bool m_bHighLightTextClr;
 
 	bool m_bFocusCellBorder;
-	DWORD m_dwFocusCellBorderColor;
+	CDuiColor m_dwFocusCellBorderColor;
 
 	CStdPtrArray m_arrHeaderText;
 };

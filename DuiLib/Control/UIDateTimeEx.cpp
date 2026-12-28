@@ -4,25 +4,25 @@
 
 namespace DuiLib
 {
-	//////////////////////////////////////////////////////////////////////////
-	//
-	IMPLEMENT_DUICONTROL(CDateTimeExUI)
+//////////////////////////////////////////////////////////////////////////
+//
+IMPLEMENT_DUICONTROL(CDateTimeExUI)
 
-	CDateTimeExUI::CDateTimeExUI() 
-	{
-	
-	}
- 
-	LPCTSTR CDateTimeExUI::GetClass() const
-	{
-		return _T("DateTimeExUI");
-	}
+CDateTimeExUI::CDateTimeExUI() 
+{
 
-	LPVOID CDateTimeExUI::GetInterface(LPCTSTR pstrName)
-	{
-		if( _tcscmp(pstrName, DUI_CTR_DATETIMEEX) == 0 ) return static_cast<CDateTimeExUI*>(this);
-		return CDateTimeUI::GetInterface(pstrName);
-	}
 }
+
+LPCTSTR CDateTimeExUI::GetClass() const
+{
+	return _T("DateTimeEx");
+}
+
+LPVOID CDateTimeExUI::GetInterface(LPCTSTR pstrName)
+{
+	if( _tcscmp(pstrName, DUI_CTR_DATETIMEEX) == 0 ) return static_cast<CDateTimeExUI*>(this);
+	return CDateTimeUI::GetInterface(pstrName);
+}
+} // namespace DuiLib
 
 

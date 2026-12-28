@@ -34,5 +34,8 @@ bool CMainFrame::OnMenuUpdateCommandUI(CMenuCmdUI *cmdUI)
 
 void CMainFrame::OnNotifyClick(TNotifyUI& msg)
 {
-
+	if (IsControl(msg, _T("windowmenubtn")))
+	{
+		CreateMenu(_T("Menu.xml"));
+	}
 }

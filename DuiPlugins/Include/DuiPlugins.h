@@ -73,6 +73,16 @@ UILIB_EXP_API DuiLib::CControlUI *CreateControl(LPCTSTR pstrClass);
 #define _LIBPATH_(p,f)   p##f
 #endif
 
+// 判断 VC 版本：VS2010 或更早时不添加后缀，VS2019+ 添加 "2019"
+#if _MSC_VER >= 1920
+    #define DUIPLUGINS_LIB_SUFFIX "2019"
+#else
+    #define DUIPLUGINS_LIB_SUFFIX ""
+#endif
+
+// 辅助宏：将 DuiPlugins 与版本后缀拼接，然后接其余部分
+#define DUIPLUGINS_LIB_NAME(base) "DuiPlugins" DUIPLUGINS_LIB_SUFFIX base
+
 //////////////////////////////////////////////////////////////////////////
 #ifdef UILIB_STATIC
 
@@ -80,29 +90,29 @@ UILIB_EXP_API DuiLib::CControlUI *CreateControl(LPCTSTR pstrClass);
 #ifdef _WIN64
 #	ifdef _UNICODE
 #		ifdef _DEBUG
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_64usd.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_x64usd.lib")))
 #		else
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_64us.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_x64us.lib")))
 #		endif
 #	else
 #		ifdef _DEBUG
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_64sd.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_x64sd.lib")))
 #		else
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_64s.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_x64s.lib")))
 #		endif
 #	endif
 #else
 #	ifdef _UNICODE
 #		ifdef _DEBUG
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_usd.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_usd.lib")))
 #		else
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_us.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_us.lib")))
 #		endif
 #	else
 #		ifdef _DEBUG
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_sd.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_sd.lib")))
 #		else
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_s.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_s.lib")))
 #		endif
 #	endif
 #endif
@@ -112,29 +122,29 @@ UILIB_EXP_API DuiLib::CControlUI *CreateControl(LPCTSTR pstrClass);
 #ifdef _WIN64
 #	ifdef _UNICODE
 #		ifdef _DEBUG
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_64ud.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_x64ud.lib")))
 #		else
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_64u.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_x64u.lib")))
 #		endif
 #	else
 #		ifdef _DEBUG
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_64d.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_x64d.lib")))
 #		else
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_64.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_x64.lib")))
 #		endif
 #	endif
 #else
 #	ifdef _UNICODE
 #		ifdef _DEBUG
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_ud.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_ud.lib")))
 #		else
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_u.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_u.lib")))
 #		endif
 #	else
 #		ifdef _DEBUG
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins_d.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME("_d.lib")))
 #		else
-#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/DuiPlugins.lib"))
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../../Lib/" DUIPLUGINS_LIB_NAME(".lib")))
 #		endif
 #	endif
 #endif

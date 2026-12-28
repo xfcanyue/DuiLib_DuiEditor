@@ -14,5 +14,5 @@ CShadowBaseUI::~CShadowBaseUI(void)
 {
 }
 
-} //namespace DuiLib
+} // namespace DuiLib
 

@@ -5,19 +5,19 @@
 namespace DuiLib
 {
 
-CShadowSDLUI::CShadowSDLUI(void)
+CShadowSdlUI::CShadowSdlUI(void)
 {
 }
 
-CShadowSDLUI::~CShadowSDLUI(void)
+CShadowSdlUI::~CShadowSdlUI(void)
 {
 }
 
-bool CShadowSDLUI::Initialize(HINSTANCE hInstance)
+bool CShadowSdlUI::Initialize(HINSTANCE hInstance)
 {
 	return false;
 }
 
-} //namespace DuiLib
+} // namespace DuiLib
 #endif //#ifdef DUILIB_SDL
 

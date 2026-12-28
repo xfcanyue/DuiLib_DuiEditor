@@ -60,6 +60,7 @@ int CUITrackerMuliti::HitTest(CPoint point)
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
 
 		m_rect=pArrTracker->GetPos();
+		m_node=pArrTracker->m_node;
 		nHit=CUITracker::HitTest(point);
 		if (nHit!=hitNothing)
 		{
@@ -78,6 +79,7 @@ int CUITrackerMuliti::HitTestHandles(CPoint point)
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
 
 		m_rect=pArrTracker->GetPos();
+		m_node=pArrTracker->m_node;
 		nHit=CUITracker::HitTestHandles(point);
 		if (nHit!=hitNothing)
 		{
@@ -261,11 +263,12 @@ ExitLoop:
 BOOL CUITrackerMuliti::SetCursor(CWnd *pWnd, UINT nHitTest, const CPoint &ptDPtoLP, const CSize &szOffset)
 {
 	//这里只判断焦点控件的鼠标
-	if(m_pFocused == NULL)
+	if(m_pFocused == NULL || m_pFocused->m_pControl == NULL)
 		return FALSE;
 
 	CRect rectSave = m_rect;
 	m_rect = m_pFocused->GetPos();
+	m_node = m_pFocused->m_node;
 	if (CUITracker::SetCursor(pWnd, nHitTest, ptDPtoLP, szOffset))
 	{
 		m_rect = rectSave;
@@ -277,6 +280,8 @@ BOOL CUITrackerMuliti::SetCursor(CWnd *pWnd, UINT nHitTest, const CPoint &ptDPto
 
 BOOL CUITrackerMuliti::Add(xml_node node, CRect rect)
 {
+	if(!node) return FALSE;
+
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
@@ -302,6 +307,7 @@ BOOL CUITrackerMuliti::Add(xml_node node, CRect rect)
 BOOL CUITrackerMuliti::Add(CTrackerElement * pTracker)
 {
 	ASSERT(pTracker);
+	if(!pTracker) return FALSE;
 
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
@@ -327,13 +333,44 @@ BOOL CUITrackerMuliti::Remove(xml_node node)
 
 		if (pTracker->m_node == node)
 		{
+			BOOL bFocused = (m_pFocused == pTracker);
 			m_arrTracker.RemoveAt(i);
 			delete pTracker;
+			if (bFocused)
+			{
+				m_pFocused = m_arrTracker.GetSize() > 0 ? m_arrTracker.GetAt(0) : NULL;
+			}
+			if (m_node == node)
+			{
+				m_node = xml_node();
+				m_rect.SetRectEmpty();
+			}
 			return TRUE;
 		}
 	}
 
 	return FALSE;
+}
+
+void CUITrackerMuliti::RemoveSubtree(xml_node node)
+{
+	if(!node) return;
+
+	for (int i=m_arrTracker.GetSize()-1; i>=0; --i)
+	{
+		xml_node tracked = m_arrTracker.GetAt(i)->m_node;
+		BOOL bInside = FALSE;
+		for (xml_node n=tracked; n; n=n.parent())
+		{
+			if (n == node)
+			{
+				bInside = TRUE;
+				break;
+			}
+		}
+		if (bInside)
+			Remove(tracked);
+	}
 }
 
 void CUITrackerMuliti::RemoveAll()
@@ -344,6 +381,12 @@ void CUITrackerMuliti::RemoveAll()
 		delete pTracker;
 	}
 	m_arrTracker.RemoveAll();
+	m_arrCloneRect.RemoveAll();
+	// Never leave a dangling focused element / xml node behind. The XML
+	// document may have been rebuilt or a control deleted before this call.
+	m_pFocused = NULL;
+	m_node = xml_node();
+	m_rect.SetRectEmpty();
 }
 
 BOOL CUITrackerMuliti::IsSelected(xml_node node)
@@ -392,13 +435,21 @@ void CUITrackerMuliti::UpdateRect(xml_node node)
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
+		if(node && pArrTracker->m_node != node)
+			continue;
 
-		CContainerUI *pControl = (CContainerUI *)pArrTracker->m_node.get_tag();
-
-		pArrTracker->m_rect = pControl->GetPos();
+		CControlUI *pControl = (CControlUI *)pArrTracker->m_node.get_tag();
+		if(pControl)
+		{
+			pArrTracker->m_rect = pControl->GetPos();
+			if(pArrTracker == m_pFocused)
+			{
+				m_rect = pArrTracker->m_rect;
+				m_node = pArrTracker->m_node;
+			}
+		}
 		break;
 	}
-
 }
 
 void CUITrackerMuliti::SetFocus(xml_node node)
@@ -407,11 +458,11 @@ void CUITrackerMuliti::SetFocus(xml_node node)
 	{
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
 
-		CContainerUI *pControl = (CContainerUI *)pArrTracker->m_node.get_tag();
-
 		if(pArrTracker->m_node == node)
 		{
 			m_pFocused = pArrTracker;
+			m_rect = pArrTracker->GetPos();
+			m_node = pArrTracker->m_node;
 			break;
 		}
 	}
@@ -633,7 +684,7 @@ void CUITrackerMuliti::OnkeyUp()
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
 		xml_node nodeCurrentControl = pArrTracker->m_node;
 		CControlUI *pCurrentControl = (CControlUI *)nodeCurrentControl.get_tag();
-		if(pCurrentControl->IsFloat())
+		if(pCurrentControl && pCurrentControl->IsFloat())
 		{
 			CDuiRect rc = pArrTracker->m_pControl->GetPos();
 			pArrTracker->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
@@ -650,7 +701,7 @@ void CUITrackerMuliti::OnkeyDown()
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
 		xml_node nodeCurrentControl = pArrTracker->m_node;
 		CControlUI *pCurrentControl = (CControlUI *)nodeCurrentControl.get_tag();
-		if(pCurrentControl->IsFloat())
+		if(pCurrentControl && pCurrentControl->IsFloat())
 		{
 			CDuiRect rc = pArrTracker->m_pControl->GetPos();
 			pArrTracker->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
@@ -667,7 +718,7 @@ void CUITrackerMuliti::OnkeyLeft()
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
 		xml_node nodeCurrentControl = pArrTracker->m_node;
 		CControlUI *pCurrentControl = (CControlUI *)nodeCurrentControl.get_tag();
-		if(pCurrentControl->IsFloat())
+		if(pCurrentControl && pCurrentControl->IsFloat())
 		{
 			CDuiRect rc = pArrTracker->m_pControl->GetPos();
 			pArrTracker->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
@@ -684,7 +735,7 @@ void CUITrackerMuliti::OnkeyRight()
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
 		xml_node nodeCurrentControl = pArrTracker->m_node;
 		CControlUI *pCurrentControl = (CControlUI *)nodeCurrentControl.get_tag();
-		if(pCurrentControl->IsFloat())
+		if(pCurrentControl && pCurrentControl->IsFloat())
 		{
 			CDuiRect rc = pArrTracker->m_pControl->GetPos();
 			pArrTracker->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
@@ -699,7 +750,8 @@ void CUITrackerMuliti::RefreshRect()
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
-		pArrTracker->m_rect = pArrTracker->m_pControl->GetPos();
+		if(pArrTracker->m_pControl)
+			pArrTracker->m_rect = pArrTracker->m_pControl->GetPos();
 	}
 	if(GetUIManager())
 	{
@@ -716,7 +768,7 @@ BOOL CUITrackerMuliti::CanbeMoveRect()
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
-		if(!pArrTracker->m_pControl->IsFloat())
+		if(!pArrTracker->m_pControl || !pArrTracker->m_pControl->IsFloat())
 			return FALSE;
 	}
 	return TRUE;

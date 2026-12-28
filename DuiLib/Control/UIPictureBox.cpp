@@ -20,7 +20,7 @@ CPictureBoxUI::~CPictureBoxUI(void)
 
 LPCTSTR	CPictureBoxUI::GetClass() const
 {
-	return _T("PictureBoxUI");
+	return _T("PictureBox");
 }
 
 LPVOID	CPictureBoxUI::GetInterface(LPCTSTR pstrName)
@@ -39,7 +39,7 @@ void CPictureBoxUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 	if( _tcsicmp(pstrName, _T("imagepath")) == 0 ) 
 	{	
 		RemoveAllImages();
-		CDuiString strPath = GetManager()->GetResourcePath() + pstrValue;
+		CDuiString strPath = CResourceManager::Instance().GetResourcePath() + pstrValue;
 		if(strPath[strPath.GetLength()-1] != '\\') strPath += _T("\\");
 
 		WIN32_FIND_DATA FindData;  
@@ -95,6 +95,6 @@ bool CPictureBoxUI::LoadFile(LPCTSTR pstrImage)
 }
 
 
-}
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32
 

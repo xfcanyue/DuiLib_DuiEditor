@@ -46,5 +46,5 @@ public:
 	static void ClearMsg();
 };
 
-}
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32

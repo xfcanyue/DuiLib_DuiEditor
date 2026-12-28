@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+ï»¿#include "StdAfx.h"
 #include "App.h"
 
 CApp uiApp;
@@ -18,10 +18,21 @@ bool CApp::InitInstance(int argc, LPSTR argv[])
 	if(!__super::InitInstance(argc, argv))
 		return false;
 
-	CPaintManagerUI::ImportFont(GetAppPath() + _T("consola.ttf"), _T("consola"));
-	CPaintManagerUI::ImportFont(GetAppPath() + _T("ËÎÌå.ttc"), _T("Î¢ÈíÑÅºÚ"));
 
-	//½¨Á¢Ö÷´°¿Ú
+	//è®¾ç½®ä¸»çª—å£çš„åå­—
+	uiApp.SetAppName(_T("Test"));
+
+	//è®¾ç½®èµ„æºè·¯å¾„
+	CResourceManager::Instance().SetResourcePath(m_strAppPath + _T("skin"));
+	#ifndef _DEBUG
+	//è®¾ç½®èµ„æºZIP
+	CResourceManager::Instance().SetZipResource(IDR_ZIPRES1, _T("ZIPRES"));
+	#endif
+
+	CPaintManagerUI::ImportFont(GetAppPath() + _T("consola.ttf"), _T("consola"));
+	CPaintManagerUI::ImportFont(GetAppPath() + _T("å®‹ä½“.ttc"), _T("å¾®è½¯é›…é»‘"));
+
+	//å»ºç«‹ä¸»çª—å£
 	m_pMainWnd = new CMainFrame();
 	if( m_pMainWnd == NULL ) return false;
 	m_pMainWnd->Create(NULL, GetAppName(), UI_WNDSTYLE_FRAME, 0L, 0, 0, 0, 0);

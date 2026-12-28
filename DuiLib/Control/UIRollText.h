@@ -5,46 +5,46 @@
 
 namespace DuiLib
 {
-	#define ROLLTEXT_LEFT		0
-	#define ROLLTEXT_RIGHT		1
-	#define ROLLTEXT_UP 		2
-	#define ROLLTEXT_DOWN		3
+#define ROLLTEXT_LEFT		0
+#define ROLLTEXT_RIGHT		1
+#define ROLLTEXT_UP 		2
+#define ROLLTEXT_DOWN		3
 
-	#define ROLLTEXT_TIMERID			20
-	#define ROLLTEXT_TIMERID_SPAN		50U
+#define ROLLTEXT_TIMERID			20
+#define ROLLTEXT_TIMERID_SPAN		50U
 
-	#define ROLLTEXT_ROLL_END			21
-	#define ROLLTEXT_ROLL_END_SPAN		1000*6U
+#define ROLLTEXT_ROLL_END			21
+#define ROLLTEXT_ROLL_END_SPAN		1000*6U
 
-	class UILIB_API CRollTextUI : public CLabelUI
-	{
-		DECLARE_DUICONTROL(CRollTextUI)
-	public:
-		CRollTextUI(void);
-		~CRollTextUI(void);
+class UILIB_API CRollTextUI : public CLabelUI
+{
+	DECLARE_DUICONTROL(CRollTextUI)
+public:
+	CRollTextUI(void);
+	~CRollTextUI(void);
 
-	public:
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+public:
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 
-	public:	
-		virtual void PaintText(UIRender *pRender) override;
-		virtual void DoEvent(TEventUI& event) override;
-		virtual void SetPos(CDuiRect rc, bool bNeedInvalidate) override;
-		virtual void SetText(LPCTSTR pstrText) override;
+public:	
+	virtual void PaintText(UIRender *pRender) override;
+	virtual void DoEvent(TEventUI& event) override;
+	virtual void SetPos(CDuiRect rc, bool bNeedInvalidate) override;
+	virtual void SetText(LPCTSTR pstrText) override;
 
-	public:
-		void BeginRoll(int nDirect = ROLLTEXT_RIGHT, LONG lTimeSpan = ROLLTEXT_TIMERID_SPAN, LONG lMaxTimeLimited = 60);
-		void EndRoll();
-		
-	private:    
-		int m_nStep;
-		int m_nScrollPos;
-		uiBool m_bUseRoll;
-		int m_nRollDirection;   
-		int m_nText_W_H;
-	};
+public:
+	void BeginRoll(int nDirect = ROLLTEXT_RIGHT, LONG lTimeSpan = ROLLTEXT_TIMERID_SPAN, LONG lMaxTimeLimited = 60);
+	void EndRoll();
+	
+private:    
+	int m_nStep;
+	int m_nScrollPos;
+	uiBool m_bUseRoll;
+	int m_nRollDirection;   
+	int m_nText_W_H;
+};
 
-}	// namespace DuiLib
+} // namespace DuiLib
 
 #endif // __UITEXTSCROLLH__

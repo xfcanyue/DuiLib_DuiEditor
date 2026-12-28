@@ -7,7 +7,7 @@
 namespace DuiLib
 {
 
-class UILIB_API CDateTimeWndSDL : public CWindowSDL
+class UILIB_API CDateTimeWndSdl : public CDateTimeWnd, public CWindowSdl
 {
 public:
 	struct tagDTSegment
@@ -24,13 +24,23 @@ public:
 	static void GetDayOfWeek(SYSTEMTIME& st);
 	static int GetDayOfWeek(int y, int m, int d);
 
-	CDateTimeWndSDL();
+	CDateTimeWndSdl(CDateTimeUI* pOwner);
 
-	virtual void Init(CDateTimeUI* pOwner, CDuiRect rcBase, UINT uFormatStyle);
+	virtual void Init(CDuiRect rcBase, UINT uFormatStyle) override;
+	virtual UIWND GetHWND() override { return CWindowSdl::GetHWND(); }
+	virtual void ShowWindow(bool bShow = true, bool bTakeFocus = true) override
+	{
+		CWindowSdl::ShowWindow(bShow, bTakeFocus);
+	}
+	virtual void Close(UINT nRet = IDOK) override { CWindowSdl::Close(nRet); }
+	virtual uiBool SetWindowPos(int x, int y, int cx, int cy, UINT uFlags) override
+	{
+		return CWindowSdl::SetWindowPos(x, y, cx, cy, uFlags);
+	}
+
 	virtual void OnFinalMessage(UIWND hWnd) override;
-	CDuiRect CalPos(CDuiRect rcBase);
-	void CloseCalendar();
 
+	void CloseCalendar();
 	void SetDate(int year, int month, int day);
 protected:
 	virtual uiBool OnSdlEvent(const void* pEvent) override;
@@ -54,6 +64,9 @@ private:
 	void MoveHome();
 	void MoveEnd();
 	uiBool CheckInput(int n);
+	int  GetMaxDay(int nYear, int nMonth);
+	void ClampDay();
+	void CalcSegmentRects();
 
 	void DrawButton(UIRender* pRender, const CDuiRect& rc, const TButtonState& state, bool bUp);
 	void DrawDropDownButton(UIRender* pRender, const CDuiRect& rc, const TButtonState& state);
@@ -61,15 +74,13 @@ private:
 	void OnClickDownButton();
 	void OnClickDropDown();
 protected:
-	CDateTimeUI* m_pOwner;
-	UINT m_uFormatStyle;
-	SYSTEMTIME m_oldDateTime;		// 原始日期时间，用于 ESC 恢复
 	int m_nIndex;					// 当前获得焦点的段索引 0..2
+	uiBool m_bReplaceInput;			// 段切换后，首次输入是否覆盖
 	tagDTSegment m_vSegments[3];	// 日期或时间3个段
 	CDuiRect m_rcPoints[3];			// 3个点的区域
 	CDuiString m_sSeparator;		// 分割符的字符
 
-	CWindowSDL* m_pWindowDropDown;
+	CWindowSdl* m_pWindowDropDown;
 	TButtonState m_stateDropDown;	// 日期选取控件的下拉按钮状态
 	CDuiRect m_rcDropDownButton;	// 日期选取控件的下拉按钮区域
 

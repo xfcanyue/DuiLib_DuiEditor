@@ -1,11 +1,11 @@
-#pragma once
+ï»¿#pragma once
 
 namespace DuiLib
 {
 
-//×¢²á¿Ø¼þµÄº¯Êý£¬²ÎÊýÖÐ°üº¬LPCTSTRµÄ£¬Í¨¹ýÕâ¸öÍâ²¿º¯ÊýÖÐ×ª
-//Ô­ÒòÊÇ64Î»ÏµÍ³ÖÐ£¬½Å±¾ÖÐµÄstringÖµÒþÊ½×ª»»³ÉLPCTSTRÊµ¼ÊÉÏÊÇÀàµÄÖ¸Õë£¬¶ø²»ÊÇÏñ32Î»·µ»ØÀàµÄµÚÒ»¸ö³ÉÔ±Ö¸Õë¡£
-//»¹ÓÐºÜ¶àÕâÑùµÄº¯Êý£¬ÓÃµÄµ½µÄÅóÓÑ×Ô¼ºÂýÂýÌí¼Ó¡£
+//×¢ï¿½ï¿½Ø¼ï¿½ï¿½Äºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð°ï¿½ï¿½ï¿½LPCTSTRï¿½Ä£ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½â²¿ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×ª
+//Ô­ï¿½ï¿½ï¿½ï¿½64Î»ÏµÍ³ï¿½Ð£ï¿½ï¿½Å±ï¿½ï¿½Ðµï¿½stringÖµï¿½ï¿½Ê½×ªï¿½ï¿½ï¿½ï¿½LPCTSTRÊµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ë£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½32Î»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Äµï¿½Ò»ï¿½ï¿½ï¿½ï¿½Ô±Ö¸ï¿½ë¡£
+//ï¿½ï¿½ï¿½ÐºÜ¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Äºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ÃµÄµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¡ï¿½
 template <typename T>
 class RegControlGeneric
 {
@@ -81,22 +81,22 @@ public:
 
 
 		//////////////////////////////////////////////////////////////////////////
-		//×ÖÌå
-		REG_CONTROL_FUNPR(int,		 GetFont,				() const						);
-		REG_CONTROL_FUNPR(void,		 SetFont,				(int index)						);
-		REG_CONTROL_FUNPR(int,		 GetHotFont,			() const						);
-		REG_CONTROL_FUNPR(void,		 SetHotFont,			(int index)						);
-		REG_CONTROL_FUNPR(int,		 GetPushedFont,			() const						);
-		REG_CONTROL_FUNPR(void,		 SetPushedFont,			(int index)						);
-		REG_CONTROL_FUNPR(int,		 GetFocusedFont,		() const						);
-		REG_CONTROL_FUNPR(void,		 SetFocusedFont,		(int index)						);
-		REG_CONTROL_FUNPR(int,		 GetDisabledFont,		() const						);
-		REG_CONTROL_FUNPR(void,		 SetDisabledFont,		(int index)						);
-		REG_CONTROL_FUNPR(int,		 GetSelectedFont,		() const						);
-		REG_CONTROL_FUNPR(void,		 SetSelectedFont,		(int index)						);
+		//ï¿½ï¿½ï¿½ï¿½
+		REG_CONTROL_FUNPR(CDuiString, GetFont,				() const						);
+		REG_CONTROL_FUNPR(void,		 SetFont,				(LPCTSTR index)					);
+		REG_CONTROL_FUNPR(CDuiString, GetHotFont,			() const						);
+		REG_CONTROL_FUNPR(void,		 SetHotFont,			(LPCTSTR index)					);
+		REG_CONTROL_FUNPR(CDuiString, GetPushedFont,		() const						);
+		REG_CONTROL_FUNPR(void,		 SetPushedFont,			(LPCTSTR index)					);
+		REG_CONTROL_FUNPR(CDuiString, GetFocusedFont,		() const						);
+		REG_CONTROL_FUNPR(void,		 SetFocusedFont,		(LPCTSTR index)					);
+		REG_CONTROL_FUNPR(CDuiString, GetDisabledFont,		() const						);
+		REG_CONTROL_FUNPR(void,		 SetDisabledFont,		(LPCTSTR index)					);
+		REG_CONTROL_FUNPR(CDuiString, GetSelectedFont,		() const						);
+		REG_CONTROL_FUNPR(void,		 SetSelectedFont,		(LPCTSTR index)					);
 
 		//////////////////////////////////////////////////////////////////////////
-		//×ÖÌåÑÕÉ«
+		//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É«
 		REG_CONTROL_FUNPR(CDuiColor,	 GetTextColor,			() const						);
 		REG_CONTROL_FUNPR(void,		 SetTextColor,			(CDuiColor dwColor)					);
 		REG_CONTROL_FUNPR(CDuiColor,	 GetHotTextColor,		() const						);
@@ -111,7 +111,7 @@ public:
 		REG_CONTROL_FUNPR(void,		 SetSelectedTextColor,	(CDuiColor dwColor)					);
 
 		//////////////////////////////////////////////////////////////////////////
-		//±³¾°½¥±äÉ«
+		//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É«
 		REG_CONTROL_FUNPR(bool,		GetGradient,			()								);
 		REG_CONTROL_FUNPR(void,		SetGradient,			(bool bVertical)				);
 		REG_CONTROL_FUNPR(CDuiColor,	GetBkColor2,			() const						);
@@ -120,7 +120,7 @@ public:
 		REG_CONTROL_FUNPR(void,		SetBkColor3,			(CDuiColor dwBackColor)				);
 
 		//////////////////////////////////////////////////////////////////////////
-		//±³¾°É«
+		//ï¿½ï¿½ï¿½ï¿½É«
 		REG_CONTROL_FUNPR(CDuiColor,	GetBkColor,				() const						);
 		REG_CONTROL_FUNPR(void,		SetBkColor,				(CDuiColor dwBackColor)				);
 		REG_CONTROL_FUNPR(CDuiColor,	GetHotBkColor,			() const						);
@@ -135,17 +135,17 @@ public:
 		REG_CONTROL_FUNPR(void,		SetSelectedBkColor,		(CDuiColor dwBkColor)				);
 
 		//////////////////////////////////////////////////////////////////////////
-		//±³¾°Í¼
+		//ï¿½ï¿½ï¿½ï¿½Í¼
 		REG_CONTROL_FUNPR(CDuiString,  GetBkImage,			()								);
 		REG_CONTROL_FUNPR(void,		   SetBkImage,			(LPCTSTR pStrImage)				);
 
 		//////////////////////////////////////////////////////////////////////////
-		//Ç°¾°É«
+		//Ç°ï¿½ï¿½É«
 		REG_CONTROL_FUNPR(CDuiColor,		GetForeColor,		() const						);
 		REG_CONTROL_FUNPR(void,		   SetForeColor,		(CDuiColor dwForeColor)				);
 
 		//////////////////////////////////////////////////////////////////////////
-		//Ç°¾°Í¼
+		//Ç°ï¿½ï¿½Í¼
 		REG_CONTROL_FUNPR(CDuiString,	GetForeImage,			() const					);
 		REG_CONTROL_FUNPR(void,			SetForeImage,			(LPCTSTR pStrImage)			);
 		REG_CONTROL_FUNPR(CDuiString,	GetHotForeImage,		() const					);
@@ -160,7 +160,7 @@ public:
 		REG_CONTROL_FUNPR(void,			SetSelectedForedImage,	(LPCTSTR pStrImage)			);
 
 		//////////////////////////////////////////////////////////////////////////
-		//×´Ì¬Ïà¹Ø
+		//×´Ì¬ï¿½ï¿½ï¿½
 		REG_CONTROL_FUNPR(CDuiString,	 GetNormalImage,			() const				);
 		REG_CONTROL_FUNPR(void,			 SetNormalImage,			(LPCTSTR pStrImage)		);
 		REG_CONTROL_FUNPR(CDuiString,	 GetHotImage,				() const				);
@@ -184,7 +184,7 @@ public:
 		REG_CONTROL_FUNPR(void,			 SetSelectedDisabledImage,	(LPCTSTR pStrImage)		);
 
 		//////////////////////////////////////////////////////////////////////////
-		//±ß¿òÏà¹Ø
+		//ï¿½ß¿ï¿½ï¿½ï¿½ï¿½
 		REG_CONTROL_FUNPR(int,		   GetBorderSize,			() const					);
 		REG_CONTROL_FUNPR(void,		   SetBorderSize,			(int nSize)					);
 		REG_CONTROL_FUNPR(void,		   SetBorderRectSize,		(CDuiRect rc)					);
@@ -214,13 +214,13 @@ public:
 		REG_CONTROL_FUNPR(CDuiColor,	   GetSelectedBorderColor,	() const					);
 		REG_CONTROL_FUNPR(void,		   SetSelectedBorderColor,	(CDuiColor dwBorderColor)		);
 
-		//HSLÑÕÉ«
+		//HSLï¿½ï¿½É«
 		REG_CONTROL_FUNPR(bool,		   IsColorHSL,				() const					);
 		REG_CONTROL_FUNPR(void,		   SetColorHSL,				(bool bColorHSL)			);
 		//REG_CONTROL_FUNPR(bool,		   DrawImage,				(HDC hDC, LPCTSTR pStrImage, LPCTSTR pStrModify)		);
 
 
-		// Î»ÖÃÏà¹Ø
+		// Î»ï¿½ï¿½ï¿½ï¿½ï¿½
 		REG_CONTROL_FUNPR(CDuiRect,			  GetRelativePos,	() const				); 
 		REG_CONTROL_FUNPR(CDuiRect,			  GetClientPos,		()				); 
 		REG_CONTROL_FUNPR(const CDuiRect&,	  GetPos,			() const				);
@@ -258,32 +258,32 @@ public:
 		REG_CONTROL_FUNPR(bool,	 IsAutoCalcHeight,		() const				);
 		REG_CONTROL_FUNPR(void,	 SetAutoCalcHeight,		(bool bAutoCalcHeight)	);
 
-		// Êó±êÌáÊ¾
+		// ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾
 		REG_CONTROL_FUNPR(CDuiString,	  GetToolTip,		() const				);
 		REG_CONTROL_FUNPR(void,			  SetToolTip,		(LPCTSTR pstrText)		);
 		REG_CONTROL_FUNPR(void,			  SetToolTipWidth,	(int nWidth)			);
 		REG_CONTROL_FUNPR(int,			  GetToolTipWidth,	(void)					);	
 
-		// ¹â±ê
+		// ï¿½ï¿½ï¿½
 		REG_CONTROL_FUNPR(WORD,			  GetCursor,		()						);
 		REG_CONTROL_FUNPR(void,			  SetCursor,		(WORD wCursor)			);
 
-		// ¿ì½Ý¼ü
+		// ï¿½ï¿½Ý¼ï¿½
 		REG_CONTROL_FUNPR(TCHAR,		  GetShortcut,		() const				);
 		REG_CONTROL_FUNPR(void,			  SetShortcut,		(TCHAR ch)				);
 
-		// ²Ëµ¥
+		// ï¿½Ëµï¿½
 		REG_CONTROL_FUNPR(bool,			  IsContextMenuUsed,	() const			);
 		REG_CONTROL_FUNPR(void,			  SetContextMenuUsed,	(bool bMenuUsed)	);
 
-		// ÓÃ»§ÊôÐÔ
+		// ï¿½Ã»ï¿½ï¿½ï¿½ï¿½ï¿½
 		REG_CONTROL_FUNPR(CDuiString,	  GetUserData,		()						);
 		REG_CONTROL_FUNPR(void,			  SetUserData,		(LPCTSTR pstrText)		);
 		REG_CONTROL_FUNPR(UINT_PTR,		  GetTag,			() const				); 
 		REG_CONTROL_FUNPR(void,			  SetTag,			(UINT_PTR pTag)			); 
 
 
-		// Ò»Ð©ÖØÒªµÄÊôÐÔ
+		// Ò»Ð©ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		REG_CONTROL_FUNPR(bool,		 IsVisible,				() const				);
 		REG_CONTROL_FUNPR(void,		 SetVisible,			(bool bVisible)			);
 		REG_CONTROL_FUNPR(void,		 SetInternVisible,		(bool bVisible)			);
@@ -315,9 +315,9 @@ public:
 		REG_CONTROL_FUNPR(void,		 Event,						(TEventUI& event)	);
 		REG_CONTROL_FUNPR(void,		 DoEvent,					(TEventUI& event)	);
 
-		// ×Ô¶¨Òå(Î´´¦ÀíµÄ)ÊôÐÔ
+		// ï¿½Ô¶ï¿½ï¿½ï¿½(Î´ï¿½ï¿½ï¿½ï¿½ï¿½)ï¿½ï¿½ï¿½ï¿½
 		REG_CONTROL_FUNPR(void,		 AddCustomAttribute,		(LPCTSTR pstrName, LPCTSTR pstrAttr)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetCustomAttribute,		(LPCTSTR pstrName) const				);
+		REG_CONTROL_FUNPR(CDuiString,	 GetCustomAttribute,		(LPCTSTR pstrName) const				);
 		REG_CONTROL_FUNPR(bool,		 RemoveCustomAttribute,		(LPCTSTR pstrName)						);
 		REG_CONTROL_FUNPR(void,		 RemoveAllCustomAttribute,	()										);
 
@@ -329,7 +329,7 @@ public:
 
 		REG_CONTROL_FUNPR(void,		 DoPostPaint,				(UIRender *pRender, const CDuiRect &)		);
 
-		//ÐéÄâ´°¿Ú²ÎÊý
+		//ï¿½ï¿½ï¿½â´°ï¿½Ú²ï¿½ï¿½ï¿½
 		REG_CONTROL_FUNPR(void,		 SetVirtualWnd,				(LPCTSTR pstrValue)				);
 		REG_CONTROL_FUNPR(CDuiString,GetVirtualWnd,				() const						);
 	
@@ -376,7 +376,7 @@ public:
 		int r = 0;
 
 		REG_CONTROL_FUNPR(void,		SetHomePage,	(LPCTSTR lpszUrl)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetHomePage,	()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetHomePage,	()					);
 
 		REG_CONTROL_FUNPR(void,	 SetAutoNavigation,	(bool bAuto)		);
 		REG_CONTROL_FUNPR(bool,	 IsAutoNavigation,	()					);
@@ -414,7 +414,7 @@ public:
 		REG_CONTROL_FUNPR(int,	 GetBarHeight,		() const			);
 
 		REG_CONTROL_FUNPR(void,	 SetThumbImage,		(LPCTSTR pszImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR, GetThumbImage,		() const			);
+		REG_CONTROL_FUNPR(CDuiString, GetThumbImage,		() const			);
 	}
 };
 
@@ -460,7 +460,7 @@ public:
 
 		REG_CONTROL_FUNPR(bool,	 SetSubControlText,			(LPCTSTR pstrSubControlName,LPCTSTR pstrText)	);
 		REG_CONTROL_FUNPR(bool,	 SetSubControlFixedHeight,	(LPCTSTR pstrSubControlName,int cy)				);
-		REG_CONTROL_FUNPR(bool,	 SetSubControlFixedWdith,	(LPCTSTR pstrSubControlName,int cx)				);
+		REG_CONTROL_FUNPR(bool,	 SetSubControlFixedWidth,	(LPCTSTR pstrSubControlName,int cx)				);
 		REG_CONTROL_FUNPR(bool,	 SetSubControlUserData,		(LPCTSTR pstrSubControlName,LPCTSTR pstrText)	);
 
 		REG_CONTROL_FUNPR(CDuiString,	GetSubControlText,			(LPCTSTR pstrSubControlName)					);
@@ -599,51 +599,51 @@ public:
 
 		REG_CONTROL_FUNPR(bool,		GetShowButton1,				()					);
 		REG_CONTROL_FUNPR(void,		SetShowButton1,				(bool bShow)		);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetButton1NormalImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetButton1NormalImage,		()					);
 		REG_CONTROL_FUNPR(void,		 SetButton1NormalImage,		(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetButton1HotImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetButton1HotImage,		()					);
 		REG_CONTROL_FUNPR(void,		SetButton1HotImage,			(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetButton1PushedImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetButton1PushedImage,		()					);
 		REG_CONTROL_FUNPR(void,		SetButton1PushedImage,		(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetButton1DisabledImage,	()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetButton1DisabledImage,	()					);
 		REG_CONTROL_FUNPR(void,		SetButton1DisabledImage,	(LPCTSTR pStrImage)	);
 
 		REG_CONTROL_FUNPR(bool,		GetShowButton2,				()					);
 		REG_CONTROL_FUNPR(void,		SetShowButton2,				(bool bShow)		);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetButton2NormalImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetButton2NormalImage,		()					);
 		REG_CONTROL_FUNPR(void,		SetButton2NormalImage,		(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetButton2HotImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetButton2HotImage,		()					);
 		REG_CONTROL_FUNPR(void,		SetButton2HotImage,			(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetButton2PushedImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetButton2PushedImage,		()					);
 		REG_CONTROL_FUNPR(void,		SetButton2PushedImage,		(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetButton2DisabledImage,	()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetButton2DisabledImage,	()					);
 		REG_CONTROL_FUNPR(void,		SetButton2DisabledImage,	(LPCTSTR pStrImage)	);
 
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetThumbNormalImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetThumbNormalImage,		()					);
 		REG_CONTROL_FUNPR(void,		SetThumbNormalImage,		(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	GetThumbHotImage,			()					);
+		REG_CONTROL_FUNPR(CDuiString,	GetThumbHotImage,			()					);
 		REG_CONTROL_FUNPR(void,		SetThumbHotImage,			(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetThumbPushedImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetThumbPushedImage,		()					);
 		REG_CONTROL_FUNPR(void,		SetThumbPushedImage,		(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetThumbDisabledImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetThumbDisabledImage,		()					);
 		REG_CONTROL_FUNPR(void,		SetThumbDisabledImage,		(LPCTSTR pStrImage)	);
 
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetRailNormalImage,	()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetRailNormalImage,	()					);
 		REG_CONTROL_FUNPR(void,		SetRailNormalImage,		(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetRailHotImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetRailHotImage,		()					);
 		REG_CONTROL_FUNPR(void,		SetRailHotImage,		(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetRailPushedImage,	()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetRailPushedImage,	()					);
 		REG_CONTROL_FUNPR(void,		SetRailPushedImage,		(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetRailDisabledImage,	()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetRailDisabledImage,	()					);
 		REG_CONTROL_FUNPR(void,		SetRailDisabledImage,	(LPCTSTR pStrImage)	);
 
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetBkNormalImage,	()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetBkNormalImage,	()					);
 		REG_CONTROL_FUNPR(void,		SetBkNormalImage,	(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetBkHotImage,		()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetBkHotImage,		()					);
 		REG_CONTROL_FUNPR(void,		SetBkHotImage,		(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetBkPushedImage,	()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetBkPushedImage,	()					);
 		REG_CONTROL_FUNPR(void,		SetBkPushedImage,	(LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR,	 GetBkDisabledImage,()					);
+		REG_CONTROL_FUNPR(CDuiString,	 GetBkDisabledImage,()					);
 		REG_CONTROL_FUNPR(void,		SetBkDisabledImage,	(LPCTSTR pStrImage)	);
 	}
 };
@@ -1121,7 +1121,7 @@ public:
 
 		REG_CONTROL_FUNPR(DWORD,	GetSepWidth,		() const			);
 		REG_CONTROL_FUNPR(void,		SetSepWidth,		(int iWidth)		);
-		REG_CONTROL_FUNPR(LPCTSTR,	GetSepImage,		() const			);
+		REG_CONTROL_FUNPR(CDuiString,	GetSepImage,		() const			);
 		REG_CONTROL_FUNPR(void,		SetSepImage,		(LPCTSTR pStrImage)	);
 		REG_CONTROL_FUNPR(void,		SetScale,			(int nScale)		);
 		REG_CONTROL_FUNPR(int,		GetScale,			() const			);
@@ -1296,7 +1296,7 @@ public:
 		REG_CONTROL_FUNPR(void,		BindTriggerTabSel,		(int _SetSelectIndex)		);
 		REG_CONTROL_FUNPR(void,		RemoveBindTabIndex,		()			);
 		REG_CONTROL_FUNPR(int,		GetBindTabLayoutIndex,	()			);
-		REG_CONTROL_FUNPR(LPCTSTR,	GetBindTabLayoutName,	()			);
+		REG_CONTROL_FUNPR(CDuiString,	GetBindTabLayoutName,	()			);
 	}
 };
 
@@ -1329,7 +1329,7 @@ public:
 		__super::reg(engine);
 		int r = 0;
 
-		REG_CONTROL_FUNPR(LPCTSTR,	GetGroup,					() const				);
+		REG_CONTROL_FUNPR(CDuiString,	GetGroup,					() const				);
 		REG_CONTROL_FUNPR(void,		SetGroup,					(LPCTSTR pStrGroupName)	);
 		REG_CONTROL_FUNPR(bool,		IsSelected,					() const				);
 		REG_CONTROL_FUNPR(void,		Selected,					(bool bSelected, bool bTriggerEvent)	);
@@ -1517,12 +1517,6 @@ public:
 		REG_CONTROL_FUNPR(void, SetChangeStep, (int step)	);
 		REG_CONTROL_FUNPR(void, SetThumbSize, (CDuiSize szXY)	);
 		//REG_CONTROL_FUNPR(CDuiRect, GetThumbRect, () const	);
-		REG_CONTROL_FUNPR(LPCTSTR, GetThumbImage, () const	);
-		REG_CONTROL_FUNPR(void, SetThumbImage, (LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR, GetThumbHotImage, () const	);
-		REG_CONTROL_FUNPR(void, SetThumbHotImage, (LPCTSTR pStrImage)	);
-		REG_CONTROL_FUNPR(LPCTSTR, GetThumbPushedImage, () const	);
-		REG_CONTROL_FUNPR(void, SetThumbPushedImage, (LPCTSTR pStrImage)	);
 
 		REG_CONTROL_FUNPR(void, SetCanSendMove, (bool bCanSend)	);
 		REG_CONTROL_FUNPR(bool, GetCanSendMove, () const		);
@@ -1621,8 +1615,8 @@ public:
 		r = engine->RegisterObjectType("TCellData", 0, asOBJ_REF|asOBJ_NOCOUNT); 
 		r = engine->RegisterObjectBehaviour("TCellData", asBEHAVE_FACTORY, "TCellData@ f()", asFunctionPtr(TCellData_Ref_Factory), asCALL_CDECL);
 		
-		REG_METHOD_FUNPR(TCellData, void,		SetCheckBoxCheck,	(BOOL bSelected));
-		REG_METHOD_FUNPR(TCellData, BOOL,		IsCheckBoxCheck,	() const);
+		//REG_METHOD_FUNPR(TCellData, void,		SetCheckBoxCheck,	(BOOL bSelected));
+		//REG_METHOD_FUNPR(TCellData, BOOL,		IsCheckBoxCheck,	() const);
 		REG_METHOD_FUNPR(TCellData, CDuiString,	GetText,			() const);
 		REG_METHOD_FUNPR(TCellData, void,		SetText,			(LPCTSTR pstrText));
 		REG_METHOD_FUNPR(TCellData, void,		SetTextColor,		(CDuiColor dwColor));

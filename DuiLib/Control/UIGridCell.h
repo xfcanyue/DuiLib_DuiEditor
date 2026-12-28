@@ -1,26 +1,7 @@
 ﻿#pragma once
-#include "IGridUI.h"
 
 namespace DuiLib
 {
-
-//单元格内部的CheckBox
-class UILIB_API CGridCellInnerCheckBoxUI : public CCheckBoxUI
-{
-public:
-	CGridCellInnerCheckBoxUI();
-
-	void SetOwner(CControlUI *pCellUI) { m_pOwner = pCellUI; }
-	CControlUI *GetOwner() const { return m_pOwner; }
-
-	virtual bool Activate() override;
-	virtual bool IsSelected() const override;
-	virtual void Selected(bool bSelected, bool bTriggerEvent=true) override;
-
-	virtual bool IsSelectedState() const override;
-
-	CControlUI *m_pOwner;
-};
 
 class UILIB_API CGridCellUI : public COptionLayoutUI
 {
@@ -29,8 +10,8 @@ public:
 	CGridCellUI();
 	virtual ~CGridCellUI(void);	
 	
-	void SetOwner(IGridUI *pGrid) { m_pOwner = pGrid; }
-	IGridUI *GetOwner() const { return m_pOwner; }
+	void SetOwner(CGridUI *pGrid) { m_pOwner = pGrid; }
+	CGridUI *GetOwner() const { return m_pOwner; }
 
 	virtual LPCTSTR GetClass() const override;
 	virtual UINT GetControlFlags() const override;
@@ -47,13 +28,14 @@ public:
 	void SetCellIndex(int row, int col);
 	void InitCell();
 
+	GridCellType GetCellType() const;
+
 	int GetRow() const { return m_row; }
 	int GetCol() const { return m_col; }
 
 	uiBool IsFixedRow() const;
 	uiBool IsFixedCol() const;
 
-	virtual void SetFixedWidth(int cx) override;
 	virtual bool IsSelected() const override;
 	virtual void Selected(bool bSelected, bool bTriggerEvent=true) override;
 	virtual bool IsFocused() const override;
@@ -84,8 +66,9 @@ public:
 	virtual void PaintBorder(UIRender *pRender) override;
 
 	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
+	virtual void SetFixedWidth(int cx) override;
 protected:
-	IGridUI *m_pOwner;
+	CGridUI *m_pOwner;
 	int m_row, m_col;
 	CControlUI *m_pInnerControl;
 	int		m_nSeparatorType; //1=drag width, 2=drag height
@@ -97,4 +80,4 @@ protected:
 };
 
 
-}
+} // namespace DuiLib

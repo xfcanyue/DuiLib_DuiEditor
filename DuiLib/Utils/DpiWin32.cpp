@@ -2,161 +2,216 @@
 #include "DpiWin32.h"
 
 #ifdef DUILIB_WIN32
-namespace DuiLib
+
+namespace {
+
+typedef HRESULT(WINAPI* LPSetProcessDpiAwareness)(_In_ PROCESS_DPI_AWARENESS value);
+typedef HRESULT(WINAPI* LPGetProcessDpiAwareness)(_In_ HANDLE hprocess, _Out_ PROCESS_DPI_AWARENESS* value);
+typedef HRESULT(WINAPI* LPGetDpiForMonitor)(_In_ HMONITOR hmonitor, _In_ MONITOR_DPI_TYPE dpiType, _Out_ UINT* dpiX, _Out_ UINT* dpiY);
+
+HMODULE GetShcoreModule()
 {
-	//96 DPI = 100% scaling
-	//120 DPI = 125% scaling
-	//144 DPI = 150% scaling
-	//168 DPI = 175% scaling
-	//192 DPI = 200% scaling
+	static HMODULE s_hShcore = ::LoadLibrary(_T("Shcore.dll"));
+	return s_hShcore;
+}
 
-	typedef HRESULT (WINAPI *LPSetProcessDpiAwareness)(
-		_In_ PROCESS_DPI_AWARENESS value
-		);
+LPGetDpiForMonitor GetGetDpiForMonitorProc()
+{
+	static LPGetDpiForMonitor s_fn =
+		(LPGetDpiForMonitor)::GetProcAddress(GetShcoreModule(), "GetDpiForMonitor");
+	return s_fn;
+}
 
-	typedef HRESULT (WINAPI *LPGetProcessDpiAwareness)(
-		_In_  HANDLE                hprocess,
-		_Out_ PROCESS_DPI_AWARENESS *value
-		);
+LPGetProcessDpiAwareness GetGetProcessDpiAwarenessProc()
+{
+	static LPGetProcessDpiAwareness s_fn =
+		(LPGetProcessDpiAwareness)::GetProcAddress(GetShcoreModule(), "GetProcessDpiAwareness");
+	return s_fn;
+}
 
+LPSetProcessDpiAwareness GetSetProcessDpiAwarenessProc()
+{
+	static LPSetProcessDpiAwareness s_fn =
+		(LPSetProcessDpiAwareness)::GetProcAddress(GetShcoreModule(), "SetProcessDpiAwareness");
+	return s_fn;
+}
 
-	typedef HRESULT (WINAPI *LPGetDpiForMonitor)(
-		_In_  HMONITOR         hmonitor,
-		_In_  MONITOR_DPI_TYPE dpiType,
-		_Out_ UINT             *dpiX,
-		_Out_ UINT             *dpiY
-		);
+} // namespace
 
+namespace DuiLib {
 
-	CDpiWin32::CDpiWin32()
-	{
-		m_Awareness = PROCESS_PER_MONITOR_DPI_AWARE;
-	}
+CDpiWin32::CDpiWin32()
+	: m_nScaleSDA(0)
+	, m_Awareness(PROCESS_PER_MONITOR_DPI_AWARE)
+{
+	//不主动探测，强制默认为 PROCESS_PER_MONITOR_DPI_AWARE
+	//若需要必须在程序入口处（_tWinMain）调用，CDpiWin32::SetPerMonitorV2Awareness();
+	//GetDPIAwareness(); 
+}
 
-	int CDpiWin32::GetDPIOfMonitor(HMONITOR hMonitor)
-	{
-		UINT dpix = 96, dpiy = 96;
-		//if (IsWindows8Point1OrGreater()) //由于这个函数不支持win8.1 or greater，假设win8就是8.1 or greater。
-		if (IsWindows8OrGreater())
-		{
-			HRESULT  hr = E_FAIL;
-			HMODULE hModule =::LoadLibrary(_T("Shcore.dll"));
-			if(hModule != NULL) {
-				LPGetDpiForMonitor GetDpiForMonitor = (LPGetDpiForMonitor)GetProcAddress(hModule, "GetDpiForMonitor");
-				if (GetDpiForMonitor != NULL && GetDpiForMonitor(hMonitor,MDT_EFFECTIVE_DPI, &dpix, &dpiy) != S_OK) {
-					MessageBox(NULL, _T("GetDpiForMonitor failed"), _T("Notification"), MB_OK);
-					return 96;
-				}
-			}
-		}
-		else {
-			HDC screen = GetDC(0);
-			dpix = GetDeviceCaps(screen, LOGPIXELSX);
-			ReleaseDC(0, screen);
-		}
-		return dpix;
-	}
-
-	int CDpiWin32::GetDPIOfMonitorNearestToPoint(CDuiPoint pt)
-	{
-		HMONITOR hMonitor;
-		hMonitor = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
-		return GetDPIOfMonitor(hMonitor);
-	}
-
-	int CDpiWin32::GetMainMonitorDPI()
-	{
-		CDuiPoint    pt;
-		// Get the DPI for the main monitor
-		pt.x = 1;
-		pt.y = 1;
-		return GetDPIOfMonitorNearestToPoint(pt);
-	}
-
-	PROCESS_DPI_AWARENESS CDpiWin32::GetDPIAwareness()
-	{
-		//if (IsWindows8Point1OrGreater()) //由于这个函数不支持win8.1 or greater，假设win8就是8.1 or greater。
-		if (IsWindows8OrGreater()) {
-			HMODULE hModule =::LoadLibrary(_T("Shcore.dll"));
-			if(hModule != NULL) {
-				LPGetProcessDpiAwareness GetProcessDpiAwareness = (LPGetProcessDpiAwareness)GetProcAddress(hModule, "GetProcessDpiAwareness");
-				if(GetProcessDpiAwareness != NULL) {
-					HANDLE hProcess = OpenProcess(PROCESS_ALL_ACCESS, false, GetCurrentProcessId());
-					if(GetProcessDpiAwareness(hProcess, &m_Awareness) == S_OK) {
-					}
-				}
-			}
-		}
-
-		return m_Awareness;
-	}
-
-	uiBool CDpiWin32::SetDPIAwareness(PROCESS_DPI_AWARENESS Awareness)
-	{
-		uiBool bRet = uiFalse;
-		//if (IsWindows8Point1OrGreater()) //由于这个函数不支持win8.1 or greater，假设win8就是8.1 or greater。
-		if (IsWindows8OrGreater()) {
-			HMODULE hModule =::LoadLibrary(_T("Shcore.dll"));
-			if(hModule != NULL) {
-				LPSetProcessDpiAwareness SetProcessDpiAwareness = (LPSetProcessDpiAwareness)GetProcAddress(hModule, "SetProcessDpiAwareness");
-				if (SetProcessDpiAwareness != NULL && SetProcessDpiAwareness(Awareness) == S_OK) {
-					m_Awareness = Awareness;
-					bRet = uiTrue;
-				}
-			}
-		}
-		else {
-			m_Awareness = Awareness;
-		}
-		return bRet;
-	}
-
-	UINT DuiLib::CDpiWin32::GetDPI()
-	{
-		if (m_Awareness == PROCESS_DPI_UNAWARE) {
-			return 96;
-		}
-
-		if (m_Awareness == PROCESS_SYSTEM_DPI_AWARE) {
-			return MulDiv(m_nScaleFactorSDA, 96, 100);
-		}
-
-		return MulDiv(m_nScaleFactor, 96, 100);
-	}
-
-	UINT CDpiWin32::GetScale()
-	{
-		if (m_Awareness == PROCESS_DPI_UNAWARE) {
-			return 100;
-		}
-		if (m_Awareness == PROCESS_SYSTEM_DPI_AWARE) {
-			return m_nScaleFactorSDA;
-		}
-		return m_nScaleFactor;
-	}
-
-	int  CDpiWin32::ScaleInt(int iValue)
-	{
-		if (m_Awareness == PROCESS_DPI_UNAWARE) {
-			return iValue;
-		}
-		if (m_Awareness == PROCESS_SYSTEM_DPI_AWARE) {
-			return MulDiv(iValue, m_nScaleFactorSDA, 100);
-		}
-		return MulDiv(iValue, m_nScaleFactor, 100);
-	}
-
-	int  CDpiWin32::ScaleIntBack(int iValue) {
-
-		if (m_Awareness == PROCESS_DPI_UNAWARE) {
-			return iValue;
-		}
-		if (m_Awareness == PROCESS_SYSTEM_DPI_AWARE) {
-			return MulDiv(iValue,  100, m_nScaleFactorSDA);
-		}
-		return MulDiv(iValue, 100, m_nScaleFactor);
+UINT CDpiWin32::GetScale() const
+{
+	switch (m_Awareness) {
+		case PROCESS_DPI_UNAWARE:        return 100;
+		case PROCESS_SYSTEM_DPI_AWARE:   return m_nScaleSDA > 0 ? m_nScaleSDA : 100;
+		default:                         return m_nScale;
 	}
 }
+
+int CDpiWin32::GetDPIOfMonitor(HMONITOR hMonitor)
+{
+	UINT xdpi = 96, ydpi = 96;
+	if (IsWindows8OrGreater())
+	{
+		LPGetDpiForMonitor GetDpiForMonitor = GetGetDpiForMonitorProc();
+		if (GetDpiForMonitor != NULL &&
+			GetDpiForMonitor(hMonitor, MDT_EFFECTIVE_DPI, &xdpi, &ydpi) == S_OK)
+		{
+			return xdpi;
+		}
+	}
+
+	// Win7 或 Shcore 调用失败时的回退
+	HDC screen = GetDC(0);
+	xdpi = GetDeviceCaps(screen, LOGPIXELSX);
+	ReleaseDC(0, screen);
+	return xdpi;
+}
+
+static BOOL CALLBACK FindPrimaryProc(HMONITOR hMon, HDC, LPRECT, LPARAM lp)
+{
+	MONITORINFO mi = { sizeof(mi) };
+	if (::GetMonitorInfo(hMon, &mi) && (mi.dwFlags & MONITORINFOF_PRIMARY)) {
+		*(HMONITOR*)lp = hMon;
+		return FALSE;
+	}
+	return TRUE;
+}
+
+int CDpiWin32::GetMainMonitorDPI()
+{
+	HMONITOR hPrimary = NULL;
+	::EnumDisplayMonitors(NULL, NULL, FindPrimaryProc, (LPARAM)&hPrimary);
+	POINT pt = { 0, 0 };
+	if (hPrimary == NULL) hPrimary = ::MonitorFromPoint(pt, MONITOR_DEFAULTTOPRIMARY);
+	return GetDPIOfMonitor(hPrimary);
+}
+
+PROCESS_DPI_AWARENESS CDpiWin32::GetDPIAwareness()
+{
+	if (IsWindows8OrGreater())
+	{
+		LPGetProcessDpiAwareness GetProcessDpiAwareness = GetGetProcessDpiAwarenessProc();
+		if (GetProcessDpiAwareness != NULL)
+		{
+			PROCESS_DPI_AWARENESS awareness = m_Awareness;
+			if (GetProcessDpiAwareness(GetCurrentProcess(), &awareness) == S_OK)
+			{
+				m_Awareness = awareness;
+			}
+		}
+	}
+	else 
+	{
+		if (m_Awareness == PROCESS_PER_MONITOR_DPI_AWARE) {
+			m_Awareness = PROCESS_DPI_UNAWARE;
+		}
+	}
+
+	UpdateSDAScale();
+	return m_Awareness;
+}
+
+uiBool CDpiWin32::SetDPIAwareness(PROCESS_DPI_AWARENESS Awareness)
+{
+	uiBool bRet = uiFalse;
+	if (IsWindows8OrGreater())
+	{
+		LPSetProcessDpiAwareness SetProcessDpiAwareness = GetSetProcessDpiAwarenessProc();
+		if (SetProcessDpiAwareness != NULL)
+		{
+			if (SetProcessDpiAwareness(Awareness) == S_OK)
+			{
+				m_Awareness = Awareness;
+				bRet = uiTrue;
+			}
+			else
+			{
+				GetDPIAwareness();
+			}
+		}
+	}
+	else
+	{
+		if (Awareness == PROCESS_PER_MONITOR_DPI_AWARE)
+		{
+			m_Awareness = PROCESS_SYSTEM_DPI_AWARE;
+			bRet = uiFalse;
+		}
+		else
+		{
+			m_Awareness = Awareness;
+			bRet = uiTrue;
+		}
+	}
+
+	UpdateSDAScale();
+	return bRet;
+}
+
+uiBool CDpiWin32::SetDPIAwarenessContext(DPI_AWARENESS_CONTEXT context)
+{
+	typedef BOOL (WINAPI *LPSetProcessDpiAwarenessContext)(DPI_AWARENESS_CONTEXT);
+
+	HMODULE hUser32 = ::LoadLibrary(_T("User32.dll"));
+	if (hUser32 == NULL) return uiFalse;
+
+	LPSetProcessDpiAwarenessContext SetProcessDpiAwarenessContext =
+		(LPSetProcessDpiAwarenessContext)::GetProcAddress(hUser32, "SetProcessDpiAwarenessContext");
+
+	uiBool bRet = uiFalse;
+	if (SetProcessDpiAwarenessContext != NULL &&
+		SetProcessDpiAwarenessContext(context))
+	{
+		bRet = uiTrue;
+	}
+
+	::FreeLibrary(hUser32);
+	return bRet;
+}
+
+uiBool CDpiWin32::SetPerMonitorV2Awareness()
+{
+	if (SetDPIAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
+		return uiTrue;
+
+	LPSetProcessDpiAwareness SetProcessDpiAwareness =GetSetProcessDpiAwarenessProc();
+
+	uiBool bRet = uiFalse;
+	if (SetProcessDpiAwareness != NULL &&
+		SetProcessDpiAwareness(PROCESS_PER_MONITOR_DPI_AWARE) == S_OK)
+	{
+		bRet = uiTrue;
+	}
+
+	return bRet;	
+}
+
+
+void CDpiWin32::UpdateSDAScale()
+{
+	if (m_Awareness == PROCESS_SYSTEM_DPI_AWARE && m_nScaleSDA == 0) 
+	{
+		int dpi = GetMainMonitorDPI();
+		m_nScaleSDA = MulDiv(dpi, 100, 96);
+		if (m_nScaleSDA == 0) 
+		{
+			m_nScaleSDA = 100; 
+		}
+	}
+}
+
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32
 
 

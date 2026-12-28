@@ -318,7 +318,8 @@ UIImage *CImageEditorListCtrl::GetThumbnail(int nItem)
 		CString strPath;
 		GetItemPath(strPath, nItem);
 		UIImage *pImage = UIGlobal::CreateImage();
-		if(pImage->LoadImage(strPath))
+		CUIFile f;
+		if(f.LoadFile(strPath) && pImage->LoadImage(f))
 		{
 			m_map[nItem] = pImage;
 			return pImage;

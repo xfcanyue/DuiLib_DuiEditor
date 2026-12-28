@@ -144,8 +144,8 @@ void CDlgLangTextEditUI::LoadText(int row, LPCTSTR langtype)
 	CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_pFocused;
 	if(!pTrackElem) return;	 
 	CControlUI *pFocus = pTrackElem->m_pControl;
-	xml_node nodeFocus = xml_node((xml_node_struct *)pFocus->GetTag());
 	if(!pFocus) return;
+	xml_node nodeFocus = xml_node((xml_node_struct *)pFocus->GetTag());
 
 	CString text = XML2T(pTrackElem->m_node.attribute(XTEXT("text")).as_string());
 	CString tooltip = XML2T(pTrackElem->m_node.attribute(XTEXT("tooltip")).as_string());

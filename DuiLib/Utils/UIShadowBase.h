@@ -41,6 +41,6 @@ public:
 	virtual void Update(UIWND hParent) {}
 };
 
-}
+} // namespace DuiLib
 
 #endif //__UISHADOW_BASE_H__

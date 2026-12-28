@@ -18,6 +18,9 @@ bool CApp::InitInstance(HINSTANCE hInstance)
 	if(!__super::InitInstance(hInstance))
 		return false;
 
+	//设置主窗口的名字
+	uiApp.SetAppName(_T("DuiPreviewer"));
+
 	//注册插件库
 	DuiPluginsRegister();
 
@@ -36,10 +39,4 @@ bool CApp::InitInstance(HINSTANCE hInstance)
 int CApp::ExitInstance()
 {
 	return __super::ExitInstance();
-}
-
-void CApp::InitResource()
-{
-	CPaintManagerUI::SetResourcePath(g_strSkinPath);
-	CResourceManager::GetInstance()->LoadResource(_T("res.xml"), NULL);
 }

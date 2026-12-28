@@ -267,14 +267,14 @@ void CShadowWin32UI::Update(HWND hParent)
 	int nShadWndWid;
 	int nShadWndHei;
 	if (m_bIsImageMode) {
-		if(m_sShadowImage.IsEmpty()) return;
-		nShadWndWid = WndRect.right - WndRect.left + m_nSize * 2;
-		nShadWndHei = WndRect.bottom - WndRect.top + m_nSize * 2;
+		if(!m_pImgShadow) return;
+		nShadWndWid = WndRect.GetWidth() + m_nSize * 2;
+		nShadWndHei = WndRect.GetHeight() + m_nSize * 2;
 	}
 	else {
 		if (m_nSize == 0) return;
-		nShadWndWid = WndRect.right - WndRect.left + m_nSize * 2;
-		nShadWndHei = WndRect.bottom - WndRect.top + m_nSize * 2;
+		nShadWndWid = WndRect.GetWidth() + m_nSize * 2;
+		nShadWndHei = WndRect.GetHeight() + m_nSize * 2;
 	}
 
 	// Create the alpha blending bitmap
@@ -304,8 +304,9 @@ void CShadowWin32UI::Update(HWND hParent)
 	if (m_bIsImageMode)
 	{
 		CDuiRect rcPaint(0, 0, nShadWndWid, nShadWndHei);
-		const UIImage* data = m_pManager->GetImageEx((LPCTSTR)m_sShadowImage, NULL, 0);
-		if( !data ) return;    
+		if (!m_pImgShadow) return;
+		const UIImage* data = m_pImgShadow->GetImage(m_pManager, &rcPaint);
+		if( !data ) return;
 		CDuiRect rcBmpPart;
 		rcBmpPart.right = data->nWidth;
 		rcBmpPart.bottom = data->nHeight;
@@ -677,7 +678,13 @@ bool CShadowWin32UI::SetImage(LPCTSTR szImage)
 		return false;
 
 	m_bIsImageMode = true;
-	m_sShadowImage = szImage;
+
+	if (!m_pImgShadow)
+	{
+		m_pImgShadow = MakeRefPtr<UIImageAttr>(new UIImageAttr);
+		m_pImgShadow->SetAttrString(szImage, m_pManager);
+	}
+
 	if(m_hWnd != NULL && (SS_VISABLE & m_Status))
 		Update(GetParent(m_hWnd));
 
@@ -698,12 +705,15 @@ bool CShadowWin32UI::SetShadowCorner(CDuiRect rcCorner)
 
 bool CShadowWin32UI::CopyShadow(CShadowBaseUI* pShadow)
 {
-	if (m_bIsImageMode) {
-		pShadow->SetImage(m_sShadowImage);
+	if (m_bIsImageMode) 
+	{
+		if (m_pImgShadow)
+			pShadow->SetImage(m_pImgShadow->GetAttrString());
 		pShadow->SetShadowCorner(m_rcShadowCorner);
 		pShadow->SetSize((int)m_nSize);
 	}
-	else {
+	else 
+	{
 		pShadow->SetSize((int)m_nSize);
 		pShadow->SetSharpness((unsigned int)m_nSharpness);
 		pShadow->SetDarkness((unsigned int)m_nDarkness);
@@ -715,6 +725,6 @@ bool CShadowWin32UI::CopyShadow(CShadowBaseUI* pShadow)
 	return true;
 }
 
-} //namespace DuiLib
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32
 

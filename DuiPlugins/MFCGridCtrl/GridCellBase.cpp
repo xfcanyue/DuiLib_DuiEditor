@@ -1,4 +1,4 @@
-// GridCellBase.cpp : implementation file
+ï»¿// GridCellBase.cpp : implementation file
 //
 // MFC Grid Control - Main grid cell base class
 //
@@ -200,7 +200,7 @@ BOOL CGridCellBase::Draw(CDC* pDC, int nRow, int nCol, CRect rect,  BOOL bEraseB
         {
             //TextBkClr = ::GetSysColor(COLOR_HIGHLIGHT);
             //TextClr = ::GetSysColor(COLOR_HIGHLIGHTTEXT);
-			//¸ßÁÁÏÔÊ¾ÑÕÉ«¿Éµ÷£¬Modify By Liqs99
+			//é«˜äº®æ˜¾ç¤ºé¢œè‰²å¯è°ƒï¼ŒModify By Liqs99
 			if(pGrid->GetEnableHighLightBkColor())
 			{
 				TextBkClr = GetHighLightBkColor();
@@ -265,7 +265,7 @@ BOOL CGridCellBase::Draw(CDC* pDC, int nRow, int nCol, CRect rect,  BOOL bEraseB
     }
     else if ((GetState() & GVIS_SELECTED) && pGrid->GetEnableHighLightBkColor())
     {
-		//¸ßÁÁÏÔÊ¾ÑÕÉ«¿Éµ÷£¬ÏÂÃæ×¢ÊÍµôµÄ2ÐÐ.Modify By Liqs99
+		//é«˜äº®æ˜¾ç¤ºé¢œè‰²å¯è°ƒï¼Œä¸‹é¢æ³¨é‡ŠæŽ‰çš„2è¡Œ.Modify By Liqs99
         rect.right++; rect.bottom++;    // FillRect doesn't draw RHS or bottom
         //pDC->FillSolidRect(rect, ::GetSysColor(COLOR_HIGHLIGHT));
 		pDC->FillSolidRect(rect, GetHighLightBkColor());
@@ -308,7 +308,7 @@ BOOL CGridCellBase::Draw(CDC* pDC, int nRow, int nCol, CRect rect,  BOOL bEraseB
 			
 			/***************************************************************/
 			//Added by liqs99
-			//ListMode£¬ÁÐ±íÄ£Ê½ÏÂ£¬Ñ¡ÖÐÐÐµÄ¹Ì¶¨ÁÐÏÔÊ¾Ò»¸öÐ¡Èý½Ç·ûºÅ
+			//ListModeï¼Œåˆ—è¡¨æ¨¡å¼ä¸‹ï¼Œé€‰ä¸­è¡Œçš„å›ºå®šåˆ—æ˜¾ç¤ºä¸€ä¸ªå°ä¸‰è§’ç¬¦å·
 // 			CRect cellRect;
 // 			GetTextRect(&cellRect);
 // 			if(IsFixedCol()&&pGrid->GetListMode())	
@@ -471,8 +471,8 @@ BOOL CGridCellBase::Draw(CDC* pDC, int nRow, int nCol, CRect rect,  BOOL bEraseB
 
 
     // We want to see '&' characters so use DT_NOPREFIX
-	//Ô­À´ÊÇ GetTextRect(rect),ÎÒ¸Ä³ÉGetTextRect(&rect); 
-	//ÄÑµÀÊÇ×÷ÕßÐ´´íÁË£¿ Modify By Liqs99
+	//åŽŸæ¥æ˜¯ GetTextRect(rect),æˆ‘æ”¹æˆGetTextRect(&rect); 
+	//éš¾é“æ˜¯ä½œè€…å†™é”™äº†ï¼Ÿ Modify By Liqs99
     GetTextRect(&rect);
 	
     rect.right++;    
@@ -481,10 +481,10 @@ BOOL CGridCellBase::Draw(CDC* pDC, int nRow, int nCol, CRect rect,  BOOL bEraseB
 
 	if(IsFixedCol()&&pGrid->GetViewFixedColNo() && nCol==0)
 	{
-		if(!IsFixedRow()) //¹Ì¶¨ÁÐ ²¢ÇÒ ²»ÊÇ¹Ì¶¨ÐÐ ÏÔÊ¾ÐÐºÅ
+		if(!IsFixedRow()) //å›ºå®šåˆ— å¹¶ä¸” ä¸æ˜¯å›ºå®šè¡Œ æ˜¾ç¤ºè¡Œå·
 		{
 			int nStat = GetStatCell();
-			if(nStat == -1) //Õâ²»ÊÇÍ³¼ÆÐÐ£¬ÏÔÊ¾ÐÐºÅ
+			if(nStat == -1) //è¿™ä¸æ˜¯ç»Ÿè®¡è¡Œï¼Œæ˜¾ç¤ºè¡Œå·
 			{
 				CString temp;
 				temp.Format(_T("%d"), nRow - pGrid->GetFixedRowCount() + 1);

@@ -128,7 +128,8 @@ HTREEITEM CDockControlTreeCtrl::AddNewControl(xml_node node, HTREEITEM hParent, 
 	CString text = XML2T(node.name());
 
 	xml_attribute attr = node.attribute(XTEXT("sname"));
-	if(!attr)	attr = node.attribute(XTEXT("name"));
+	if(!attr || !attr.as_string()[0])
+		attr = node.attribute(XTEXT("name"));
 	if(attr)
 	{
 		CString strControlName = XML2T(attr.as_string());
@@ -202,30 +203,22 @@ HTREEITEM CDockControlTreeCtrl::AddNewControl(xml_node nodeNewContrl, xml_node n
 
 void CDockControlTreeCtrl::UpdateXmlNode(xml_node node)
 {
-	HTREEITEM hItem = GetSelectedItem();
-	if(hItem == NULL)	return;
-
-	if(hItem == GetRootItem())
+	if(!node)
 		return;
 
-	if(GetItemData(hItem) != (DWORD_PTR)node.internal_object())
+	HTREEITEM hItem = FindXmlNode(node);
+	if(hItem == NULL || hItem == GetRootItem())
 		return;
 
 	CString text = XML2T(node.name());
 
-	CString strName = XML2T(node.attribute(XTEXT("name")).as_string());
-	if(!strName.IsEmpty())
+	xml_attribute attr = node.attribute(XTEXT("sname"));
+	if(!attr || !attr.as_string()[0])
+		attr = node.attribute(XTEXT("name"));
+	if(attr && attr.as_string()[0])
 	{
 		CString temp;
-		temp.Format(_T(" %s=\"%s\""), XML2T(node.attribute(XTEXT("name")).name()), XML2T(node.attribute(XTEXT("name")).as_string()));
-		text += temp;
-	}
-
-	CString strSName = XML2T(node.attribute(XTEXT("sname")).as_string());
-	if(!strSName.IsEmpty())
-	{
-		CString temp;
-		temp.Format(_T(" %s=\"%s\""), XML2T(node.attribute(XTEXT("sname")).name()), XML2T(node.attribute(XTEXT("sname")).as_string()));
+		temp.Format(_T(" %s=\"%s\""), XML2T(attr.name()), XML2T(attr.as_string()));
 		text += temp;
 	}
 
@@ -310,6 +303,18 @@ void CDockControlTreeCtrl::OnNMRClick(NMHDR *pNMHDR, LRESULT *pResult)
 			}
 		}
 	}
+	// Route this popup to the design view explicitly.
+	// Otherwise the commands are dispatched to the frame's active view, which may
+	// still be the code view (or NULL), so style/theme submenus and handlers miss
+	// the node selected in the control tree.
+	CDuiEditorViewDesign *pDesignView = GetUIManager() ? GetUIManager()->GetDesignView() : NULL;
+	if(pDesignView)
+	{
+		CFrameWnd *pFrame = pDesignView->GetParentFrame();
+		if(pFrame && pFrame->GetActiveView() != pDesignView)
+			pFrame->SetActiveView(pDesignView);
+	}
+
 	CPoint curpoint;
 	if(!GetCursorPos(&curpoint))	return;
 	theApp.GetContextMenuManager()->ShowPopupMenu(menu.GetSubMenu(0)->m_hMenu, curpoint.x, curpoint.y, AfxGetMainWnd(), TRUE);

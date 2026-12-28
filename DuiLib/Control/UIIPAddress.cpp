@@ -11,16 +11,13 @@ IMPLEMENT_DUICONTROL(CIPAddressUI)
 
 CIPAddressUI::CIPAddressUI()
 {
-	m_dwIP = CIPAddressWnd::GetLocalIpAddress();
+	m_dwIP = DuiLibIPAddressWnd::GetLocalIpAddress();
 	m_pWindow = NULL;
-	m_nIPUpdateFlag = IP_UPDATE;
-	UpdateText();
-	m_nIPUpdateFlag = IP_NONE;
 }
 
 LPCTSTR CIPAddressUI::GetClass() const
 {
-	return _T("IPAddressUI");
+	return _T("IPAddress");
 }
 
 LPVOID CIPAddressUI::GetInterface(LPCTSTR pstrName)
@@ -42,7 +39,6 @@ DWORD CIPAddressUI::GetIP()
 void CIPAddressUI::SetIP(DWORD dwIP)
 {
 	m_dwIP = dwIP;
-	UpdateText();
 }
 
 void CIPAddressUI::SetText(LPCTSTR pstrText)
@@ -74,27 +70,13 @@ void CIPAddressUI::SetTextN(int n)
 	SetIP(n);
 }
 
-void CIPAddressUI::UpdateText()
-{
-// 	if (m_nIPUpdateFlag == IP_DELETE)
-// 		SetText(_T(""));
-// 	else if (m_nIPUpdateFlag == IP_UPDATE)
-// 	{
-// 		TCHAR szIP[MAX_PATH] = { 0 };
-// 		in_addr addr;
-// 		addr.S_un.S_addr = m_dwIP;
-// 		_stprintf(szIP, _T("%d.%d.%d.%d"), addr.S_un.S_un_b.s_b4, addr.S_un.S_un_b.s_b3, addr.S_un.S_un_b.s_b2, addr.S_un.S_un_b.s_b1);
-// 		SetText(szIP);
-// 	}
-}
-
 void CIPAddressUI::SetPos(CDuiRect rc, bool bNeedInvalidate)
 {
 	CControlUI::SetPos(rc, bNeedInvalidate);
 	if (m_pWindow != NULL)
 	{
 		CDuiRect rcPos = m_pWindow->CalPos();
-		((CIPAddressWnd*)m_pWindow)->SetWindowPos(rcPos.left, rcPos.top, rcPos.GetWidth(), rcPos.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);
+		m_pWindow->SetWindowPos(rcPos.left, rcPos.top, rcPos.GetWidth(), rcPos.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);
 	}
 }
 
@@ -104,7 +86,7 @@ void CIPAddressUI::Move(CDuiSize szOffset, bool bNeedInvalidate)
 	if (m_pWindow != NULL)
 	{
 		CDuiRect rcPos = m_pWindow->CalPos();
-		((CIPAddressWnd*)m_pWindow)->SetWindowPos(rcPos.left, rcPos.top, rcPos.GetWidth(), rcPos.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);
+		m_pWindow->SetWindowPos(rcPos.left, rcPos.top, rcPos.GetWidth(), rcPos.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);
 	}
 }
 
@@ -130,7 +112,6 @@ void CIPAddressUI::DoEvent(TEventUI & event)
 
 	if (event.Type == UIEVENT_SETCURSOR && IsEnabled())
 	{
-		//::SetCursor(::LoadCursor(NULL, MAKEINTRESOURCE(IDC_IBEAM)));
 		GetManager()->SetCursor(DUI_IBEAM);
 		return;
 	}
@@ -148,9 +129,9 @@ void CIPAddressUI::DoEvent(TEventUI & event)
 		{
 			return;
 		}
-		m_pWindow = new CIPAddressWnd();
+		m_pWindow = new DuiLibIPAddressWnd(this);
 		ASSERT(m_pWindow);
-		m_pWindow->Init(this);
+		m_pWindow->Init();
 		m_pWindow->ShowWindow();
 	}
 	if (event.Type == UIEVENT_KILLFOCUS && IsEnabled())
@@ -163,12 +144,12 @@ void CIPAddressUI::DoEvent(TEventUI & event)
 			GetManager()->ReleaseCapture();
 			if (IsFocused() && m_pWindow == NULL)
 			{
-				m_pWindow = new CIPAddressWnd();
+				m_pWindow = new DuiLibIPAddressWnd(this);
 				ASSERT(m_pWindow);
 			}
 			if (m_pWindow != NULL)
 			{
-				m_pWindow->Init(this);
+				m_pWindow->Init();
 				m_pWindow->ShowWindow();
 			}
 		}
@@ -203,7 +184,18 @@ void CIPAddressUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 	CLabelUI::SetAttribute(pstrName, pstrValue);
 }
 
-} //namespace DuiLib
+
+
+
+//////////////////////////////////////////////////////////////////////////
+CDuiRect CIPAddressWnd::CalPos()
+{
+	CDuiRect rcPos = m_pOwner->GetPos();
+	rcPos.Deflate(1, 1, 1, 1);
+	return rcPos;
+}
+
+} // namespace DuiLib
 
 
 

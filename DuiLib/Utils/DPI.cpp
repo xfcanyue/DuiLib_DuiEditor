@@ -3,123 +3,188 @@
 
 namespace DuiLib
 {
-	//96 DPI = 100% scaling
-	//120 DPI = 125% scaling
-	//144 DPI = 150% scaling
-	//168 DPI = 175% scaling
-	//192 DPI = 200% scaling
+//96 DPI = 100% scaling
+//120 DPI = 125% scaling
+//144 DPI = 150% scaling
+//168 DPI = 175% scaling
+//192 DPI = 200% scaling
 
-	CDpiBase::CDpiBase()
-	{
-		m_nScaleFactor = 0;
-		m_nScaleFactorSDA = 0;
-		SetScale(96);
-	}
-
-	int CDpiBase::GetMainMonitorDPI()
-	{
-		return 96;
-	}
-
-	UINT DuiLib::CDpiBase::GetDPI()
-	{
-		return MulDiv(m_nScaleFactor, 96, 100);
-	}
-
-	UINT CDpiBase::GetScale()
-	{
-		return m_nScaleFactor;
-	}
-
-
-	void CDpiBase::SetScale(UINT uDPI)
-	{
-		m_nScaleFactor = MulDiv(uDPI, 100, 96);
-		if (m_nScaleFactorSDA == 0) {
-			m_nScaleFactorSDA = m_nScaleFactor;
-		}
-	}
-
-	int  CDpiBase::ScaleInt(int iValue)
-	{
-		return MulDiv(iValue, m_nScaleFactor, 100);
-	}
-
-	int  CDpiBase::ScaleIntBack(int iValue) 
-	{
-		return MulDiv(iValue, 100, m_nScaleFactor);
-	}
-
-	CDuiRect CDpiBase::ScaleRect(const CDuiRect& rcRect)
-	{
-		CDuiRect rcScale = rcRect;
-		int sw = ScaleInt(rcRect.right - rcRect.left);
-		int sh = ScaleInt(rcRect.bottom - rcRect.top);
-		rcScale.left = ScaleInt(rcRect.left);
-		rcScale.top = ScaleInt(rcRect.top);
-		rcScale.right = rcScale.left + sw;
-		rcScale.bottom = rcScale.top + sh;
-		return rcScale;
-	}
-
-	void CDpiBase::ScaleRect(RECT *pRect)
-	{
-		int sw = ScaleInt(pRect->right - pRect->left);
-		int sh = ScaleInt(pRect->bottom - pRect->top);
-		pRect->left = ScaleInt(pRect->left);
-		pRect->top = ScaleInt(pRect->top);
-		pRect->right = pRect->left + sw;
-		pRect->bottom = pRect->top + sh;
-	}
-
-	void CDpiBase::ScaleRectBack(RECT *pRect)
-	{
-		int sw = ScaleIntBack(pRect->right - pRect->left);
-		int sh = ScaleIntBack(pRect->bottom - pRect->top);
-		pRect->left = ScaleIntBack(pRect->left);
-		pRect->top = ScaleIntBack(pRect->top);
-		pRect->right = pRect->left + sw;
-		pRect->bottom = pRect->top + sh;
-	}
-
-	void CDpiBase::ScalePoint(CDuiPoint *pPoint)
-	{
-		pPoint->x = ScaleInt(pPoint->x);
-		pPoint->y = ScaleInt(pPoint->y);
-	}
-
-	CDuiPoint CDpiBase::ScalePoint(CDuiPoint ptPoint)
-	{
-		CDuiPoint ptScale = ptPoint;
-		ptScale.x = ScaleInt(ptPoint.x);
-		ptScale.y = ScaleInt(ptPoint.y);
-		return ptScale;
-	}
-
-	void CDpiBase::ScalePointBack(CDuiPoint *pPoint)
-	{
-		pPoint->x = ScaleIntBack(pPoint->x);
-		pPoint->y = ScaleIntBack(pPoint->y);
-	}
-
-	void CDpiBase::ScaleSize(SIZE *pSize)
-	{
-		pSize->cx = ScaleInt(pSize->cx);
-		pSize->cy = ScaleInt(pSize->cy);
-	}
-
-	CDuiSize CDpiBase::ScaleSize(const CDuiSize& szSize)
-	{
-		CDuiSize szScale;
-		szScale.cx = ScaleInt(szSize.cx);
-		szScale.cy = ScaleInt(szSize.cy);
-		return szScale;
-	}
-
-	void CDpiBase::ScaleSizeBack(SIZE *pSize)
-	{
-		pSize->cx = ScaleIntBack(pSize->cx);
-		pSize->cy = ScaleIntBack(pSize->cy);
-	}
+CDPI* CDPI::CreateDpiObject()
+{
+#ifdef DUILIB_WIN32
+	return new CDpiWin32();
+#elif defined(DUILIB_SDL)
+	return new CDpiSdl();
+#else
+	return NULL;
+#endif
 }
+
+CDPI::CDPI() : m_nScale(100)
+{
+	
+}
+
+CDPI::~CDPI()
+{
+
+}
+
+void CDPI::SetDPI(UINT uDPI)
+{
+	SetScale(MulDiv(uDPI, 100, 96));
+}
+
+UINT CDPI::GetDPI() const
+{
+	return MulDiv(GetScale(), 96, 100);
+}
+
+UINT CDPI::GetScale() const
+{
+	return m_nScale;
+}
+
+void CDPI::SetScale(UINT uScalePercent)
+{
+	m_nScale = uScalePercent;
+}
+
+int CDPI::ScaleInt(int iValue) const
+{
+	return LogicalToPixel(iValue);
+}
+
+int CDPI::ScaleIntBack(int iValue) const
+{
+	return PixelToLogical(iValue);
+}
+
+CDuiRect CDPI::ScaleRect(const CDuiRect& rcRect) const
+{
+	return LogicalToPixelRect(rcRect);
+}
+
+void CDPI::ScaleRect(RECT* pRect) const
+{
+	CDuiRect rc(pRect->left, pRect->top, pRect->right, pRect->bottom);
+	rc = LogicalToPixelRect(rc);
+	pRect->left = rc.left;
+	pRect->top = rc.top;
+	pRect->right = rc.right;
+	pRect->bottom = rc.bottom;
+}
+
+void CDPI::ScaleRectBack(RECT* pRect) const
+{
+	CDuiRect rc(pRect->left, pRect->top, pRect->right, pRect->bottom);
+	rc = PixelToLogicalRect(rc);
+	pRect->left = rc.left;
+	pRect->top = rc.top;
+	pRect->right = rc.right;
+	pRect->bottom = rc.bottom;
+}
+
+void CDPI::ScalePoint(CDuiPoint* pPoint) const
+{
+	*pPoint = LogicalToPixel(*pPoint);
+}
+
+CDuiPoint CDPI::ScalePoint(CDuiPoint ptPoint) const
+{
+	return LogicalToPixel(ptPoint);
+}
+
+void CDPI::ScalePointBack(CDuiPoint* pPoint) const
+{
+	*pPoint = PixelToLogical(*pPoint);
+}
+
+void CDPI::ScaleSize(SIZE* pSize) const
+{
+	CDuiSize sz(pSize->cx, pSize->cy);
+	sz = LogicalToPixel(sz);
+	pSize->cx = sz.cx;
+	pSize->cy = sz.cy;
+}
+
+CDuiSize CDPI::ScaleSize(const CDuiSize& szSize) const
+{
+	return LogicalToPixel(szSize);
+}
+
+void CDPI::ScaleSizeBack(SIZE* pSize) const
+{
+	CDuiSize sz(pSize->cx, pSize->cy);
+	sz = PixelToLogical(sz);
+	pSize->cx = sz.cx;
+	pSize->cy = sz.cy;
+}
+
+//////////////////////////////////////////////////////////////////////////
+
+int CDPI::LogicalToPixel(int v) const { return MulDiv(v, GetScale(), 100); }
+int CDPI::PixelToLogical(int v) const { return MulDiv(v, 100, GetScale()); }
+
+CDuiSize CDPI::LogicalToPixel(const CDuiSize& sz) const
+{
+	return CDuiSize(LogicalToPixel(sz.cx), LogicalToPixel(sz.cy));
+}
+
+CDuiSize CDPI::PixelToLogical(const CDuiSize& sz) const
+{
+	return CDuiSize(PixelToLogical(sz.cx), PixelToLogical(sz.cy));
+}
+
+CDuiPoint CDPI::LogicalToPixel(const CDuiPoint& pt) const
+{
+	return CDuiPoint(LogicalToPixel(pt.x), LogicalToPixel(pt.y));
+}
+
+CDuiPoint CDPI::PixelToLogical(const CDuiPoint& pt) const
+{
+	return CDuiPoint(PixelToLogical(pt.x), PixelToLogical(pt.y));
+}
+
+CDuiRect CDPI::LogicalToPixelRect(const CDuiRect& rc) const
+{
+	CDuiRect pixel;
+	pixel.left = LogicalToPixel(rc.left);
+	pixel.top = LogicalToPixel(rc.top);
+	pixel.right = pixel.left + LogicalToPixel(rc.right - rc.left);
+	pixel.bottom = pixel.top + LogicalToPixel(rc.bottom - rc.top);
+	return pixel;
+}
+
+CDuiRect CDPI::PixelToLogicalRect(const CDuiRect& rc) const
+{
+	CDuiRect logical;
+	logical.left = PixelToLogical(rc.left);
+	logical.top = PixelToLogical(rc.top);
+	logical.right = logical.left + PixelToLogical(rc.right - rc.left);
+	logical.bottom = logical.top + PixelToLogical(rc.bottom - rc.top);
+	return logical;
+}
+
+CDuiRect CDPI::LogicalToPixelThickness(const CDuiRect& rc) const
+{
+	CDuiRect r;
+	r.left = LogicalToPixel(rc.left);
+	r.top = LogicalToPixel(rc.top);
+	r.right = LogicalToPixel(rc.right);
+	r.bottom = LogicalToPixel(rc.bottom);
+	return r;
+}
+
+CDuiRect CDPI::PixelToLogicalThickness(const CDuiRect& rc) const
+{
+	CDuiRect r;
+	r.left = PixelToLogical(rc.left);
+	r.top = PixelToLogical(rc.top);
+	r.right = PixelToLogical(rc.right);
+	r.bottom = PixelToLogical(rc.bottom);
+	return r;
+}
+
+} // namespace DuiLib
 

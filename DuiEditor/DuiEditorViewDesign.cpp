@@ -1,10 +1,10 @@
-
-// DuiEditorView.cpp : CDuiEditorView ÀàµÄÊµÏÖ
+ï»¿
+// DuiEditorView.cpp : CDuiEditorView ï¿½ï¿½ï¿½Êµï¿½ï¿½
 //
 
 #include "stdafx.h"
-// SHARED_HANDLERS ¿ÉÒÔÔÚÊµÏÖÔ¤ÀÀ¡¢ËõÂÔÍ¼ºÍËÑË÷É¸Ñ¡Æ÷¾ä±úµÄ
-// ATL ÏîÄ¿ÖÐ½øÐÐ¶¨Òå£¬²¢ÔÊÐíÓë¸ÃÏîÄ¿¹²ÏíÎÄµµ´úÂë¡£
+// SHARED_HANDLERS ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½Ô¤ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É¸Ñ¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+// ATL ï¿½ï¿½Ä¿ï¿½Ð½ï¿½ï¿½Ð¶ï¿½ï¿½å£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¿ï¿½ï¿½ï¿½ï¿½ï¿½Äµï¿½ï¿½ï¿½ï¿½ë¡£
 #ifndef SHARED_HANDLERS
 #include "DuiEditor.h"
 #endif
@@ -31,7 +31,7 @@
 IMPLEMENT_DYNCREATE(CDuiEditorViewDesign, CScrollView)
 
 BEGIN_MESSAGE_MAP(CDuiEditorViewDesign, CScrollView)
-	// ±ê×¼´òÓ¡ÃüÁî
+	// ï¿½ï¿½×¼ï¿½ï¿½Ó¡ï¿½ï¿½ï¿½ï¿½
 	ON_WM_CONTEXTMENU()
 	ON_WM_ERASEBKGND()
 	ON_WM_DESTROY()
@@ -168,6 +168,10 @@ BEGIN_MESSAGE_MAP(CDuiEditorViewDesign, CScrollView)
 	ON_COMMAND_EX_RANGE(ID_STYLE_LIST1, ID_STYLE_LIST32, &CDuiEditorViewDesign::OnStyleListRange)
 	ON_UPDATE_COMMAND_UI_RANGE(ID_STYLE_LIST1, ID_STYLE_LIST32, &CDuiEditorViewDesign::OnUpdateStyleListRange)
 
+	ON_UPDATE_COMMAND_UI(ID_EDIT_SET_THEME_PROPERTY, &CDuiEditorViewDesign::OnUpdateThemeList)
+	ON_COMMAND_EX_RANGE(ID_THEME_LIST1, ID_THEME_LIST64, &CDuiEditorViewDesign::OnThemeListRange)
+	ON_UPDATE_COMMAND_UI_RANGE(ID_THEME_LIST1, ID_THEME_LIST64, &CDuiEditorViewDesign::OnUpdateThemeListRange)
+
 	ON_UPDATE_COMMAND_UI(ID_EDIT_SET_FONT_PROPERTY, &CDuiEditorViewDesign::OnUpdateFontList)
 	ON_UPDATE_COMMAND_UI(ID_EDIT_SET_HOTFONT_PROPERTY, &CDuiEditorViewDesign::OnUpdateHotFontList)
 	ON_UPDATE_COMMAND_UI(ID_EDIT_SET_PUSHEDFONT_PROPERTY, &CDuiEditorViewDesign::OnUpdatePushedFontList)
@@ -186,7 +190,7 @@ BEGIN_MESSAGE_MAP(CDuiEditorViewDesign, CScrollView)
 	ON_UPDATE_COMMAND_UI(ID_FORMAT_MOVE_RIGHT, &CDuiEditorViewDesign::OnUpdateFormatMoveRight)
 	END_MESSAGE_MAP()
 
-// CDuiEditorView ¹¹Ôì/Îö¹¹
+// CDuiEditorView ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½
 
 CDuiEditorViewDesign::CDuiEditorViewDesign()
 {
@@ -194,10 +198,10 @@ CDuiEditorViewDesign::CDuiEditorViewDesign()
 	m_zoom = 100;
 
 	m_nFormatInsert = 0;
-	m_bShowUiPreview = FALSE;		//ÊÇ·ñÔÚ±à¼­½çÃæÏÔÊ¾UIÐ§¹û
-	m_bViewRuleBar	= TRUE;			//ÊÇ·ñÏÔÊ¾±ê³ß
-	m_bViewGrid		= FALSE;		//ÊÇ·ñÏÔÊ¾Íø¸ñ
-	m_bViewMouse	= FALSE;		//ÊÇ·ñÏÔÊ¾Êó±êÏß
+	m_bShowUiPreview = FALSE;		//ï¿½Ç·ï¿½ï¿½Ú±à¼­ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¾UIÐ§ï¿½ï¿½
+	m_bViewRuleBar	= TRUE;			//ï¿½Ç·ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½
+	m_bViewGrid		= FALSE;		//ï¿½Ç·ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½
+	m_bViewMouse	= FALSE;		//ï¿½Ç·ï¿½ï¿½ï¿½Ê¾ï¿½ï¿½ï¿½ï¿½ï¿½
 
 	ZeroMemory( &m_piProcInfo, sizeof(PROCESS_INFORMATION) );
 	ZeroMemory( &m_siStartInfo, sizeof(STARTUPINFO) );
@@ -208,7 +212,7 @@ CDuiEditorViewDesign::~CDuiEditorViewDesign()
 {
 }
 
-// CDuiEditorView »æÖÆ
+// CDuiEditorView ï¿½ï¿½ï¿½ï¿½
 
 void CDuiEditorViewDesign::OnDraw(CDC* pDrawDC)
 {
@@ -220,7 +224,7 @@ int CDuiEditorViewDesign::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	if (CScrollView::OnCreate(lpCreateStruct) == -1)
 		return -1;
 
-	// TODO:  ÔÚ´ËÌí¼ÓÄú×¨ÓÃµÄ´´½¨´úÂë
+	// TODO:  ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×¨ï¿½ÃµÄ´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	SetUIManager(GetDocument()->GetUIManager());
 	GetUIManager()->_setDesignView(this);
 
@@ -252,7 +256,7 @@ void CDuiEditorViewDesign::OnInitialUpdate()
 	CScrollView::OnInitialUpdate();
 
 	CSize sizeTotal;
-	// TODO: ¼ÆËã´ËÊÓÍ¼µÄºÏ¼Æ´óÐ¡
+	// TODO: ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¼ï¿½ÄºÏ¼Æ´ï¿½Ð¡
 	sizeTotal.cx = sizeTotal.cy = 100;
 	SetScrollSizes(MM_TEXT, sizeTotal);	
 	
@@ -261,6 +265,8 @@ void CDuiEditorViewDesign::OnInitialUpdate()
 
 void CDuiEditorViewDesign::InitView()
 {	
+	if(GetUIManager()->GetUiTracker())
+		GetUIManager()->GetUiTracker()->RemoveAll();
 	GetUIManager()->GetUiFrom()->RemoveAll();
 
 	CDuiEditorDoc *pDoc = GetUIManager()->GetDocument();
@@ -285,7 +291,7 @@ void CDuiEditorViewDesign::InitView()
 
 	GetUIManager()->GetTreeView()->InitTreeContent();
 
-	//ÉèÖÃ¶¨Ê±Æ÷£¬Ë¢ÐÂÒ»ÏÂduilib´°¿Ú£¬²»È»duilib»áÇÀ½¹µã
+	//ï¿½ï¿½ï¿½Ã¶ï¿½Ê±ï¿½ï¿½ï¿½ï¿½Ë¢ï¿½ï¿½Ò»ï¿½ï¿½duilibï¿½ï¿½ï¿½Ú£ï¿½ï¿½ï¿½È»duilibï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//SetTimer(1, 100, NULL);
 
 	int dpi = GetUIManager()->GetManager()->GetDPIObj()->GetMainMonitorDPI();
@@ -335,7 +341,7 @@ void CDuiEditorViewDesign::OnContextMenu(CWnd* /* pWnd */, CPoint point)
 }
 
 #ifdef _DEBUG
-CDuiEditorDoc* CDuiEditorViewDesign::GetDocument() const // ·Çµ÷ÊÔ°æ±¾ÊÇÄÚÁªµÄ
+CDuiEditorDoc* CDuiEditorViewDesign::GetDocument() const // ï¿½Çµï¿½ï¿½Ô°æ±¾ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 {
 	ASSERT(m_pDocument->IsKindOf(RUNTIME_CLASS(CDuiEditorDoc)));
 	return (CDuiEditorDoc*)m_pDocument;
@@ -343,10 +349,10 @@ CDuiEditorDoc* CDuiEditorViewDesign::GetDocument() const // ·Çµ÷ÊÔ°æ±¾ÊÇÄÚÁªµÄ
 #endif //_DEBUG
 
 
-// CDuiEditorView ÏûÏ¢´¦Àí³ÌÐò
+// CDuiEditorView ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 BOOL CDuiEditorViewDesign::OnEraseBkgnd(CDC* pDC)
 {
-	//Ë¢ÐÂ±ê³ßºÍ¿Õ°×ÇøÓò
+	//Ë¢ï¿½Â±ï¿½ßºÍ¿Õ°ï¿½ï¿½ï¿½ï¿½ï¿½
 	CRect rectClient;
 	GetClientRect(rectClient);
 	CPoint point=GetScrollPosition();
@@ -355,7 +361,7 @@ BOOL CDuiEditorViewDesign::OnEraseBkgnd(CDC* pDC)
 	CRect rcUiWnd;
 	if(GetUIManager()->GetUiWindow())
 		GetUIManager()->GetUiWindow()->GetWindowRect(rcUiWnd);
-	if(rectClient.Width() - rcUiWnd.Width() > 0) //Ë¢ÐÂUI´°¿ÚÓÒ±ßµÄ¿Õ°×ÇøÓò
+	if(rectClient.Width() - rcUiWnd.Width() > 0) //Ë¢ï¿½ï¿½UIï¿½ï¿½ï¿½ï¿½ï¿½Ò±ßµÄ¿Õ°ï¿½ï¿½ï¿½ï¿½ï¿½
 	{
 		CRect rc;
 		if(m_bViewRuleBar)
@@ -367,7 +373,7 @@ BOOL CDuiEditorViewDesign::OnEraseBkgnd(CDC* pDC)
 		pDC->FillSolidRect(rc, g_cfg.crDesignerBkColor);
 	}
 
-	if(rectClient.Height() - rcUiWnd.Height())	//Ë¢ÐÂUI´°¿ÚÏÂ±ßµÄ¿Õ°×ÇøÓò
+	if(rectClient.Height() - rcUiWnd.Height())	//Ë¢ï¿½ï¿½UIï¿½ï¿½ï¿½ï¿½ï¿½Â±ßµÄ¿Õ°ï¿½ï¿½ï¿½ï¿½ï¿½
 	{
 		CRect rc;
 		if(m_bViewRuleBar)
@@ -411,7 +417,7 @@ BOOL CDuiEditorViewDesign::OnEraseBkgnd(CDC* pDC)
 void CDuiEditorViewDesign::ShowShadowUI(CDuiEditorViewDesign *pView, BOOL bShow)
 {
 // 	CString temp;
-// 	temp.Format(_T("%s, show=%s"), pView->GetDocument()->GetSkinFileName(), bShow?_T("ÊÇ"):_T("·ñ"));
+// 	temp.Format(_T("%s, show=%s"), pView->GetDocument()->GetSkinFileName(), bShow?_T("ï¿½ï¿½"):_T("ï¿½ï¿½"));
 // 	InsertMsg(temp);
 
 // 	if(pView->m_Manager.m_pUiWindow && m_Manager.m_pUiWindow->GetSafeHwnd())
@@ -446,7 +452,7 @@ void CDuiEditorViewDesign::OnActivateView(BOOL bActivate, CView* pActivateView, 
 		pMain->m_wndProperty.SetActivePropList(GetUIManager()->GetPropList());
 		pMain->ShowAllPane();
 
-		//Ö÷ÒªÊÇÎªÁË¸üÐÂDuiLibµÄ´°¿ÚÒõÓ°
+		//ï¿½ï¿½Òªï¿½ï¿½Îªï¿½Ë¸ï¿½ï¿½ï¿½DuiLibï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Ó°
 		if(GetUIManager()->GetUiWindow() && GetUIManager()->GetUiWindow()->GetSafeHwnd())
 		{
 			::PostMessage(GetUIManager()->GetUiWindow()->GetSafeHwnd(), WM_SHOWWINDOW, bActivate, 0);
@@ -454,7 +460,7 @@ void CDuiEditorViewDesign::OnActivateView(BOOL bActivate, CView* pActivateView, 
 	}
 	*/
 // 	CString temp;
-// 	temp.Format(_T("%s, show=%s"), GetDocument()->GetSkinFileName(), bActivate?_T("ÊÇ"):_T("·ñ"));
+// 	temp.Format(_T("%s, show=%s"), GetDocument()->GetSkinFileName(), bActivate?_T("ï¿½ï¿½"):_T("ï¿½ï¿½"));
 // 	InsertMsg(temp);
 
 // 	CDuiEditorViewDesign *pView = DYNAMIC_DOWNCAST(CDuiEditorViewDesign, pActivateView);
@@ -473,7 +479,7 @@ void CDuiEditorViewDesign::OnLButtonDown(UINT nFlags, CPoint pt)
 	GetUIManager()->GetTreeView()->SelectXmlNode(node);
 	GetUIManager()->GetCodeView()->SelectXmlNode(node);
 
-	//ÇÐ»»×ó±ß¿Ø¼þÊ÷
+	//ï¿½Ð»ï¿½ï¿½ï¿½ß¿Ø¼ï¿½ï¿½ï¿½
 	CMainFrame *pMain = (CMainFrame *)AfxGetMainWnd();
 	if(!pMain->m_wndControl.IsPaneVisible())
 	{
@@ -483,7 +489,7 @@ void CDuiEditorViewDesign::OnLButtonDown(UINT nFlags, CPoint pt)
 
 void CDuiEditorViewDesign::OnEditCut()
 {
-	// TODO: ÔÚ´ËÌí¼ÓÃüÁî´¦Àí³ÌÐò´úÂë
+	// TODO: ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î´¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }
 
 void CDuiEditorViewDesign::OnUpdateEditCut(CCmdUI *pCmdUI)
@@ -493,7 +499,7 @@ void CDuiEditorViewDesign::OnUpdateEditCut(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditCopy()
 {
-	// TODO: ÔÚ´ËÌí¼ÓÃüÁî´¦Àí³ÌÐò´úÂë
+	// TODO: ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î´¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }
 
 void CDuiEditorViewDesign::OnUpdateEditCopy(CCmdUI *pCmdUI)
@@ -503,7 +509,7 @@ void CDuiEditorViewDesign::OnUpdateEditCopy(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditPaste()
 {
-	// TODO: ÔÚ´ËÌí¼ÓÃüÁî´¦Àí³ÌÐò´úÂë
+	// TODO: ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½î´¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }
 
 void CDuiEditorViewDesign::OnUpdateEditPaste(CCmdUI *pCmdUI)
@@ -514,12 +520,39 @@ void CDuiEditorViewDesign::OnUpdateEditPaste(CCmdUI *pCmdUI)
 void CDuiEditorViewDesign::OnEditClear()
 {
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
-	for (int i=0; i<GetUIManager()->GetUiTracker()->m_arrTracker.GetSize(); i++)
+	CUITrackerMuliti *pTracker = GetUIManager()->GetUiTracker();
+	if(!pTracker) return;
+
+	// Only delete top-most selected nodes. Deleting a container also
+	// destroys its child controls, so deleting a selected descendant later
+	// would touch a dangling control / xml node.
+	CArray<xml_node, xml_node> arrDeleteNodes;
+	for (int i=0; i<pTracker->m_arrTracker.GetSize(); i++)
 	{
-		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
-		GetUIManager()->DeleteControl(pTrackElem->m_node);
+		CUITrackerMuliti::CTrackerElement *pTrackElem = pTracker->m_arrTracker[i];
+		if(!pTrackElem || !pTrackElem->m_node) continue;
+
+		BOOL bHasSelectedParent = FALSE;
+		for (xml_node parent=pTrackElem->m_node.parent(); parent; parent=parent.parent())
+		{
+			if(pTracker->IsSelected(parent))
+			{
+				bHasSelectedParent = TRUE;
+				break;
+			}
+		}
+		if(!bHasSelectedParent)
+			arrDeleteNodes.Add(pTrackElem->m_node);
 	}
-	GetUIManager()->GetUiTracker()->RemoveAll();
+
+	pTracker->RemoveAll();
+
+	for (int i=0; i<arrDeleteNodes.GetSize(); i++)
+	{
+		xml_node node = arrDeleteNodes[i];
+		if(node && node.parent())
+			GetUIManager()->DeleteControl(node);
+	}
 	//GetDocument()->SetModifiedFlag(TRUE);
 }
 
@@ -555,7 +588,7 @@ void CDuiEditorViewDesign::OnEditCopyName()
 		CString strText = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
 
 		CopyToClipboard(strText);
-		break;	//Ö»¸´ÖÆµÚÒ»¸öcontrol
+		break;	//Ö»ï¿½ï¿½ï¿½Æµï¿½Ò»ï¿½ï¿½control
 	}
 }
 
@@ -574,7 +607,7 @@ void CDuiEditorViewDesign::OnEditCopyNameEx()
 		strText += _T("\")");
 
 		CopyToClipboard(strText);
-		break;	//Ö»¸´ÖÆµÚÒ»¸öcontrol
+		break;	//Ö»ï¿½ï¿½ï¿½Æµï¿½Ò»ï¿½ï¿½control
 	}
 }
 
@@ -585,7 +618,7 @@ void CDuiEditorViewDesign::OnUpdateEditCopyNameEx(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditGenerateCode_FindControl()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//statc_cast<CControlUI *>(GetManager()->FindControl(_T("..."))
 
 	CString strMuiltiText;
@@ -620,7 +653,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_FindControl(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditGenerateCode_Members()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//ControlUI *m_xxxxxxx;
 
 	CString strMuiltiText;
@@ -655,7 +688,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_Members(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditGenerateCode_BindControl()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//UI_BINDCONTROL(CComboExUI, m_pControl, _T("control_name"));
 
 	CString strMuiltiText;
@@ -690,7 +723,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_BindControl(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditGenerateCode_BindSubControl()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//UI_BINDSUBCONTROL(GetRoot(), CComboExUI, m_pControl, _T("control_name"));
 
 	CString strMuiltiText;
@@ -725,8 +758,8 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_BindSubControl(CCmdUI *pCmdU
 
 void CDuiEditorViewDesign::OnEditGenerateCode_DeclareCommand()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
-	//°ó¶¨ÏûÏ¢´¦Àíº¯Êý
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	//ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//On...fun();
 
 	CString strMuiltiText;
@@ -754,8 +787,8 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_DeclareCommand(CCmdUI *pCmdU
 
 void CDuiEditorViewDesign::OnEditGenerateCode_UiCommand()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
-	//°ó¶¨ÏûÏ¢´¦Àíº¯Êý
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	//ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//UI_COMMAND(_T("control_name"), On...fun);
 
 	CString strMuiltiText;
@@ -783,7 +816,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_UiCommand(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditGenerateCode_ddxText()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//ddxText(_T("..."), var);
 
 	CString strMuiltiText;
@@ -811,7 +844,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_ddxText(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditGenerateCode_ddxCheckBox()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//ddxCheckBox(_T("..."), var);
 
 	CString strMuiltiText;
@@ -839,7 +872,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_ddxCheckBox(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditGenerateCode_ddxCombo()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//ddxCombo(_T("..."), var);
 
 	CString strMuiltiText;
@@ -867,7 +900,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_ddxCombo(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditGenerateCode_ddxComboItemData()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//ddxComboItemData(_T("..."), var);
 
 	CString strMuiltiText;
@@ -895,7 +928,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_ddxComboItemData(CCmdUI *pCm
 
 void CDuiEditorViewDesign::OnEditGenerateCode_IsControl()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//IsControl(msg, _T("..."));
 
 	CString strMuiltiText;
@@ -924,7 +957,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_IsControl(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditGenerateCode_IsMenuCommand()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//IsMenuCommand(cmd, _T("..."));
 
 	CString strMuiltiText;
@@ -952,7 +985,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_IsMenuCommand(CCmdUI *pCmdUI
 
 void CDuiEditorViewDesign::OnEditGenerateCode_SaveControl()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//UIGetApp()->Config.SaveControl(root, m_p...);
 
 	CString strMuiltiText;
@@ -981,7 +1014,7 @@ void CDuiEditorViewDesign::OnUpdateEditGenerateCode_SaveControl(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditGenerateCode_LoadControl()
 {
-	//ÆÚÍû´´½¨µÄ³ÌÐò´úÂë
+	//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//UIGetApp()->Config.LoadControl(root, m_p...);
 
 	CString strMuiltiText;
@@ -1047,8 +1080,10 @@ void CDuiEditorViewDesign::OnCommandTabLayoutSetSel(UINT nID)
 
 void CDuiEditorViewDesign::OnFormatAlignLeft()
 {
+	CUITrackerMuliti *pTracker = GetUIManager()->GetUiTracker();
+	if(!pTracker || !pTracker->m_pFocused || !pTracker->m_pFocused->m_pControl) return;
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
-	CRect rcFocus = GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetPos();
+	CRect rcFocus = pTracker->m_pFocused->m_pControl->GetPos();
 
 	for (int i=0; i<GetUIManager()->GetUiTracker()->GetSize(); i++)
 	{
@@ -1062,7 +1097,7 @@ void CDuiEditorViewDesign::OnFormatAlignLeft()
 			rc.right	= rc.left + rcElem.Width();
 			rc.top		= rcElem.top;
 			rc.bottom	= rcElem.bottom;
-			GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
+			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
 			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
@@ -1093,8 +1128,10 @@ void CDuiEditorViewDesign::OnUpdateFormatAlignLeft(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnFormatAlignRight()
 {
+	CUITrackerMuliti *pTracker = GetUIManager()->GetUiTracker();
+	if(!pTracker || !pTracker->m_pFocused || !pTracker->m_pFocused->m_pControl) return;
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
-	CRect rcFocus = GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetPos();
+	CRect rcFocus = pTracker->m_pFocused->m_pControl->GetPos();
 
 	for (int i=0; i<GetUIManager()->GetUiTracker()->GetSize(); i++)
 	{
@@ -1108,7 +1145,7 @@ void CDuiEditorViewDesign::OnFormatAlignRight()
 			rc.right	= rcFocus.right;
 			rc.top		= rcElem.top;
 			rc.bottom	= rcElem.bottom;
-			GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
+			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
 			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
@@ -1139,8 +1176,10 @@ void CDuiEditorViewDesign::OnUpdateFormatAlignRight(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnFormatAlignTop()
 {
+	CUITrackerMuliti *pTracker = GetUIManager()->GetUiTracker();
+	if(!pTracker || !pTracker->m_pFocused || !pTracker->m_pFocused->m_pControl) return;
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
-	CRect rcFocus = GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetPos();
+	CRect rcFocus = pTracker->m_pFocused->m_pControl->GetPos();
 
 	for (int i=0; i<GetUIManager()->GetUiTracker()->GetSize(); i++)
 	{
@@ -1154,7 +1193,7 @@ void CDuiEditorViewDesign::OnFormatAlignTop()
 			rc.right	= rcElem.right;
 			rc.top		= rcFocus.top;
 			rc.bottom	= rcFocus.top + rcElem.Height();
-			GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
+			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
 			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
@@ -1185,8 +1224,10 @@ void CDuiEditorViewDesign::OnUpdateFormatAlignTop(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnFormatAlignBottom()
 {
+	CUITrackerMuliti *pTracker = GetUIManager()->GetUiTracker();
+	if(!pTracker || !pTracker->m_pFocused || !pTracker->m_pFocused->m_pControl) return;
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
-	CRect rcFocus = GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetPos();
+	CRect rcFocus = pTracker->m_pFocused->m_pControl->GetPos();
 
 	for (int i=0; i<GetUIManager()->GetUiTracker()->GetSize(); i++)
 	{
@@ -1200,7 +1241,7 @@ void CDuiEditorViewDesign::OnFormatAlignBottom()
 			rc.right	= rcElem.right;
 			rc.top		= rcFocus.bottom - rcElem.Height();
 			rc.bottom	= rcFocus.bottom;
-			GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
+			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
 			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
@@ -1248,7 +1289,7 @@ void CDuiEditorViewDesign::OnFormatAlignCenterVert()
 		}
 		else
 		{
-			//È·±£ÓµÓÐÍ¬Ò»¸ö¸¸¿Ø¼þ
+			//È·ï¿½ï¿½Óµï¿½ï¿½Í¬Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Ø¼ï¿½
 			if(elem->m_pControl->GetParent() == NULL || elem->m_pControl->GetParent() != pParent) 
 				return;
 		}
@@ -1269,7 +1310,7 @@ void CDuiEditorViewDesign::OnFormatAlignCenterVert()
 		rc.right	= rc.left + rcElem.Width();
 		rc.top		= rcElem.top + offset;
 		rc.bottom	= rc.top + rcElem.Height();
-		GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
+		elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
 		xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 		GetUIManager()->UpdateControlUI(elem->m_node, attr);
 	}
@@ -1317,7 +1358,7 @@ void CDuiEditorViewDesign::OnFormatAlignCenterHori()
 		}
 		else
 		{
-			//È·±£ÓµÓÐÍ¬Ò»¸ö¸¸¿Ø¼þ
+			//È·ï¿½ï¿½Óµï¿½ï¿½Í¬Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Ø¼ï¿½
 			if(elem->m_pControl->GetParent() == NULL || elem->m_pControl->GetParent() != pParent) 
 				return;
 		}
@@ -1342,7 +1383,7 @@ void CDuiEditorViewDesign::OnFormatAlignCenterHori()
 		rc.right	= rc.left + rcElem.Width();
 		rc.top		= rcElem.top;
 		rc.bottom	= rcElem.bottom;
-		GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
+		elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
 		xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 		GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 	}
@@ -1374,7 +1415,7 @@ void CDuiEditorViewDesign::OnFormatAlignSameSpaceVert()
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
 	if(GetUIManager()->GetUiTracker()->GetSize() <= 2)	return;
 
-	//´´½¨Ò»¸ö´ÓÉÏµ½ÏÂµÄÊý×é
+	//ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½Ïµï¿½ï¿½Âµï¿½ï¿½ï¿½ï¿½ï¿½
 	CArray<CUITrackerMuliti::CTrackerElement*, CUITrackerMuliti::CTrackerElement*> arrTracker;
 	arrTracker.Copy(GetUIManager()->GetUiTracker()->m_arrTracker);
 	for (int i=0; i<arrTracker.GetSize(); i++)
@@ -1394,14 +1435,14 @@ void CDuiEditorViewDesign::OnFormatAlignSameSpaceVert()
 	}
 
 
-	//È¡µÃµÚÒ»¸öºÍ×îºóÒ»¸ö¿Ø¼þµÄÎ»ÖÃ
+	//È¡ï¿½Ãµï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ø¼ï¿½ï¿½ï¿½Î»ï¿½ï¿½
 	CUITrackerMuliti::CTrackerElement *pFirstElem = arrTracker[0];
 	CRect rcElemFirst = pFirstElem->m_pControl->GetPos();
 
 	CUITrackerMuliti::CTrackerElement *pLastElem = arrTracker[arrTracker.GetSize()-1];
 	CRect rcElemLast = pLastElem->m_pControl->GetPos();
 
-	//¼ÆËã¿Ø¼þÕ¼ÓÃµÄ¿Õ¼ä
+	//ï¿½ï¿½ï¿½ï¿½Ø¼ï¿½Õ¼ï¿½ÃµÄ¿Õ¼ï¿½
 	int nHeightAll = 0;
 	for (int i=0; i<arrTracker.GetSize(); i++)
 	{
@@ -1409,10 +1450,10 @@ void CDuiEditorViewDesign::OnFormatAlignSameSpaceVert()
 		nHeightAll += rcElem.Height();
 	}
 
-	//¿Ø¼þµÄ¼ä¸ô
+	//ï¿½Ø¼ï¿½ï¿½Ä¼ï¿½ï¿½
 	int nSpace = (rcElemLast.bottom - rcElemFirst.top - nHeightAll) / (arrTracker.GetSize()-1);
 
-	//µ÷ÕûÖÐ¼ä¿Ø¼þµÄÎ»ÖÃ, ×îºóÒ»¸ö¿Ø¼þÒ²Òªµ÷ÕûÎ»ÖÃ£¬ÒòÎª¿Ø¼þ¼ä¸ôÓàÊýµÄÎÊÌâ¡£
+	//ï¿½ï¿½ï¿½ï¿½ï¿½Ð¼ï¿½Ø¼ï¿½ï¿½ï¿½Î»ï¿½ï¿½, ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ø¼ï¿½Ò²Òªï¿½ï¿½ï¿½ï¿½Î»ï¿½Ã£ï¿½ï¿½ï¿½Îªï¿½Ø¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½â¡£
 	for (int i=1; i<arrTracker.GetSize(); i++)
 	{
 		CControlUI *pControlParent = arrTracker[i-1]->m_pControl;
@@ -1445,7 +1486,7 @@ void CDuiEditorViewDesign::OnFormatAlignSameSpaceHori()
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
 	if(GetUIManager()->GetUiTracker()->GetSize() <= 2)	return;
 
-	//´´½¨Ò»¸ö´Ó×óµ½ÓÒµÄÊý×é
+	//ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òµï¿½ï¿½ï¿½ï¿½ï¿½
 	CArray<CUITrackerMuliti::CTrackerElement*, CUITrackerMuliti::CTrackerElement*> arrTracker;
 	arrTracker.Copy(GetUIManager()->GetUiTracker()->m_arrTracker);
 	for (int i=0; i<arrTracker.GetSize(); i++)
@@ -1464,14 +1505,14 @@ void CDuiEditorViewDesign::OnFormatAlignSameSpaceHori()
 		}
 	}
 
-	//È¡µÃµÚÒ»¸öºÍ×îºóÒ»¸ö¿Ø¼þµÄÎ»ÖÃ
+	//È¡ï¿½Ãµï¿½Ò»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ø¼ï¿½ï¿½ï¿½Î»ï¿½ï¿½
 	CUITrackerMuliti::CTrackerElement *pFirstElem = arrTracker[0];
 	CRect rcElemFirst = pFirstElem->m_pControl->GetPos();
 
 	CUITrackerMuliti::CTrackerElement *pLastElem = arrTracker[arrTracker.GetSize()-1];
 	CRect rcElemLast = pLastElem->m_pControl->GetPos();
 
-	//¼ÆËã¿Ø¼þÕ¼ÓÃµÄ¿Õ¼ä
+	//ï¿½ï¿½ï¿½ï¿½Ø¼ï¿½Õ¼ï¿½ÃµÄ¿Õ¼ï¿½
 	int nWidthAll = 0;
 	for (int i=0; i<GetUIManager()->GetUiTracker()->GetSize(); i++)
 	{
@@ -1480,10 +1521,10 @@ void CDuiEditorViewDesign::OnFormatAlignSameSpaceHori()
 		nWidthAll += rcElem.Width();
 	}
 
-	//¿Ø¼þµÄ¼ä¸ô
+	//ï¿½Ø¼ï¿½ï¿½Ä¼ï¿½ï¿½
 	int nSpace = (rcElemLast.right - rcElemFirst.left - nWidthAll) / (arrTracker.GetSize()-1);
 
-	//µ÷ÕûÖÐ¼ä¿Ø¼þµÄÎ»ÖÃ
+	//ï¿½ï¿½ï¿½ï¿½ï¿½Ð¼ï¿½Ø¼ï¿½ï¿½ï¿½Î»ï¿½ï¿½
 	for (int i=1; i<GetUIManager()->GetUiTracker()->GetSize()-1; i++)
 	{
 		CRect rcPre = ((CControlUI *)arrTracker[i-1]->m_node.get_tag())->GetPos();
@@ -1511,8 +1552,10 @@ void CDuiEditorViewDesign::OnUpdateFormatAlignSameSpaceHori(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnFormatSameWidth()
 {
+	CUITrackerMuliti *pTracker = GetUIManager()->GetUiTracker();
+	if(!pTracker || !pTracker->m_pFocused || !pTracker->m_pFocused->m_pControl) return;
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
-	CRect rcFocus = GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetPos();
+	CRect rcFocus = pTracker->m_pFocused->m_pControl->GetPos();
 
 	for (int i=0; i<GetUIManager()->GetUiTracker()->GetSize(); i++)
 	{
@@ -1543,8 +1586,10 @@ void CDuiEditorViewDesign::OnUpdateFormatSameWidth(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnFormatSameHeight()
 {
+	CUITrackerMuliti *pTracker = GetUIManager()->GetUiTracker();
+	if(!pTracker || !pTracker->m_pFocused || !pTracker->m_pFocused->m_pControl) return;
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
-	CRect rcFocus = GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetPos();
+	CRect rcFocus = pTracker->m_pFocused->m_pControl->GetPos();
 
 	for (int i=0; i<GetUIManager()->GetUiTracker()->GetSize(); i++)
 	{
@@ -1575,8 +1620,10 @@ void CDuiEditorViewDesign::OnUpdateFormatSameHeight(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnFormatSameSize()
 {
+	CUITrackerMuliti *pTracker = GetUIManager()->GetUiTracker();
+	if(!pTracker || !pTracker->m_pFocused || !pTracker->m_pFocused->m_pControl) return;
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
-	CRect rcFocus = GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetPos();
+	CRect rcFocus = pTracker->m_pFocused->m_pControl->GetPos();
 
 	for (int i=0; i<GetUIManager()->GetUiTracker()->GetSize(); i++)
 	{
@@ -1618,7 +1665,7 @@ void CDuiEditorViewDesign::OnEditZoomIn()
 
 void CDuiEditorViewDesign::OnUpdateEditZoomIn(CCmdUI *pCmdUI)
 {
-	// TODO: ÔÚ´ËÌí¼ÓÃüÁî¸üÐÂÓÃ»§½çÃæ´¦Àí³ÌÐò´úÂë
+	// TODO: ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½æ´¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }
 
 
@@ -1635,7 +1682,7 @@ void CDuiEditorViewDesign::OnEditZoomOut()
 
 void CDuiEditorViewDesign::OnUpdateEditZoomOut(CCmdUI *pCmdUI)
 {
-	// TODO: ÔÚ´ËÌí¼ÓÃüÁî¸üÐÂÓÃ»§½çÃæ´¦Àí³ÌÐò´úÂë
+	// TODO: ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½æ´¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }
 
 
@@ -1651,7 +1698,7 @@ void CDuiEditorViewDesign::OnEditZoomFull()
 
 void CDuiEditorViewDesign::OnUpdateEditZoomFull(CCmdUI *pCmdUI)
 {
-	// TODO: ÔÚ´ËÌí¼ÓÃüÁî¸üÐÂÓÃ»§½çÃæ´¦Àí³ÌÐò´úÂë
+	// TODO: ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½æ´¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }
 
 
@@ -1659,7 +1706,7 @@ void CDuiEditorViewDesign::OnSize(UINT nType, int cx, int cy)
 {
 	CScrollView::OnSize(nType, cx, cy);
 
-	// TODO: ÔÚ´Ë´¦Ìí¼ÓÏûÏ¢´¦Àí³ÌÐò´úÂë
+	// TODO: ï¿½Ú´Ë´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	if(!GetUIManager()) return;
 	if(!GetUIManager()->GetUiFrom()) return;
 	if(cx == 0 || cy == 0) 
@@ -1676,7 +1723,7 @@ void CDuiEditorViewDesign::OnSize(UINT nType, int cx, int cy)
 
 LRESULT CDuiEditorViewDesign::WindowProc(UINT message, WPARAM wParam, LPARAM lParam)
 {
-	//Ö÷ÒªÊÇÎªÁË¸üÐÂDuiLibµÄ´°¿ÚÒõÓ°
+	//ï¿½ï¿½Òªï¿½ï¿½Îªï¿½Ë¸ï¿½ï¿½ï¿½DuiLibï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Ó°
 	if(message == WM_SIZE)
 	{
 		//InsertMsg(_T("WM_SIZE"));
@@ -1686,7 +1733,7 @@ LRESULT CDuiEditorViewDesign::WindowProc(UINT message, WPARAM wParam, LPARAM lPa
 		}
 	}
 
-	//Ö÷ÒªÊÇÎªÁË¸üÐÂDuiLibµÄ´°¿ÚÒõÓ°
+	//ï¿½ï¿½Òªï¿½ï¿½Îªï¿½Ë¸ï¿½ï¿½ï¿½DuiLibï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Ó°
 	if(message == WM_WINDOWPOSCHANGED)
 	{
 		//InsertMsg(_T("WM_WINDOWPOSCHANGED"));
@@ -1696,7 +1743,7 @@ LRESULT CDuiEditorViewDesign::WindowProc(UINT message, WPARAM wParam, LPARAM lPa
 		}
 	}
 
-	//Ö÷ÒªÊÇÎªÁË¸üÐÂDuiLibµÄ´°¿ÚÒõÓ°
+	//ï¿½ï¿½Òªï¿½ï¿½Îªï¿½Ë¸ï¿½ï¿½ï¿½DuiLibï¿½Ä´ï¿½ï¿½ï¿½ï¿½ï¿½Ó°
 	if(message == WM_SHOWWINDOW)
 	{
 		//InsertMsg(_T("WM_SHOWWINDOW"));
@@ -1711,7 +1758,7 @@ LRESULT CDuiEditorViewDesign::WindowProc(UINT message, WPARAM wParam, LPARAM lPa
 
 BOOL CDuiEditorViewDesign::OnScroll(UINT nScrollCode, UINT nPos, BOOL bDoScroll)
 {
-	// TODO: ÔÚ´ËÌí¼Ó×¨ÓÃ´úÂëºÍ/»òµ÷ÓÃ»ùÀà
+	// TODO: ï¿½Ú´ï¿½ï¿½ï¿½ï¿½×¨ï¿½Ã´ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½
 	Invalidate();
 	return CScrollView::OnScroll(nScrollCode, nPos, bDoScroll);
 }
@@ -1792,7 +1839,7 @@ void CDuiEditorViewDesign::OnUpdateFormatShowMouse(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnFormatShowUiPreview()
 {
-	if(GetDocument()->m_bMenuWnd) //²Ëµ¥²»ÔÊÐíÔ¤ÀÀ
+	if(GetDocument()->m_bMenuWnd) //ï¿½Ëµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô¤ï¿½ï¿½
 	{
 		m_bShowUiPreview = FALSE;
 		return;
@@ -1963,21 +2010,21 @@ void CDuiEditorViewDesign::OnFileSaveTemplate()
 
 void CDuiEditorViewDesign::OnUpdateFileSaveTemplate(CCmdUI *pCmdUI)
 {
-	// TODO: ÔÚ´ËÌí¼ÓÃüÁî¸üÐÂÓÃ»§½çÃæ´¦Àí³ÌÐò´úÂë
+	// TODO: ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã»ï¿½ï¿½ï¿½ï¿½æ´¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 }
 
 
 
 void CDuiEditorViewDesign::OnMouseMove(UINT nFlags, CPoint point)
 {
-	// TODO: ÔÚ´ËÌí¼ÓÏûÏ¢´¦Àí³ÌÐò´úÂëºÍ/»òµ÷ÓÃÄ¬ÈÏÖµ
+	// TODO: ï¿½Ú´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½Ä¬ï¿½ï¿½Öµ
 	CPoint pt;
 	::GetCursorPos(&pt);
 	::ScreenToClient(GetUIManager()->GetUiWindow()->GetSafeHwnd(), &pt);
 
 	CMainFrame *pMain = (CMainFrame *)AfxGetMainWnd();
 	CString temp;
-	temp.Format(_T("×ø±ê: %d, %d"), pt.x, pt.y);
+	temp.Format(_T("ï¿½ï¿½ï¿½ï¿½: %d, %d"), pt.x, pt.y);
 	pMain->m_wndStatusBar.SetPaneTextByID(ID_INDICATOR_CURSOR_POS, temp);
 
 	CScrollView::OnMouseMove(nFlags, point);
@@ -1988,7 +2035,7 @@ void CDuiEditorViewDesign::OnSetFocus(CWnd* pOldWnd)
 {
 	CScrollView::OnSetFocus(pOldWnd);
 
-	// TODO: ÔÚ´Ë´¦Ìí¼ÓÏûÏ¢´¦Àí³ÌÐò´úÂë
+	// TODO: ï¿½Ú´Ë´ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	//InsertMsg(_T("CDuiEditorViewDesign::OnSetFocus"));
 }
 
@@ -2027,7 +2074,7 @@ void CDuiEditorViewDesign::OnUpdateEditCreateResourceId(CCmdUI *pCmdUI)
 	{
 		if(GetUIManager()->GetUiTracker()->m_arrTracker.GetSize() != 1)
 		{
-			pCmdUI->SetText(_T("Éú³ÉResourceID ÇëÑ¡Ôñµ¥¸ö¿Ø¼þ"));
+			pCmdUI->SetText(_T("ï¿½ï¿½ï¿½ï¿½ResourceID ï¿½ï¿½Ñ¡ï¿½ñµ¥¸ï¿½ï¿½Ø¼ï¿½"));
 			pCmdUI->Enable(FALSE);
 			return;
 		}
@@ -2037,14 +2084,14 @@ void CDuiEditorViewDesign::OnUpdateEditCreateResourceId(CCmdUI *pCmdUI)
 		if(resourceid > 0)
 		{
 			CString temp;
-			temp.Format(_T("Éú³ÉResourceID : ÒÑÉèÖÃµ±Ç°ID=%d"), resourceid);
+			temp.Format(_T("ï¿½ï¿½ï¿½ï¿½ResourceID : ï¿½ï¿½ï¿½ï¿½ï¿½Ãµï¿½Ç°ID=%d"), resourceid);
 			pCmdUI->SetText(temp);
 			pCmdUI->Enable(FALSE);
 			return;
 		}
 
 		CString temp;
-		temp.Format(_T("Éú³ÉResourceID : ×î´óÖµID=%d"), pTrackElem->m_pControl->GetResourceID());
+		temp.Format(_T("ï¿½ï¿½ï¿½ï¿½ResourceID : ï¿½ï¿½ï¿½ÖµID=%d"), pTrackElem->m_pControl->GetResourceID());
 		pCmdUI->Enable(TRUE);
 		return;
 	}	
@@ -2060,11 +2107,11 @@ void CDuiEditorViewDesign::OnEditClearResourceId()
 		root = GetUIManager()->GetDocument()->m_doc.child(XTEXT("Menu"));
 		if(!root)
 		{
-			AfxMessageBox(_T("Ö»ÓÐ¸ù½ÚµãÎªWindow»òMenu²ÅÄÜÉú³ÉÓïÑÔ°ü£¡"));
+			AfxMessageBox(_T("Ö»ï¿½Ð¸ï¿½ï¿½Úµï¿½ÎªWindowï¿½ï¿½Menuï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô°ï¿½ï¿½ï¿½"));
 			return;
 		}
 	}
-	if(AfxMessageBox(_T("Çå¿ÕËùÓÐResourceIdÊôÐÔ£¬Çë½÷É÷²Ù×÷£¡\r\n\r\nÈ·¶¨Çå¿ÕÂð£¿"), MB_OKCANCEL) != IDOK)
+	if(AfxMessageBox(_T("ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ResourceIdï¿½ï¿½ï¿½Ô£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½\r\n\r\nÈ·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½"), MB_OKCANCEL) != IDOK)
 		return;
 	_ClearResourceIDAuto(root);
 }
@@ -2074,7 +2121,7 @@ void CDuiEditorViewDesign::_ClearResourceIDAuto(xml_node root)
 	xml_attribute attr = root.attribute("resourceid");
 	if(attr)
 	{
-		//ÊµÊ±¸üÐÂµ½XMLÒ³Ãæ
+		//ÊµÊ±ï¿½ï¿½ï¿½Âµï¿½XMLÒ³ï¿½ï¿½
 		GetUIManager()->GetCodeView()->DeleteAttribute(root, attr);
 
 		root.remove_attribute(attr);
@@ -2095,7 +2142,7 @@ void CDuiEditorViewDesign::OnEditCreateResourceidAuto()
 		root = GetUIManager()->GetDocument()->m_doc.child(XTEXT("Menu"));
 		if(!root)
 		{
-			AfxMessageBox(_T("Ö»ÓÐ¸ù½ÚµãÎªWindow»òMenu²ÅÄÜÉú³ÉÓïÑÔ°ü£¡"));
+			AfxMessageBox(_T("Ö»ï¿½Ð¸ï¿½ï¿½Úµï¿½ÎªWindowï¿½ï¿½Menuï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô°ï¿½ï¿½ï¿½"));
 			return;
 		}
 	}
@@ -2109,13 +2156,13 @@ void CDuiEditorViewDesign::_CreateResourceIDAuto(xml_node root)
 	xml_attribute attrTipvalue = root.attribute(XTEXT("tipvalue"));
 
 	int resourceid = root.attribute(XTEXT("resourceid")).as_int();
-	//ÓÐÕâ3ÖÖÊôÐÔ£¬²¢ÇÒ»¹Ã»ÓÐ¶¨ÒåresourceidµÄ
+	//ï¿½ï¿½ï¿½ï¿½3ï¿½ï¿½ï¿½ï¿½ï¿½Ô£ï¿½ï¿½ï¿½ï¿½Ò»ï¿½Ã»ï¿½Ð¶ï¿½ï¿½ï¿½resourceidï¿½ï¿½
 	if((attrText || attrTooltip || attrTipvalue) && resourceid==0)
 	{
 		const char *pvalue = attrText.value();
 		const char *ptoolvalue = attrTooltip.value();
 		const char *ptipvalue = attrTipvalue.value();
-		//ÄÚÈÝÎª¿ÕµÄÒ²²»´¦Àí
+		//ï¿½ï¿½ï¿½ï¿½Îªï¿½Õµï¿½Ò²ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		if((pvalue && *pvalue!='\0') || (ptoolvalue && *ptoolvalue!='\0') || (ptipvalue && *ptipvalue!='\0') )
 		{
 			_nMaxResourceID++;
@@ -2142,7 +2189,7 @@ void CDuiEditorViewDesign::OnEditLangText()
 
 void CDuiEditorViewDesign::OnUpdateEditLangText(CCmdUI *pCmdUI)
 {
-	if(GetUIManager()->GetUiTracker()->m_pFocused)
+	if(GetUIManager()->GetUiTracker()->m_pFocused && GetUIManager()->GetUiTracker()->m_pFocused->m_pControl)
 		pCmdUI->Enable(GetUIManager()->GetUiTracker()->m_pFocused->m_pControl->GetResourceID() > 0);
 	else
 		pCmdUI->Enable(FALSE);
@@ -2226,10 +2273,95 @@ void CDuiEditorViewDesign::OnUpdateStyleListRange(CCmdUI *pCmdUI)
 			CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker.GetAt(i);
 			if(pTrackElem)
 			{
-				if(CompareString(pTrackElem->m_node.attribute(XTEXT("style")).as_string(), styleName))
+				if(CompareString(XML2T(pTrackElem->m_node.attribute(XTEXT("style")).as_string()), styleName))
 				{
 					pCmdUI->SetCheck(TRUE);
 				}
+			}
+		}
+	}
+}
+
+void CDuiEditorViewDesign::OnUpdateThemeList(CCmdUI *pCmdUI)
+{
+	if(!GetUIManager()) return;
+	CThemeBase* pTheme = CThemeManager::Instance().GetCurrentTheme();
+	if(pTheme == NULL)
+	{
+		pCmdUI->Enable(FALSE);
+		return;
+	}
+	CDuiStringArray arrThemes;
+	pTheme->GetLocalThemeList(arrThemes);
+	if(arrThemes.GetSize() == 0)
+	{
+		pCmdUI->Enable(FALSE);
+		return;
+	}
+
+	if (pCmdUI->m_pSubMenu == NULL)
+		return;
+	CMenu* pMenu = pCmdUI->m_pSubMenu;
+	pMenu->DeleteMenu(ID_EDIT_SET_THEME_PROPERTY, MF_BYCOMMAND);
+	for (UINT id=ID_THEME_LIST1; id<=ID_THEME_LIST64; id++)
+	{
+		pMenu->DeleteMenu(id, MF_BYCOMMAND);
+	}
+	m_arrTempThemes.RemoveAll();
+
+	int nID = ID_THEME_LIST1;
+	for (int i=0; i<arrThemes.GetSize(); i++)
+	{
+		CString themeName = arrThemes.GetAt(i).GetData();
+		pMenu->InsertMenu(nID, MF_STRING|MF_BYCOMMAND, nID, themeName);
+		m_arrTempThemes.Add(themeName);
+
+		nID++;
+		if(nID > ID_THEME_LIST64) return;
+	}
+}
+
+BOOL CDuiEditorViewDesign::OnThemeListRange(UINT uID)
+{
+	int n = uID - ID_THEME_LIST1;
+	if(n < 0 || n >= m_arrTempThemes.GetSize())
+		return TRUE;
+	if(!GetUIManager())
+		return TRUE;
+
+	CString themeName = m_arrTempThemes.GetAt(n);
+
+	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
+	for (int i=0; i<GetUIManager()->GetUiTracker()->m_arrTracker.GetSize(); i++)
+	{
+		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker.GetAt(i);
+		if(pTrackElem)
+		{
+			g_duiProp.AddAttribute(pTrackElem->m_node, _T("theme"), themeName, GetUIManager());
+			pTrackElem->m_pControl->SetAttribute(_T("theme"), themeName);
+		}
+	}
+	return TRUE;
+}
+
+void CDuiEditorViewDesign::OnUpdateThemeListRange(CCmdUI *pCmdUI)
+{
+	int n = pCmdUI->m_nID - ID_THEME_LIST1;
+	if(n < 0 || n >= m_arrTempThemes.GetSize())
+		return;
+	if(!GetUIManager())
+		return;
+
+	CString themeName = m_arrTempThemes.GetAt(n);
+
+	for (int i=0; i<GetUIManager()->GetUiTracker()->m_arrTracker.GetSize(); i++)
+	{
+		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker.GetAt(i);
+		if(pTrackElem)
+		{
+			if(CompareString(XML2T(pTrackElem->m_node.attribute(XTEXT("theme")).as_string()), themeName))
+			{
+				pCmdUI->SetCheck(TRUE);
 			}
 		}
 	}
@@ -2262,7 +2394,7 @@ void CDuiEditorViewDesign::UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType
 
 	int nFont = pManager->GetCustomFontCount(false);
 	int nFontShared = pManager->GetCustomFontCount(true);
-	if(nFont == 0 && nFontShared == 0)
+	if(nFont == 0 && nFontShared == 0 && pManager->GetDefaultFontInfo() == NULL)
 	{
 		pCmdUI->Enable(FALSE);
 		return;
@@ -2271,7 +2403,7 @@ void CDuiEditorViewDesign::UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType
 	if (pCmdUI->m_pSubMenu == NULL)
 		return;
 
-	//resource.h¶¨ÒåÁËºÜ¶à²Ëµ¥Ïî -_-!£¬¸ù¾Ý²Ëµ¥ÀàÐÍ¼ÆËãÃ¿¸ö²Ëµ¥¶ÔÓ¦µÄID£¬×î¶à32¸ö¡£
+	//resource.hï¿½ï¿½ï¿½ï¿½ï¿½ËºÜ¶ï¿½Ëµï¿½ï¿½ï¿½ -_-!ï¿½ï¿½ï¿½ï¿½ï¿½Ý²Ëµï¿½ï¿½ï¿½ï¿½Í¼ï¿½ï¿½ï¿½Ã¿ï¿½ï¿½ï¿½Ëµï¿½ï¿½ï¿½Ó¦ï¿½ï¿½IDï¿½ï¿½ï¿½ï¿½ï¿½32ï¿½ï¿½ï¿½ï¿½
 	UINT id_font_begin	= ID_EDIT_SET_FONT_PROPERTY + 6 + (uFontType - ID_EDIT_SET_FONT_PROPERTY) * 32;
 	UINT id_font_end	= id_font_end = id_font_begin + 31;
 	//InsertMsgV(_T("%d - %d"), id_font_begin, id_font_end);
@@ -2283,7 +2415,7 @@ void CDuiEditorViewDesign::UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType
 		pMenu->DeleteMenu(id, MF_BYCOMMAND);
 	}
 
-	//Èç¹ûÔÚDuiLib.xmlÎÄ¼þÖÐÃ»ÓÐ¶ÔÓ¦Ïà¹ØµÄfontÊôÐÔ£¬Ôò²»¼ÓÔØ²Ëµ¥°¡¡£
+	//ï¿½ï¿½ï¿½ï¿½ï¿½DuiLib.xmlï¿½Ä¼ï¿½ï¿½ï¿½Ã»ï¿½Ð¶ï¿½Ó¦ï¿½ï¿½Øµï¿½fontï¿½ï¿½ï¿½Ô£ï¿½ï¿½ò²»¼ï¿½ï¿½Ø²Ëµï¿½ï¿½ï¿½ï¿½ï¿½
 	CString attrName = GetFontAttributeName(uFontType);
 	CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker.GetAt(0);
 	if(!pTrackElem)	return;
@@ -2292,14 +2424,14 @@ void CDuiEditorViewDesign::UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType
 	if(!nodeAttr) return;
 
 	UINT nID = id_font_begin;
-	UIFont *pDefaultFont = (UIFont *)GetUIManager()->GetManager()->GetDefaultFontInfo();
+	const TFontInfo *pDefaultFont = pManager->GetDefaultFontInfo();
 	if(pDefaultFont)
 	{
 		CString sMenuFontName;
-		sMenuFontName.Format(_T("Ä¬ÈÏ %s size=%d "), pDefaultFont->GetFontName(), pDefaultFont->GetSize());
-		if(pDefaultFont->IsBold()) sMenuFontName += _T("Bold ");
-		if(pDefaultFont->IsUnderline()) sMenuFontName += _T("Underline ");
-		if(pDefaultFont->IsItalic()) sMenuFontName += _T("Italic ");
+		sMenuFontName.Format(_T("é»˜è®¤ %s size=%d "), pDefaultFont->sFontName.GetData(), pDefaultFont->iSize);
+		if(pDefaultFont->bBold) sMenuFontName += _T("Bold ");
+		if(pDefaultFont->bUnderline) sMenuFontName += _T("Underline ");
+		if(pDefaultFont->bItalic) sMenuFontName += _T("Italic ");
 
 		pMenu->InsertMenu(nID, MF_STRING|MF_BYCOMMAND, nID, sMenuFontName);
 
@@ -2307,6 +2439,7 @@ void CDuiEditorViewDesign::UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType
 		p->cmdID = nID;
 		p->attrName = GetFontAttributeName(uFontType);
 		p->pFontInfo = pDefaultFont;
+		p->bDefault = true;
 		m_mapFontMenu[nID] = p;
 
 		nID++;
@@ -2315,12 +2448,13 @@ void CDuiEditorViewDesign::UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType
 
 	for (int i=0; i<nFont; i++)
 	{
-		UIFont *pFontInfo = pManager->GetFont(i, false);
+		const TFontInfo *pFontInfo = pManager->GetFontInfo(i, false);
+		if(!pFontInfo) continue;
 		CString sMenuFontName;
-		sMenuFontName.Format(_T("id=%d %s size=%d "), pFontInfo->GetId(), pFontInfo->GetFontName(), pFontInfo->GetSize());
-		if(pFontInfo->IsBold()) sMenuFontName += _T("Bold ");
-		if(pFontInfo->IsUnderline()) sMenuFontName += _T("Underline ");
-		if(pFontInfo->IsItalic()) sMenuFontName += _T("Italic ");
+		sMenuFontName.Format(_T("id=%s %s size=%d "), pFontInfo->id.GetData(), pFontInfo->sFontName.GetData(), pFontInfo->iSize);
+		if(pFontInfo->bBold) sMenuFontName += _T("Bold ");
+		if(pFontInfo->bUnderline) sMenuFontName += _T("Underline ");
+		if(pFontInfo->bItalic) sMenuFontName += _T("Italic ");
 
 		pMenu->InsertMenu(nID, MF_STRING|MF_BYCOMMAND, nID, sMenuFontName);
 
@@ -2328,6 +2462,7 @@ void CDuiEditorViewDesign::UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType
 		p->cmdID = nID;
 		p->attrName = GetFontAttributeName(uFontType);
 		p->pFontInfo = pFontInfo;
+		p->bDefault = false;
 		m_mapFontMenu[nID] = p;
 
 		nID++;
@@ -2336,12 +2471,13 @@ void CDuiEditorViewDesign::UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType
 
 	for (int i=0; i<nFontShared; i++)
 	{
-		UIFont *pFontInfo = pManager->GetFont(i, true);
+		const TFontInfo *pFontInfo = pManager->GetFontInfo(i, true);
+		if(!pFontInfo) continue;
 		CString sMenuFontName;
-		sMenuFontName.Format(_T("id=%d %s size=%d "), pFontInfo->GetId(), pFontInfo->GetFontName(), pFontInfo->GetSize());
-		if(pFontInfo->IsBold()) sMenuFontName += _T("Bold ");
-		if(pFontInfo->IsUnderline()) sMenuFontName += _T("Underline ");
-		if(pFontInfo->IsItalic()) sMenuFontName += _T("Italic ");
+		sMenuFontName.Format(_T("id=%s %s size=%d "), pFontInfo->id.GetData(), pFontInfo->sFontName.GetData(), pFontInfo->iSize);
+		if(pFontInfo->bBold) sMenuFontName += _T("Bold ");
+		if(pFontInfo->bUnderline) sMenuFontName += _T("Underline ");
+		if(pFontInfo->bItalic) sMenuFontName += _T("Italic ");
 		sMenuFontName += _T("Shared");
 
 		pMenu->InsertMenu(nID, MF_STRING|MF_BYCOMMAND, nID, sMenuFontName);
@@ -2350,6 +2486,7 @@ void CDuiEditorViewDesign::UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType
 		p->cmdID = nID;
 		p->attrName = GetFontAttributeName(uFontType);
 		p->pFontInfo = pFontInfo;
+		p->bDefault = false;
 		m_mapFontMenu[nID] = p;
 
 		nID++;
@@ -2393,7 +2530,9 @@ BOOL CDuiEditorViewDesign::OnFontListRange(UINT uID)
 	if(it == m_mapFontMenu.end()) return FALSE;
 
 	tagFontMenu *pFontMenu = it->second;
-	int iFont = pFontMenu->pFontInfo->IsDefault() ? -1 : pFontMenu->pFontInfo->GetId(); 
+	CString sFont = _T("-1");
+	if(!pFontMenu->bDefault && pFontMenu->pFontInfo)
+		sFont = pFontMenu->pFontInfo->id.GetData();
 
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
 	for (int i=0; i<GetUIManager()->GetUiTracker()->m_arrTracker.GetSize(); i++)
@@ -2401,11 +2540,8 @@ BOOL CDuiEditorViewDesign::OnFontListRange(UINT uID)
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker.GetAt(i);
 		if(pTrackElem)
 		{
-			g_duiProp.AddAttribute(pTrackElem->m_node, pFontMenu->attrName, iFont, GetUIManager());
-			TCHAR idBuffer[16];
-			::ZeroMemory(idBuffer, sizeof(idBuffer));
-			_itot(iFont, idBuffer, 10);
-			pTrackElem->m_pControl->SetAttribute(pFontMenu->attrName, idBuffer);
+			g_duiProp.AddAttribute(pTrackElem->m_node, pFontMenu->attrName, sFont, GetUIManager());
+			pTrackElem->m_pControl->SetAttribute(pFontMenu->attrName, sFont);
 		}
 	}	
 
@@ -2425,7 +2561,9 @@ void CDuiEditorViewDesign::OnUpdateFontListRange(CCmdUI *pCmdUI)
 		return;
 
 	tagFontMenu *pFontMenu = it->second;
-	int iFont = pFontMenu->pFontInfo->IsDefault() ? -1 : pFontMenu->pFontInfo->GetId(); 
+	CString sFont = _T("-1");
+	if(!pFontMenu->bDefault && pFontMenu->pFontInfo)
+		sFont = pFontMenu->pFontInfo->id.GetData();
 
 	CSciUndoBlock lock(GetUIManager()->GetCodeView()->GetSciWnd());
 	for (int i=0; i<GetUIManager()->GetUiTracker()->m_arrTracker.GetSize(); i++)
@@ -2433,7 +2571,15 @@ void CDuiEditorViewDesign::OnUpdateFontListRange(CCmdUI *pCmdUI)
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker.GetAt(i);
 		if(pTrackElem)
 		{
-			if(pTrackElem->m_node.attribute(T2XML(pFontMenu->attrName)).as_int(-1) == iFont)
+			CString sValue = _T("-1");
+			xml_attribute attr = pTrackElem->m_node.attribute(T2XML(pFontMenu->attrName));
+			if(attr)
+			{
+				sValue = XML2T(attr.as_string());
+				if(sValue.IsEmpty())
+					sValue = _T("-1");
+			}
+			if(sValue == sFont)
 			{
 				pCmdUI->SetCheck(TRUE);
 			}

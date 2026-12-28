@@ -5,27 +5,28 @@
 
 #ifdef DUILIB_SDL
 namespace DuiLib {
-	/////////////////////////////////////////////////////////////////////////////////////
-	//
-	class CComboWndSDL : public CWindowSDL, public INotifyUI
-	{
-	public:
-		void Init(CComboUI* pOwner);
-		void OnFinalMessage(UIWND hWnd) override;
-		void Notify(TNotifyUI& msg) override;
-		bool IsHitItem(CDuiPoint ptMouse);
+/////////////////////////////////////////////////////////////////////////////////////
+//
+class CComboWndSdl : public CComboWnd, public CWindowSdl
+{
+public:
+	CComboWndSdl(CComboUI* pOwner);
+	virtual ~CComboWndSdl() {}
+	virtual void Init() override;
+	virtual UIWND GetHWND() override { return CWindowSdl::GetHWND(); }
+	virtual void Close(UINT nRet = IDOK) override;
+	virtual void OnFinalMessage(UIWND hWnd) override;
 
-	protected:
-		virtual LRESULT OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
-		virtual LRESULT OnClose(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
-		virtual LRESULT OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
-		virtual LRESULT OnLButtonUp(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
-		virtual LRESULT OnKillFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
-	protected:
-		CComboUI* m_pOwner;
-		CVerticalLayoutUI* m_pLayout;
-		bool m_bHitItem;
-	};
+protected:
+	virtual LRESULT OnCreate(UINT, WPARAM, LPARAM, uiBool&) override;
+	virtual LRESULT OnClose(UINT, WPARAM, LPARAM, uiBool&) override;
+	virtual LRESULT OnKeyDown(UINT, WPARAM, LPARAM, uiBool&) override;
+	virtual LRESULT OnKillFocus(UINT, WPARAM, LPARAM, uiBool&) override;
+	virtual LRESULT OnMouseWheel(UINT, WPARAM, LPARAM, uiBool&) override;
+	virtual LRESULT OnLButtonDown(UINT, WPARAM, LPARAM, uiBool&) override;
+	virtual LRESULT OnLButtonUp(UINT, WPARAM, LPARAM, uiBool&) override;
+
+};
 
 } // namespace DuiLib
 #endif //#ifdef DUILIB_SDL

@@ -1,5 +1,4 @@
 ﻿#include "StdAfx.h"
-#include "UIGridRowUI.h"
 
 namespace DuiLib
 {
@@ -20,7 +19,10 @@ CGridRowUI::~CGridRowUI(void)
 
 LPCTSTR CGridRowUI::GetClass() const
 {
-	return _T("GridRowUI");
+	if(m_pOwner && m_pOwner->IsFixedRow(m_row))
+		return DUI_CTR_GRIDFIXEDROW;
+
+	return DUI_CTR_GRIDROW;
 }
 
 UINT CGridRowUI::GetControlFlags() const
@@ -124,22 +126,22 @@ void CGridRowUI::PaintBkColor(UIRender *pRender)
 {
 	CDuiColor dwBackColor = 0;
 
-	if(dwBackColor == 0 && !IsEnabled() && GetDisabledBkColor() != 0) 
+	if(dwBackColor.IsTransparent() && !IsEnabled() && !GetDisabledBkColor().IsTransparent()) 
 		dwBackColor = GetDisabledBkColor();
 
-	if(dwBackColor == 0 && (IsSelected() || IsFocused()) && GetSelectBkColor() != 0)
+	if(dwBackColor.IsTransparent() && (IsSelected() || IsFocused()) && !GetSelectBkColor().IsTransparent())
 		dwBackColor = GetSelectBkColor();
 
-	if(dwBackColor == 0 && IsPushedState() && GetPushedBkColor() != 0)
+	if(dwBackColor.IsTransparent() && IsPushedState() && !GetPushedBkColor().IsTransparent())
 		dwBackColor = GetPushedBkColor();
 
-	if(dwBackColor == 0 && IsHotState() && GetHotBkColor() != 0)
+	if(dwBackColor.IsTransparent() && IsHotState() && !GetHotBkColor().IsTransparent())
 		dwBackColor = m_dwHotBkColor;
 
-	if(dwBackColor == 0)
+	if(dwBackColor.IsTransparent())
 		dwBackColor = GetBkColor();
 
-	if(dwBackColor == 0) return;
+	if(dwBackColor.IsTransparent()) return;
 
 	pRender->DrawBackColor(m_rcItem, CDuiSize(0,0), 
 		GetAdjustColor(dwBackColor), 
@@ -148,5 +150,5 @@ void CGridRowUI::PaintBkColor(UIRender *pRender)
 		GetGradient());
 }
 
-}
+} // namespace DuiLib
 

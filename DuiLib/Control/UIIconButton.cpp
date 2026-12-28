@@ -23,7 +23,7 @@ CIconButtonUI::~CIconButtonUI(void)
 
 LPCTSTR CIconButtonUI::GetClass() const
 {
-	return _T("IconButtonUI");
+	return _T("IconButton");
 }
 
 LPVOID CIconButtonUI::GetInterface(LPCTSTR pstrName)
@@ -45,26 +45,24 @@ CDuiSize CIconButtonUI::EstimateSize(CDuiSize szAvailable)
 		CDuiString sText = GetText();
 
 		CDuiRect rcText(0, 0, szAvailable.cx, szAvailable.cy);
-		int nLinks = 0;
 
-		GetManager()->Render()->DrawText(rcText, GetTextPadding(), sText, m_dwTextColor, m_iFont, DT_CALCRECT | m_uTextStyle);
+		GetManager()->Render()->DrawText(rcText, GetTextPadding(), sText, m_dwTextColor, GetRuntimeFont(), DT_CALCRECT | m_uTextStyle);
 
-		CDuiRect rcTextPadding = GetTextPadding();
 		CDuiRect rcInset = GetInset();
+		CDuiSize szIcon = LogicalToPixel(m_szIcon);
+		CDuiSize szFact = szAvailable;
 
 		if(IsAutoCalcWidth())
 		{	
-			int cx = rcText.right - rcText.left + rcInset.left + rcInset.right + m_szIcon.cx;
-			m_cxyFixed.cx = cx;
+			szFact.cx = rcText.GetWidth() + rcInset.left + rcInset.right + szIcon.cx;
 		}
 
 		if(IsAutoCalcHeight())
 		{
-			int cy = rcText.bottom - rcText.top + rcInset.top + rcInset.bottom + m_szIcon.cy;
-			m_cxyFixed.cy = cy;
+			szFact.cy = rcText.GetHeight() + rcInset.top + rcInset.bottom + szIcon.cy;
 		}
 
-		return CDuiSize(GetManager()->GetDPIObj()->ScaleInt(m_cxyFixed.cx), GetManager()->GetDPIObj()->ScaleInt(m_cxyFixed.cy));
+		return szFact;
 	}
 
 	return CButtonLayoutUI::EstimateSize(szAvailable);
@@ -76,61 +74,16 @@ void CIconButtonUI::PaintText(UIRender *pRender)
 	if(sText.IsEmpty()) return;
 
 	CDuiRect rcText = m_rcItem;
-	CDuiColor dwColor = 0;
-	int iFont = -1;
-
-	//////////////////////////////////////////////////////////////////////////
-	if( !IsEnabled() )
-		iFont = GetDisabledFont();
-
-	else if( IsPushedState() )
-		iFont = GetPushedFont();
-
-	else if( IsHotState() )
-		iFont = GetHotFont();
-
-	else if( IsSelectedState() )
-		iFont = GetSelectedFont();
-
-	else if( IsFocused() )
-		iFont = GetFocusedFont();
-
-	if(iFont == -1)
-		iFont = GetFont();
-
-	//////////////////////////////////////////////////////////////////////////
-	if( !IsEnabled() )
-		dwColor = GetDisabledTextColor();
-
-	else if( IsHotState() )
-		dwColor = GetHotTextColor();
-
-	else if( IsPushedState() )
-		dwColor = GetPushedTextColor();
-
-	else if( IsSelectedState() )
-		dwColor = GetSelectedTextColor();
-
-	else if( IsFocused() )
-		dwColor = GetFocusedTextColor();
-
-	if(dwColor == 0)
-		dwColor = GetTextColor();
-
-	if(dwColor == 0 && m_pManager)
-		dwColor = m_pManager->GetDefaultFontColor();
+	CDuiColor dwColor = GetRuntimeTextColor();
+	RefUIFont pFont = GetRuntimeFont();
 
 	//////////////////////////////////////////////////////////////////////////
 	CDuiRect rcInset = GetInset();
-	rcText.left += rcInset.left;
-	rcText.right -= rcInset.right;
-	rcText.top += rcInset.top;
-	rcText.bottom -= rcInset.bottom;
+	rcText.SetInset(rcInset);
 
 	rcText.left += m_szIcon.cx;
 
-	pRender->DrawText(rcText, GetTextPadding(), sText, dwColor, iFont, GetTextStyle());
-	return;
+	pRender->DrawText(rcText, GetTextPadding(), sText, dwColor, pFont, GetTextStyle());
 }
 
 void CIconButtonUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
@@ -150,7 +103,7 @@ void CIconButtonUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 	else CButtonLayoutUI::SetAttribute(pstrName, pstrValue);
 }
 
-LPCTSTR CIconButtonUI::GetIconNormalImage() const
+CDuiString CIconButtonUI::GetIconNormalImage() const
 {
 	return m_pIconUI->GetNormalImage();
 }
@@ -160,7 +113,7 @@ void CIconButtonUI::SetIconNormalImage(LPCTSTR pStrImage)
 	m_pIconUI->SetNormalImage(pStrImage);
 }
 
-LPCTSTR CIconButtonUI::GetIconHotImage() const
+CDuiString CIconButtonUI::GetIconHotImage() const
 {
 	return m_pIconUI->GetHotImage();
 }
@@ -170,7 +123,7 @@ void CIconButtonUI::SetIconHotImage(LPCTSTR pStrImage)
 	m_pIconUI->SetHotImage(pStrImage);
 }
 
-LPCTSTR CIconButtonUI::GetIconPushedImage() const
+CDuiString CIconButtonUI::GetIconPushedImage() const
 {
 	return m_pIconUI->GetPushedImage();
 }
@@ -180,7 +133,7 @@ void CIconButtonUI::SetIconPushedImage(LPCTSTR pStrImage)
 	m_pIconUI->SetPushedImage(pStrImage);
 }
 
-LPCTSTR CIconButtonUI::GetIconFocusedImage() const
+CDuiString CIconButtonUI::GetIconFocusedImage() const
 {
 	return m_pIconUI->GetFocusedImage();
 }
@@ -190,7 +143,7 @@ void CIconButtonUI::SetIconFocusedImage(LPCTSTR pStrImage)
 	m_pIconUI->SetFocusedImage(pStrImage);
 }
 
-LPCTSTR CIconButtonUI::GetIconDisabledImage() const
+CDuiString CIconButtonUI::GetIconDisabledImage() const
 {
 	return m_pIconUI->GetDisabledImage();
 }
@@ -200,5 +153,5 @@ void CIconButtonUI::SetIconDisabledImage(LPCTSTR pStrImage)
 	m_pIconUI->SetDisabledImage(pStrImage);
 }
 
-}
+} // namespace DuiLib
 

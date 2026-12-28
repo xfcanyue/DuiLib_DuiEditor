@@ -67,7 +67,9 @@ void CStaticImageView::OnPaint()
 
 void CStaticImageView::SetPreviewImage(LPCTSTR pstrImage)
 {	
-	m_imgPreview->LoadImage(pstrImage);
+	CUIFile f;
+	if( f.LoadFile(pstrImage) )
+		m_imgPreview->LoadImage(f);
 	Invalidate(TRUE);
 }
 

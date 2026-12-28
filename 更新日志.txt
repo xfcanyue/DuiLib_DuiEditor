@@ -478,11 +478,26 @@ CXmlNodeUI child(LPCWSTR name) const;
 2，增加安卓Demo。
 
 
+2026-11-01
 
+声明：不想再背着兼容包袱。
+如果原来使用这个库开发的，可以无痛升级。就是那种用设计器做界面，用这个库开发项目。
+如果原来使用别的版本开发的项目不要换。
 
-
-
-
-
-
+1，用AI捋了一遍，修复BUG，统一代码风格。
+2，增加HarmoneyOS范例。
+3，极大提升SDL版绘图效率。
+4，删除flash控件。
+5，修改图片缓存逻辑，去掉TDrawInfo逻辑。
+   使用UIImageAttr实现懒加载共享模式，不需要每次去查表，无人使用的图片会自动析构。
+6，消除大部分返回LPCTSTR的函数，保留：GetClass()，GetWindowClassName()，GetSuperClassName()，GetManagerName()。
+   除了这几个函数，旧代码若是存在大量的 LPCTSTR s = xxx.GetXXX()，可能会出问题。
+   本质上你也不会写 const char *str = std::string("ssss").c_str(); 所以不是我的问题。
+   这是由于原版CDuiString缺少COW机制提升效率的写法。
+7，整理DPI问题。
+8, 去除Win32的单资源文件载入，仅保留文件路径，资源zip，文件zip。 
+   同时去掉IDialogBuilderCallback回调创建控件的逻辑，建议使用RegControl注册控件。
+9，删除原有的CResourceManager功能，删除原版的res.xml逻辑。把CPaintManagerUI原有的Resource一大坨挪进来。
+10, 增加主题方案。内置三种主题：dark,gray,blue。库外定义的主题放入skin目录的theme中，发布时记得打包。
+11，修改字体缓存逻辑，类似UIImageAttr懒加载模式，适配多屏不同分辨率。
 

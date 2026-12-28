@@ -5,79 +5,79 @@
 
 namespace DuiLib {
 
-	class UILIB_API IUIAnimation
+class UILIB_API IUIAnimation
+{
+public:
+	virtual ~IUIAnimation() { }
+
+	virtual uiBool StartAnimation(int nElapse, int nTotalFrame, int nAnimationID = 0, uiBool bLoop = uiFalse) = 0;
+	virtual void StopAnimation(int nAnimationID = 0) = 0;
+	virtual uiBool IsAnimationRunning(int nAnimationID) = 0;
+	virtual int GetCurrentFrame(int nAnimationID = 0) = 0;
+	virtual uiBool SetCurrentFrame(int nFrame, int nAnimationID = 0) = 0;
+
+	virtual void OnAnimationStep(int nTotalFrame, int nCurFrame, int nAnimationID) = 0;
+	virtual void OnAnimationStart(int nAnimationID, uiBool bFirstLoop) = 0;
+	virtual void OnAnimationStop(int nAnimationID) = 0;
+
+	virtual void OnAnimationElapse(int nAnimationID) = 0;
+};
+
+class UILIB_API CAnimationData
+{
+public:
+	CAnimationData(int nElipse, int nFrame, int nID, uiBool bLoop)
 	{
-	public:
-		virtual ~IUIAnimation() { }
+		m_bFirstLoop = uiTrue;
+		m_nCurFrame = 0;
+		m_nElapse = nElipse;
+		m_nTotalFrame = nFrame;
+		m_bLoop = bLoop;
+		m_nAnimationID = nID;
+	}
 
-		virtual uiBool StartAnimation(int nElapse, int nTotalFrame, int nAnimationID = 0, uiBool bLoop = uiFalse) = 0;
-		virtual void StopAnimation(int nAnimationID = 0) = 0;
-		virtual uiBool IsAnimationRunning(int nAnimationID) = 0;
-		virtual int GetCurrentFrame(int nAnimationID = 0) = 0;
-		virtual uiBool SetCurrentFrame(int nFrame, int nAnimationID = 0) = 0;
+//protected:
+public:
+	//friend class CDuiAnimation;
 
-		virtual void OnAnimationStep(int nTotalFrame, int nCurFrame, int nAnimationID) = 0;
-		virtual void OnAnimationStart(int nAnimationID, uiBool bFirstLoop) = 0;
-		virtual void OnAnimationStop(int nAnimationID) = 0;
+	int m_nAnimationID;
+	int m_nElapse;
 
-		virtual void OnAnimationElapse(int nAnimationID) = 0;
-	};
+	int m_nTotalFrame;
+	int m_nCurFrame;
 
-	class UILIB_API CAnimationData
-	{
-	public:
-		CAnimationData(int nElipse, int nFrame, int nID, uiBool bLoop)
-		{
-			m_bFirstLoop = uiTrue;
-			m_nCurFrame = 0;
-			m_nElapse = nElipse;
-			m_nTotalFrame = nFrame;
-			m_bLoop = bLoop;
-			m_nAnimationID = nID;
-		}
+	uiBool m_bLoop;
+	uiBool m_bFirstLoop;
+};
 
-	//protected:
-	public:
-		//friend class CDuiAnimation;
+class UILIB_API CUIAnimation: public IUIAnimation
+{
+	struct Imp;
+public:
+	CUIAnimation(CControlUI* pOwner);
+	~CUIAnimation();
 
-		int m_nAnimationID;
-		int m_nElapse;
+	void AttachAnimationControl(CControlUI* pOwner);
 
-		int m_nTotalFrame;
-		int m_nCurFrame;
+	virtual uiBool StartAnimation(int nElapse, int nTotalFrame, int nAnimationID = 0, uiBool bLoop = uiFalse) override;
+	virtual void StopAnimation(int nAnimationID = 0) override;
+	virtual uiBool IsAnimationRunning(int nAnimationID) override;
+	virtual int GetCurrentFrame(int nAnimationID = 0) override;
+	virtual uiBool SetCurrentFrame(int nFrame, int nAnimationID = 0) override;
 
-		uiBool m_bLoop;
-		uiBool m_bFirstLoop;
-	};
+	virtual void OnAnimationStart(int nAnimationID, uiBool bFirstLoop) override {};
+	virtual void OnAnimationStep(int nTotalFrame, int nCurFrame, int nAnimationID) override {};
+	virtual void OnAnimationStop(int nAnimationID) override {};
 
-	class UILIB_API CUIAnimation: public IUIAnimation
-	{
-		struct Imp;
-	public:
-		CUIAnimation(CControlUI* pOwner);
-		~CUIAnimation();
+	virtual void OnAnimationElapse(int nAnimationID) override;
 
-		void AttachAnimationControl(CControlUI* pOwner);
+protected:
+	CAnimationData* GetAnimationDataByID(int nAnimationID);
 
-		virtual uiBool StartAnimation(int nElapse, int nTotalFrame, int nAnimationID = 0, uiBool bLoop = uiFalse) override;
-		virtual void StopAnimation(int nAnimationID = 0) override;
-		virtual uiBool IsAnimationRunning(int nAnimationID) override;
-		virtual int GetCurrentFrame(int nAnimationID = 0) override;
-		virtual uiBool SetCurrentFrame(int nFrame, int nAnimationID = 0) override;
-
-		virtual void OnAnimationStart(int nAnimationID, uiBool bFirstLoop) override {};
-		virtual void OnAnimationStep(int nTotalFrame, int nCurFrame, int nAnimationID) override {};
-		virtual void OnAnimationStop(int nAnimationID) override {};
-
-		virtual void OnAnimationElapse(int nAnimationID) override;
-
-	protected:
-		CAnimationData* GetAnimationDataByID(int nAnimationID);
-
-	protected:
-		CControlUI* m_pControl;
-		Imp * m_pImp;
-	};
+protected:
+	CControlUI* m_pControl;
+	Imp * m_pImp;
+};
 
 } // namespace DuiLib
 

@@ -1,5 +1,4 @@
 ﻿#include "StdAfx.h"
-#include "UIGridHeader.h"
 
 namespace DuiLib
 {
@@ -19,7 +18,7 @@ CGridHeaderUI::~CGridHeaderUI(void)
 
 LPCTSTR CGridHeaderUI::GetClass() const
 {
-	return _T("GridHeaderUI");
+	return _T("GridHeader");
 }
 
 UINT CGridHeaderUI::GetControlFlags() const
@@ -69,5 +68,5 @@ CDuiSize CGridHeaderUI::EstimateSize(CDuiSize szAvailable)
 	return CVerticalLayoutUI::EstimateSize(szAvailable);
 }
 
-}
+} // namespace DuiLib
 

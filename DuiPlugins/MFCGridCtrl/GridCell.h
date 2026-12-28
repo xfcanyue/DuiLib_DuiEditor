@@ -1,4 +1,4 @@
-/////////////////////////////////////////////////////////////////////////////
+ï»¿/////////////////////////////////////////////////////////////////////////////
 // GridCell.h : header file
 //
 // MFC Grid Control - Grid cell class header file
@@ -116,12 +116,12 @@ protected:
 protected:
 	/********* Added By Liqs99************/
 	BOOL m_bEditable;
-	int m_nStatCell; //Í³¼ÆĞĞ,0=¿ÕĞĞ£¬1=Êı¾İĞĞ
-	BOOL	   m_bPicture;		//µ±Ç°¸ñ×ÓÊÇ·ñÍ¼Ïñ;
+	int m_nStatCell; //ç»Ÿè®¡è¡Œ,0=ç©ºè¡Œï¼Œ1=æ•°æ®è¡Œ
+	BOOL	   m_bPicture;		//å½“å‰æ ¼å­æ˜¯å¦å›¾åƒ;
 	/********* Added By Liqs99************/
     CString    m_strText;      // Cell text (or binary data if you wish...)
     LPARAM     m_lParam;       // 32-bit value to associate with item
-    int        m_nImage;       // Index of the list view item’s icon
+    int        m_nImage;       // Index of the list view itemæŠ¯ icon
     DWORD      m_nFormat;
     COLORREF   m_crFgClr;
     COLORREF   m_crBkClr;

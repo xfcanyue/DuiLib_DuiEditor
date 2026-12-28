@@ -193,7 +193,7 @@ void CMainFrame::on_btn_open_file()
 	fileDlg.m_ofn.lStructSize = 88;
 	fileDlg.m_ofn.nMaxFile = 1000 * MAX_PATH;
 
-	CBufferUI buff;
+	CDuiBuffer buff;
 	buff.InitBuffer(fileDlg.m_ofn.nMaxFile * sizeof(TCHAR));
 	fileDlg.m_ofn.lpstrFile = (LPTSTR)buff.GetBuffer();//设定一个文件名缓存
 

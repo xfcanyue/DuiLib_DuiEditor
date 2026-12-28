@@ -46,14 +46,15 @@ void CompleteStartupNotification(SDL_Window* window)
 
 static SDL_Window* s_lastFocusWindow = nullptr; 
 
-UINT CWindowSDL::m_EVENT_SEND_MESSAGE = 0;
-UINT CWindowSDL::m_EVENT_POST_MESSAGE = 0;
+UINT CWindowSdl::m_EVENT_SEND_MESSAGE = 0;
+UINT CWindowSdl::m_EVENT_POST_MESSAGE = 0;
+UINT CWindowSdl::m_EVENT_PAINT_WAKE = 0;
 
-CMacroToStringMap CWindowSDL::m_sdlEventString;
-std::map<UINT, WORD> CWindowSDL::m_keySdlToWin32;
-std::map<WORD, UINT> CWindowSDL::m_keyWin32ToSdl;
+CMacroToStringMap CWindowSdl::m_sdlEventString;
+std::map<UINT, WORD> CWindowSdl::m_keySdlToWin32;
+std::map<WORD, UINT> CWindowSdl::m_keyWin32ToSdl;
 
-CWindowSDL::CWindowSDL()
+CWindowSdl::CWindowSdl()
 {
 	m_dwStyle = 0;
 	m_id = 0;
@@ -61,6 +62,8 @@ CWindowSDL::CWindowSDL()
 	m_lastCursor = NULL;
 	m_nCurrentCursor = -1;
 
+	//因为第一次调用 SDL_RegisterEvents(1) 会返回 SDL_EVENT_USER
+	//所以应该避免自定义事件与SDL_EVENT_USER重叠。
 	while (m_EVENT_SEND_MESSAGE == 0 || m_EVENT_SEND_MESSAGE == SDL_EVENT_USER)
 	{
 		m_EVENT_SEND_MESSAGE = SDL_RegisterEvents(1);
@@ -69,6 +72,10 @@ CWindowSDL::CWindowSDL()
 	{
 		m_EVENT_POST_MESSAGE = SDL_RegisterEvents(1);
 	}
+	while (m_EVENT_PAINT_WAKE == 0 || m_EVENT_PAINT_WAKE == SDL_EVENT_USER)
+	{
+		m_EVENT_PAINT_WAKE = SDL_RegisterEvents(1);
+	}
 
 	if (m_sdlEventString.GetSize() <= 0)
 	{
@@ -76,7 +83,7 @@ CWindowSDL::CWindowSDL()
 	}
 }
 
-CWindowSDL::~CWindowSDL()
+CWindowSdl::~CWindowSdl()
 {
 	if (m_lastCursor)
 	{
@@ -84,7 +91,7 @@ CWindowSDL::~CWindowSDL()
 	}
 }
 
-UIWND CWindowSDL::Create(UIWND hwndParent, LPCTSTR pstrName, DWORD dwStyle, DWORD dwExStyle, int x, int y, int cx, int cy)
+UIWND CWindowSdl::Create(UIWND hwndParent, LPCTSTR pstrName, DWORD dwStyle, DWORD dwExStyle, int x, int y, int cx, int cy)
 {
 	m_dwStyle = dwStyle;
 	CDuiStringUtf8 strNameUtf8(pstrName);
@@ -114,7 +121,7 @@ UIWND CWindowSDL::Create(UIWND hwndParent, LPCTSTR pstrName, DWORD dwStyle, DWOR
 		SDL_SetNumberProperty(props, SDL_PROP_WINDOW_CREATE_FLAGS_NUMBER, flags);
 
 		SDL_SetBooleanProperty(props, SDL_PROP_WINDOW_CREATE_FOCUSABLE_BOOLEAN, false);  //子窗口创建时，不可聚焦
-		
+
 		m_hWnd = SDL_CreateWindowWithProperties(props);
 		SDL_DestroyProperties(props);
 	}
@@ -134,10 +141,16 @@ UIWND CWindowSDL::Create(UIWND hwndParent, LPCTSTR pstrName, DWORD dwStyle, DWOR
 	#ifdef DUILIB_LINUX
 	CompleteStartupNotification(m_hWnd);
 	#endif
+
+	#ifdef DUILIB_OHOS
+	// OHOS 的 SDL 后端不发 SDL_EVENT_WINDOW_EXPOSED，
+	// 必须主动推一次 WM_PAINT 触发首帧绘制
+	Invalidate();
+	#endif
 	return m_hWnd;
 }
 
-void CWindowSDL::Close(UINT nRet)
+void CWindowSdl::Close(UINT nRet)
 {
 	SDL_Event ev;
 	SDL_zero(ev);
@@ -149,9 +162,9 @@ void CWindowSDL::Close(UINT nRet)
 	SDL_PushEvent(&ev);
 }
 
-void CWindowSDL::SetCursor(int nCursor)
+void CWindowSdl::SetCursor(int nCursor)
 {
-	//DUITRACE(_T("CWindowSDL::SetCursor(%d)"), nCursor);
+	//DUITRACE(_T("CWindowSdl::SetCursor(%d)"), nCursor);
 
 	// 如果光标类型没有变化，直接返回，避免无意义的操作
 	if (nCursor == m_nCurrentCursor)
@@ -208,12 +221,17 @@ void CWindowSDL::SetCursor(int nCursor)
 	m_nCurrentCursor = nCursor;
 }
 
-void CWindowSDL::ShowWindow(bool bShow, bool bTakeFocus)
+void CWindowSdl::ShowWindow(bool bShow, bool bTakeFocus)
 {
 	if (bShow)
 	{
 		SDL_ShowWindow(m_hWnd);
 		SDL_RaiseWindow(m_hWnd);
+		if (bTakeFocus)
+		{
+			SDL_SetWindowFocusable(m_hWnd, true);
+			SDL_RaiseWindow(m_hWnd);
+		}
 	}
 	else
 	{
@@ -221,7 +239,7 @@ void CWindowSDL::ShowWindow(bool bShow, bool bTakeFocus)
 	}
 }
 
-UINT CWindowSDL::ShowModal()
+UINT CWindowSdl::ShowModal()
 {
 	// 获取父窗口（必须在创建时已设置）
 	SDL_Window* pParent = SDL_GetWindowParent(m_hWnd);
@@ -302,12 +320,12 @@ UINT CWindowSDL::ShowModal()
 	return nRet;
 }
 
-void CWindowSDL::CenterWindow()	// 居中，支持扩展屏幕
+void CWindowSdl::CenterWindow()	// 居中，支持扩展屏幕
 {
 	SDL_SetWindowPosition(m_hWnd, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 }
 
-void CWindowSDL::ShowAndActivateChildWindow()
+void CWindowSdl::ShowAndActivateChildWindow()
 {
 	HandleMessage(WM_PAINT, 0, 0);
 	SDL_SetWindowFocusable(m_hWnd, true);
@@ -315,16 +333,16 @@ void CWindowSDL::ShowAndActivateChildWindow()
 	SDL_RaiseWindow(m_hWnd);
 }
 
-uiBool CWindowSDL::OnSdlEvent(const void* pEvent)
+uiBool CWindowSdl::OnSdlEvent(const void* pEvent)
 {
 	return uiFalse;
 }
 
 //////////////////////////////////////////////////////////////////////////
-std::map<UINT, CWindowSDL::WindowInfo> CWindowSDL::m_smap;
-CDuiLock CWindowSDL::m_smap_lock;
+std::map<UINT, CWindowSdl::WindowInfo> CWindowSdl::m_smap;
+CDuiLock CWindowSdl::m_smap_lock;
 
-uiBool CWindowSDL::RegisterWindow(UIWND pSdlWindow, CWindowWnd* pDuiWindow)
+uiBool CWindowSdl::RegisterWindow(UIWND pSdlWindow, CWindowWnd* pDuiWindow)
 {
 	CDuiInnerLock lock(&m_smap_lock);
 
@@ -344,15 +362,14 @@ uiBool CWindowSDL::RegisterWindow(UIWND pSdlWindow, CWindowWnd* pDuiWindow)
 	info.windowID = id;
 	info.sdlWindow = pSdlWindow;
 	info.pDuiWindow = pDuiWindow;
+	info.isMainWindow = uiFalse;
+	info.bDirty = false;
+	info.bWakePosted = false;
 
 	//认为第一个窗口即为主窗口
 	if (m_smap.size() == 0)
 	{
 		info.isMainWindow = uiTrue;
-	}
-	else
-	{
-		info.isMainWindow = uiFalse;
 	}
 
 	DUITRACE(_T("SDL: RegisterWindow SDL_Window=%p, SDL_WindowID=%d"), info.sdlWindow, info.windowID);
@@ -361,14 +378,14 @@ uiBool CWindowSDL::RegisterWindow(UIWND pSdlWindow, CWindowWnd* pDuiWindow)
 	return uiTrue;
 }
 
-void CWindowSDL::UnRegisterWindow(UINT id)
+void CWindowSdl::UnRegisterWindow(UINT id)
 {
 	CDuiInnerLock lock(&m_smap_lock);
 	DUITRACE(_T("SDL: UnRegisterWindow SDL_WindowID=%d"), id);
 	m_smap.erase(id);
 }
 
-uiBool CWindowSDL::FindWindowInfo(UINT id, WindowInfo* pInfo)
+uiBool CWindowSdl::FindWindowInfo(UINT id, WindowInfo* pInfo)
 {
 	CDuiInnerLock lock(&m_smap_lock);
 
@@ -382,7 +399,7 @@ uiBool CWindowSDL::FindWindowInfo(UINT id, WindowInfo* pInfo)
 	return uiFalse;
 }
 
-uiBool CWindowSDL::FindWindowInfoByPtr(UIWND window, WindowInfo* pInfo)
+uiBool CWindowSdl::FindWindowInfoByPtr(UIWND window, WindowInfo* pInfo)
 {
 	CDuiInnerLock lock(&m_smap_lock);
 
@@ -399,7 +416,7 @@ uiBool CWindowSDL::FindWindowInfoByPtr(UIWND window, WindowInfo* pInfo)
 	return uiFalse;
 }
 
-uiBool CWindowSDL::FindWindowInfoByPtr(CWindowWnd* pDuiWindow, WindowInfo* pInfo)
+uiBool CWindowSdl::FindWindowInfoByPtr(CWindowWnd* pDuiWindow, WindowInfo* pInfo)
 {
 	CDuiInnerLock lock(&m_smap_lock);
 
@@ -416,7 +433,7 @@ uiBool CWindowSDL::FindWindowInfoByPtr(CWindowWnd* pDuiWindow, WindowInfo* pInfo
 	return uiFalse;
 }
 
-uiBool CWindowSDL::IsMainWindow(UINT windowID)
+uiBool CWindowSdl::IsMainWindow(UINT windowID)
 {
 	WindowInfo info;
 	if (!FindWindowInfo(windowID, &info))
@@ -424,7 +441,7 @@ uiBool CWindowSDL::IsMainWindow(UINT windowID)
 	return info.isMainWindow;
 }
 
-uiBool CWindowSDL::SetMainWindow(UINT windowID)
+uiBool CWindowSdl::SetMainWindow(UINT windowID)
 {
 	CDuiInnerLock lock(&m_smap_lock);
 
@@ -442,29 +459,134 @@ uiBool CWindowSDL::SetMainWindow(UINT windowID)
 	return uiFalse;
 }
 
-uiBool CWindowSDL::IsWindow(UIWND hWnd)
+bool CWindowSdl::PostDirtyWindow(UINT windowID)
+{
+	CDuiInnerLock lock(&m_smap_lock);
+	auto it = m_smap.find(windowID);
+	if (it == m_smap.end())
+		return false;
+
+	if (it->second.bWakePosted) 
+		return false;
+
+	SDL_Event ev;
+	SDL_zero(ev);
+	ev.type = CWindowSdl::m_EVENT_PAINT_WAKE;
+	ev.window.windowID = it->second.windowID;
+	if (!SDL_PushEvent(&ev))
+		return false;
+
+	it->second.bWakePosted = true;
+	return true;
+}
+
+bool CWindowSdl::ClearDirtyPosted(UINT windowID)
+{
+	CDuiInnerLock lock(&m_smap_lock);
+	auto it = m_smap.find(windowID);
+	if (it == m_smap.end())
+		return false;
+
+	it->second.bWakePosted = false;
+	return true;
+}
+
+bool CWindowSdl::MarkDirtyWindow(UINT windowID)
+{
+	CDuiInnerLock lock(&m_smap_lock);
+	auto it = m_smap.find(windowID);
+	if (it == m_smap.end()) 
+		return false;
+
+	it->second.bDirty = true;
+	return true;
+}
+
+void CWindowSdl::PaintDirtyWindow()
+{
+	CDuiInnerLock lock(&m_smap_lock);
+	for (auto& pair : m_smap)
+	{
+		if (pair.second.bDirty)
+		{
+			CPaintManagerSdlUI* pManager = static_cast<CPaintManagerSdlUI*>(pair.second.pDuiWindow->GetManager());
+			if (pManager)
+			{
+				SDL_Event ev;
+				SDL_zero(ev);
+				ev.type = SDL_EVENT_USER;
+				ev.window.windowID = pair.second.windowID;
+				ev.user.code = WM_PAINT;
+				ev.user.data1 = NULL;
+				ev.user.data2 = NULL;
+				if (SDL_PushEvent(&ev))
+				{
+					pair.second.bDirty = false;
+				}
+				else
+				{
+					//若是推送失败，期待下次再来激活
+					pair.second.bWakePosted = false;
+				}
+			}
+		}
+	}
+
+// 	// 锁内收集脏窗口 ID
+// 	std::vector<UINT> dirtyIDs;
+// 	{
+// 		CDuiInnerLock lock(&m_smap_lock);
+// 		for (auto& pair : m_smap)
+// 		{
+// 			if (pair.second.bDirty)
+// 				dirtyIDs.push_back(pair.first);
+// 		}
+// 	}
+// 
+// 	// 锁外逐个 push，成功才清标记
+// 	for (UINT id : dirtyIDs)
+// 	{
+// 		SDL_Event ev;
+// 		SDL_zero(ev);
+// 		ev.type = SDL_EVENT_USER;
+// 		ev.window.windowID = id;
+// 		ev.user.code = WM_PAINT;
+// 
+// 		if (SDL_PushEvent(&ev))
+// 		{
+// 			CDuiInnerLock lock(&m_smap_lock);
+// 			auto it = m_smap.find(id);
+// 			if (it != m_smap.end())
+// 			{
+// 				it->second.bDirty = false;
+// 			}
+// 		}
+// 	}
+}
+
+uiBool CWindowSdl::IsWindow(UIWND hWnd)
 {
 	CDuiInnerLock lock(&m_smap_lock);
 
 	return FindWindowInfoByPtr(hWnd, NULL);
 }
 
-uiBool CWindowSDL::IsChildWindow(UIWND hWnd)
+uiBool CWindowSdl::IsChildWindow(UIWND hWnd)
 {
 	return SDL_GetWindowParent(hWnd) != NULL;
 }
 
-UIWND CWindowSDL::GetParentWindow(UIWND hWnd)
+UIWND CWindowSdl::GetParentWindow(UIWND hWnd)
 {
 	return (UIWND)SDL_GetWindowParent(hWnd);
 }
 
-uiBool CWindowSDL::SetForeground(UIWND hWnd)
+uiBool CWindowSdl::SetForeground(UIWND hWnd)
 {
 	return SDL_RaiseWindow(hWnd);
 }
 
-LRESULT CWindowSDL::SendMessage(UIWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+LRESULT CWindowSdl::SendMessage(UIWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	//注意这个函数没有加锁
 	//加锁的风险是容易死锁, 接收方访问任何m_smap相关内容都会死锁.
@@ -476,7 +598,7 @@ LRESULT CWindowSDL::SendMessage(UIWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 		return -1;
 	}
 
-	CWindowSDL* pUiWindow = (CWindowSDL*)info.pDuiWindow;
+	CWindowSdl* pUiWindow = (CWindowSdl*)info.pDuiWindow;
 	if (pUiWindow->m_uOwnerThread == SDL_GetThreadID(NULL))
 	{
 		//如果到这里窗口已经销毁了, 崩溃
@@ -521,14 +643,15 @@ LRESULT CWindowSDL::SendMessage(UIWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lPa
 	return payload.result;
 }
 
-uiBool CWindowSDL::PostMessage(UIWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
+uiBool CWindowSdl::PostMessage(UIWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	WindowInfo info;
 	if (!FindWindowInfoByPtr(hWnd, &info))
 		return uiFalse;
 
 	SDL_Event ev;
-	ev.type = SDL_EVENT_USER;
+	SDL_zero(ev);
+	ev.type = SDL_EVENT_USER; // 这里实际上不需要 m_EVENT_POST_MESSAGE
 	ev.window.windowID = info.windowID;
 	ev.user.code = uMsg;
 	ev.user.data1 = (void*)(uintptr_t)wParam;
@@ -655,9 +778,9 @@ static void PrintSdlMessageInfo(SDL_Event& ev)
 	{
 		CDuiString tmp;
 
-		if (ev.type == CWindowSDL::m_EVENT_SEND_MESSAGE)
+		if (ev.type == CWindowSdl::m_EVENT_SEND_MESSAGE)
 		{
-			CWindowSDL::SdlSendMessage* pMsg = (CWindowSDL::SdlSendMessage*)ev.user.data1;
+			CWindowSdl::SdlSendMessage* pMsg = (CWindowSdl::SdlSendMessage*)ev.user.data1;
 			tmp.Format(_T("windowID=%d, SDL_Event: %s, code=%s, wparam=%p, lparam=%p"),
 				ev.window.windowID,
 				DuiLibWindowWnd::m_sdlEventString.Lookup(ev.type).toString(),
@@ -667,6 +790,8 @@ static void PrintSdlMessageInfo(SDL_Event& ev)
 		}
 		else if (ev.type == SDL_EVENT_USER)
 		{
+			if (ev.user.code == WM_PAINT) return;
+
 			if (ev.user.code != WM_TIMER)
 			{
 				tmp.Format(_T("windowID=%d, SDL_Event: %s, code=%s, wparam=%p, lparam=%p"),
@@ -693,12 +818,12 @@ static void PrintSdlMessageInfo(SDL_Event& ev)
 	}
 }
 
-uiBool CWindowSDL::GetMessage(PVOID ev, MSG* msg)
+uiBool CWindowSdl::GetMessage(PVOID ev, MSG* msg)
 {
 	return SDL_WaitEvent((SDL_Event*)ev);
 }
 
-uiBool CWindowSDL::TranslateMessage(PVOID ev1, MSG* msg)
+uiBool CWindowSdl::TranslateMessage(PVOID ev1, MSG* msg)
 {
 	SDL_Event &ev = *(SDL_Event*)ev1;
 
@@ -706,33 +831,34 @@ uiBool CWindowSDL::TranslateMessage(PVOID ev1, MSG* msg)
 	PrintSdlMessageInfo(ev);
 	#endif
 
-	SDL_Window* win = SDL_GetWindowFromID(ev.window.windowID);
+	//SDL_Window* win = SDL_GetWindowFromID(ev.window.windowID);
+	SDL_Window* win = SDL_GetWindowFromEvent(&ev);
 	if(win) msg->hwnd = reinterpret_cast<decltype(msg->hwnd)>(win);
 
 	if (ev.type == SDL_EVENT_WINDOW_DESTROYED)
 	{
-		CWindowSDL::WindowInfo info;
-		if (!CWindowSDL::FindWindowInfo(ev.window.windowID, &info))
+		CWindowSdl::WindowInfo info;
+		if (!CWindowSdl::FindWindowInfo(ev.window.windowID, &info))
 		{
 			return uiFalse;
 		}
-		CWindowSDL::UnRegisterWindow(ev.window.windowID);
+		CWindowSdl::UnRegisterWindow(ev.window.windowID);
 		info.pDuiWindow->OnFinalMessage((UIWND)info.sdlWindow);
 		if (info.isMainWindow)
 			return uiFalse; //是主窗口，退出消息循环
 	}
 
-	if (ev.type == CWindowSDL::m_EVENT_SEND_MESSAGE)
+	if (ev.type == CWindowSdl::m_EVENT_SEND_MESSAGE)
 	{
-		CWindowSDL::SdlSendMessage* pMsg = (CWindowSDL::SdlSendMessage*)ev.user.data1;
+		CWindowSdl::SdlSendMessage* pMsg = (CWindowSdl::SdlSendMessage*)ev.user.data1;
 		msg->message = pMsg->uMsg;
 		msg->wParam = pMsg->wParam;
 		msg->lParam = pMsg->lParam;
 	}
 	else if (ev.type == SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED)
 	{
-		CWindowSDL::WindowInfo info;
-		if (CWindowSDL::FindWindowInfo(ev.window.windowID, &info))
+		CWindowSdl::WindowInfo info;
+		if (CWindowSdl::FindWindowInfo(ev.window.windowID, &info))
 		{
 			msg->message = WM_DPICHANGED;
 			float scale = SDL_GetWindowDisplayScale(info.sdlWindow);
@@ -761,12 +887,13 @@ uiBool CWindowSDL::TranslateMessage(PVOID ev1, MSG* msg)
 	}
 	else if (ev.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
 	{
+		bool isDbl = ev.button.clicks >= 2;
 		if (ev.button.button == SDL_BUTTON_LEFT)
-			msg->message = WM_LBUTTONDOWN;
-		if (ev.button.button == SDL_BUTTON_RIGHT)
-			msg->message = WM_RBUTTONDOWN;
-		if (ev.button.button == SDL_BUTTON_MIDDLE)
-			msg->message = WM_MBUTTONDOWN;
+			msg->message = isDbl ? WM_LBUTTONDBLCLK : WM_LBUTTONDOWN;
+		else if (ev.button.button == SDL_BUTTON_RIGHT)
+			msg->message = isDbl ? WM_RBUTTONDBLCLK : WM_RBUTTONDOWN;
+		else if (ev.button.button == SDL_BUTTON_MIDDLE)
+			msg->message = isDbl ? WM_MBUTTONDBLCLK : WM_MBUTTONDOWN;
 		msg->lParam = MAKELPARAM(ev.button.x, ev.button.y);
 	}
 	else if (ev.type == SDL_EVENT_MOUSE_BUTTON_UP) //	SDL_MouseButtonEvent	button
@@ -782,7 +909,14 @@ uiBool CWindowSDL::TranslateMessage(PVOID ev1, MSG* msg)
 	else if (ev.type == SDL_EVENT_MOUSE_WHEEL) //	SDL_MouseWheelEvent	wheel
 	{
 		msg->message = WM_MOUSEWHEEL;
-		msg->lParam = MAKELPARAM(ev.button.x, ev.button.y);
+		float y = ev.wheel.y;
+		if (ev.wheel.direction == SDL_MOUSEWHEEL_FLIPPED)
+			y = -y;
+		int zDelta = static_cast<int>(y * 120.0f);
+		if (zDelta == 0 && y != 0.0f)
+			zDelta = y > 0.0f ? 1 : -1;
+		msg->wParam = MAKEWPARAM(0, zDelta);
+		msg->lParam = MAKELPARAM(static_cast<int>(ev.wheel.mouse_x), static_cast<int>(ev.wheel.mouse_y));
 	}
 // 	else if (ev.type == SDL_EVENT_QUIT) //	SDL_QuitEvent	quit
 // 	{
@@ -815,8 +949,8 @@ uiBool CWindowSDL::TranslateMessage(PVOID ev1, MSG* msg)
 		UIWND hNewFocus = NULL;
 		if (focusedWin)
 		{
-			CWindowSDL::WindowInfo info;
-			if (CWindowSDL::FindWindowInfoByPtr(focusedWin, &info))
+			CWindowSdl::WindowInfo info;
+			if (CWindowSdl::FindWindowInfoByPtr(focusedWin, &info))
 				hNewFocus = (UIWND)info.sdlWindow;
 		}
 		msg->wParam = (WPARAM)hNewFocus;   // 等效于Win32, 将要获得焦点的窗口句柄
@@ -842,6 +976,11 @@ uiBool CWindowSDL::TranslateMessage(PVOID ev1, MSG* msg)
 		{
 			msg->message = ev.user.code;
 			msg->wParam = (WPARAM)ev.user.data1;
+		}
+		else if (ev.user.code == WM_PAINT)
+		{
+			msg->message = ev.user.code;
+			CWindowSdl::ClearDirtyPosted(ev.window.windowID);
 		}
 		else
 		{
@@ -871,7 +1010,7 @@ uiBool CWindowSDL::TranslateMessage(PVOID ev1, MSG* msg)
 	return uiTrue;
 }
 
-LRESULT CWindowSDL::DispatchMessage(PVOID ev1, MSG* msg)
+LRESULT CWindowSdl::DispatchMessage(PVOID ev1, MSG* msg)
 {
 	SDL_Event& ev = *(SDL_Event*)ev1;
 
@@ -881,7 +1020,7 @@ LRESULT CWindowSDL::DispatchMessage(PVOID ev1, MSG* msg)
 		return -1;
 	}
 
-	CWindowSDL* pWindow = (CWindowSDL*)info.pDuiWindow;
+	CWindowSdl* pWindow = (CWindowSdl*)info.pDuiWindow;
 
 	if (pWindow->OnSdlEvent(ev1))
 	{
@@ -893,9 +1032,9 @@ LRESULT CWindowSDL::DispatchMessage(PVOID ev1, MSG* msg)
 
 	LRESULT lRet = pWindow->HandleMessage(msg->message, msg->wParam, msg->lParam);
 
-	if (ev.type == CWindowSDL::m_EVENT_SEND_MESSAGE)
+	if (ev.type == CWindowSdl::m_EVENT_SEND_MESSAGE)
 	{
-		CWindowSDL::SdlSendMessage* pMsg = (CWindowSDL::SdlSendMessage*)ev.user.data1;
+		CWindowSdl::SdlSendMessage* pMsg = (CWindowSdl::SdlSendMessage*)ev.user.data1;
 		pMsg->result = lRet;
 		// 通知发送线程完成
 		SDL_LockMutex((SDL_Mutex*)pMsg->mutex);
@@ -937,23 +1076,12 @@ LRESULT CWindowSDL::DispatchMessage(PVOID ev1, MSG* msg)
 	return lRet;
 }
 
-void CWindowSDL::Invalidate()
+void CWindowSdl::Invalidate()
 {
-// 	SDL_Event event;
-// 	event.type = SDL_EVENT_WINDOW_EXPOSED;
-// 	event.window.windowID = SDL_GetWindowID((SDL_Window*)m_hWnd);
-// 	SDL_PushEvent(&event);
- 	SDL_Event ev;
-	SDL_zero(ev);
-	ev.type = SDL_EVENT_USER;
-	ev.window.windowID = SDL_GetWindowID(m_hWnd);
-	ev.user.code = WM_PAINT;
-	ev.user.data1 = NULL;
-	ev.user.data2 = NULL;
-	SDL_PushEvent(&ev);
+	CWindowSdl::PostDirtyWindow(m_id);
 }
 
-uiBool CWindowSDL::SetWindowPos(int x, int y, int cx, int cy, UINT uFlags)
+uiBool CWindowSdl::SetWindowPos(int x, int y, int cx, int cy, UINT uFlags)
 {
 	SDL_Window* pWindow = m_hWnd;
 	if (!pWindow) return uiFalse;
@@ -991,7 +1119,7 @@ uiBool CWindowSDL::SetWindowPos(int x, int y, int cx, int cy, UINT uFlags)
 	return uiTrue;
 }
 
-uiBool CWindowSDL::GetWindowRect(LPRECT lpRect)
+uiBool CWindowSdl::GetWindowRect(LPRECT lpRect)
 {
 	int x, y, w, h;
 	if (!SDL_GetWindowPosition(m_hWnd, &x, &y))
@@ -1005,7 +1133,7 @@ uiBool CWindowSDL::GetWindowRect(LPRECT lpRect)
 	return uiTrue;
 }
 
-uiBool CWindowSDL::GetClientRect(LPRECT lpRect)
+uiBool CWindowSdl::GetClientRect(LPRECT lpRect)
 {
 	int w, h;
 	if (!SDL_GetWindowSize(m_hWnd, &w, &h))
@@ -1022,7 +1150,7 @@ uiBool CWindowSDL::GetClientRect(LPRECT lpRect)
 	m_keySdlToWin32[sdl] = win32;		\
 	m_keyWin32ToSdl[win32] = sdl;		\
  } while(0)
-void CWindowSDL::_init_sdl_defined()
+void CWindowSdl::_init_sdl_defined()
 {
 	MACROTOSTRINGMAP_ADD(m_sdlEventString, SDL_EVENT_FIRST);
 	MACROTOSTRINGMAP_ADD(m_sdlEventString, SDL_EVENT_QUIT);
@@ -1144,8 +1272,8 @@ void CWindowSDL::_init_sdl_defined()
 	MACROTOSTRINGMAP_ADD(m_sdlEventString, SDL_EVENT_USER);
 	MACROTOSTRINGMAP_ADD(m_sdlEventString, SDL_EVENT_LAST);
 	MACROTOSTRINGMAP_ADD(m_sdlEventString, SDL_EVENT_ENUM_PADDING);
-	MACROTOSTRINGMAP_ADD(m_sdlEventString, CWindowSDL::m_EVENT_SEND_MESSAGE);
-	MACROTOSTRINGMAP_ADD(m_sdlEventString, CWindowSDL::m_EVENT_POST_MESSAGE);
+	MACROTOSTRINGMAP_ADD(m_sdlEventString, CWindowSdl::m_EVENT_SEND_MESSAGE);
+	MACROTOSTRINGMAP_ADD(m_sdlEventString, CWindowSdl::m_EVENT_POST_MESSAGE);
 
 	// 字母键
 	MAPKEY_WIN32_SDL(SDLK_A, 'A');

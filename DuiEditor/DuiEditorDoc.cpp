@@ -356,7 +356,7 @@ void CDuiEditorDoc::FilterDefaultValue(xml_node nodeDoc)
 		xml_attribute attr = nodeDoc.attribute(nodeAttr.attribute(XTEXT("name")).value());
 		if(attr)
 		{
-			if(attr.value() == '\0' || attr.value() == NULL)
+			if(attr.value() == NULL || *attr.value() == '\0')
 			{
 				nodeDoc.remove_attribute(attr);
 			}

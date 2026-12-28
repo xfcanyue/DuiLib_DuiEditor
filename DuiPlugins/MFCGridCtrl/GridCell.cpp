@@ -1,4 +1,4 @@
-// GridCell.cpp : implementation file
+﻿// GridCell.cpp : implementation file
 //
 // MFC Grid Control - Main grid cell class
 //
@@ -197,7 +197,7 @@ BOOL CGridCell::Edit(int nRow, int nCol, CRect rect, CPoint /* point */, UINT nI
 		return TRUE;
     }  
 
-	if(m_bEditable)  //��Ԫ���Ƿ�ɱ༭, Added by Liqs99
+	if(m_bEditable)  //单元格是否可编辑, Added by Liqs99
 	{   
 		DWORD dwStyle = ES_LEFT;
 		if (GetFormat() & DT_RIGHT) 
@@ -258,8 +258,8 @@ CGridDefaultCell::CGridDefaultCell()
     SetFont(&lf);
 #else // not CE
     NONCLIENTMETRICS ncm;
-    //ncm.cbSize = sizeof(NONCLIENTMETRICS); //�Ͱ汾, XP��ǰ�İ汾
-	ncm.cbSize = sizeof (NONCLIENTMETRICS) - sizeof(ncm.iPaddedBorderWidth); //�߰汾
+    //ncm.cbSize = sizeof(NONCLIENTMETRICS); //低版本, XP以前的版本
+	ncm.cbSize = sizeof (NONCLIENTMETRICS) - sizeof(ncm.iPaddedBorderWidth); //高版本
     VERIFY(SystemParametersInfo(SPI_GETNONCLIENTMETRICS, sizeof(NONCLIENTMETRICS), &ncm, 0));
     SetFont(&(ncm.lfMessageFont));
 #endif

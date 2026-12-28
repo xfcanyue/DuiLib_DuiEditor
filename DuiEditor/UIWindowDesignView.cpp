@@ -769,7 +769,9 @@ LRESULT CUIWindowDesignView::OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lPar
 	}
 
 	//设置键盘输入光标位置, 选中控件时，直接键盘输入设置text属性
- 	CControlUI *pFocusControl = (CControlUI *)m_tracker.m_pFocused->m_node.get_tag();
+ 	CControlUI *pFocusControl = NULL;
+ 	if(m_tracker.m_pFocused && m_tracker.m_pFocused->m_pControl)
+ 		pFocusControl = (CControlUI *)m_tracker.m_pFocused->m_node.get_tag();
  	if(pFocusControl)
  	{
  		CRect rcFocusControl = pFocusControl->GetPos();

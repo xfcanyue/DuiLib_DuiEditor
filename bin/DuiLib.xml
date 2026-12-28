@@ -60,6 +60,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="tooltiphovertime" default="400" type="INT" comment="tooltip延迟时间" />
 		<Attribute name="forcehsl" default="false" type="BOOL" comment="强制所有控件和图片启用hsl模式，否则是需要单独设置的。" />
 		<Attribute name="hsl" default="180,100,100" type="HSL" comment="H=色相(0~360)、S=饱和度(0~200)、L=亮度(0~200)" />
+		<Attribute name="theme" default="none" type="STRING" comment="主题风格" />
 	</Window>
 	<Include>
 		<Attribute name="source" default="" type="STRING" comment="XML布局文件" />
@@ -128,7 +129,8 @@ INT类型(最小值，最大值)：
 		<Attribute name="acceptfile" default="false" type="BOOL" comment="是否接受文件拖拽" />
 		<Attribute name="virtualwnd" default="" type="STRING" comment="设置控件的虚拟窗体的名字" />		
 		<Attribute name="style" default="" type="STRING" comment="通过样式名称设置控件的样式" />
-		<Attribute name="innerstyle" default="" type="STRING" comment="通过样式表设置控件的样式" />		
+		<Attribute name="innerstyle" default="" type="STRING" comment="通过样式表设置控件的样式" />	
+		<Attribute name="theme" default="default" type="STRING" value="default,none" comment="设定单个控件特定的主题风格，否则按控件GetClass匹配" />	
 		<Attribute name="animation" default="null" type="STRING" value="null,vertical,horizontal,scalevertical,scalehorizontal,scalesize,alpha" comment="动画类型"/>
 		<Attribute name="framecount" default="24" type="INT" comment="动画总帧数, 值越大越慢越"/>	
 		<Attribute name="framedelay" default="5" type="INT" comment="过帧速度, 值越大越慢"/>
@@ -224,13 +226,14 @@ INT类型(最小值，最大值)：
 	</WebBrowser>
 	<Combo parent="Container" notifies="setfocus killfocus timer menu dropdown itemselect windowinit(root)" comment="下拉框">
 		<Attribute name="name" default="" type="STRING" comment="控件名字，如(testbtn)" />
+		<Attribute name="type" default="droplist" type="STRING" value="dropdown,droplist" comment="Combo是否允许编辑" />
 		<Attribute name="width" default="0" type="INT" comment="控件预设的宽度，如(100)" />
 		<Attribute name="height" default="0" type="INT" comment="控件预设的高度，如(30)" />
 		<Attribute name="align" default="left" type="STRING" value="left,right,center" comment="对齐方式,取值left、right、center" />		
 		<Attribute name="valign" default="vcenter" type="STRING" value="top,bottom,vcenter" comment="对齐方式,取值top,bottom,center" />		
 		<Attribute name="endellipsis" default="false" type="BOOL" comment="item句末显示不全是否使用...代替,如(true)" />
 		<Attribute name="wordbreak" default="false" type="INT" comment="是否支持多行文字" />
-		<Attribute name="font" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="font" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="textcolor" default="0x00000000" type="DWORD" comment="字体颜色，0表示使用默认字体颜色,如(0xFFFF0000)" />
 		<Attribute name="disabledtextcolor" default="0x00000000" type="DWORD" comment="disabled字体颜色，0表示使用默认disabled字体颜色,如(0xFFFF0000)" />		
 		<Attribute name="textpadding" default="0,0,0,0" type="RECT" comment="文字显示的边距,如(2,2,2,2)" />
@@ -243,7 +246,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="scrollselect" default="false" type="BOOL" comment="" />	
 		<Attribute name="dropbox" default="" type="ATTRIBUTELIST" value="VerticalLayout" comment="控件默认参数" />
 		<Attribute name="dropboxsize" default="0,150" type="STRING" comment="弹出框大小设置" />		
-		<Attribute name="itemfont" default="-1" type="INT" comment="item的字体id,如(0)" />
+		<Attribute name="itemfont" default="-1" type="STRING" comment="item的字体id,如(0)" />
 		<Attribute name="itemalign" default="center" type="STRING" value="left,right,center" comment="item对齐方式,取值left、right、center" />
 		<Attribute name="itemvalign" default="center" type="STRING" value="top,bottom,center" comment="item对齐方式,取值top,bottom,center" />	
 		<Attribute name="itemendellipsis" default="false" type="BOOL" comment="item句末显示不全是否使用...代替,如(true)" />
@@ -262,6 +265,14 @@ INT类型(最小值，最大值)：
 		<Attribute name="itemdisabledbkcolor" default="0xFFFFFFFF" type="DWORD" comment="item禁用时的背景颜色" />
 		<Attribute name="itemdisabledimage" default="" type="IMAGE" comment="item禁用时的背景图片" />
 		<Attribute name="itemlinecolor" default="0x00000000" type="DWORD" comment="item行分割线颜色" />
+		<Attribute name="dropbuttonsize" default="16,16" type="SIZE" comment="边框圆角半径,如(2,2)" />
+		<Attribute name="dropbuttonnormalimage" default="" type="IMAGE" comment="下拉按钮,普通状态图片" />
+		<Attribute name="dropbuttonhotimage" default="" type="IMAGE" comment="下拉按钮,鼠标悬浮的状态图片" />
+		<Attribute name="dropbuttonpushedimage" default="" type="IMAGE" comment="下拉按钮,鼠标按下的状态图片" />
+		<Attribute name="dropbuttonfocusedimage" default="" type="IMAGE" comment="下拉按钮,获得焦点时的状态图片" />
+		<Attribute name="dropbuttondisabledimage" default="" type="IMAGE" comment="下拉按钮,禁用的状态图片" />
+		<Attribute name="tipvalue" default="" type="STRING" comment="文本框内提示文字，当文本框text为空时显示并失去焦点时显示" />
+		<Attribute name="tipvaluecolor" default="0xFFBAC0C5" type="DWORD" comment="文本框内提示文字的颜色" />	
 	</Combo>
 	<GifAnim parent="Control" notifies="setfocus killfocus timer menu windowinit(root)" comment="支持gif动画">
 		<Attribute name="bkimage" default="" type="IMAGE" comment="Gif动画图片路径(不支持source等属性设置)" />
@@ -278,7 +289,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="endellipsis" default="false" type="BOOL" comment="句末显示不全是否使用...代替,如(true)" />
 		<Attribute name="wordbreak" default="false" type="BOOL" comment="是否支持多行文字" />
 		<Attribute name="noprefix" default="false" type="BOOL" comment="" />
-		<Attribute name="font" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="font" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="textcolor" default="0x00000000" type="DWORD" comment="字体颜色，0表示使用默认字体颜色,如(0xFFFF0000)" />
 		<Attribute name="disabledtextcolor" default="0x00000000" type="DWORD" comment="disabled字体颜色，0表示使用默认disabled字体颜色,如(0xFFFF0000)" />		
 		<Attribute name="textpadding" default="0,0,0,0" type="RECT" comment="文字显示的边距,如(2,2,2,2)" />
@@ -295,7 +306,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="endellipsis" default="false" type="BOOL" comment="句末显示不全是否使用...代替,如(true)" />
 		<Attribute name="wordbreak" default="false" type="BOOL" comment="是否支持多行文字" />
 		<Attribute name="noprefix" default="false" type="BOOL" comment="" />
-		<Attribute name="font" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="font" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="textcolor" default="0x00000000" type="DWORD" comment="字体颜色，0表示使用默认字体颜色,如(0xFFFF0000)" />
 		<Attribute name="disabledtextcolor" default="0x00000000" type="DWORD" comment="disabled字体颜色，0表示使用默认disabled字体颜色,如(0xFFFF0000)" />		
 		<Attribute name="textpadding" default="0,0,0,0" type="RECT" comment="文字显示的边距,如(2,2,2,2)" />	
@@ -344,9 +355,9 @@ INT类型(最小值，最大值)：
 		<Attribute name="hottextcolor" default="0x00000000" type="DWORD" comment="鼠标悬浮字体颜色，0表示不使用此颜色,如(0xFFFF0000)" />
 		<Attribute name="pushedtextcolor" default="0x00000000" type="DWORD" comment="鼠标按下字体颜色，0表示不使用此颜色,如(0xFFFF0000)" />
 		<Attribute name="focusedtextcolor" default="0x00000000" type="DWORD" comment="获得焦点字体颜色，0表示不使用此颜色,如(0xFFFF0000)" />
-		<Attribute name="hotfont" default="-1" type="INT" comment="字体id,如(0)" />
-		<Attribute name="pushedfont" default="-1" type="INT" comment="字体id,如(0)" />
-		<Attribute name="focuedfont" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="hotfont" default="-1" type="STRING" comment="字体id,如(0)" />
+		<Attribute name="pushedfont" default="-1" type="STRING" comment="字体id,如(0)" />
+		<Attribute name="focuedfont" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="text" default="" type="STRING" comment="显示文本,如(测试文本)" />
 		<Attribute name="align" default="center" type="STRING" value="left,right,center" comment="对齐方式,取值left、right、center" />		
 		<Attribute name="valign" default="vcenter" type="STRING" value="top,bottom,vcenter" comment="对齐方式,取值top,bottom,center" />	
@@ -376,9 +387,9 @@ INT类型(最小值，最大值)：
 		<Attribute name="hottextcolor" default="0x00000000" type="DWORD" comment="鼠标悬浮字体颜色，0表示不使用此颜色,如(0xFFFF0000)" />
 		<Attribute name="pushedtextcolor" default="0x00000000" type="DWORD" comment="鼠标按下字体颜色，0表示不使用此颜色,如(0xFFFF0000)" />
 		<Attribute name="focusedtextcolor" default="0x00000000" type="DWORD" comment="获得焦点字体颜色，0表示不使用此颜色,如(0xFFFF0000)" />
-		<Attribute name="hotfont" default="-1" type="INT" comment="字体id,如(0)" />
-		<Attribute name="pushedfont" default="-1" type="INT" comment="字体id,如(0)" />
-		<Attribute name="focuedfont" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="hotfont" default="-1" type="STRING" comment="字体id,如(0)" />
+		<Attribute name="pushedfont" default="-1" type="STRING" comment="字体id,如(0)" />
+		<Attribute name="focuedfont" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="text" default="" type="STRING" comment="显示文本,如(测试文本)" />
 		<Attribute name="align" default="center" type="STRING" value="left,right,center" comment="对齐方式,取值left、right、center" />		
 		<Attribute name="valign" default="vcenter" type="STRING" value="top,bottom,vcenter" comment="对齐方式,取值top,bottom,center" />	
@@ -399,7 +410,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="selectedstatecount" default="0" type="INT" comment="" />		
 		<Attribute name="selectedbkcolor" default="0x00000000" type="DWORD" comment="选中时背景颜色,如(0xFFFF00FF)" />
 		<Attribute name="selectedtextcolor" default="0x00000000" type="DWORD" comment="选中时字体颜色，0表示不使用此颜色,如(0xFFFF0000)" />
-		<Attribute name="selectedfont" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="selectedfont" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="selectedbordercolor" default="0x00000000" type="DWORD" comment="选中时边框颜色,如(0xFF000000)" />
 		<Attribute name="group" default="" type="STRING" comment="所属组的名称，可不设"/>
 		<Attribute name="selected" default="false" type="BOOL" comment="是否选中"/>
@@ -416,7 +427,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="selectedstatecount" default="0" type="INT" comment="" />		
 		<Attribute name="selectedbkcolor" default="0x00000000" type="DWORD" comment="选中时背景颜色,如(0xFFFF00FF)" />
 		<Attribute name="selectedtextcolor" default="0x00000000" type="DWORD" comment="选中时字体颜色，0表示不使用此颜色,如(0xFFFF0000)" />
-		<Attribute name="selectedfont" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="selectedfont" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="selectedbordercolor" default="0x00000000" type="DWORD" comment="选中时边框颜色,如(0xFF000000)" />
 		<Attribute name="group" default="" type="STRING" comment="所属组的名称，可不设"/>
 		<Attribute name="selected" default="false" type="BOOL" comment="是否选中"/>
@@ -458,9 +469,8 @@ INT类型(最小值，最大值)：
 		<Attribute name="name" default="" type="STRING" comment="控件名字，如(testbtn)" />		
 		<Attribute name="width" default="0" type="INT" comment="控件预设的宽度，如(100)" />
 		<Attribute name="height" default="0" type="INT" comment="控件预设的高度，如(30)" />
-		<Attribute name="thumbimage" default="" type="IMAGE" comment="拖动滑块普通状态图片" />
-		<Attribute name="thumbhotimage" default="" type="IMAGE" comment="拖动滑块鼠标悬浮状态图片" />
-		<Attribute name="thumbpushedimage" default="" type="IMAGE" comment="拖动滑块鼠标按下状态图片" />
+		<Attribute name="hotforeimage" default="" type="IMAGE" comment="拖动滑块鼠标悬浮状态图片" />
+		<Attribute name="disabledforeimage" default="" type="IMAGE" comment="拖动滑块禁用状态图片" />
 		<Attribute name="thumbsize" default="10,10" type="SIZE" comment="拖动滑块大小,如(10,10)" />
 		<Attribute name="step" default="1" type="INT" comment="进度步长，如(1)" />
 		<Attribute name="sendmove" default="false" type="BOOL" comment="是否发送movevaluechanged消息" />
@@ -584,7 +594,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="headerbkimage" default="" type="IMAGE" comment="表头背景图片" />
 		<Attribute name="scrollselect" default="false" type="BOOL" comment="是否随滚动改变选中项,如(false)" />
 		<Attribute name="fixedscrollbar" default="false" type="BOOL" comment="" />	
-		<Attribute name="itemfont" default="-1" type="INT" comment="item的字体id,如(0)" />
+		<Attribute name="itemfont" default="-1" type="STRING" comment="item的字体id,如(0)" />
 		<Attribute name="itemalign" default="left" type="STRING" value="left,right,center" comment="item对齐方式,取值left、right、center，如(center)" />
 		<Attribute name="itemvalign" default="center" type="STRING" value="top,bottom,center" comment="对齐方式,取值top,bottom,center" />		
 		<Attribute name="itemendellipsis" default="false" type="BOOL" comment="item句末显示不全是否使用...代替,如(true)" />		
@@ -622,7 +632,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="sepwidth" default="4" type="INT" comment="分隔符宽,如(4)" />
 		<Attribute name="align" default="left" type="STRING" value="left,right,center" comment="文字对齐方式,取值left、right、cente，如(center)" />
 		<Attribute name="endellipsis" default="false" type="BOOL" comment="句末显示不全是否使用...代替,如(true)" />
-		<Attribute name="font" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="font" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="textcolor" default="0x00000000" type="DWORD" comment="字体颜色，0表示使用默认字体颜色,如(0xFFFF0000)" />
 		<Attribute name="textpadding" default="2,0,2,0" type="RECT" comment="文字显示的边距,如(2,2,2,2)" />
 		<Attribute name="normalimage" default="" type="IMAGE" comment="普通状态图片" />
@@ -665,7 +675,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="password" default="false" type="BOOL" comment="是否显示密码符,如(true)" />		
 		<Attribute name="align" default="left" type="STRING" value="left,right,center" comment="文字水平对齐方式,取值left、right、center，如(center)" />
 		<Attribute name="valign" default="top" type="STRING" value="top,bottom,center" comment="文字垂直对齐方式,仅单行有效,使用TextPadding实现" />
-		<Attribute name="font" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="font" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="textcolor" default="0xFF000000" type="DWORD" comment="字体颜色，如(0xFFFF0000)" />
 		<Attribute name="maxchar" default="-1" type="INT" comment="输入字符最大长度，如(100),默认为无限制" />
 		<Attribute name="normalimage" default="" type="IMAGE" comment="普通状态图片" />
@@ -732,10 +742,12 @@ INT类型(最小值，最大值)：
 		<Attribute name="text" default="" type="STRING" comment="显示文本,如(测试文本)" />
 		<Attribute name="textcolor" default="0x00000000" type="DWORD" comment="字体颜色" />
 		<Attribute name="disabledtextcolor" default="0x00000000" type="DWORD" comment="disabled字体颜色" />
-		<Attribute name="font" default="" type="INT" comment="字体" />
+		<Attribute name="font" default="" type="STRING" comment="字体" />
 		<Attribute name="bkcolor" default="0x00000000" type="DWORD" comment="背景颜色,如(0xFFFF0000)" />
 		<Attribute name="bordercolor" default="0x00000000" type="DWORD" comment="边框颜色,如(0xFF000000)" />
 		<Attribute name="bordersize" default="0" type="INT" comment="可以设置INT或RECT类型的值。当值为ING时则左、上、右、下都用该值作为宽。值为RECT类型时则分别设置左、上、右、下的边框" />					
+		<Attribute name="disablebordercolor" default="0x00000000" type="DWORD" comment="控件禁用或只读时边框的颜色,如(0xFFFF0000)" />
+		<Attribute name="borderround" default="0,0" type="SIZE" comment="边框圆角半径,如(2,2)" />
 		<Attribute name="inset" default="20,25,20,20" type="RECT" comment="容器的内边距,如(2,2,2,2)" />
 	</GroupBox>
 	<ColorPalette parent="Control" comment="颜色选取">
@@ -749,16 +761,7 @@ INT类型(最小值，最大值)：
 	
 	<!------------------------------------------------------------------------------------------------------------------->
 	<ComboEx parent="Combo" notifies="setfocus killfocus timer menu dropdown itemselect windowinit(root)" comment="可编辑的扩展下拉框">
-		<Attribute name="name" default="" type="STRING" comment="控件名字，如(testbtn)" />
-		<Attribute name="dropbuttonsize" default="16,16" type="SIZE" comment="边框圆角半径,如(2,2)" />
-		<Attribute name="dropbuttonnormalimage" default="" type="IMAGE" comment="下拉按钮,普通状态图片" />
-		<Attribute name="dropbuttonhotimage" default="" type="IMAGE" comment="下拉按钮,鼠标悬浮的状态图片" />
-		<Attribute name="dropbuttonpushedimage" default="" type="IMAGE" comment="下拉按钮,鼠标按下的状态图片" />
-		<Attribute name="dropbuttonfocusedimage" default="" type="IMAGE" comment="下拉按钮,获得焦点时的状态图片" />
-		<Attribute name="dropbuttondisabledimage" default="" type="IMAGE" comment="下拉按钮,禁用的状态图片" />
-		<Attribute name="type" default="droplist" type="STRING" value="dropdown,droplist" comment="Combo是否允许编辑" />
-		<Attribute name="tipvalue" default="" type="STRING" comment="文本框内提示文字，当文本框text为空时显示并失去焦点时显示" />
-		<Attribute name="tipvaluecolor" default="0xFFBAC0C5" type="DWORD" comment="文本框内提示文字的颜色" />		
+		<Attribute name="name" default="" type="STRING" comment="控件名字，如(testbtn)" />			
 	</ComboEx>
 	<IconButton parent="ButtonLayout" notifies="setfocus killfocus timer menu dropdown itemselect windowinit(root)" comment="支持图标的按钮">
 		<Attribute name="name" default="" type="STRING" comment="控件名字，如(testbtn)" />
@@ -785,7 +788,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="listmode" default="true" type="BOOL" comment="列表模式" />
 		<Attribute name="viewlistnumber" default="true" type="BOOL" comment="list模式时,最左边固定列显示行号" />
 		
-		<Attribute name="font" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="font" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="textcolor" default="0xFF000000" type="DWORD" comment="字体颜色，0表示使用默认字体颜色,如(0xFFFF0000)" />
 		
 		<Attribute name="gridbkcolor" default="0xFFFFFFFF" type="DWORD" comment="表格背景颜色,如(0xFFFF0000)" />
@@ -891,7 +894,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="keywidth" default="80" type="INT" comment="按钮宽度"/>
 		<Attribute name="keyheight" default="80" type="INT" comment="按钮高度"/>
 		<Attribute name="keypadding" default="5" type="INT" comment="按钮之间的间隔"/>
-		<Attribute name="font" default="-1" type="INT" comment="字体id,如(0)" />
+		<Attribute name="font" default="-1" type="STRING" comment="字体id,如(0)" />
 		<Attribute name="keybordersize" default="1" type="INT" comment="可以设置INT或RECT类型的值。当值为ING时则左、上、右、下都用该值作为宽。值为RECT类型时则分别设置左、上、右、下的边框" />
 		<Attribute name="keyborderround" default="5,5" type="SIZE" comment="边框圆角半径,如(2,2)" />
 	
@@ -907,7 +910,7 @@ INT类型(最小值，最大值)：
 		<Attribute name="bindentercontrolname" default="" type="STRING" comment="绑定绑定键盘回车事件到一个控件，一般是某个按钮."/>
 		<Attribute name="entercontrolname" default="" type="STRING" comment="回车键的控件名字"/>
 		<Attribute name="entercontroltext" default="Enter" type="STRING" comment="回车键的显示的文字"/>
-		<Attribute name="entercontrolfont" default="-1" type="INT" comment="回车键的字体"/>		
+		<Attribute name="entercontrolfont" default="-1" type="STRING" comment="回车键的字体"/>		
 	</KeyBoard>
 	<KeyBoardSimple parent="KeyBoard" comment="简易键盘">
 		<Attribute name="name" default="" type="STRING" comment="控件名字"/>	
@@ -1047,6 +1050,14 @@ INT类型(最小值，最大值)：
 		<Attribute name="width" default="0" type="INT" comment="svg图片的宽度" />
 		<Attribute name="height" default="0" type="INT" comment="svg图片的高度" />
 		<Attribute name="fillcolor" default="0x00000000" type="DWORD" comment="svg图片的填充颜色" />
+		<Attribute name="fillcolor2" default="0x00000000" type="DWORD" comment="svg图片的填充颜色渐变色2" />
+		<Attribute name="fillcolor3" default="0x00000000" type="DWORD" comment="svg图片的填充颜色渐变色3" />
+		<Attribute name="fillgradient" default="" type="STRING" value="ver,hor,diag" comment="svg渐变梯度" />
+		<Attribute name="strokecolor" default="0x00000000" type="DWORD" comment="svg图片的笔画颜色" />
+		<Attribute name="strokecolor2" default="0x00000000" type="DWORD" comment="svg图片的笔画颜色渐变色2" />
+		<Attribute name="strokecolor3" default="0x00000000" type="DWORD" comment="svg图片的笔画颜色渐变色3" />
+		<Attribute name="strokgradient" default="" type="STRING" value="ver,hor,diag" comment="svg渐变梯度" />
+		<Attribute name="round" default="0,0" type="SIZE" comment="svg圆角半径,如(2,2)" />
 	</IMAGE>
 	<Style>
 		<Attribute name="source" default="" type="STRING" comment="需要包含的xml文件" />

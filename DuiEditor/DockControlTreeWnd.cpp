@@ -147,7 +147,7 @@ void CDockControlTreeWnd::OnContextMenu(CWnd* /*pWnd*/, CPoint point)
 					for (xml_node nd = node.first_child(); nd; nd=nd.next_sibling())
 					{
 						CString temp;
-						temp.Format(_T("Ò³Ãæ%d %s name=%s"), nCmd-ID_TABLAYOUT_SETSEL_00+1, nd.name(), nd.attribute(_T("name")).value());
+						temp.Format(_T("Ò³Ãæ%d %s name=%s"), nCmd-ID_TABLAYOUT_SETSEL_00+1, XML2T(nd.name()), XML2T(nd.attribute(_T("name")).value()));
 						::InsertMenu(menutab.GetSubMenu(0)->GetSubMenu(0)->m_hMenu, -1, MF_BYPOSITION, nCmd, temp);
 						nCmd++;
 					}

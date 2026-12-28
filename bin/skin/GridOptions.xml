@@ -1,43 +1,77 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Window size="210,1621">
-	<Include source="config.xml" />
-	<VerticalLayout inset="5,5,5,5" childpadding="5" pos="0,0,182,0" bkcolor="0xFFF0F0F0">
+<Window size="210,1628">
+	<VerticalLayout inset="5,5,5,5" childpadding="5" pos="0,0,182,0">
 		<HorizontalLayout height="30">
-			<CheckBox name="chk_virtual_grid" selectedimage="file='images\check-select.png' dest='8,6,26,22' " normalimage="file='images\check-unselect.png' dest='8,6,26,22' " text="虚表模式" bordercolor="0xFFC0C0C0" bordersize="1" />
+			<CheckBox name="chk_virtual_grid" text="虚表模式" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30" childpadding="5">
-			<Edit name="edit_rows" align="center" style="style_edit" />
-			<Button name="btn_set_rows" width="80" text="设置总行数" style="style_button" />
+			<Edit name="edit_rows" align="center" />
+			<Button name="btn_set_rows" width="100" text="设置总行数" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30" childpadding="5">
-			<Edit name="edit_cols" align="center" style="style_edit" />
-			<Button name="btn_set_cols" width="80" text="设置总列数" style="style_button" />
+			<Edit name="edit_cols" align="center" />
+			<Button name="btn_set_cols" width="100" text="设置总列数" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30" childpadding="5">
-			<Edit name="edit_fixed_rows" align="center" style="style_edit" />
-			<Button name="btn_set_fixed_rows" width="80" text="设置固定行数" style="style_button" />
+			<Edit name="edit_fixed_rows" align="center" />
+			<Button name="btn_set_fixed_rows" width="100" text="设置固定行数" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30" childpadding="5">
-			<Edit name="edit_fixed_cols" align="center" style="style_edit" />
-			<Button name="btn_set_fixed_cols" width="80" text="设置固定列数" style="style_button" />
+			<Edit name="edit_fixed_cols" align="center" />
+			<Button name="btn_set_fixed_cols" width="100" text="设置固定列数" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30" childpadding="5">
+			<Edit name="edit_default_row_height" align="center" />
+			<Button name="btn_set_default_row_height" width="100" text="设置默认行高" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30" childpadding="5">
+			<Edit name="edit_default_col_width" align="center" />
+			<Button name="btn_set_default_col_width" width="100" text="设置默认列宽" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30">
-			<CheckBox name="chk_list_mode" selectedimage="file='images\check-select.png' dest='8,6,26,22' " normalimage="file='images\check-unselect.png' dest='8,6,26,22' " text="列表模式" bordercolor="0xFFC0C0C0" bordersize="1" />
+			<CheckBox name="chk_read_only" text="只读模式" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30">
-			<CheckBox name="chk_single_row_selection" selectedimage="file='images\check-select.png' dest='8,6,26,22' " normalimage="file='images\check-unselect.png' dest='8,6,26,22' " text="单行选中" bordercolor="0xFFC0C0C0" bordersize="1" />
+			<CheckBox name="chk_list_mode" text="列表模式" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30">
-			<CheckBox name="chk_view_list_no" selectedimage="file='images\check-select.png' dest='8,6,26,22' " normalimage="file='images\check-unselect.png' dest='8,6,26,22' " text="最左固定列显示行号" bordercolor="0xFFC0C0C0" bordersize="1" />
+			<CheckBox name="chk_single_row_selection" text="单行选中" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30">
-			<CheckBox name="chk_view_grid_row_line" selectedimage="file='images\check-select.png' dest='8,6,26,22' " normalimage="file='images\check-unselect.png' dest='8,6,26,22' " text="显示表格行线" bordercolor="0xFFC0C0C0" bordersize="1" />
+			<CheckBox name="chk_view_list_no" text="最左固定列显示行号" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30">
-			<CheckBox name="chk_view_grid_col_line" selectedimage="file='images\check-select.png' dest='8,6,26,22' " normalimage="file='images\check-unselect.png' dest='8,6,26,22' " text="显示表格竖线" bordercolor="0xFFC0C0C0" bordersize="1" />
+			<CheckBox name="chk_view_grid_row_line" text="显示表格行线" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30">
-			<ComboEx name="cb_cell_type" bkcolor="0xFFFFFFFF" style="style_comboex">
+			<CheckBox name="chk_view_grid_col_line" text="显示表格竖线" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30">
+			<CheckBox name="chk_adjust_col_width" text="允许调整列宽" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30">
+			<CheckBox name="chk_adjust_row_height" text="允许调整行高" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30">
+			<CheckBox name="chk_fit_col_by_text" text="按文本调整列宽" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30">
+			<CheckBox name="chk_fit_last_col" text="拉伸最后一列布满表格" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30">
+			<CheckBox name="chk_fit_all_cols" text="拉伸所有列布满表格" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30">
+			<CheckBox name="chk_fit_all_rows" text="拉伸所有行布满表格" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30">
+			<CheckBox name="chk_checkbox_selection" text="首列单选框联动行选中" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30">
+			<CheckBox name="chk_sort_header" text="点击表格头排序" />
+		</HorizontalLayout>
+		<HorizontalLayout height="30">
+			<Combo name="cb_cell_type">
 				<ListLabelElement text="text" />
 				<ListLabelElement text="edit" />
 				<ListLabelElement text="checkbox" />
@@ -46,11 +80,11 @@
 				<ListLabelElement text="date" />
 				<ListLabelElement text="time" />
 				<ListLabelElement text="container" />
-			</ComboEx>
+			</Combo>
 			<Button name="btn_cell_type" text="设置单元格类型" style="style_button" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30" text="保存为">
-			<ComboEx name="cb_column_type" bkcolor="0xFFFFFFFF" style="style_comboex">
+			<Combo name="cb_column_type">
 				<ListLabelElement text="text" />
 				<ListLabelElement text="edit" />
 				<ListLabelElement text="checkbox" />
@@ -59,7 +93,7 @@
 				<ListLabelElement text="date" />
 				<ListLabelElement text="time" />
 				<ListLabelElement text="container" />
-			</ComboEx>
+			</Combo>
 			<Button name="btn_column_type" text="设置列类型" style="style_button" />
 		</HorizontalLayout>
 		<HorizontalLayout height="30" text="保存为">

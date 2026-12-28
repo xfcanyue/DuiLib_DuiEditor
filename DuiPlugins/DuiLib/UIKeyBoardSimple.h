@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "UIKeyBoard.h"
 
 namespace DuiLib

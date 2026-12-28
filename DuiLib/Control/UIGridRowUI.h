@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include "IGridUI.h"
 
 namespace DuiLib
 {
@@ -11,8 +10,8 @@ public:
 	CGridRowUI(void);
 	~CGridRowUI(void);
 
-	void SetOwner(IGridUI *pGrid) { m_pOwner = pGrid; }
-	IGridUI *GetOwner() const { return m_pOwner; }
+	void SetOwner(CGridUI *pGrid) { m_pOwner = pGrid; }
+	CGridUI *GetOwner() const { return m_pOwner; }
 
 	virtual LPCTSTR GetClass() const override;
 	virtual UINT GetControlFlags() const override;
@@ -36,9 +35,9 @@ public:
 	virtual void DoEvent(TEventUI& event) override;
 	virtual void PaintBkColor(UIRender *pRender) override;
 protected:
-	IGridUI *m_pOwner;
+	CGridUI *m_pOwner;
 	int m_row;
 };
 
 
-}
+} // namespace DuiLib

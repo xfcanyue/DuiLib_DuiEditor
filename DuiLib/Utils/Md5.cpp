@@ -351,5 +351,5 @@ CDuiString CDuiMd5::MakeMd5(LPCTSTR strSource)
 	return pass;
 }
 
-} //namespace DuiLib
+} // namespace DuiLib
 

@@ -11,7 +11,6 @@ public:
 	virtual bool InitInstance(HINSTANCE hInstance);
 	virtual int ExitInstance();
 
-	virtual void InitResource();
 };
 
 

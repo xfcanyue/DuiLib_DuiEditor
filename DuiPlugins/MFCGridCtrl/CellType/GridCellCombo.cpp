@@ -1,4 +1,4 @@
-// GridCellCombo.cpp : implementation file
+ï»¿// GridCellCombo.cpp : implementation file
 //
 // MFC Grid Control - Main grid cell class
 //
@@ -458,9 +458,9 @@ BOOL CGridCellCombo::Edit(int nRow, int nCol, CRect rect, CPoint /* point */, UI
     m_bEditing = TRUE;
     
     // CInPlaceList auto-deletes itself
-	if(m_bEditable)	//Èç¹ûÔÊĞí±à¼­,Added By liqs99	
+	if(m_bEditable)	//å¦‚æœå…è®¸ç¼–è¾‘,Added By liqs99	
 	{
-		//·¢ËÍĞÅÏ¢¸ø¸¸´°¿Ú£¬¿ÉÄÜĞèÒª³õÊ¼»¯ÁĞ±í
+		//å‘é€ä¿¡æ¯ç»™çˆ¶çª—å£ï¼Œå¯èƒ½éœ€è¦åˆå§‹åŒ–åˆ—è¡¨
 		SendMessageToParent(nRow, nCol, CBS_DROPDOWNLIST);
 
 		m_pEditWnd = new CInPlaceList(GetGrid(), rect, GetStyle(), nID, nRow, nCol, 
@@ -554,7 +554,7 @@ void CGridCellCombo::ResetContent()
 	m_Datas.RemoveAll();
 }
 
-//²åÈëµ½×îÎ²
+//æ’å…¥åˆ°æœ€å°¾
 void  CGridCellCombo::AddString(const CString &str, int nItemData)
 {
 	m_Strings.Add(str);
@@ -572,7 +572,7 @@ BOOL CGridCellCombo::SelectString(const CString &str)
 		}
 	}
 
-	//ËµÃ÷ÁĞ±íÖĞÃ»ÓĞ£¬ÖÃ¿Õ
+	//è¯´æ˜åˆ—è¡¨ä¸­æ²¡æœ‰ï¼Œç½®ç©º
 	SetText(_T(""));
 	return FALSE;
 }

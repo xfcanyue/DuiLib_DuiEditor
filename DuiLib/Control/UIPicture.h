@@ -21,7 +21,7 @@ public:
 	virtual void PaintBkImage(UIRender *pRender) override;
 	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
 
-	void SetFrameDelay(int nDelay) override;
+	virtual void SetFrameDelay(int nDelay) override;
 	int  GetFrameDelay();
 
 	void	SetAutoPlay(bool bIsAuto = true );
@@ -68,9 +68,7 @@ private:
 	UINT_PTR		m_idEventTimer;		//动画定时器
 	int				m_nFramePosition;	//当前放到第几帧
 
-	CStdPtrArray		m_frames;
-	CStdPtrArray		m_arrDrawInfo;
-	std::map<UIImage *, TDrawInfo *> m_map;	//TImageInfo 和 TDrawInfo的对应表
+	std::vector<RefUIImage> m_frames;	//帧属性列表，每个 UIImageAttr 持有一帧图像
 };
 
-}
+} // namespace DuiLib

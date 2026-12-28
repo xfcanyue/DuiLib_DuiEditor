@@ -1,48 +1,21 @@
 ﻿#ifndef __UIFADEBUTTON_H__
 #define __UIFADEBUTTON_H__
-
-#include "UIAnimation.h"
 #pragma once
+
+#include "UIButton.h"
 
 namespace DuiLib {
 
-	class UILIB_API CFadeButtonUI : public CButtonUI
-	{
-		DECLARE_DUICONTROL(CFadeButtonUI)
-	public:
-		CFadeButtonUI();
-		virtual ~CFadeButtonUI();
+// Compatibility preset: all fade logic lives in CButtonUI; FadeButton enables it by default.
+class UILIB_API CFadeButtonUI : public CButtonUI
+{
+	DECLARE_DUICONTROL(CFadeButtonUI)
+public:
+	CFadeButtonUI();
 
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
-		virtual void SetNormalImage(LPCTSTR pStrImage) override;
-
-		virtual void DoEvent(TEventUI& event) override;
-		void OnTimer( int nTimerID );
-		virtual void PaintStatusImage(UIRender *pRender) override;
-
-		virtual void OnAnimationStart(INT nAnimationID, uiBool bFirstLoop) override {}
-		virtual void OnAnimationStep(INT nTotalFrame, INT nCurFrame, INT nAnimationID) override;
-		virtual void OnAnimationStop(INT nAnimationID) override {}
-		
-	protected:
-		CDuiString m_sOldImage;
-		CDuiString m_sNewImage;
-		CDuiString m_sLastImage;
-		BYTE       m_bFadeAlpha;
-		uiBool       m_bMouseHove;
-		uiBool       m_bMouseLeave;
-		enum{
-			FADE_IN_ID			= 8,
-			FADE_OUT_ID			= 9,
-		#ifdef _DEBUG
-			FADE_ELLAPSE		= 50,
-		#else
-			FADE_ELLAPSE		= 5,
-		#endif
-			FADE_FRAME_COUNT	= 10,
-		};
-	};
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+};
 
 } // namespace DuiLib
 

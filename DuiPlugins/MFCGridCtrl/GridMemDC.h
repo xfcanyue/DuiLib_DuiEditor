@@ -1,4 +1,4 @@
-#ifndef _MEMDC_H_
+﻿#ifndef _MEMDC_H_
 #define _MEMDC_H_
 
 #if _MSC_VER >= 1000

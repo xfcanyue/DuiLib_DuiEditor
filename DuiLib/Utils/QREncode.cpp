@@ -11,7 +11,7 @@
 
 namespace DuiLib
 {
-	namespace uinner{
+namespace uinner{
 /////////////////////////////////////////////////////////////////////////////
 static QR_VERSIONINFO QR_VersonInfo[] = {{0}, // Ver.0
 										 { 1, // Ver.1
@@ -1764,4 +1764,5 @@ int CQR_Encode::CountPenalty()
 	return nPenalty;
 }
 
-}}
+} // namespace uinner
+} // namespace DuiLib

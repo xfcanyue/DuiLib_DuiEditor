@@ -21,12 +21,12 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
 	HRESULT Hr = ::CoInitialize(NULL);
 	if( FAILED(Hr) ) return 0;
 	HRESULT hRes = ::OleInitialize(NULL);
-	CPaintManagerUI::SetInstance(g_hInstance);
-	g_strAppPath = CPaintManagerUI::GetInstancePath();
+	DuiLibPaintManagerUI::SetInstance(g_hInstance);
+	g_strAppPath = DuiLibPaintManagerUI::GetInstancePath();
 
-	CPaintManagerUI::SetResourcePath(g_strAppPath + _T("skin"));
-	CPaintManagerUI::LoadPlugin(g_strAppPath + _T("DuiPlugins_ud.dll"));
-	DuiPluginsRegister();
+	CResourceManager::Instance().SetResourcePath(g_strAppPath + _T("skin"));
+	//DuiLibPaintManagerUI::LoadPlugin(g_strAppPath + _T("DuiPlugins_ud.dll"));
+	//DuiPluginsRegister();
 
 	// 创建主窗口
 	CMainFrame* pMainWnd = new CMainFrame();
@@ -34,7 +34,7 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
 	pMainWnd->Create(NULL, _T("DemoGrid"), UI_WNDSTYLE_FRAME, 0L, 0, 0, 800, 572);
 	pMainWnd->CenterWindow();
 	// 消息循环
-	CPaintManagerUI::MessageLoop();
+	DuiLibPaintManagerUI::MessageLoop();
 	// 销毁窗口
 	delete pMainWnd;
 	pMainWnd = NULL;

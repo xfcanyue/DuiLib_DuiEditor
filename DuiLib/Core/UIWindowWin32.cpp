@@ -14,6 +14,10 @@ CWindowWin32::CWindowWin32() : m_OldWndProc(::DefWindowProc), m_bSubclassed(fals
 {
 }
 
+CWindowWin32::~CWindowWin32()
+{
+}
+
 UINT CWindowWin32::GetClassStyle() const
 {
     return CS_DBLCLKS;
@@ -29,8 +33,6 @@ HWND CWindowWin32::Create(HWND hwndParent, LPCTSTR pstrName, DWORD dwStyle, DWOR
     if( GetSuperClassName() != NULL && !RegisterSuperclass() ) return NULL;
     if( GetSuperClassName() == NULL && !RegisterWindowClass() ) return NULL;
     m_hWnd = ::CreateWindowEx(dwExStyle, GetWindowClassName(), pstrName, dwStyle, x, y, cx, cy, hwndParent, NULL, CPaintManagerUI::GetInstance(), this);
-
-	ASSERT(m_hWnd!=NULL);
     return m_hWnd;
 }
 
@@ -184,12 +186,13 @@ void CWindowWin32::CenterWindow()
 	else
 		::GetWindowRect(hWndCenter, &rcCenter);
 
-    int DlgWidth = rcDlg.right - rcDlg.left;
-    int DlgHeight = rcDlg.bottom - rcDlg.top;
+    int DlgWidth = rcDlg.GetWidth();
+    int DlgHeight = rcDlg.GetHeight();
 
     // Find dialog's upper left based on rcCenter
-    int xLeft = (rcCenter.left + rcCenter.right) / 2 - DlgWidth / 2;
-    int yTop = (rcCenter.top + rcCenter.bottom) / 2 - DlgHeight / 2;
+    CDuiPoint ptCenter = rcCenter.CenterPoint();
+    int xLeft = ptCenter.x - DlgWidth / 2;
+    int yTop = ptCenter.y - DlgHeight / 2;
 
     // The dialog is outside the screen, move it inside
     if( xLeft < rcArea.left ) xLeft = rcArea.left;
@@ -349,18 +352,16 @@ uiBool CWindowWin32::DoTouchInformation(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 		{
 			if (ti[i].dwFlags & TOUCHEVENTF_DOWN)
 			{
-				POINT pt = { 0 };						
-				pt.x = TOUCH_COORD_TO_PIXEL(ti[i].x);
-				pt.y = TOUCH_COORD_TO_PIXEL(ti[i].y);
+				CDuiPoint pt;
+				pt.SetPoint(TOUCH_COORD_TO_PIXEL(ti[i].x), TOUCH_COORD_TO_PIXEL(ti[i].y));
 				::ScreenToClient(hWnd, &pt);
 				LPARAM exLParam = MAKELPARAM(pt.x, pt.y);
 				break;
 			}
 			else if(ti[i].dwFlags & TOUCHEVENTF_MOVE)
 			{
-				POINT pt = { 0 };						
-				pt.x = TOUCH_COORD_TO_PIXEL(ti[i].x);
-				pt.y = TOUCH_COORD_TO_PIXEL(ti[i].y);
+				CDuiPoint pt;
+				pt.SetPoint(TOUCH_COORD_TO_PIXEL(ti[i].x), TOUCH_COORD_TO_PIXEL(ti[i].y));
 				::ScreenToClient(hWnd, &pt);
 				LPARAM exLParam = MAKELPARAM(pt.x, pt.y);
 				::SendMessage(hWnd, WM_MOUSEMOVE, wParam, exLParam);
@@ -368,9 +369,8 @@ uiBool CWindowWin32::DoTouchInformation(HWND hWnd, UINT uMsg, WPARAM wParam, LPA
 			}
 			else if(ti[i].dwFlags & TOUCHEVENTF_UP)
 			{
-				POINT pt = { 0 };						
-				pt.x = TOUCH_COORD_TO_PIXEL(ti[i].x);
-				pt.y = TOUCH_COORD_TO_PIXEL(ti[i].y);
+				CDuiPoint pt;
+				pt.SetPoint(TOUCH_COORD_TO_PIXEL(ti[i].x), TOUCH_COORD_TO_PIXEL(ti[i].y));
 				::ScreenToClient(hWnd, &pt);
 				LPARAM exLParam = MAKELPARAM(pt.x, pt.y);
 				::SendMessage(hWnd, WM_LBUTTONUP, wParam, exLParam);
@@ -391,7 +391,7 @@ void CWindowWin32::ResizeClient(int cx /*= -1*/, int cy /*= -1*/)
     if( cx != -1 ) rc.right = cx;
     if( cy != -1 ) rc.bottom = cy;
     if( !::AdjustWindowRectEx(&rc, GetWindowStyle(m_hWnd), (!(GetWindowStyle(m_hWnd) & WS_CHILD) && (::GetMenu(m_hWnd) != NULL)), GetWindowExStyle(m_hWnd)) ) return;
-    ::SetWindowPos(m_hWnd, NULL, 0, 0, rc.right - rc.left, rc.bottom - rc.top, SWP_NOZORDER | SWP_NOMOVE | SWP_NOACTIVATE);
+    ::SetWindowPos(m_hWnd, NULL, 0, 0, rc.GetWidth(), rc.GetHeight(), SWP_NOZORDER | SWP_NOMOVE | SWP_NOACTIVATE);
 }
 
 LRESULT CWindowWin32::DefaultWndProc(UINT uMsg, WPARAM wParam, LPARAM lParam)

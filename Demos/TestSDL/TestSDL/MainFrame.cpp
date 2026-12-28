@@ -15,7 +15,35 @@ CMainFrame::~CMainFrame(void)
 
 void CMainFrame::InitWindow()
 {
-	
+	CDuiString s1 = _T("s");
+//	CDuiString s2 = s1;
+	s1.Append(s1);
+
+
+	CGridUI* m_pGrid = static_cast<CGridUI*>(GetManager()->FindControl(_T("grid_main")));
+
+	m_pGrid->SetCellType(1, celltypeCheckBox);
+	m_pGrid->SetCellType(2, celltypeText);
+	m_pGrid->SetCellType(3, celltypeEdit);
+	m_pGrid->SetCellType(4, celltypeCombo);
+	m_pGrid->SetCellType(5, celltypeDateTime);
+	m_pGrid->SetCellType(6, celltypeDate);
+	m_pGrid->SetCellType(7, celltypeTime);
+	m_pGrid->SetCellType(8, celltypeContainer);
+	m_pGrid->SetCellType(9, celltypePicture);
+
+// 	m_pGrid->SetVirtualGrid(TRUE);
+// 	m_pGrid->SetVirtualRowCount(10000);
+	for (int i = 0; i < 100; i++)
+	{
+		int row = m_pGrid->InsertRow();
+		for (int j = 1; j < m_pGrid->GetColumnCount(); j++)
+		{
+			CString temp;
+			temp.Format(_T("%02d,%02d"), row, j);
+			m_pGrid->Cell(row, j).SetText(temp);
+		}
+	}
 }
 
 bool CMainFrame::OnCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)

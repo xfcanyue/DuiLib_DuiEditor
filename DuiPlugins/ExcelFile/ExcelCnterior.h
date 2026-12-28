@@ -1,22 +1,22 @@
-#pragma once
+ï»¿#pragma once
 
-// Cnterior °ü×°Àà
+// Cnterior åŒ…è£…ç±»
 
 class CExcelInterior : public COleDispatchDriver
 {
 public:
-	CExcelInterior(){} // µ÷ÓÃ COleDispatchDriver Ä¬ÈÏ¹¹Ôìº¯Êı
+	CExcelInterior(){} // è°ƒç”¨ COleDispatchDriver é»˜è®¤æ„é€ å‡½æ•°
 	CExcelInterior(LPDISPATCH pDispatch) : COleDispatchDriver(pDispatch) {}
 	CExcelInterior(const CExcelInterior& dispatchSrc) : COleDispatchDriver(dispatchSrc) {}
 
-	// ÌØĞÔ
+	// ç‰¹æ€§
 public:
 
-	// ²Ù×÷
+	// æ“ä½œ
 public:
 
 
-	// Interior ·½·¨
+	// Interior æ–¹æ³•
 public:
 	LPDISPATCH get_Application()
 	{
@@ -103,7 +103,7 @@ public:
 		InvokeHelper(0x62, DISPATCH_PROPERTYPUT, VT_EMPTY, NULL, parms, &newValue);
 	}
 
-	// Interior ÊôĞÔ
+	// Interior å±æ€§
 public:
 
 };

@@ -4,11 +4,11 @@
 #ifdef DUILIB_SDL
 namespace DuiLib {
 
-class UILIB_API CUIFrameWndSDL : public CUIFrameWndBase
+class UILIB_API CUIFrameWndSdl : public CUIFrameWndBase
 {
 public:
-	CUIFrameWndSDL(void);
-	virtual ~CUIFrameWndSDL(void);
+	CUIFrameWndSdl(void);
+	virtual ~CUIFrameWndSdl(void);
 
 	virtual LRESULT HandleCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
 
@@ -18,6 +18,6 @@ public:
 protected:
 };
 
-} //namespace DuiLib {
+} // namespace DuiLib
 #endif //#ifdef DUILIB_SDL
 

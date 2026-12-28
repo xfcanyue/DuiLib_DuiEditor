@@ -111,15 +111,15 @@ public:
 	uiBool IsMultiSelect() const						{ return m_bMultiSelect;				}
 
 	void SetStyleNode(LPCTSTR pstrValue)			{ m_sStyleNode = pstrValue;			}
-	LPCTSTR GetStyleNode()							{ return m_sStyleNode;				}
+	CDuiString GetStyleNode()							{ return m_sStyleNode;				}
 	void SetStyleFolderBtn(LPCTSTR pstrValue)		{ m_sStyleFolder = pstrValue;		}
-	LPCTSTR GetStyleFolderBtn()						{ return m_sStyleFolder;			}
+	CDuiString GetStyleFolderBtn()						{ return m_sStyleFolder;			}
 	void SetStyleCheckBoxBtn(LPCTSTR pstrValue)		{ m_sStyleCheckBox = pstrValue;		}
-	LPCTSTR GetStyleCheckBoxBtn()					{ return m_sStyleCheckBox;			}
+	CDuiString GetStyleCheckBoxBtn()					{ return m_sStyleCheckBox;			}
 	void SetStyleIconBtn(LPCTSTR pstrValue)			{ m_sStyleIcon = pstrValue;			}
-	LPCTSTR GetStyleIconBtn()						{ return m_sStyleIcon;				}
+	CDuiString GetStyleIconBtn()						{ return m_sStyleIcon;				}
 	void SetStyleTextBtn(LPCTSTR pstrValue)			{ m_sStyleText = pstrValue;			}
-	LPCTSTR GetStyleTextBtn()						{ return m_sStyleText;				}
+	CDuiString GetStyleTextBtn()						{ return m_sStyleText;				}
 
 public:
 	virtual void Refresh(bool bNeedUpdate=false)		= 0;
@@ -204,4 +204,4 @@ protected:
 
 
 
-}
+} // namespace DuiLib

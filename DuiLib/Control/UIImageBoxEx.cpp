@@ -8,10 +8,10 @@
 
 namespace DuiLib
 {
-	static std::map<UINT_PTR, CControlUI *> g_MapTimerID_TO_CImageBoxExUI;
-	//static CMapPtrToPtr g_MapTimerID_TO_CImageBoxExUI;
+static std::map<UINT_PTR, CControlUI *> g_MapTimerID_TO_CImageBoxExUI;
+//static CMapPtrToPtr g_MapTimerID_TO_CImageBoxExUI;
 
-	IMPLEMENT_DUICONTROL(CImageBoxExUI)
+IMPLEMENT_DUICONTROL(CImageBoxExUI)
 ///////////////////////////////////////////////////////////////////////////////
 
 CImageBoxExUI::CImageBoxExUI(void) 
@@ -112,10 +112,10 @@ void CImageBoxExUI::DoEvent(TEventUI& event)
 void CImageBoxExUI::SetPos(CDuiRect rc, bool bNeedInvalidate)
 {
 	CControlUI::SetPos(rc, bNeedInvalidate);
-	if (m_pOffScreenImage->GetWidth() != (rc.right - rc.left) && m_pOffScreenImage->GetHeight() != (rc.bottom - rc.top))//add wenchangwei 2022-02-24
+	if (m_pOffScreenImage->GetWidth() != rc.GetWidth() && m_pOffScreenImage->GetHeight() != rc.GetHeight())//add wenchangwei 2022-02-24
 	{
 		m_pOffScreenImage->Destroy();
-		m_pOffScreenImage->Create(rc.right - rc.left, rc.bottom - rc.top, 24, 0);
+		m_pOffScreenImage->Create(rc.GetWidth(), rc.GetHeight(), 24, 0);
 	}
 }
 
@@ -149,7 +149,7 @@ void CImageBoxExUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 
 void CImageBoxExUI::LoadImageList()
 {
-	CDuiString strPath = GetManager()->GetResourcePath() + m_strImagePath;
+	CDuiString strPath = CResourceManager::Instance().GetResourcePath() + m_strImagePath;
 	if(strPath[strPath.GetLength()-1] != '\\') strPath += _T("\\");
 
 	WIN32_FIND_DATA FindData;  
@@ -272,7 +272,7 @@ void CImageBoxExUI::OnTimer(UINT_PTR idEvent)
 		return;
 
 	if(!IsVisible()) return;
-	
+
 	// Frame delay toggle.
 	if(m_bIsDelayed)
 	{
@@ -636,6 +636,6 @@ int CImageBoxExUI::GetLinearInterpolation(int x1, int x2, double delta)
 	return (int)((double)x1 + (double)(x2 - x1) * delta);
 }
 
-} //namsespace
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32
 

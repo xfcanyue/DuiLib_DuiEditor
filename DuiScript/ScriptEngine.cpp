@@ -23,7 +23,6 @@
 #include "regCRenderEngine.h"
 #include "regTFontInfo.h"
 #include "regTImageInfo.h"
-#include "regTDrawInfo.h"
 #include "RegCDialog.h"
 #include "RegCDuiMd5.h"
 
@@ -350,7 +349,6 @@ void CScriptEngine::Init()
 	regUIFont::Register(engine);
 	regUIBitmap::Register(engine);
 	regUIImage::Register(engine);
-	regTDrawInfo::Register(engine);
 	regUIFile::Register(engine);
 	regUIRender::Register(engine);
 	regUIGlobal::Register(engine);

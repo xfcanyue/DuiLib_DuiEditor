@@ -31,5 +31,5 @@ public:
 protected:
 };
 
-} //namespace DuiLib {
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32

@@ -18,16 +18,16 @@ void UILIB_API DUI__Trace(LPCTSTR pstrFormat, ...)
 	_tcscat(szBuffer, _T("\n"));
 	#ifdef DUILIB_WIN32
 		CDuiString line;
-		line.Format(_T("%d: "), ::GetTickCount());
+		line.Format(_T("[DUILIB] %d: "), ::GetTickCount());
 		line += szBuffer;
 		OutputDebugString(line);
 	#endif //#ifdef WIN32
 
 	#ifdef DUILIB_SDL
 		CDuiStringUtf8 line;
-		line.Format("%d: ", SDL_GetTicks());
+		line.Format("[DUILIB] %d: ", SDL_GetTicks());
 		line += CDuiString(szBuffer);
-		SDL_Log(line.toString());
+		SDL_Log("%s", line.toString());
 	#endif
 #endif //#ifdef _DEBUG
 }
@@ -201,7 +201,8 @@ void CNotifyPump::NotifyPump(TNotifyUI& msg)
 	///遍历虚拟窗口
 	if( !msg.sVirtualWnd.IsEmpty() ){
 		for( int i = 0; i< m_VirtualWndMap.GetSize(); i++ ) {
-			if( LPCTSTR key = m_VirtualWndMap.GetAt(i) ) {
+			CDuiString key = m_VirtualWndMap.GetAt(i);
+			if( !key.IsEmpty() ) {
 				if( _tcsicmp(key, msg.sVirtualWnd.GetData()) == 0 ){
 					CNotifyPump* pObject = static_cast<CNotifyPump*>(m_VirtualWndMap.Find(key, false));
 					if( pObject && pObject->LoopDispatch(msg) )
@@ -273,8 +274,10 @@ LRESULT CWindowWnd::HandleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 	case WM_SETFOCUS:		lRes = OnSetFocus(uMsg, wParam, lParam, bHandled); break;
 	case WM_LBUTTONUP:		lRes = OnLButtonUp(uMsg, wParam, lParam, bHandled); break;
 	case WM_LBUTTONDOWN:	lRes = OnLButtonDown(uMsg, wParam, lParam, bHandled); break;
+	case WM_LBUTTONDBLCLK:	lRes = OnLButtonDBClick(uMsg, wParam, lParam, bHandled); break;
 	case WM_RBUTTONUP:		lRes = OnRButtonUp(uMsg, wParam, lParam, bHandled); break;
 	case WM_RBUTTONDOWN:	lRes = OnRButtonDown(uMsg, wParam, lParam, bHandled); break;
+	case WM_RBUTTONDBLCLK:	lRes = OnRButtonDBClick(uMsg, wParam, lParam, bHandled); break;
 	case WM_MOUSEMOVE:		lRes = OnMouseMove(uMsg, wParam, lParam, bHandled); break;
 	case WM_MOUSEHOVER:		lRes = OnMouseHover(uMsg, wParam, lParam, bHandled); break;
 	case WM_TIMER:			lRes = OnTimer(uMsg, wParam, lParam, bHandled); break;
@@ -417,6 +420,11 @@ LRESULT CWindowWnd::OnLButtonUp(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPara
 	return 0;
 }
 
+LRESULT CWindowWnd::OnLButtonDBClick(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
+{
+	bHandled = uiFalse;
+	return 0;
+}
 
 LRESULT CWindowWnd::OnRButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, uiBool& bHandled)
 {
@@ -425,6 +433,12 @@ LRESULT CWindowWnd::OnRButtonDown(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lPa
 }
 
 LRESULT CWindowWnd::OnRButtonUp(UINT /*uMsg*/, WPARAM /*wParam*/, LPARAM /*lParam*/, uiBool& bHandled)
+{
+	bHandled = uiFalse;
+	return 0;
+}
+
+LRESULT CWindowWnd::OnRButtonDBClick(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	bHandled = uiFalse;
 	return 0;

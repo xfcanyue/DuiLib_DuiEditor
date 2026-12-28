@@ -52,6 +52,7 @@ public:
 	BOOL Add(xml_node node, CRect rect);
 	BOOL Add(CTrackerElement * pTracker);
 	BOOL Remove(xml_node node);
+	void RemoveSubtree(xml_node node);
 	void RemoveAll();
 	BOOL IsSelected(xml_node node);
 	BOOL IsSelected(CControlUI *pControl);

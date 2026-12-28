@@ -65,4 +65,4 @@ private:
 	int __refCount;
 };
 
-} //namespace DuiLib {
+} // namespace DuiLib

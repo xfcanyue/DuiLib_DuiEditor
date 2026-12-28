@@ -16,7 +16,7 @@ public:
 	CDialogCalendar(void);
 	virtual ~CDialogCalendar();
 	SYSTEMTIME m_st; // 初始时间
-	CDateTimeWndSDL* m_pParentWindow;
+	CDateTimeWndSdl* m_pParentWindow;
 
 	virtual LPCTSTR GetWindowClassName() const override;
 	virtual CDuiString GetSkinFile() override;
@@ -54,5 +54,5 @@ private:
 	uiBool m_bOK;	//是否更新到父窗口
 };
 
-} //namespace DuiLib {
+} // namespace DuiLib
 #endif //#ifdef DUILIB_SDL

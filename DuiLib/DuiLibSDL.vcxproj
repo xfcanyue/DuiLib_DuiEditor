@@ -1024,7 +1024,6 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Control\IGridUI.cpp" />
     <ClCompile Include="Control\ITreeUI.cpp" />
     <ClCompile Include="Control\TxtWinHost.cpp" />
     <ClCompile Include="Control\UIActiveX.cpp" />
@@ -1036,6 +1035,7 @@
     <ClCompile Include="Control\UIEditWndSdl.cpp" />
     <ClCompile Include="Control\UIIPAddressWndSdl.cpp" />
     <ClCompile Include="Control\UIIPAddressWndWin32.cpp" />
+    <ClCompile Include="Control\UIMenuWnd.cpp" />
     <ClCompile Include="Control\UIMenuWndSdl.cpp" />
     <ClCompile Include="Control\UISpin.cpp" />
     <ClCompile Include="Control\UITracker.cpp" />
@@ -1049,7 +1049,6 @@
     <ClCompile Include="Control\UIEdit.cpp" />
     <ClCompile Include="Control\UIEditWndWin32.cpp" />
     <ClCompile Include="Control\UIFadeButton.cpp" />
-    <ClCompile Include="Control\UIFlash.cpp" />
     <ClCompile Include="Control\UIGifAnim.cpp" />
     <ClCompile Include="Control\UIGrid.cpp" />
     <ClCompile Include="Control\UIGridBody.cpp" />
@@ -1061,7 +1060,6 @@
     <ClCompile Include="Control\UIIconButton.cpp" />
     <ClCompile Include="Control\UIImageBoxEx.cpp" />
     <ClCompile Include="Control\UIIPAddress.cpp" />
-    <ClCompile Include="Control\UIIPAddressEx.cpp" />
     <ClCompile Include="Control\UILabel.cpp" />
     <ClCompile Include="Control\UIList.cpp" />
     <ClCompile Include="Control\UIListEx.cpp" />
@@ -1094,11 +1092,16 @@
     <ClCompile Include="Core\UIGlobal.cpp" />
     <ClCompile Include="Core\UILangManager.cpp" />
     <ClCompile Include="Core\UIManager.cpp" />
-    <ClCompile Include="Core\UIManagerSDL.cpp" />
+    <ClCompile Include="Core\UIManagerSdl.cpp" />
     <ClCompile Include="Core\UIManagerWin32.cpp" />
     <ClCompile Include="Core\UIResourceManager.cpp" />
+    <ClCompile Include="Core\UIThemeBase.cpp" />
+    <ClCompile Include="Core\UIThemeBlue.cpp" />
+    <ClCompile Include="Core\UIThemeDark.cpp" />
+    <ClCompile Include="Core\UIThemeGray.cpp" />
+    <ClCompile Include="Core\UIThemeManager.cpp" />
     <ClCompile Include="Core\UIScript.cpp" />
-    <ClCompile Include="Core\UIWindowSDL.cpp" />
+    <ClCompile Include="Core\UIWindowSdl.cpp" />
     <ClCompile Include="Core\UIWindowWin32.cpp" />
     <ClCompile Include="Core\UIXmlAttribute.cpp" />
     <ClCompile Include="Core\UIXmlDocument.cpp" />
@@ -1117,13 +1120,13 @@
     <ClCompile Include="Render\UIClipWin32.cpp" />
     <ClCompile Include="Render\UIObject_gdi.cpp" />
     <ClCompile Include="Render\UIObject_gdiplus.cpp" />
-    <ClCompile Include="Render\UIObject_Sdl.cpp" />
+    <ClCompile Include="Render\UIObject_sdl.cpp" />
     <ClCompile Include="Render\UIRenderFactory_gdi.cpp" />
     <ClCompile Include="Render\UIRenderFactory_gdiplus.cpp" />
-    <ClCompile Include="Render\UIRenderFactory_Sdl.cpp" />
+    <ClCompile Include="Render\UIRenderFactory_sdl.cpp" />
     <ClCompile Include="Render\UIRender_gdi.cpp" />
     <ClCompile Include="Render\UIRender_gdiplus.cpp" />
-    <ClCompile Include="Render\UIRender_Sdl.cpp" />
+    <ClCompile Include="Render\UIRender_sdl.cpp" />
     <ClCompile Include="StdAfx.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
@@ -1177,7 +1180,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="compat.h" />
-    <ClInclude Include="Control\IGridUI.h" />
+    <ClInclude Include="Control\UIGridDef.h" />
     <ClInclude Include="Control\ITreeUI.h" />
     <ClInclude Include="Control\TxtWinHost.h" />
     <ClInclude Include="Control\UIActiveX.h" />
@@ -1189,6 +1192,7 @@
     <ClInclude Include="Control\UIEditWndSdl.h" />
     <ClInclude Include="Control\UIIPAddressWndSdl.h" />
     <ClInclude Include="Control\UIIPAddressWndWin32.h" />
+    <ClInclude Include="Control\UIMenuWnd.h" />
     <ClInclude Include="Control\UIMenuWndSdl.h" />
     <ClInclude Include="Control\UISpin.h" />
     <ClInclude Include="Control\UITracker.h" />
@@ -1202,7 +1206,6 @@
     <ClInclude Include="Control\UIEdit.h" />
     <ClInclude Include="Control\UIEditWndWin32.h" />
     <ClInclude Include="Control\UIFadeButton.h" />
-    <ClInclude Include="Control\UIFlash.h" />
     <ClInclude Include="Control\UIGifAnim.h" />
     <ClInclude Include="Control\UIGrid.h" />
     <ClInclude Include="Control\UIGridBody.h" />
@@ -1214,7 +1217,6 @@
     <ClInclude Include="Control\UIIconButton.h" />
     <ClInclude Include="Control\UIImageBoxEx.h" />
     <ClInclude Include="Control\UIIPAddress.h" />
-    <ClInclude Include="Control\UIIPAddressEx.h" />
     <ClInclude Include="Control\UILabel.h" />
     <ClInclude Include="Control\UIList.h" />
     <ClInclude Include="Control\UIListEx.h" />
@@ -1248,11 +1250,16 @@
     <ClInclude Include="Core\UIGlobal.h" />
     <ClInclude Include="Core\UILangManager.h" />
     <ClInclude Include="Core\UIManager.h" />
-    <ClInclude Include="Core\UIManagerSDL.h" />
+    <ClInclude Include="Core\UIManagerSdl.h" />
     <ClInclude Include="Core\UIManagerWin32.h" />
     <ClInclude Include="Core\UIResourceManager.h" />
+    <ClInclude Include="Core\UIThemeBase.h" />
+    <ClInclude Include="Core\UIThemeBlue.h" />
+    <ClInclude Include="Core\UIThemeDark.h" />
+    <ClInclude Include="Core\UIThemeGray.h" />
+    <ClInclude Include="Core\UIThemeManager.h" />
     <ClInclude Include="Core\UIScript.h" />
-    <ClInclude Include="Core\UIWindowSDL.h" />
+    <ClInclude Include="Core\UIWindowSdl.h" />
     <ClInclude Include="Core\UIWindowWin32.h" />
     <ClInclude Include="Core\UIXmlAttribute.h" />
     <ClInclude Include="Core\UIXmlDocument.h" />
@@ -1271,13 +1278,13 @@
     <ClInclude Include="Render\UIClipWin32.h" />
     <ClInclude Include="Render\UIObject_gdi.h" />
     <ClInclude Include="Render\UIObject_gdiplus.h" />
-    <ClInclude Include="Render\UIObject_Sdl.h" />
+    <ClInclude Include="Render\UIObject_sdl.h" />
     <ClInclude Include="Render\UIRenderFactory_gdi.h" />
     <ClInclude Include="Render\UIRenderFactory_gdiplus.h" />
-    <ClInclude Include="Render\UIRenderFactory_Sdl.h" />
+    <ClInclude Include="Render\UIRenderFactory_sdl.h" />
     <ClInclude Include="Render\UIRender_gdi.h" />
     <ClInclude Include="Render\UIRender_gdiplus.h" />
-    <ClInclude Include="Render\UIRender_Sdl.h" />
+    <ClInclude Include="Render\UIRender_sdl.h" />
     <ClInclude Include="StdAfx.h" />
     <ClInclude Include="UIlib.h" />
     <ClInclude Include="Utils\DPI.h" />
@@ -1308,7 +1315,6 @@
     <ClInclude Include="Utils\WinImplBase.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Utils\Flash11.tlb" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

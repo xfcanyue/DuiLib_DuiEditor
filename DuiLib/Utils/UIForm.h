@@ -36,4 +36,4 @@ protected:
 	CUIFrameWndBase *m_pFrame;
 };
 
-} //namespace DuiLib {
+} // namespace DuiLib

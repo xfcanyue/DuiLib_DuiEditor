@@ -5,31 +5,26 @@
 
 namespace DuiLib {
 
-	class IDialogBuilderCallback
-	{
-	public:
-		virtual CControlUI* CreateControl(LPCTSTR pstrClass) = 0;
-	};
+class UILIB_API CDialogBuilder
+{
+public:
+	CDialogBuilder();
+	CControlUI* Create(const CUIFile &f,CPaintManagerUI* pManager = NULL, CControlUI* pParent = NULL);
 
+	void ApplyWindowAttribute(CXmlAttributeUI attr, CPaintManagerUI* pManager);
+private:
+	CControlUI* Build(CPaintManagerUI* pManager = NULL,
+		CControlUI* pParent = NULL, CLangPackageUI* pkg = NULL);
 
-	class UILIB_API CDialogBuilder
-	{
-	public:
-		CDialogBuilder();
-		CControlUI* Create(STRINGorID xml, LPCTSTR type = NULL, IDialogBuilderCallback* pCallback = NULL,
-			CPaintManagerUI* pManager = NULL, CControlUI* pParent = NULL);
-		CControlUI* Create(IDialogBuilderCallback* pCallback = NULL, CPaintManagerUI* pManager = NULL,
-			CControlUI* pParent = NULL, CLangPackageUI *pkg = NULL);
+	void ParseFont(CXmlNodeUI root, CPaintManagerUI* pManager);
+	void ParseDefault(CXmlNodeUI root, CPaintManagerUI* pManager);
+	void ParseStyle(CXmlNodeUI root, CPaintManagerUI* pManager);
+	void ParseWindow(CXmlNodeUI root, CPaintManagerUI* pManager);
 
-	    void SetInstance(HINSTANCE instance){ m_instance = instance;};
-	private:
-		CControlUI* _Parse(CXmlNodeUI root, CControlUI* pParent = NULL, CPaintManagerUI* pManager = NULL, CLangPackageUI *pkg = NULL);
+	CControlUI* ParseControls(CXmlNodeUI root, CControlUI* pParent = NULL, CPaintManagerUI* pManager = NULL, CLangPackageUI *pkg = NULL);
 
-		CXmlDocumentUI m_xml;
-		IDialogBuilderCallback* m_pCallback;
-		LPCTSTR m_pstrtype;
-    	HINSTANCE m_instance;
-	};
+	CXmlDocumentUI m_xml;
+};
 
 } // namespace DuiLib
 

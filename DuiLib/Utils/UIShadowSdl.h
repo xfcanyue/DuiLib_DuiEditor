@@ -6,18 +6,18 @@
 namespace DuiLib
 {
 
-class UILIB_API CShadowSDLUI : public CShadowBaseUI
+class UILIB_API CShadowSdlUI : public CShadowBaseUI
 {
 public:
-	CShadowSDLUI(void);
-	virtual ~CShadowSDLUI(void);
+	CShadowSdlUI(void);
+	virtual ~CShadowSdlUI(void);
 
 public:
 	//	初始化并注册阴影类
 	static bool Initialize(HINSTANCE hInstance);
 };
 
-}
+} // namespace DuiLib
 #endif //#ifdef DUILIB_SDL
 
 #endif //__UISHADOW_H__

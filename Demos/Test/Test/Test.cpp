@@ -143,12 +143,12 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
 	s53 = s53 + L"bb";
 
 	CDuiString s55(_T("0A"));
-	Int64 xss = s55.HexToInt64();
+	uiInt64 xss = s55.HexToInt64();
 
 	CDuiString s56(10);
 	CDuiString sHex = s56.toHex();
 
-	CBufferUI buff;
+	CDuiBuffer buff;
 	buff.AddByteFromHexString(_T("0x10 0Xff D0"));
 	CDuiString s57 = buff.FormatString();
 

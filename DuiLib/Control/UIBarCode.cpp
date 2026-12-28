@@ -61,7 +61,7 @@ CBarCodeUI::~CBarCodeUI(void)
 
 LPCTSTR CBarCodeUI::GetClass() const
 {
-	return _T("BarCodeUI");
+	return _T("BarCode");
 }
 
 LPVOID	CBarCodeUI::GetInterface(LPCTSTR pstrName)
@@ -148,10 +148,7 @@ void CBarCodeUI::MakeBarcodeImage()
 		pbarcode->Clear();
 		pbarcode->Encode(UIT2A(GetText()));
 
-		m_rcCode.left = 0;
-		m_rcCode.right = rc.GetWidth();
-		m_rcCode.top = 0;
-		m_rcCode.bottom = rc.GetHeight();
+		m_rcCode.SetRect(0, 0, rc.GetWidth(), rc.GetHeight());
 
 		m_qrRender->Resize(m_rcCode.GetWidth(), m_rcCode.GetHeight());
 		m_qrRender->DrawBackColor(m_rcCode, CDuiSize(0,0), CDuiColor::Black);
@@ -184,4 +181,4 @@ void CBarCodeUI::MakeBarcodeImage()
 	}
 }
 
-}
+} // namespace DuiLib

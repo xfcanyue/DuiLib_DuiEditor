@@ -2,18 +2,18 @@
 #define __UIRENDER_Sdl_H__
 #pragma once
 
-#include "UIObject_Sdl.h"
+#include "UIObject_sdl.h"
 
 #ifdef DUILIB_SDL
 namespace DuiLib {
 /////////////////////////////////////////////////////////////////////////////////////
 //
 //
-class UILIB_API UIRender_Sdl : public TObjRefImpl<UIRender>
+class UILIB_API UIRender_sdl : public TObjRefImpl<UIRender>
 {
 public:
-	UIRender_Sdl();
-	virtual ~UIRender_Sdl();
+	UIRender_sdl();
+	virtual ~UIRender_sdl();
 
 	void DestroyRender();
 
@@ -50,14 +50,15 @@ public:
 	virtual void DrawRect(const CDuiRect& rc, int nSize, CDuiColor dwPenColor, int nStyle = PS_SOLID) override;
 	virtual void DrawRoundRect(const CDuiRect& rc, int nSize, const CDuiSize& round, CDuiColor dwPenColor, int nStyle = PS_SOLID) override;
 	virtual void DrawEllipse(const CDuiRect& rc, int nSize, CDuiColor dwPenColor, int nStyle = PS_SOLID) override;
+	virtual void DrawArc(const CDuiRect& rc, float fStartAngle, float fSweepAngle, int nSize, CDuiColor dwPenColor, int nStyle = PS_SOLID) override;
 	virtual void FillEllipse(const CDuiRect& rc, CDuiColor dwColor) override;
-	virtual void DrawText(CDuiRect& rc, LPCTSTR pstrText, CDuiColor dwColor, int iFont, UINT uStyle) override;
+	virtual void DrawText(CDuiRect& rc, LPCTSTR pstrText, CDuiColor dwColor, UIFont* pFont, UINT uStyle) override;
 
 	virtual UIPath* CreatePath() override;
 	virtual uiBool DrawPath(const UIPath* path, int nSize, CDuiColor dwColor) override;
 	virtual uiBool FillPath(const UIPath* path, const CDuiColor dwColor) override;
 
-	virtual CDuiSize GetTextSize(LPCTSTR pstrText, int iFont, UINT uStyle) override;
+	virtual CDuiSize GetTextSize(LPCTSTR pstrText, UIFont* pFont, UINT uStyle) override;
 
 protected:
 	void SetDrawColor(CDuiColor clr);

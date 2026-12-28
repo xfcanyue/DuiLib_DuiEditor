@@ -32,8 +32,7 @@ void InitResourcePath()
 		CString projPath = projFile.child(_T("Project")).child(_T("ProjectPath")).text().get();
 		if(projPath.IsEmpty())
 		{
-			CPaintManagerUI::SetResourcePath(g_strSkinPath);
-			CResourceManager::GetInstance()->LoadResource(_T("res.xml"), NULL);
+			CResourceManager::Instance().SetResourcePath(g_strSkinPath);
 		}
 		else
 		{
@@ -44,7 +43,7 @@ void InitResourcePath()
 			if(bRet)
 			{
 				PathAddBackslash(newPath);
-				strPath = LSW2T(newPath);
+				strPath = newPath;
 			}
 
 			CString skinFile;
@@ -55,6 +54,7 @@ void InitResourcePath()
 		}
 	}
 
+	CResourceManager::Instance().SetResourcePath(g_strSkinPath);
 }
 
 int APIENTRY _tWinMain(HINSTANCE hInstance,
@@ -117,12 +117,6 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
 	InitResourcePath();
 	//////////////////////////////////////////////////////////////////////////
 	CPaintManagerUI::UIDESIGNPREVIEW = TRUE;
-
-	//设置主窗口的名字
-	uiApp.SetAppName(_T("DuiPreviewer"));
-
-	//设置xml资源载入方式
-	//uiApp.SetResType_File(g_strSkinPath);								//从文件夹中载入xml文件
 
 	//初始化duilib, 注册插件，创建主窗口
 	if(!uiApp.InitInstance(hInstance)) 

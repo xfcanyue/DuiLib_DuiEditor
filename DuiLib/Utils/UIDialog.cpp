@@ -270,5 +270,5 @@ void CUIDialog::RegScriptNotify(LPCTSTR sNotifyType, LPCTSTR sFunName)
 	m_mScriptNotify[sNotifyType] = sFunName;
 }
 
-} // namespace DuiLib{
+} // namespace DuiLib
 

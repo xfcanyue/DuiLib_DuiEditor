@@ -25,4 +25,4 @@ void CUIForm::__InitWindow()
 	}
 }
 
-} // namespace DuiLib{
+} // namespace DuiLib

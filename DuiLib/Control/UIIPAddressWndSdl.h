@@ -7,12 +7,8 @@
 
 namespace DuiLib
 {
-#define IP_NONE   0
-#define IP_UPDATE 1
-#define IP_DELETE 2
-#define IP_KEEP   3
 
-class UILIB_API CIPAddressWndSDL : public CWindowSDL
+class UILIB_API CIPAddressWndSdl : public CIPAddressWnd, public CWindowSdl
 {
 public:
 	struct tagIPSegment
@@ -25,15 +21,19 @@ public:
 		int selEnd;
 	};
 public:
-	CIPAddressWndSDL();
-	virtual ~CIPAddressWndSDL();
+	CIPAddressWndSdl(CIPAddressUI* pOwner);
+	virtual ~CIPAddressWndSdl();
 
 	// 获取本机 IPv4 地址（网络字节序 DWORD）
 	static DWORD GetLocalIpAddress();
 
-	// 初始化 IP 控件窗口
-	void Init(CIPAddressUI* pOwner);
-	CDuiRect CalPos();
+	virtual void Init() override;
+	virtual UIWND GetHWND() override { return CWindowSdl::GetHWND(); }
+	virtual void ShowWindow(bool bShow = true, bool bTakeFocus = true) override 
+	{ CWindowSdl::ShowWindow(bShow, bTakeFocus); }
+	virtual void Close(UINT nRet = IDOK) override { CWindowSdl::Close(nRet); }
+	virtual uiBool SetWindowPos(int x, int y, int cx, int cy, UINT uFlags) override 
+	{ return CWindowSdl::SetWindowPos(x, y, cx, cy, uFlags); }
 
 	virtual void OnFinalMessage(UIWND hWnd) override;
 	virtual uiBool OnSdlEvent(const void* pEvent) override;
@@ -44,6 +44,7 @@ protected:
 	virtual LRESULT OnKeyDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
 	virtual LRESULT OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
 	virtual LRESULT OnLButtonUp(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
+	virtual LRESULT OnLButtonDBClick(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
 	virtual LRESULT OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
 	virtual LRESULT OnSetFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
 	virtual LRESULT OnKillFocus(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled) override;
@@ -61,9 +62,9 @@ private:
 
 	int GetCharPosFromPoint(const CDuiPoint& pt);
 	int GetCharXPos(int charIndex);
-	CDuiRect GetCaretPos();
+	CDuiRect GetCaretPos(); 
+	void CalcSegmentRects();
 
-	CIPAddressUI* m_pOwner;
 	DWORD m_dwOldIp;
 
 	int m_nIndex;				// 当前获得焦点的段索引 0..3

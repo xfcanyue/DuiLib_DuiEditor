@@ -46,17 +46,17 @@ bool CXmlAttributeUI::empty() const
 	return impxmlattr(_attr).empty();
 }
 
-LPCTSTR CXmlAttributeUI::name() const
+CDuiString CXmlAttributeUI::name() const
 {
 	return impxmlattr(_attr).name();
 }
 
-LPCTSTR CXmlAttributeUI::value() const
+CDuiString CXmlAttributeUI::value() const
 {
 	return impxmlattr(_attr).value();
 }
 
-LPCTSTR CXmlAttributeUI::as_string(LPCTSTR def) const
+CDuiString CXmlAttributeUI::as_string(LPCTSTR def) const
 {
 	return impxmlattr(_attr).as_string(def);
 }
@@ -91,8 +91,7 @@ CDuiPoint CXmlAttributeUI::as_point(int def_x, int def_y) const
 	CDuiPoint pt;
 	if(!pt.FromString(as_string()))
 	{
-		pt.x = def_x;
-		pt.y = def_y;
+		pt.SetPoint(def_x, def_y);
 	}
 	return pt;
 }
@@ -102,8 +101,7 @@ CDuiSize CXmlAttributeUI::as_size(int def_cx, int def_cy) const
 	CDuiSize sz;
 	if(!sz.FromString(as_string()))
 	{
-		sz.cx = def_cx;
-		sz.cy = def_cy;
+		sz.SetSize(def_cx, def_cy);
 	}
 	return sz;
 }
@@ -113,10 +111,7 @@ CDuiRect CXmlAttributeUI::as_rect(int def_left, int def_top, int def_right, int 
 	CDuiRect rc;
 	if(!rc.FromString(as_string()))
 	{
-		rc.left = def_left;
-		rc.top = def_top;
-		rc.right = def_right;
-		rc.bottom = def_bottom;
+		rc.SetRect(def_left, def_top, def_right, def_bottom);
 	}
 	return rc;
 }

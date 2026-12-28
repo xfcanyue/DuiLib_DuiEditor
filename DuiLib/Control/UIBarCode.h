@@ -37,5 +37,5 @@ protected:
 	Imp *m_pImpl;
 };
 
-}
+} // namespace DuiLib
 

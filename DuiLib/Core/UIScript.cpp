@@ -5,32 +5,32 @@
 ///////////////////////////////////////////////////////////////////////////////////////
 namespace DuiLib {
 
-	//////////////////////////////////////////////////////////////////////////
-	//
-	//
-	CAutoScriptContext::CAutoScriptContext(IScriptManager *mgr)
+//////////////////////////////////////////////////////////////////////////
+//
+//
+CAutoScriptContext::CAutoScriptContext(IScriptManager *mgr)
+{
+	this->mgr = mgr;
+	ctx = mgr->CreateContext();
+}
+CAutoScriptContext::~CAutoScriptContext()
+{
+	if(ctx)
 	{
-		this->mgr = mgr;
-		ctx = mgr->CreateContext();
+		mgr->ReleaseContext(ctx);
+		ctx = NULL;
 	}
-	CAutoScriptContext::~CAutoScriptContext()
-	{
-		if(ctx)
-		{
-			mgr->ReleaseContext(ctx);
-			ctx = NULL;
-		}
-	}
+}
 
-	IScriptContext* CAutoScriptContext::operator->() const throw()
-	{
-		return ctx;
-	}
+IScriptContext* CAutoScriptContext::operator->() const throw()
+{
+	return ctx;
+}
 
-	bool CAutoScriptContext::operator!() const throw()
-	{
-		return (ctx == NULL);
-	}
+bool CAutoScriptContext::operator!() const throw()
+{
+	return (ctx == NULL);
+}
 
 } // namespace DuiLib
 

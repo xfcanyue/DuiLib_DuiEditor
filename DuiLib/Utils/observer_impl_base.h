@@ -40,7 +40,7 @@ public:
 
 	virtual ~ObserverImpl()	{}
 
-	virtual void AddReceiver(ReceiverImplBase<ReturnT, ParamT>* receiver)
+	virtual void AddReceiver(ReceiverImplBase<ReturnT, ParamT>* receiver) override
 	{
 		if (receiver == NULL)
 			return;
@@ -50,7 +50,7 @@ public:
 		count_++;
 	}
 
-	virtual void RemoveReceiver(ReceiverImplBase<ReturnT, ParamT>* receiver)
+	virtual void RemoveReceiver(ReceiverImplBase<ReturnT, ParamT>* receiver) override
 	{
 		if (receiver == NULL)
 			return;
@@ -66,7 +66,7 @@ public:
 		}
 	}
 
-	virtual ReturnT Broadcast(ParamT param)
+	virtual ReturnT Broadcast(ParamT param) override
 	{
 		typename ReceiversMap::iterator it = receivers_.begin();
 		for (; it != receivers_.end(); ++it)
@@ -77,7 +77,7 @@ public:
 		return ReturnT();
 	}
 
-	virtual ReturnT Notify(ParamT param)
+	virtual ReturnT Notify(ParamT param) override
 	{
 		typename ReceiversMap::iterator it = receivers_.begin();
 		for (; it != receivers_.end(); ++it)
@@ -105,13 +105,13 @@ public:
 
 	virtual ~ReceiverImpl()	{}
 
-	virtual void AddObserver(ObserverImplBase<ReturnT, ParamT>* observer)
+	virtual void AddObserver(ObserverImplBase<ReturnT, ParamT>* observer) override
 	{
 		observers_[count_] = observer;
 		count_++;
 	}
 
-	virtual void RemoveObserver()
+	virtual void RemoveObserver() override
 	{
 		typename ObserversMap::iterator it = observers_.begin();
 		for (; it != observers_.end(); ++it)
@@ -120,12 +120,12 @@ public:
 		}
 	}
 
-	virtual ReturnT Receive(ParamT param)
+	virtual ReturnT Receive(ParamT param) override
 	{
 		return ReturnT();
 	}
 
-	virtual ReturnT Respond(ParamT param, ObserverImplBase<ReturnT, ParamT>* observer)
+	virtual ReturnT Respond(ParamT param, ObserverImplBase<ReturnT, ParamT>* observer) override
 	{
 		return ReturnT();
 	}

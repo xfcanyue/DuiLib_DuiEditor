@@ -1,15 +1,20 @@
 #pragma once
 
+// DuiLib removed IDialogBuilderCallback; keep design-time custom control creation here
+class IUIBuilderCallback
+{
+public:
+	virtual ~IUIBuilderCallback() {}
+	virtual CControlUI* CreateControl(LPCTSTR pstrClass) = 0;
+};
+
 class CUIBuilder
 {
 public:
 	CUIBuilder();
 	virtual ~CUIBuilder(void);
 
-// 	CControlUI* Create(STRINGorID xml, LPCTSTR type = NULL, IDialogBuilderCallback* pCallback = NULL,
-// 		CPaintManagerUI* pManager = NULL, CControlUI* pParent = NULL);
-
-	CControlUI* Create(pugi::xml_node xmlnode, IDialogBuilderCallback* pCallback, CPaintManagerUI* pManager = NULL, CControlUI* pParent = NULL);
+	CControlUI* Create(pugi::xml_node xmlnode, IUIBuilderCallback* pCallback, CPaintManagerUI* pManager = NULL, CControlUI* pParent = NULL);
 
 	CControlUI* _Parse(pugi::xml_node root, CControlUI* pParent = NULL, CPaintManagerUI* pManager = NULL);
 
@@ -22,7 +27,7 @@ public:
 
 public:
 	xml_document m_xml;
-	IDialogBuilderCallback* m_pCallback;
+	IUIBuilderCallback* m_pCallback;
 	LPCTSTR m_pstrtype;
 	HINSTANCE m_instance;
 

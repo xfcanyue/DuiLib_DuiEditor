@@ -1,7 +1,10 @@
-#include "StdAfx.h"
+Ôªø#include "StdAfx.h"
 #include "DuiEditor.h"
 #include "SciXmlParse.h"
 #include "UIManager.h"
+
+#include <string>
+#include <vector>
 
 CSciXmlParse::CSciXmlParse(void)
 {
@@ -11,133 +14,318 @@ CSciXmlParse::~CSciXmlParse(void)
 {
 }
 
-//doc «‘≠¿¥µƒŒƒµµ£¨xml «µ±«∞“™–¬µƒ
+//docÊòØÂéüÊù•ÁöÑÊñáÊ°£ÔºåxmlÊòØÂΩìÂâçË¶ÅÊñ∞ÁöÑ
 void CSciXmlParse::Parse(xml_node doc, xml_node xml)
 {
 	dest = doc;
 	src = xml;
 
-	if(dest.type() != src.type() && dest.type() != node_document)
+	if(!dest || !src)
+		return;
+
+	if(dest.type() != src.type())
 	{
-		AfxMessageBox(_T("∏˘Ω⁄µ„¿‡–Õ≤ªÕ¨£¨Œﬁ∑®Ã·Ωª∏¸–¬°£"));
+		AfxMessageBox(_T("Ê†πËäÇÁÇπÁ±ªÂûã‰∏çÂêåÔºåÊó†Ê≥ïÊèê‰∫§Êõ¥Êñ∞„ÄÇ"));
 		return;
 	}
 
-	ParseNode(xml_node(), xml_node(), dest, src);
+	if(dest.type() == node_document)
+		ParseChildren(dest, src);
+	else
+		ParseNode(dest, src);
 }
 
-void CSciXmlParse::ParseNode(xml_node nodeParent1, xml_node nodeParent2, xml_node node1, xml_node node2)
+namespace {
+
+std::string GetElementIdentity(xml_node node)
 {
-	if(!node1 && !node2)
+	xml_attribute idAttr = node.attribute(XTEXT("sname"));
+	if(!idAttr || !idAttr.value() || idAttr.value()[0] == '\0')
+		idAttr = node.attribute(XTEXT("name"));
+	if(!idAttr || !idAttr.value() || idAttr.value()[0] == '\0')
+		return std::string();
+
+	std::string identity;
+	identity += idAttr.name() ? idAttr.name() : "";
+	identity += "=";
+	identity += idAttr.value();
+	return identity;
+}
+
+BOOL NodesHaveSameAttributes(xml_node node1, xml_node node2)
+{
+	xml_attribute attr1 = node1.first_attribute();
+	xml_attribute attr2 = node2.first_attribute();
+	while(attr1 && attr2)
+	{
+		const char* name1 = attr1.name() ? attr1.name() : "";
+		const char* name2 = attr2.name() ? attr2.name() : "";
+		const char* value1 = attr1.value() ? attr1.value() : "";
+		const char* value2 = attr2.value() ? attr2.value() : "";
+		if(strcmp(name1, name2) != 0 || strcmp(value1, value2) != 0)
+			return FALSE;
+		attr1 = attr1.next_attribute();
+		attr2 = attr2.next_attribute();
+	}
+	return !attr1 && !attr2;
+}
+
+int GetNodeMatchScore(xml_node node1, xml_node node2)
+{
+	if(!node1 || !node2 || node1.type() != node2.type())
+		return 0;
+
+	switch(node1.type())
+	{
+	case node_element:
+		{
+			const char* name1 = node1.name() ? node1.name() : "";
+			const char* name2 = node2.name() ? node2.name() : "";
+			if(strcmp(name1, name2) != 0)
+				return 0;
+
+			std::string id1 = GetElementIdentity(node1);
+			std::string id2 = GetElementIdentity(node2);
+			if(!id1.empty() && id1 == id2)
+				return 100;
+			if(!id1.empty() || !id2.empty())
+				return 1;
+			if(NodesHaveSameAttributes(node1, node2))
+				return 80;
+			return 1;
+		}
+	case node_declaration:
+		{
+			const char* name1 = node1.name() ? node1.name() : "";
+			const char* name2 = node2.name() ? node2.name() : "";
+			if(strcmp(name1, name2) != 0)
+				return 0;
+			return NodesHaveSameAttributes(node1, node2) ? 80 : 1;
+		}
+	case node_pi:
+		{
+			const char* name1 = node1.name() ? node1.name() : "";
+			const char* name2 = node2.name() ? node2.name() : "";
+			if(strcmp(name1, name2) != 0)
+				return 0;
+			const char* value1 = node1.value() ? node1.value() : "";
+			const char* value2 = node2.value() ? node2.value() : "";
+			return strcmp(value1, value2) == 0 ? 50 : 1;
+		}
+	case node_comment:
+	case node_pcdata:
+	case node_cdata:
+	case node_doctype:
+		{
+			const char* value1 = node1.value() ? node1.value() : "";
+			const char* value2 = node2.value() ? node2.value() : "";
+			return strcmp(value1, value2) == 0 ? 50 : 1;
+		}
+	default:
+		return 1;
+	}
+}
+
+} // namespace
+
+void CSciXmlParse::ParseChildren(xml_node nodeParent1, xml_node nodeParent2)
+{
+	if(!nodeParent1 || !nodeParent2)
 		return;
 
-	if(!node1 && node2) //node1√ª”–µƒ£¨node2”–µƒ£¨≤Â»ÎµΩnode1÷–
+	std::vector<xml_node> oldNodes;
+	std::vector<xml_node> newNodes;
+
+	for(xml_node node = nodeParent1.first_child(); node; node = node.next_sibling())
+		oldNodes.push_back(node);
+	for(xml_node node = nodeParent2.first_child(); node; node = node.next_sibling())
+		newNodes.push_back(node);
+
+	const int oldCount = (int)oldNodes.size();
+	const int newCount = (int)newNodes.size();
+
+	// Weighted longest common subsequence on node identity. The old code
+	// compared siblings strictly by position; inserting/removing a same-tag
+	// node shifted every following sibling onto the wrong node/control/tree
+	// item. Exact identities/unescaped attribute sets score high, while a
+	// same-tag fallback still allows in-place attribute edits (including the
+	// Window root, which must not be deleted/recreated).
+	std::vector<std::vector<int> > scores(oldCount, std::vector<int>(newCount, 0));
+	for(int si = 0; si < oldCount; ++si)
 	{
-		xml_node nodeNew = nodeParent1.append_child(node2.type());
-		nodeNew.set_name(node2.name());
-		nodeNew.set_pos(node2);
-		AddControl(nodeNew, node2);
-		ParseNode(nodeParent1, nodeParent2, nodeNew, node2);
+		for(int sj = 0; sj < newCount; ++sj)
+			scores[si][sj] = GetNodeMatchScore(oldNodes[si], newNodes[sj]);
 	}
-	else if(node1 && !node2) //node”–µƒ£¨node2√ª”–µƒ£¨node1÷–…æ≥˝µÙ
+
+	std::vector<std::vector<int> > lcs(oldCount + 1, std::vector<int>(newCount + 1, 0));
+	for(int i = oldCount - 1; i >= 0; --i)
 	{
-		xml_node nodeDelete = node1;
-		node1 = node1.next_sibling();
-		DeleteControl(nodeDelete);
-		nodeParent1.remove_child(nodeDelete);
-		ParseNode(nodeParent1, nodeParent2, node1, node2);
-	}
-	else //node1, node2∂º”–µƒ°£
-	{
-		if(node1.type() != node2.type()) //À˚√«µƒ¿‡–Õ≤ª“ª÷¬£¨≤Â»Î–¬µƒ
+		for(int j = newCount - 1; j >= 0; --j)
 		{
-			xml_node nodeNew = nodeParent1.insert_child_before(node2.type(), node1);
-			nodeNew.set_name(node2.name());
-			nodeNew.set_pos(node2);
-			node1 = nodeNew;
-			AddControl(nodeNew, node2);
-			ParseNode(nodeParent1, nodeParent2, node1, node2);
+			int best = lcs[i + 1][j] > lcs[i][j + 1] ? lcs[i + 1][j] : lcs[i][j + 1];
+			if(scores[i][j] > 0 && scores[i][j] + lcs[i + 1][j + 1] > best)
+				best = scores[i][j] + lcs[i + 1][j + 1];
+			lcs[i][j] = best;
+		}
+	}
+
+	std::vector<int> oldToNew(oldCount, -1);
+	std::vector<int> newToOld(newCount, -1);
+	int i = 0, j = 0;
+	while(i < oldCount && j < newCount)
+	{
+		if(scores[i][j] > 0 && lcs[i][j] == scores[i][j] + lcs[i + 1][j + 1])
+		{
+			oldToNew[i] = j;
+			newToOld[j] = i;
+			++i;
+			++j;
+		}
+		else if(lcs[i + 1][j] >= lcs[i][j + 1])
+		{
+			++i;
 		}
 		else
 		{
-			switch (node1.type())
-			{
-			case node_document:
-				{
-					ParseNode(node1, node2, node1.first_child(), node2.first_child());
-				}
-				break;
-			case node_comment:
-				node1.set_value(node2.value());
-				node1.set_pos(node2);
-				ParseNode(nodeParent1, nodeParent2, node1.next_sibling(), node2.next_sibling());
-				break;
-			case node_declaration:
-				node1.set_pos(node2);
-				ParseAttributes(node1, node2, node1.first_attribute(), node2.first_attribute());
-				ParseNode(nodeParent1, nodeParent2, node1.next_sibling(), node2.next_sibling());
-				break;
-			case node_element: //¡Ω∏ˆ∂º «element
-				{
-					if(!CompareNodeName(node1, node2)) //NodeName≤ª“ª÷¬£¨node1≤Â»Î–¬µƒ
-					{
-						xml_node nodeNew = nodeParent1.insert_child_before(node2.type(), node1);
-						nodeNew.set_name(node2.name());
-						nodeNew.set_pos(node2);
-						AddControl(nodeNew, node2);
-						ParseNode(nodeParent1, nodeParent2, nodeNew, node2);
-					}
-					else //NodeName“ª—˘£¨ø™ º∆•≈‰ Ù–‘, ◊”Ω⁄µ„
-					{
-						node1.set_pos(node2);
-
-						if(g_duiProp.IsFontNode(node1))
-						{
-							ParseUIFontAttribute(node1, node2);
-						}
-						else if(g_duiProp.IsDefaultNode(node1))
-						{
-							ParseUIDefaultAttribute(node1, node2);
-						}
-						else if(g_duiProp.IsStyleNode(node1))
-						{
-							ParseUIStyleAttribute(node1, node2);
-						}
-						else	
-							ParseAttributes(node1, node2, node1.first_attribute(), node2.first_attribute());
-						ParseNode(node1, node2, node1.first_child(), node2.first_child());
-						ParseNode(nodeParent1, nodeParent2, node1.next_sibling(), node2.next_sibling());
-					}		
-				}
-				break;
-			}			
+			++j;
 		}
+	}
+
+	// Update matched nodes and insert new ones in document order.
+	for(int newIdx = 0; newIdx < newCount; ++newIdx)
+	{
+		if(newToOld[newIdx] >= 0)
+		{
+			ParseNode(oldNodes[newToOld[newIdx]], newNodes[newIdx]);
+			continue;
+		}
+
+		// Insert before the next matched old sibling so order stays aligned.
+		xml_node anchor;
+		for(int nextIdx = newIdx + 1; nextIdx < newCount; ++nextIdx)
+		{
+			if(newToOld[nextIdx] >= 0)
+			{
+				anchor = oldNodes[newToOld[nextIdx]];
+				break;
+			}
+		}
+
+		xml_node nodeNew;
+		if(anchor)
+			nodeNew = nodeParent1.insert_child_before(newNodes[newIdx].type(), anchor);
+		else
+			nodeNew = nodeParent1.append_child(newNodes[newIdx].type());
+		if(!nodeNew) continue;
+
+		if(nodeNew.type() == node_element || nodeNew.type() == node_pi || nodeNew.type() == node_declaration)
+		{
+			if(newNodes[newIdx].name())
+				nodeNew.set_name(newNodes[newIdx].name());
+		}
+		else if(nodeNew.type() == node_comment || nodeNew.type() == node_pcdata ||
+		        nodeNew.type() == node_cdata || nodeNew.type() == node_doctype)
+		{
+			if(newNodes[newIdx].value())
+				nodeNew.set_value(newNodes[newIdx].value());
+		}
+		nodeNew.set_pos(newNodes[newIdx]);
+
+		if(nodeNew.type() == node_element)
+			AddControl(nodeNew, newNodes[newIdx]);
+		ParseNode(nodeNew, newNodes[newIdx]);
+	}
+
+	// Remove unmatched old nodes after inserting new ones.
+	for(int oldIdx = 0; oldIdx < oldCount; ++oldIdx)
+	{
+		if(oldToNew[oldIdx] >= 0)
+			continue;
+		xml_node nodeDelete = oldNodes[oldIdx];
+		if(!nodeDelete) continue;
+		DeleteControl(nodeDelete);
+		xml_node parent = nodeDelete.parent();
+		if(parent)
+			parent.remove_child(nodeDelete);
 	}
 }
 
+void CSciXmlParse::ParseNode(xml_node node1, xml_node node2)
+{
+	if(!node1 || !node2)
+		return;
+	if(node1.type() != node2.type())
+		return;
+
+	switch(node1.type())
+	{
+	case node_document:
+		ParseChildren(node1, node2);
+		break;
+	case node_comment:
+		if(node2.value())
+			node1.set_value(node2.value());
+		node1.set_pos(node2);
+		break;
+	case node_pcdata:
+	case node_cdata:
+	case node_pi:
+	case node_doctype:
+		if(node2.value())
+			node1.set_value(node2.value());
+		node1.set_pos(node2);
+		break;
+	case node_declaration:
+		node1.set_pos(node2);
+		ParseAttributes(node1, node2, node1.first_attribute(), node2.first_attribute());
+		break;
+	case node_element:
+		node1.set_pos(node2);
+		if(g_duiProp.IsFontNode(node1))
+		{
+			ParseUIFontAttribute(node1, node2);
+		}
+		else if(g_duiProp.IsDefaultNode(node1))
+		{
+			ParseUIDefaultAttribute(node1, node2);
+		}
+		else if(g_duiProp.IsStyleNode(node1))
+		{
+			ParseUIStyleAttribute(node1, node2);
+		}
+		else
+		{
+			ParseAttributes(node1, node2, node1.first_attribute(), node2.first_attribute());
+		}
+		ParseChildren(node1, node2);
+		break;
+	default:
+		break;
+	}
+}
 void CSciXmlParse::ParseAttributes(xml_node node1, xml_node node2, xml_attribute attr1, xml_attribute attr2)
 {
 	if(!attr1 && !attr2)
 		return;
 
-	if(!attr1 && attr2) //attr1√ª”–µƒ£¨attr2”–µƒ£¨“™≤Â»ÎµΩattr1÷–
+	if(!attr1 && attr2) //attr1Ê≤°ÊúâÁöÑÔºåattr2ÊúâÁöÑÔºåË¶ÅÊèíÂÖ•Âà∞attr1‰∏≠
 	{
 		xml_attribute attrNew = node1.append_copy(attr2);
 		attrNew.set_pos(attr2);
 		AddControlAttribute(node1, attrNew);
-		ParseAttributes(node1, node2, attr1, attr2.next_attribute()); //attr1Œﬁ–ßµƒ£¨attr2Ω¯»Îœ¬“ª∏ˆ
+		ParseAttributes(node1, node2, attr1, attr2.next_attribute()); //attr1Êó†ÊïàÁöÑÔºåattr2ËøõÂÖ•‰∏ã‰∏Ä‰∏™
 	}
-	else if(attr1 && !attr2) //attr1”–µƒ£¨attr2√ª”–µƒ£¨attr1÷–µƒ…æ≥˝
+	else if(attr1 && !attr2) //attr1ÊúâÁöÑÔºåattr2Ê≤°ÊúâÁöÑÔºåattr1‰∏≠ÁöÑÂà†Èô§
 	{
 		xml_attribute attrDelete = attr1;
 		attr1 = attr1.next_attribute();
 		DeleteControlAttribute(node1, attrDelete);
 		node1.remove_attribute(attrDelete);
-		ParseAttributes(node1, node2, attr1, attr2); //attr1Ω¯»Îœ¬“ª∏ˆ, attr2Œﬁ–ßµƒ.
+		ParseAttributes(node1, node2, attr1, attr2); //attr1ËøõÂÖ•‰∏ã‰∏Ä‰∏™, attr2Êó†ÊïàÁöÑ.
 	}
 	else
 	{
-		if(CompareAttrName(attr1, attr2)) //√˚◊÷œ‡Õ¨£¨Õ¨ ±Ω¯»Îœ¬“ª∏ˆ Ù–‘Ω¯––±»Ωœ
+		if(CompareAttrName(attr1, attr2)) //ÂêçÂ≠óÁõ∏ÂêåÔºåÂêåÊó∂ËøõÂÖ•‰∏ã‰∏Ä‰∏™Â±ûÊÄßËøõË°åÊØîËæÉ
 		{
 			if(!CompareAttrValue(attr1, attr2))
 			{
@@ -148,27 +336,27 @@ void CSciXmlParse::ParseAttributes(xml_node node1, xml_node node2, xml_attribute
 			attr1.set_pos(attr2);
 			ParseAttributes(node1, node2, attr1.next_attribute(), attr2.next_attribute());
 		}
-		else //√˚◊÷≤ªÕ¨
+		else //ÂêçÂ≠ó‰∏çÂêå
 		{
 			XString attrName = attr2.name();			
-			if(node1.attribute(attrName))	//node1÷–“—æ≠¥Ê‘⁄attr2£¨…æ≥˝attr1°£ ∏¸–¬Œ™attr2µƒ Ù–‘÷µ
+			if(node1.attribute(attrName))	//node1‰∏≠Â∑≤ÁªèÂ≠òÂú®attr2ÔºåÂà†Èô§attr1„ÄÇ Êõ¥Êñ∞‰∏∫attr2ÁöÑÂ±ûÊÄßÂÄº
 			{
-				//…æ≥˝attr1
+				//Âà†Èô§attr1
 				xml_attribute attrDelete = attr1;
 				attr1 = attr1.next_attribute();
 				DeleteControlAttribute(node1, attrDelete);
 				node1.remove_attribute(attrDelete);
 
-				ParseAttributes(node1, node2, attr1, attr2); //attr1Ω¯»Îœ¬“ª∏ˆ(±ª…æ≥˝µƒœ¬“ª∏ˆ)£¨attr2≤ª±‰
+				ParseAttributes(node1, node2, attr1, attr2); //attr1ËøõÂÖ•‰∏ã‰∏Ä‰∏™(Ë¢´Âà†Èô§ÁöÑ‰∏ã‰∏Ä‰∏™)Ôºåattr2‰∏çÂèò
 			}
-			else //node1÷–≤ª¥Ê‘⁄attr2£¨–¬‘ˆµΩattr1«∞√Ê
+			else //node1‰∏≠‰∏çÂ≠òÂú®attr2ÔºåÊñ∞Â¢ûÂà∞attr1ÂâçÈù¢
 			{
 				xml_attribute attrNew = node1.insert_attribute_before(attr2.name(), attr1);
 				attrNew.set_value(attr2.value());
 				AddControlAttribute(node1, attrNew);
 				attrNew.set_pos(attr2);
 
-				//attr1≤ª±‰, attr2Ω¯»Îœ¬“ª∏ˆ
+				//attr1‰∏çÂèò, attr2ËøõÂÖ•‰∏ã‰∏Ä‰∏™
 				ParseAttributes(node1, node2, attr1, attr2.next_attribute()); 
 			}		
 		}
@@ -218,7 +406,7 @@ void CSciXmlParse::AddControl(xml_node node, xml_node nodeSample)
 	CControlUI *pParentControl = (CControlUI *)nodeParent.get_tag();
 	if(!pParentControl)
 	{
-		InsertMsg(_T("Ã·Ωª∏¸–¬∑¢…˙¥ÌŒÛ"));
+		InsertMsg(_T("Êèê‰∫§Êõ¥Êñ∞ÂèëÁîüÈîôËØØ"));
 		return;
 	}
 
@@ -230,7 +418,7 @@ void CSciXmlParse::AddControl(xml_node node, xml_node nodeSample)
 	}
 	else if(g_duiProp.IsDefaultNode(node))
 	{
-		AddUIFont(node, nodeSample);
+		AddUIDefault(node, nodeSample);
 		return;
 	}
 	else if(g_duiProp.IsStyleNode(node))
@@ -248,7 +436,7 @@ void CSciXmlParse::AddControl(xml_node node, xml_node nodeSample)
 	if(!pContainer)
 	{
 // 		int errRow = GetUIManager()->GetCodeView()->GetSciWnd()->sci_LineFromPosition(node.get_open_start_pos());
-// 		temp.Format(_T("Ã·Ωª∏¸–¬∑¢…˙¥ÌŒÛ \r\n\r\n¥ÌŒÛ––: %d \r\n\r\n¥ÌŒÛ‘≠“Ú: øÿº˛√ª”–∑≈÷√»›∆˜ƒ⁄"), errRow);
+// 		temp.Format(_T("Êèê‰∫§Êõ¥Êñ∞ÂèëÁîüÈîôËØØ \r\n\r\nÈîôËØØË°å: %d \r\n\r\nÈîôËØØÂéüÂõ†: Êéß‰ª∂Ê≤°ÊúâÊîæÁΩÆÂÆπÂô®ÂÜÖ"), errRow);
 // 		AfxMessageBox(temp);
 		return;
 	}
@@ -257,14 +445,14 @@ void CSciXmlParse::AddControl(xml_node node, xml_node nodeSample)
 	if(!pNewControl)
 	{
 // 		int errRow = GetUIManager()->GetCodeView()->GetSciWnd()->sci_LineFromPosition(node.get_open_start_pos());
-// 		temp.Format(_T("Ã·Ωª∏¸–¬∑¢…˙¥ÌŒÛ \r\n\r\n¥ÌŒÛ––: %d \r\n\r\n¥ÌŒÛ‘≠“Ú: ¥¥Ω®øÿº˛ ß∞‹"), errRow);
+// 		temp.Format(_T("Êèê‰∫§Êõ¥Êñ∞ÂèëÁîüÈîôËØØ \r\n\r\nÈîôËØØË°å: %d \r\n\r\nÈîôËØØÂéüÂõ†: ÂàõÂª∫Êéß‰ª∂Â§±Ë¥•"), errRow);
 // 		AfxMessageBox(temp);
 		return;
 	}
 	pNewControl->SetTag((UINT_PTR)node.internal_object());
 	node.set_tag((UINT_PTR)pNewControl);
 
-	//≥¢ ‘—∞’“«∞“ª∏ˆ–÷µ‹øÿº˛
+	//Â∞ùËØïÂØªÊâæÂâç‰∏Ä‰∏™ÂÖÑÂºüÊéß‰ª∂
 	CControlUI *pPrevControl = NULL;
 	xml_node nodeprev = node.previous_sibling();
 	while (nodeprev)
@@ -303,7 +491,7 @@ void CSciXmlParse::AddControl(xml_node node, xml_node nodeSample)
 			return;
 		}
 		GetUIManager()->UpdateControlUI(pNewControl);
-		GetUIManager()->GetTreeView()->AddNewControl(node);
+		GetUIManager()->GetTreeView()->AddNewControl(node, TVI_FIRST);
 	}
 }
 
@@ -314,7 +502,7 @@ void CSciXmlParse::DeleteControl(xml_node node)
 	CControlUI *pParentControl = (CControlUI *)nodeParent.get_tag();
 	if(!pParentControl)
 	{
-		//AfxMessageBox(_T("Ã·Ωª∏¸–¬∑¢…˙¥ÌŒÛ"));
+		//AfxMessageBox(_T("Êèê‰∫§Êõ¥Êñ∞ÂèëÁîüÈîôËØØ"));
 		return;
 	}
 
@@ -344,6 +532,11 @@ void CSciXmlParse::DeleteControl(xml_node node)
 		return;
 	}
 
+	// Remove the deleted node (and its children) from the selection
+	// tracker so RefreshRect never touches a destroyed control.
+	if(GetUIManager() && GetUIManager()->GetUiTracker())
+		GetUIManager()->GetUiTracker()->RemoveSubtree(node);
+
 	CContainerUI *pContainer = (CContainerUI *)pParentControl->GetInterface(DUI_CTR_CONTAINER);
 	if(pContainer)
 	{
@@ -361,23 +554,23 @@ void CSciXmlParse::AddControlAttribute(xml_node node, xml_attribute attr)
 	if(!pControl) return;
 	pControl->SetAttribute(XML2T(attr.name()), XML2T(attr.value()));
 
-	if(CompareString(_T("name"), attr.name()))
+	if(CompareString(_T("name"), attr.name()) || CompareString(_T("sname"), attr.name()))
 	{
-		//–ﬁ∏ƒøÿº˛√˚◊÷£¨–Ë“™∏¸–¬øÿº˛ ˜
+		//‰øÆÊîπÊéß‰ª∂ÂêçÂ≠óÔºåÈúÄË¶ÅÊõ¥Êñ∞Êéß‰ª∂Ê†ë
 		GetUIManager()->GetTreeView()->UpdateXmlNode(node);
 	}
 	else if(CompareString(_T("resourceid"), attr.name()))
 	{
-		// ÷∂Ø–ﬁ∏ƒresourceid
+		//ÊâãÂä®‰øÆÊîπresourceid
 	}
 }
 
 void CSciXmlParse::DeleteControlAttribute(xml_node node, xml_attribute attr)
 {
-	if(!g_duiProp.IsControlUI(node))
+	if(!g_duiProp.IsControlUI(node) && !g_duiProp.IsWindowForm(node))
 		return;
 
-	//…æ≥˝ Ù–‘£¨÷ª «∞— Ù–‘÷µ…ËŒ™ƒ¨»œ÷µ
+	//Âà†Èô§Â±ûÊÄßÔºåÂè™ÊòØÊääÂ±ûÊÄßÂÄºËÆæ‰∏∫ÈªòËÆ§ÂÄº
 	xml_node nodeProp = g_duiProp.FindControl(XML2T(node.name()));
 	if(!nodeProp) return;
 
@@ -388,15 +581,15 @@ void CSciXmlParse::DeleteControlAttribute(xml_node node, xml_attribute attr)
 	if(!pControl) return;
 	pControl->SetAttribute(XML2T(attr.name()), XML2T(nodeAttr.attribute(XTEXT("default")).value()));
 
-	if(CompareString(_T("name"), attr.name()))
+	if(CompareString(_T("name"), attr.name()) || CompareString(_T("sname"), attr.name()))
 	{
-		//–ﬁ∏ƒøÿº˛√˚◊÷£¨–Ë“™∏¸–¬øÿº˛ ˜
-		node.attribute(XTEXT("name")).set_value(nodeAttr.attribute(XTEXT("default")).value());
+		//‰øÆÊîπÊéß‰ª∂ÂêçÂ≠óÔºåÈúÄË¶ÅÊõ¥Êñ∞Êéß‰ª∂Ê†ë
+		node.attribute(attr.name()).set_value(nodeAttr.attribute(XTEXT("default")).value());
 		GetUIManager()->GetTreeView()->UpdateXmlNode(node);
 	}
 	else if(CompareString(_T("resourceid"), attr.name()))
 	{
-		//…æ≥˝resourceid
+		//Âà†Èô§resourceid
 	}
 
 	GetUIManager()->UpdateControlUI(pControl);
@@ -404,11 +597,11 @@ void CSciXmlParse::DeleteControlAttribute(xml_node node, xml_attribute attr)
 
 void CSciXmlParse::AddUIFont(xml_node node, xml_node nodeSample)
 {
-	int id = nodeSample.attribute(XTEXT("id")).as_int(-1);
+	CString id = XML2T(nodeSample.attribute(XTEXT("id")).as_string());
 	CString FontName = XML2T(nodeSample.attribute(XTEXT("name")).value());
 	int size = nodeSample.attribute(XTEXT("size")).as_int(0);
-	//’‚3∏ˆ≤Œ ˝≤ª∫œ∑®µƒª∞£¨æÕ≤ª“™¥¥Ω®¡À
-	if(id <= -1 || FontName.IsEmpty() || size<=0)
+	//Ëøô3‰∏™ÂèÇÊï∞‰∏çÂêàÊ≥ïÁöÑËØùÔºåÂ∞±‰∏çË¶ÅÂàõÂª∫‰∫Ü
+	if(id.IsEmpty() || id == _T("-1") || FontName.IsEmpty() || size<=0)
 		return;
 
 	bool bold		= nodeSample.attribute(XTEXT("bold")).as_bool();
@@ -417,7 +610,7 @@ void CSciXmlParse::AddUIFont(xml_node node, xml_node nodeSample)
 	bool defaultfont = nodeSample.attribute(XTEXT("default")).as_bool();
 	bool shared		= nodeSample.attribute(XTEXT("shared")).as_bool();
 
-	//∞—nodeSampeµƒ Ù–‘∂ºøΩ±¥π˝¿¥
+	//ÊäänodeSampeÁöÑÂ±ûÊÄßÈÉΩÊã∑Ë¥ùËøáÊù•
 	for (xml_attribute attr=nodeSample.first_attribute(); attr; attr = attr.next_attribute())
 	{
 		xml_attribute attrx = node.append_attribute(attr.name());
@@ -425,10 +618,16 @@ void CSciXmlParse::AddUIFont(xml_node node, xml_node nodeSample)
 		attrx.set_pos(attr);
 	}
 
-	GetUIManager()->GetManager()->AddFont(id, FontName, size, bold, underline, italic, shared);
-	if( defaultfont ) GetUIManager()->GetManager()->SetDefaultFont(FontName, GetUIManager()->GetManager()->GetDPIObj()->ScaleInt(size), bold, underline, italic, shared);
+	TFontInfo info;
+	info.id = (LPCTSTR)id;
+	info.sFontName = (LPCTSTR)FontName;
+	info.iSize = size;
+	info.bBold = bold;
+	info.bUnderline = underline;
+	info.bItalic = italic;
+	GetUIManager()->GetManager()->AddFontInfo(info, defaultfont, shared);
 
-	//ƒøµƒ «∫ˆ¬‘◊¢ Õ
+	//ÁõÆÁöÑÊòØÂøΩÁï•Ê≥®Èáä
 	xml_node nodeprev = node.previous_sibling();
 	while(nodeprev)
 	{
@@ -447,12 +646,12 @@ void CSciXmlParse::AddUIFont(xml_node node, xml_node nodeSample)
 
 void CSciXmlParse::DeleteUIFont(xml_node node)
 {
-	int id	= node.attribute(XTEXT("id")).as_int(-1);
+	CString id = XML2T(node.attribute(XTEXT("id")).as_string());
 	CString FontName = XML2T(node.attribute(XTEXT("name")).value());
 	int size = node.attribute(XTEXT("size")).as_int(0);
 	bool shared		= node.attribute(XTEXT("shared")).as_bool();
-	//’‚3∏ˆ≤Œ ˝≤ª∫œ∑®µƒª∞£¨æÕ≤ª“™¥¥Ω®¡À
-	if(id <= -1 || FontName.IsEmpty() || size<=0)
+	//Ëøô3‰∏™ÂèÇÊï∞‰∏çÂêàÊ≥ïÁöÑËØùÔºåÂ∞±‰∏çË¶ÅÂàõÂª∫‰∫Ü
+	if(id.IsEmpty() || id == _T("-1") || FontName.IsEmpty() || size<=0)
 		return;
 
 	GetUIManager()->GetManager()->RemoveFont(id, shared);
@@ -461,17 +660,17 @@ void CSciXmlParse::DeleteUIFont(xml_node node)
 
 void CSciXmlParse::ParseUIFontAttribute(xml_node node, xml_node nodeSample)
 {
-	int id = nodeSample.attribute(XTEXT("id")).as_int(-1);
+	CString id = XML2T(nodeSample.attribute(XTEXT("id")).as_string());
 	CString FontName = XML2T(nodeSample.attribute(XTEXT("name")).value());
 	int size = nodeSample.attribute(XTEXT("size")).as_int(0);
-	//’‚≤Œ ˝≤ª∫œ∑®µƒª∞£¨æÕœ»∫ˆ¬‘µÙ
-	if(id <= -1 || FontName.IsEmpty() || size<=0)
+	//ËøôÂèÇÊï∞‰∏çÂêàÊ≥ïÁöÑËØùÔºåÂ∞±ÂÖàÂøΩÁï•Êéâ
+	if(id.IsEmpty() || id == _T("-1") || FontName.IsEmpty() || size<=0)
 		return;
 
-	// Ù–‘≤ªÕ¨£¨»´≤øøΩ±¥π˝¿¥
+	//Â±ûÊÄß‰∏çÂêåÔºåÂÖ®ÈÉ®Êã∑Ë¥ùËøáÊù•
 	if(!CompareNodeAttributes(node, nodeSample))
 	{
-		while(node.first_attribute()) node.remove_attribute(node.first_attribute()); //…æ≥˝À˘”– Ù–‘
+		while(node.first_attribute()) node.remove_attribute(node.first_attribute()); //Âà†Èô§ÊâÄÊúâÂ±ûÊÄß
 		for (xml_attribute attr=nodeSample.first_attribute(); attr; attr = attr.next_attribute())
 		{
 			xml_attribute attrx = node.attribute_auto(attr.name());
@@ -485,9 +684,26 @@ void CSciXmlParse::ParseUIFontAttribute(xml_node node, xml_node nodeSample)
 		bool defaultfont = nodeSample.attribute(XTEXT("default")).as_bool();
 		bool shared		= nodeSample.attribute(XTEXT("shared")).as_bool();
 
-		GetUIManager()->GetManager()->AddFont(id, FontName, size, bold, underline, italic, shared);
-		if( defaultfont ) GetUIManager()->GetManager()->SetDefaultFont(FontName, GetUIManager()->GetManager()->GetDPIObj()->ScaleInt(size), bold, underline, italic, shared);
+		TFontInfo info;
+		info.id = (LPCTSTR)id;
+		info.sFontName = (LPCTSTR)FontName;
+		info.iSize = size;
+		info.bBold = bold;
+		info.bUnderline = underline;
+		info.bItalic = italic;
+		GetUIManager()->GetManager()->AddFontInfo(info, defaultfont, shared);
 		GetUIManager()->GetTreeView()->UpdateXmlNode(node);
+	}
+	else
+	{
+		xml_attribute attr = node.first_attribute();
+		xml_attribute attrSample = nodeSample.first_attribute();
+		while(attr && attrSample)
+		{
+			attr.set_pos(attrSample);
+			attr = attr.next_attribute();
+			attrSample = attrSample.next_attribute();
+		}
 	}
 }
 
@@ -500,7 +716,7 @@ void CSciXmlParse::AddUIDefault(xml_node node, xml_node nodeSample)
 	if(strName.IsEmpty() || strValue.IsEmpty())
 		return;
 
-	//∞—nodeSampeµƒ Ù–‘∂ºøΩ±¥π˝¿¥
+	//ÊäänodeSampeÁöÑÂ±ûÊÄßÈÉΩÊã∑Ë¥ùËøáÊù•
 	for (xml_attribute attr=nodeSample.first_attribute(); attr; attr = attr.next_attribute())
 	{
 		xml_attribute attrx = node.append_attribute(attr.name());
@@ -531,7 +747,7 @@ void CSciXmlParse::DeleteUIDefault(xml_node node)
 	CString strName = XML2T(node.attribute(XTEXT("name")).value());
 	CString strValue = XML2T(node.attribute(XTEXT("value")).value());
 	bool shared = node.attribute(XTEXT("shared")).as_bool();
-	//≤Œ ˝≤ª∫œ∑®µƒª∞£¨æÕ≤ª“™¥¥Ω®¡À
+	//ÂèÇÊï∞‰∏çÂêàÊ≥ïÁöÑËØùÔºåÂ∞±‰∏çË¶ÅÂàõÂª∫‰∫Ü
 	if(strName.IsEmpty() || strValue.IsEmpty())
 		return;
 
@@ -544,14 +760,14 @@ void CSciXmlParse::ParseUIDefaultAttribute(xml_node node, xml_node nodeSample)
 	CString strName = XML2T(nodeSample.attribute(XTEXT("name")).value());
 	CString strValue = XML2T(nodeSample.attribute(XTEXT("value")).value());
 	bool shared = nodeSample.attribute(XTEXT("shared")).as_bool();
-	//≤Œ ˝≤ª∫œ∑®µƒª∞£¨æÕ≤ª“™¥¥Ω®¡À
+	//ÂèÇÊï∞‰∏çÂêàÊ≥ïÁöÑËØùÔºåÂ∞±‰∏çË¶ÅÂàõÂª∫‰∫Ü
 	if(strName.IsEmpty() || strValue.IsEmpty())
 		return;
 
 	if(!CompareNodeAttributes(node, nodeSample))
 	{
-		//∞—nodeSampeµƒ Ù–‘∂ºøΩ±¥π˝¿¥
-		while(node.first_attribute()) node.remove_attribute(node.first_attribute()); //…æ≥˝À˘”– Ù–‘
+		//ÊäänodeSampeÁöÑÂ±ûÊÄßÈÉΩÊã∑Ë¥ùËøáÊù•
+		while(node.first_attribute()) node.remove_attribute(node.first_attribute()); //Âà†Èô§ÊâÄÊúâÂ±ûÊÄß
 		for (xml_attribute attr=nodeSample.first_attribute(); attr; attr = attr.next_attribute())
 		{
 			xml_attribute attrx = node.attribute_auto(attr.name());
@@ -562,6 +778,17 @@ void CSciXmlParse::ParseUIDefaultAttribute(xml_node node, xml_node nodeSample)
 		GetUIManager()->GetManager()->RemoveDefaultAttributeList(strName, shared);
 		GetUIManager()->GetManager()->AddDefaultAttributeList(strName, strValue, shared);
 		GetUIManager()->GetTreeView()->UpdateXmlNode(node);
+	}
+	else
+	{
+		xml_attribute attr = node.first_attribute();
+		xml_attribute attrSample = nodeSample.first_attribute();
+		while(attr && attrSample)
+		{
+			attr.set_pos(attrSample);
+			attr = attr.next_attribute();
+			attrSample = attrSample.next_attribute();
+		}
 	}
 }
 
@@ -574,7 +801,7 @@ void CSciXmlParse::AddUIStyle(xml_node node, xml_node nodeSample)
 	if(strStyleName.IsEmpty() || strStyleValue.IsEmpty())
 		return;
 
-	//∞—nodeSampeµƒ Ù–‘∂ºøΩ±¥π˝¿¥
+	//ÊäänodeSampeÁöÑÂ±ûÊÄßÈÉΩÊã∑Ë¥ùËøáÊù•
 	for (xml_attribute attr=nodeSample.first_attribute(); attr; attr = attr.next_attribute())
 	{
 		xml_attribute attrx = node.append_attribute(attr.name());
@@ -605,7 +832,7 @@ void CSciXmlParse::DeleteUIStyle(xml_node node)
 	CString strName = XML2T(node.attribute(XTEXT("name")).value());
 	CString strValue = XML2T(node.attribute(XTEXT("value")).value());
 	bool shared = node.attribute(XTEXT("shared")).as_bool();
-	//≤Œ ˝≤ª∫œ∑®µƒª∞£¨æÕ≤ª“™¥¥Ω®¡À
+	//ÂèÇÊï∞‰∏çÂêàÊ≥ïÁöÑËØùÔºåÂ∞±‰∏çË¶ÅÂàõÂª∫‰∫Ü
 	if(strName.IsEmpty() || strValue.IsEmpty())
 		return;
 
@@ -618,14 +845,14 @@ void CSciXmlParse::ParseUIStyleAttribute(xml_node node, xml_node nodeSample)
 	CString strStyleName = XML2T(nodeSample.attribute(XTEXT("name")).value());
 	CString strStyleValue = XML2T(nodeSample.attribute(XTEXT("value")).value());
 	bool shared = nodeSample.attribute(XTEXT("shared")).as_bool();
-	//≤Œ ˝≤ª∫œ∑®µƒª∞£¨æÕ≤ª“™¥¥Ω®¡À
+	//ÂèÇÊï∞‰∏çÂêàÊ≥ïÁöÑËØùÔºåÂ∞±‰∏çË¶ÅÂàõÂª∫‰∫Ü
 	if(strStyleName.IsEmpty() || strStyleValue.IsEmpty())
 		return;
 
 	if(!CompareNodeAttributes(node, nodeSample))
 	{
-		//∞—nodeSampeµƒ Ù–‘∂ºøΩ±¥π˝¿¥
-		while(node.first_attribute()) node.remove_attribute(node.first_attribute()); //…æ≥˝À˘”– Ù–‘
+		//ÊäänodeSampeÁöÑÂ±ûÊÄßÈÉΩÊã∑Ë¥ùËøáÊù•
+		while(node.first_attribute()) node.remove_attribute(node.first_attribute()); //Âà†Èô§ÊâÄÊúâÂ±ûÊÄß
 		for (xml_attribute attr=nodeSample.first_attribute(); attr; attr = attr.next_attribute())
 		{
 			xml_attribute attrx = node.attribute_auto(attr.name());
@@ -636,5 +863,16 @@ void CSciXmlParse::ParseUIStyleAttribute(xml_node node, xml_node nodeSample)
 		GetUIManager()->GetManager()->RemoveStyle(strStyleName, shared);
 		GetUIManager()->GetManager()->AddStyle(strStyleName, strStyleValue, shared);
 		GetUIManager()->GetTreeView()->UpdateXmlNode(node);
+	}
+	else
+	{
+		xml_attribute attr = node.first_attribute();
+		xml_attribute attrSample = nodeSample.first_attribute();
+		while(attr && attrSample)
+		{
+			attr.set_pos(attrSample);
+			attr = attr.next_attribute();
+			attrSample = attrSample.next_attribute();
+		}
 	}
 }

@@ -2,6 +2,6 @@
 <Project path="E:\MyLibrary\DuiLib\bin\skin\">
 	<ProjectPath>E:\MyLibrary\DuiLib-SDL\bin\skin\</ProjectPath>
 	<Startup>
-		<File />
+		<File>E:\MyLibrary\DuiLib-SDL\bin\skin\MainFrame.xml</File>
 	</Startup>
 </Project>

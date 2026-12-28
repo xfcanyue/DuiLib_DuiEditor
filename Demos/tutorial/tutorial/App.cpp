@@ -17,6 +17,20 @@ bool CApp::InitInstance(HINSTANCE hInstance)
 	if(!__super::InitInstance(hInstance))
 		return false;
 
+
+	//设置主窗口的名字
+	SetAppName(_T("DuiLib Tutorial"));
+
+	//设置程序为单一执行实例，允许多实例的话，就不需要这行了。
+	SetSingleApplication(true, _T("{1AB793D4-EFE3-873F678-1A84-60190701E8B1}"));
+
+	//设置资源路径
+	CResourceManager::Instance().SetResourcePath(m_strAppPath + _T("skin/"));
+#ifndef _DEBUG
+	//设置资源ZIP
+	CResourceManager::Instance().SetZipResource(IDR_ZIPRES1, _T("ZIPRES"));
+#endif
+
 	//注册插件库
 	DuiPluginsRegister();
 

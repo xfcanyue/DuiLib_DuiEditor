@@ -1,82 +1,7 @@
 ﻿#include "StdAfx.h"
-#include "UIGrid.h"
-#include "UIGridCell.h"
-#include "UIGridRowUI.h"
 
 namespace DuiLib
 {
-
-//////////////////////////////////////////////////////////////////////////
-CGridCellInnerCheckBoxUI::CGridCellInnerCheckBoxUI()
-{
-	m_pOwner = NULL;
-}
-
-bool CGridCellInnerCheckBoxUI::Activate()
-{
-	if( !CControlUI::Activate() ) return false;
-	if( !m_sGroupName.IsEmpty() ) Selected(true);
-	else Selected(!IsSelected());
-	return true;
-}
-
-bool CGridCellInnerCheckBoxUI::IsSelected() const
-{
-	if(!m_pOwner) return false;
-	CGridCellUI *pCellUI = (CGridCellUI *)m_pOwner;
-	CGridUI *pGrid = (CGridUI *)pCellUI->GetOwner();
-	if(!pGrid) return false;
-	TCellData *pCellData = pGrid->GetCellData(pCellUI->GetRow(), pCellUI->GetCol());
-	if(!pCellData) return false;
-	return pCellData->IsCheckBoxCheck() == uiTrue;
-}
-
-void CGridCellInnerCheckBoxUI::Selected(bool bSelected, bool bTriggerEvent)
-{
-	if(IsSelected() == bSelected) return;
-
-	if(!m_pOwner) return;
-	CGridCellUI *pCellUI = (CGridCellUI *)m_pOwner;
-	CGridUI *pGrid = (CGridUI *)pCellUI->GetOwner();
-	if(!pGrid) return;
-	TCellData *pCellData = pGrid->GetCellData(pCellUI->GetRow(), pCellUI->GetCol());
-	if(!pCellData) return;
-
-	if(!pGrid->GetEditable())
-	{
-		return;
-	}
-
-	SetSelectedState(bSelected);
-
-	pCellData->SetCheckBoxCheck(bSelected);
-	if(GetManager())
-		GetManager()->SendNotify(pGrid, DUI_MSGTYPE_SELECTCHANGED, pCellUI->GetRow(), pCellUI->GetCol());
-
-	uiBool bCheck = pCellData->IsCheckBoxCheck();
-	if(pCellUI->IsFixedRow())
-	{
-		//如果点击固定行的checkbox, 操作整列的checkbox
-		for (int i=0; i<pGrid->GetRowCount(); i++)
-		{
-			TCellData *pCellData = pGrid->GetCellData(i, pCellUI->GetCol());
-			if(pCellData && pGrid->GetCellType(pCellUI->GetRow(), pCellUI->GetCol()) == celltypeCheckBox)
-			{
-				pCellData->SetCheckBoxCheck(bCheck);
-
-				if(GetManager())
-					GetManager()->SendNotify(pGrid, DUI_MSGTYPE_SELECTCHANGED, i, pCellUI->GetCol());
-			}
-		}
-	}
-
-	pGrid->Invalidate();
-}
-
-bool CGridCellInnerCheckBoxUI::IsSelectedState() const
-{
-	return IsSelected();
-}
 
 //////////////////////////////////////////////////////////////////////////
 IMPLEMENT_DUICONTROL(CGridCellUI)
@@ -102,7 +27,29 @@ CGridCellUI::~CGridCellUI(void)
 
 LPCTSTR CGridCellUI::GetClass() const
 {
-	return _T("GridCellUI");
+	GridCellType celltype = GetCellType();
+
+	if(IsFixedRow() || IsFixedCol())
+	{
+		if(celltype == celltypeCheckBox)
+			return DUI_CTR_GRIDFIXEDCELL_CHECKBOX;
+		else
+			return DUI_CTR_GRIDFIXEDCELL;
+	}
+
+	switch (celltype)
+	{
+	case celltypeEdit:		return DUI_CTR_GRIDCELL_EDIT;
+	case celltypeCheckBox:	return DUI_CTR_GRIDCELL_CHECKBOX;
+	case celltypeCombo:		return DUI_CTR_GRIDCELL_COMBO;
+	case celltypeDateTime:	return DUI_CTR_GRIDCELL_DATETIME;
+	case celltypeDate:		return DUI_CTR_GRIDCELL_DATE;
+	case celltypeTime:		return DUI_CTR_GRIDCELL_TIME;
+	case celltypePicture:	return DUI_CTR_GRIDCELL_PICTURE;
+	case celltypeContainer:	return DUI_CTR_GRIDCELL_CONTAINER;
+	default:				return DUI_CTR_GRIDCELL;
+	}
+	return DUI_CTR_GRIDCELL;
 }
 
 UINT CGridCellUI::GetControlFlags() const
@@ -112,8 +59,10 @@ UINT CGridCellUI::GetControlFlags() const
 
 LPVOID CGridCellUI::GetInterface(LPCTSTR pstrName)
 {
-	if( _tcsicmp(pstrName, DUI_CTR_GRIDCELL) == 0 ) return static_cast<CGridCellUI*>(this);
-	return COptionLayoutUI::GetInterface(pstrName);
+	if (_tcsicmp(pstrName, GetClass()) == 0)
+		return this;
+	//return COptionLayoutUI::GetInterface(pstrName);
+	return NULL;
 }
 
 CDuiString CGridCellUI::GetText() const
@@ -206,7 +155,7 @@ void CGridCellUI::SetCellIndex(int row, int col)
 	if((m_row != row || m_col != col) && m_pInnerControl && pGrid)
 	{
 		//当行列发生变化时，删除内置控件。不然好麻烦。
-		GridCellType cellType = pGrid->GetCellType(m_row, m_col);
+		GridCellType cellType = GetCellType();
 		if(cellType == celltypeEdit			||
 			cellType == celltypeCombo		||
 			cellType == celltypeDateTime	||
@@ -235,9 +184,12 @@ void CGridCellUI::InitCell()
 		pGrid->MergeCells(m_rcMerge.left, m_rcMerge.top, m_rcMerge.right, m_rcMerge.bottom);
 	}
 	pCellData->SetMergedWidthOthers(m_bMergeWithOther);
+}
 
-	if(m_celltype != celltypeText)
-		pGrid->SetCellType(m_row, m_col, m_celltype);
+GridCellType CGridCellUI::GetCellType() const
+{
+	if(!m_pOwner || m_row < 0 || m_col < 0) return m_celltype;
+	return m_pOwner->GetCellType(m_row, m_col);
 }
 
 uiBool CGridCellUI::IsFixedRow() const 
@@ -254,29 +206,6 @@ uiBool CGridCellUI::IsFixedCol() const
 	return pGrid->IsFixedCol(m_col);
 }
 
-void CGridCellUI::SetFixedWidth(int cx)
-{
-	//使用GetExtraParent()一直找到CGridUI，如果是固定列，设置列宽。 
-	//cell ==> row ==> header ==> grid
-	if(GetExtraParent() && GetExtraParent()->GetInterface(DUI_CTR_GRIDROW)) 
-	{
-		CGridRowUI *pRow = (CGridRowUI *)GetExtraParent();
-		if(pRow->GetExtraParent() && pRow->GetExtraParent()->GetInterface(DUI_CTR_GRIDHEADER))
-		{
-			CGridHeaderUI *pHeader = (CGridHeaderUI *)pRow->GetExtraParent();
-			if(pHeader->GetExtraParent() && pHeader->GetExtraParent()->GetInterface(DUI_CTR_GRID)) 
-			{
-				//终于找到你啦
-				CGridUI *pGrid = (CGridUI *)pHeader->GetExtraParent();
-				int col = pRow->GetItemIndex(this);
-				pGrid->SetColumnWidth(col, cx);
-				return;	
-			}
-		}	
-	}
-	COptionLayoutUI::SetFixedWidth(cx);
-}
-
 bool CGridCellUI::IsSelected() const
 {
 	if(!GetOwner())
@@ -288,7 +217,8 @@ bool CGridCellUI::IsSelected() const
 
 void CGridCellUI::Selected(bool bSelected, bool bTriggerEvent)
 {
-
+	if(!m_pOwner) return;
+	m_pOwner->SelectCell(m_row, m_col, bSelected, bTriggerEvent);
 }
 
 bool CGridCellUI::IsFocused() const
@@ -302,7 +232,7 @@ bool CGridCellUI::IsFocused() const
 
 bool CGridCellUI::IsHotState() const
 {
-	if(!GetOwner() || GetOwner()->IsListMode()) return false;
+	if(!GetOwner()) return false;
 	CGridUI *pGrid = (CGridUI *)GetOwner();
 	if(pGrid->GetHotCell() == this)
 		return true;
@@ -357,16 +287,13 @@ CDuiRect CGridCellUI::GetCellPos()
 void CGridCellUI::CreateInnerControl()
 {
 	if(!GetOwner()) return;
-	CGridUI *pGrid = (CGridUI *)GetOwner();
 
-	GridCellType cellType = pGrid->GetCellType(m_row, m_col);
-
+	GridCellType cellType = GetCellType();
 	//如果类型和已存在的不同，删除重新创建
 	if(m_pInnerControl != NULL) 
 	{
 		if( (cellType == celltypeText)																			||
 			(cellType == celltypeEdit		&& m_pInnerControl->GetInterface(DUI_CTR_RICHEDIT)		== NULL)	||
-			(cellType == celltypeCheckBox	&& m_pInnerControl->GetInterface(DUI_CTR_CHECKBOX)		== NULL)	||
 			(cellType == celltypeCombo		&& m_pInnerControl->GetInterface(DUI_CTR_COMBOEX)		== NULL)	||
 			(cellType == celltypeDateTime	&& m_pInnerControl->GetInterface(DUI_CTR_DATETIMEEX)	== NULL)	||
 			(cellType == celltypeDate		&& m_pInnerControl->GetInterface(DUI_CTR_DATETIMEEX)	== NULL)	||
@@ -376,7 +303,6 @@ void CGridCellUI::CreateInnerControl()
 			DeleteInnerControl();
 		}
 	}
-
 	if(m_pInnerControl != NULL) return;
 
 	TCellData *pCellData = GetOwner()->GetCellData(m_row, m_col);
@@ -386,7 +312,6 @@ void CGridCellUI::CreateInnerControl()
 	{
 	case celltypeText:
 		{
-
 		}
 		break;
 	case celltypeEdit:
@@ -395,8 +320,8 @@ void CGridCellUI::CreateInnerControl()
 			CRichEditUI *pControl = new CRichEditUI;
 			pControl->OnEvent += MakeDelegate(this, &CGridCellUI::OnEventInnerControl);
 			pControl->OnNotify += MakeDelegate(this, &CGridCellUI::OnNotifyInnerControl);
-			if(GetOwner())
-				pControl->ApplyAttributeList(GetOwner()->GetStyleEdit());
+			CThemeManager::Instance().ApplyControls(pControl);
+			pControl->ApplyAttributeList(GetOwner()->GetStyleEdit());
 			pControl->SetText(pCellData->GetText());
 			Add(pControl);
 			m_pInnerControl = pControl;
@@ -411,14 +336,8 @@ void CGridCellUI::CreateInnerControl()
 		break;
 	case celltypeCheckBox:
 		{
-			CGridCellInnerCheckBoxUI *pControl = new CGridCellInnerCheckBoxUI;
-			Add(pControl);
-			pControl->OnEvent += MakeDelegate(this, &CGridCellUI::OnEventInnerControl);
-			pControl->OnNotify += MakeDelegate(this, &CGridCellUI::OnNotifyInnerControl);
-			if(GetOwner())
-				pControl->ApplyAttributeList(GetOwner()->GetStyleCheckBox());
-			pControl->SetOwner(this);
-			m_pInnerControl = pControl;
+			CThemeManager::Instance().ApplyControls(this);
+			ApplyAttributeList(GetOwner()->GetStyleCheckBox());
 		}
 		break;
 	case celltypeCombo:
@@ -426,8 +345,9 @@ void CGridCellUI::CreateInnerControl()
 			CComboExUI *pControl = new CComboExUI;
 			pControl->OnEvent += MakeDelegate(this, &CGridCellUI::OnEventInnerControl);
 			pControl->OnNotify += MakeDelegate(this, &CGridCellUI::OnNotifyInnerControl);
-			if(GetOwner())
-				pControl->ApplyAttributeList(GetOwner()->GetStyleCombo());
+
+			CThemeManager::Instance().ApplyControls(pControl);
+			pControl->ApplyAttributeList(GetOwner()->GetStyleCombo());
 			pControl->SetText(pCellData->GetText());
 			Add(pControl);
 			m_pInnerControl = pControl;
@@ -437,8 +357,9 @@ void CGridCellUI::CreateInnerControl()
 		{
 			CDateTimeExUI *pControl = new CDateTimeExUI;
 			pControl->OnEvent += MakeDelegate(this, &CGridCellUI::OnEventInnerControl);
-			if(GetOwner())
-				pControl->ApplyAttributeList(GetOwner()->GetStyleDateTime());
+			
+			CThemeManager::Instance().ApplyControls(pControl);
+			pControl->ApplyAttributeList(GetOwner()->GetStyleDateTime());
 			pControl->SetFormatStyle(UIDTS_DATETIME);
 			pControl->SetText(pCellData->GetText());
 			Add(pControl);
@@ -449,8 +370,9 @@ void CGridCellUI::CreateInnerControl()
 		{
 			CDateTimeExUI *pControl = new CDateTimeExUI;
 			pControl->OnEvent += MakeDelegate(this, &CGridCellUI::OnEventInnerControl);
-			if(GetOwner())
-				pControl->ApplyAttributeList(GetOwner()->GetStyleDate());
+			
+			CThemeManager::Instance().ApplyControls(pControl);
+			pControl->ApplyAttributeList(GetOwner()->GetStyleDate());	
 			pControl->SetFormatStyle(UIDTS_DATE);
 			pControl->SetText(pCellData->GetText());
 			Add(pControl);
@@ -461,8 +383,8 @@ void CGridCellUI::CreateInnerControl()
 		{
 			CDateTimeExUI *pControl = new CDateTimeExUI;
 			pControl->OnEvent += MakeDelegate(this, &CGridCellUI::OnEventInnerControl);
-			if(GetOwner())
-				pControl->ApplyAttributeList(GetOwner()->GetStyleTime());
+			CThemeManager::Instance().ApplyControls(pControl);
+			pControl->ApplyAttributeList(GetOwner()->GetStyleTime());
 			pControl->SetFormatStyle(UIDTS_TIME);
 			pControl->SetText(pCellData->GetText());
 			Add(pControl);
@@ -474,8 +396,9 @@ void CGridCellUI::CreateInnerControl()
 			CPictureUI *pControl = new CPictureUI;
 			pControl->OnEvent += MakeDelegate(this, &CGridCellUI::OnEventInnerControl);
 			pControl->OnNotify += MakeDelegate(this, &CGridCellUI::OnNotifyInnerControl);
-			if(GetOwner())
-				pControl->ApplyAttributeList(GetOwner()->GetStylePicture());
+
+			CThemeManager::Instance().ApplyControls(pControl);
+			pControl->ApplyAttributeList(GetOwner()->GetStylePicture());
 			Add(pControl);
 			m_pInnerControl = pControl;
 		}
@@ -490,8 +413,9 @@ void CGridCellUI::DeleteInnerControl()
 {
 	if(m_pInnerControl)
 	{
-		Remove(m_pInnerControl);
+		CControlUI* pControl = m_pInnerControl;
 		m_pInnerControl = NULL;
+		Remove(pControl);
 	}
 }
 
@@ -514,7 +438,7 @@ bool CGridCellUI::OnNotifyInnerControl(void* param)
 	CGridUI *pGrid = (CGridUI *)GetOwner();
 	if(!pGrid) return true;
 
-	GridCellType cellType = pGrid->GetCellType(m_row, m_col);
+	GridCellType cellType = GetCellType();
 	
 	if(cellType == celltypeCombo)
 	{
@@ -548,14 +472,15 @@ void CGridCellUI::OnCellKillFocus()
 
 	if(!m_pInnerControl) return;
 
-	GridCellType celltype = pGrid->GetCellType(m_row, m_col);
+	GridCellType celltype = GetCellType();
 	if(celltype == celltypeEdit ||
 		celltype == celltypeCombo || 
 		celltype == celltypeDateTime || 
 		celltype == celltypeDate|| 
 		celltype == celltypeTime)
 	{
-		pGrid->Cell(m_row,m_col).SetText(m_pInnerControl->GetText());
+		TCellData *pCellData = pGrid->GetCellData(m_row, m_col);
+		if(pCellData) pCellData->SetText(m_pInnerControl->GetText());
 		DeleteInnerControl();
 	}
 
@@ -584,7 +509,7 @@ CDuiSize CGridCellUI::EstimateSize(CDuiSize szAvailable)
 		return COptionLayoutUI::EstimateSize(szAvailable);
 
 	CDuiSize sz;
-	sz.cx = GetOwner()->GetColumnWidth(m_col);
+	sz.cx = GetOwner()->GetColumnWidth(m_col, uiTrue);
 	if(sz.cx > szAvailable.cx) sz.cx = szAvailable.cx;
 	return sz;
 }
@@ -624,22 +549,22 @@ void CGridCellUI::PaintBkColor(UIRender *pRender)
 {
 	CDuiColor dwBackColor = 0;
 
-	if(dwBackColor == 0 && !IsEnabled() && GetDisabledBkColor() != 0) 
+	if(dwBackColor.IsTransparent() && !IsEnabled() && !GetDisabledBkColor().IsTransparent()) 
 		dwBackColor = GetDisabledBkColor();
 
-	if(dwBackColor == 0 && (IsSelected() || IsFocused()) && GetSelectBkColor() != 0)
+	if(dwBackColor.IsTransparent() && (IsSelected() || IsFocused()) && !GetSelectBkColor().IsTransparent())
 		dwBackColor = GetSelectBkColor();
 
-	if(dwBackColor == 0 && IsPushedState() && GetPushedBkColor() != 0)
+	if(dwBackColor.IsTransparent() && IsPushedState() && !GetPushedBkColor().IsTransparent())
 		dwBackColor = GetPushedBkColor();
 	
-	if(dwBackColor == 0 && IsHotState() && GetHotBkColor() != 0)
+	if(dwBackColor.IsTransparent() && IsHotState() && !GetHotBkColor().IsTransparent())
 		dwBackColor = m_dwHotBkColor;
 
-	if(dwBackColor == 0)
+	if(dwBackColor.IsTransparent())
 		dwBackColor = GetBkColor();
 
-	if(dwBackColor == 0) return;
+	if(dwBackColor.IsTransparent()) return;
 
 	pRender->DrawBackColor(GetCellPos(), CDuiSize(0,0),
 		GetAdjustColor(dwBackColor), 
@@ -650,13 +575,37 @@ void CGridCellUI::PaintBkColor(UIRender *pRender)
 
 void CGridCellUI::PaintBkImage(UIRender *pRender)
 {
-	if( m_sBkImage.IsEmpty() ) return;
-	pRender->DrawImageString(m_rcPaint2, m_rcPaint2, m_sBkImage.GetData(), NULL, m_instance);
+	if (m_pBkImage == NULL) return;
+	pRender->DrawImage(m_rcPaint2, m_rcPaint2, m_pBkImage);
 }
 
 void CGridCellUI::PaintStatusImage(UIRender *pRender)
 {
-	
+	if(GetCellType() != celltypeCheckBox) return;
+
+	// 按 IsSelected() 而非 IsSelectedState() 选状态图，
+	// 因为 CGridCellUI::Selected() 只更新 Grid 选中表，不设 m_state
+	CStdRefPtr<UIImageAttr> pImage;
+	if( IsSelected() )
+	{
+		if( !IsEnabled() )				 pImage = m_pSelectedDisabledImage;
+		if( !pImage && IsPushedState() ) pImage = m_pSelectedPushedImage;
+		if( !pImage && IsHotState() )	 pImage = m_pSelectedHotImage;
+		if( !pImage && IsFocused() )	 pImage = m_pSelectedFocusedImage;
+		if( !pImage )					 pImage = m_pSelectedImage;
+	}
+	else
+	{
+		if( !IsEnabled() )			pImage = m_pDisabledImage;
+		else if( IsPushedState() )	pImage = m_pPushedImage;
+		else if( IsHotState() )		pImage = m_pHotImage;
+		else if( IsFocused() )		pImage = m_pFocusedImage;
+	}
+	if( !pImage ) pImage = m_pNormalImage;
+	if( !pImage ) return;
+
+	CDuiRect rcCell = m_rcPaint2;
+	pRender->DrawImage(rcCell, rcCell, pImage);
 }
 
 void CGridCellUI::PaintForeColor(UIRender *pRender)
@@ -669,7 +618,7 @@ void CGridCellUI::PaintForeImage(UIRender *pRender)
 	CGridUI *pGrid = (CGridUI *)GetOwner();
 	if(!pGrid) return;
 
-	if(GetCol() == pGrid->GetSortColumn() && IsFixedRow() && GetRow() == 0)
+	if(IsFixedRow() && GetRow() == 0)
 	{
 		CDuiRect rcItem = GetCellPos();
 
@@ -683,10 +632,25 @@ void CGridCellUI::PaintForeImage(UIRender *pRender)
 		CDuiRect rcImage(0,0, szIcon.cx, szIcon.cy);
 		rcImage.AlignRect(rcItem);
 
-		if(pGrid->GetSortAscending())
-			pRender->DrawImageString(rcImage, rcImage, pGrid->GetSortAscendingImage());
-		else
-			pRender->DrawImageString(rcImage, rcImage, pGrid->GetSortDescendingImage());
+		if(GetCol() == pGrid->GetSortColumn())
+		{
+			if(pGrid->GetSortAscending())
+			{
+				UIImageAttr* pAttr = pGrid->GetSortAscendingImageAttr();
+				if( pAttr != NULL ) pRender->DrawImage(rcImage, rcImage, pAttr);
+			}
+			else
+			{
+				UIImageAttr* pAttr = pGrid->GetSortDescendingImageAttr();
+				if( pAttr != NULL ) pRender->DrawImage(rcImage, rcImage, pAttr);
+			}
+		}
+		else if(pGrid->IsHeaderSort() && pGrid->IsColumnSort(GetCol()) && pGrid->GetHotCell() == this)
+		{
+			//未排序且可排序，鼠标悬停该列时显示"可排序"提示图标
+			UIImageAttr* pAttr = pGrid->GetSortEnableImageAttr();
+			if( pAttr != NULL ) pRender->DrawImage(rcImage, rcImage, pAttr);
+		}
 	}
 }
 
@@ -695,27 +659,31 @@ void CGridCellUI::PaintText(UIRender *pRender)
 	if(!GetOwner()) return COptionLayoutUI::PaintText(pRender);
 	CGridUI *pGrid = (CGridUI *)GetOwner();
 
-	GridCellType cellType = pGrid->GetCellType(m_row, m_col);
-	if(m_pInnerControl || cellType == celltypeContainer || cellType == celltypePicture) 
+	GridCellType cellType = GetCellType();
+	if(m_pInnerControl || cellType == celltypeCheckBox || cellType == celltypeContainer || cellType == celltypePicture) 
 		return;
 
-	if( m_dwTextColor == 0 ) m_dwTextColor = m_pManager->GetDefaultFontColor();
-	if( m_dwDisabledTextColor == 0 ) m_dwDisabledTextColor = m_pManager->GetDefaultDisabledColor();
+	if( m_dwTextColor.IsTransparent() ) m_dwTextColor = m_pManager->GetDefaultFontColor();
+	if( m_dwDisabledTextColor.IsTransparent() ) m_dwDisabledTextColor = m_pManager->GetDefaultDisabledColor();
 
 	CDuiString sText = GetText();
 
 	CDuiRect rcTextPadding = GetTextPadding();
-	GetManager()->GetDPIObj()->ScaleRect(&rcTextPadding);
 	int nLinks = 0;
 	CDuiRect rc = m_rcPaint2;
-	rc.left += rcTextPadding.left;
-	rc.right -= rcTextPadding.right;
-	rc.top += rcTextPadding.top;
-	rc.bottom -= rcTextPadding.bottom;
+	rc.SetPadding(rcTextPadding);
 
 	CDuiColor dwColor = IsEnabled() ? GetTextColor() : GetDisabledTextColor();
 	if(IsEnabled())
 	{
+		//如果表格行设置了选中行文本颜色，优先使用。
+		CGridRowUI *pRow = dynamic_cast<CGridRowUI*>(GetParent());
+		if(pRow && pRow->IsSelected())
+		{
+			if(!pRow->GetSelectedTextColor().IsTransparent())
+				dwColor = pRow->GetSelectedTextColor();
+		}
+
 		if((IsSelected() || IsFocused()) && (GetSelectedTextColor() != 0))
 		{
 			dwColor = GetSelectedTextColor();
@@ -732,43 +700,38 @@ void CGridCellUI::PaintText(UIRender *pRender)
 		{
 			dwColor = GetFocusedTextColor();
 		}
-
-		//如果表格行设置了选中行文本颜色，优先使用。
-		CGridRowUI *pRow = dynamic_cast<CGridRowUI*>(GetParent());
-		if(pRow && pRow->IsSelected())
-		{
-			if(pRow->GetSelectedTextColor() != 0)
-				dwColor = pRow->GetSelectedTextColor();
-		}
 	}
 
-	if(dwColor == 0)
+	if(dwColor.IsTransparent())
 		dwColor = GetTextColor();
 
-	if(dwColor == 0 && m_pManager)
+	if(dwColor.IsTransparent() && m_pManager)
 		dwColor = m_pManager->GetDefaultFontColor();
 
 	//////////////////////////////////////////////////////////////////////////
-	int iFont = GetFont();
-	if((IsSelected() || IsFocused()) && (GetSelectedFont() != 0) )
+	RefUIFont pFont;
+	if((IsSelected() || IsFocused()) && m_pSelectedFont )
 	{
-		iFont = GetSelectedFont();
+		pFont = m_pSelectedFont->GetFont(GetManager());
 	}
-	else if( IsPushedState() && (GetPushedFont() != -1) )
+	else if( IsPushedState() && m_pPushedFont )
 	{
-		iFont = GetPushedFont();
+		pFont = m_pPushedFont->GetFont(GetManager());
 	}
-	else if( IsHotState() && (GetHotFont() != -1) )
+	else if( IsHotState() && m_pHotFont )
 	{
-		iFont = GetHotFont();
+		pFont = m_pHotFont->GetFont(GetManager());
 	}
-	else if( IsFocused() && (GetFocusedFont() != -1) )
+	else if( IsFocused() && m_pFocusedFont )
 	{
-		iFont = GetFocusedFont();
+		pFont = m_pFocusedFont->GetFont(GetManager());
 	}
 
-	if(iFont == -1)
-		iFont = GetFont();
+	if(!pFont && m_pFont)
+		pFont = m_pFont->GetFont(GetManager());
+
+// 	if(!pFont && GetManager())
+// 		pFont = GetManager()->GetDefaultFont();
 
 	CDuiRect rcText;
 	if(IsFixedCol() && !IsFixedRow())
@@ -776,38 +739,38 @@ void CGridCellUI::PaintText(UIRender *pRender)
 		if(pGrid->GetFixedColumnCount() > 0 && pGrid->IsViewListNumber())
 		{
 			sText.Format(_T("%d"), m_row - pGrid->GetFixedRowCount() + 1);
-			pRender->DrawText(rcText, GetTextPadding(), sText, m_dwTextColor, iFont, DT_CALCRECT | GetTextStyle());
-			if(pGrid->GetColumnWidth(m_col) < rcText.right - rcText.left + 10)
+			pRender->DrawText(rcText, GetTextPadding(), sText, m_dwTextColor, pFont, DT_CALCRECT | GetTextStyle());
+			if(pGrid->GetColumnWidth(m_col, uiTrue) < rcText.GetWidth() + 10)
 			{
-				pGrid->SetColumnWidth(m_col, rcText.right - rcText.left + 10);
+				pGrid->SetColumnWidth(m_col, PixelToLogical(rcText.GetWidth() + 10));
 				pGrid->NeedUpdate();
 			}
 		}
 		else
 		{
-			pRender->DrawText(rcText, GetTextPadding(), sText, m_dwTextColor, iFont, DT_CALCRECT | GetTextStyle());
+			pRender->DrawText(rcText, GetTextPadding(), sText, m_dwTextColor, pFont, DT_CALCRECT | GetTextStyle());
 		}
 	}
 	else
 	{
 		if(pGrid->IsExpandColumnByText())
 		{
-			pRender->DrawText(rcText, GetTextPadding(), sText, m_dwTextColor, iFont, DT_CALCRECT | GetTextStyle());
-			if(pGrid->GetColumnWidth(m_col) < rcText.right - rcText.left + 10)
+			pRender->DrawText(rcText, GetTextPadding(), sText, m_dwTextColor, pFont, DT_CALCRECT | GetTextStyle());
+			if(pGrid->GetColumnWidth(m_col, uiTrue) < rcText.GetWidth() + 10)
 			{
-				pGrid->SetColumnWidth(m_col, rcText.right - rcText.left + 10);
+				pGrid->SetColumnWidth(m_col, PixelToLogical(rcText.GetWidth() + 10));
 				pGrid->NeedUpdate();
 			}
 		}
 		else
 		{
-			pRender->DrawText(rcText, GetTextPadding(), sText, m_dwTextColor, iFont, DT_CALCRECT | GetTextStyle());
+			pRender->DrawText(rcText, GetTextPadding(), sText, m_dwTextColor, pFont, DT_CALCRECT | GetTextStyle());
 		}
 	}
 	if( sText.IsEmpty() ) return;
 
 	UINT uTextStyle = GetTextStyle();
-	if(rc.right - rc.left < rcText.right - rcText.left) //单元格不够显示文字
+	if(rc.GetWidth() < rcText.GetWidth()) //单元格不够显示文字
 	{
 		uTextStyle = DT_END_ELLIPSIS | DT_LEFT | DT_VCENTER | DT_SINGLELINE;
 		SetToolTip(sText);
@@ -817,7 +780,7 @@ void CGridCellUI::PaintText(UIRender *pRender)
 		SetToolTip(NULL);
 	}
 
-	pRender->DrawText(rc, GetTextPadding(), sText, dwColor, iFont, uTextStyle);
+	pRender->DrawText(rc, GetTextPadding(), sText, dwColor, pFont, uTextStyle);
 }
 
 void CGridCellUI::PaintBorder(UIRender *pRender)
@@ -830,7 +793,7 @@ void CGridCellUI::PaintBorder(UIRender *pRender)
 		dwColor = GetSelectedBorderColor();
 
 	//已选中单元格，或者 焦点单元格
-	if(dwColor != 0 && 
+	if(!dwColor.IsTransparent() && 
 		( GetBorderSize() > 0 || 
 			(GetLeftBorderSize() > 0 && GetTopBorderSize() > 0 && GetRightBorderSize() > 0 && GetBottomBorderSize() > 0)
 		))
@@ -877,7 +840,7 @@ void CGridCellUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 		else if(_tcsicmp(pstrValue, _T("time")) == 0)
 			m_celltype = celltypeTime;
 		else if(_tcsicmp(pstrValue, _T("picture")) == 0)
-			m_celltype = celltypeContainer;
+			m_celltype = celltypePicture;
 		else if(_tcsicmp(pstrValue, _T("container")) == 0)
 			m_celltype = celltypeContainer;
 	}
@@ -893,5 +856,26 @@ void CGridCellUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 		COptionLayoutUI::SetAttribute(pstrName, pstrValue);
 }
 
+void CGridCellUI::SetFixedWidth(int cx)
+{
+	//表头单元格的 width 直接映射为所在列的列宽：cell -> row -> header -> grid
+	if(GetExtraParent() && GetExtraParent()->GetInterface(DUI_CTR_GRIDROW))
+	{
+		CGridRowUI *pRow = (CGridRowUI *)GetExtraParent();
+		if(pRow->GetExtraParent() && pRow->GetExtraParent()->GetInterface(DUI_CTR_GRIDHEADER))
+		{
+			CGridHeaderUI *pHeader = (CGridHeaderUI *)pRow->GetExtraParent();
+			if(pHeader->GetExtraParent() && pHeader->GetExtraParent()->GetInterface(DUI_CTR_GRID))
+			{
+				CGridUI *pGrid = (CGridUI *)pHeader->GetExtraParent();
+				pGrid->SetColumnWidth(pRow->GetItemIndex(this), cx);
+				return;
+			}
+		}
+	}
+
+	COptionLayoutUI::SetFixedWidth(cx);
 }
+
+} // namespace DuiLib
 

@@ -1,4 +1,4 @@
-// GridCtrl.cpp : implementation file
+ï»¿// GridCtrl.cpp : implementation file
 //
 // MFC Grid Control v2.26
 //
@@ -104,10 +104,10 @@ CGridCtrl::CGridCtrl(int nRows, int nCols, int nFixedRows, int nFixedCols)
 #endif
 
 /*******************************
-ÎÒ×Ô¼ºÌí¼ÓµÄÄÚÈİ£¬Added By liqs99
+æˆ‘è‡ªå·±æ·»åŠ çš„å†…å®¹ï¼ŒAdded By liqs99
 *******************************/
 
-//¸ßÁÁÏÔÊ¾Ê±µÄ±³¾°É«ºÍÎÄ×ÖÑÕÉ«
+//é«˜äº®æ˜¾ç¤ºæ—¶çš„èƒŒæ™¯è‰²å’Œæ–‡å­—é¢œè‰²
 m_bHighLightBkColor = TRUE;
 m_crHighLightBkColor = ::GetSysColor(COLOR_HIGHLIGHT);
 m_bHighLightTextColor = TRUE;
@@ -165,16 +165,16 @@ m_RectTracker.m_rect.SetRect(0,0,0,0);
     m_bFixedRowSelection  = TRUE;
     m_bAllowRowResize     = TRUE;
     m_bAllowColumnResize  = TRUE;
-    m_bSortOnClick        = TRUE;      //ÔÊĞíµã»÷±êÌâÍ·ÅÅĞò Sort on header row click
+    m_bSortOnClick        = TRUE;      //å…è®¸ç‚¹å‡»æ ‡é¢˜å¤´æ’åº Sort on header row click
     m_bHandleTabKey       = TRUE;
 #ifdef _WIN32_WCE
     m_bDoubleBuffer       = FALSE;      // Use double buffering to avoid flicker?
 #else
     m_bDoubleBuffer       = TRUE;       // Use double buffering to avoid flicker?
 #endif
-    m_bTitleTips          = FALSE;       // ²»ÔÊĞíµ¥Ôª¸ñ¸¡¶¯ÏÔÊ¾don't show cell title tips
+    m_bTitleTips          = FALSE;       // ä¸å…è®¸å•å…ƒæ ¼æµ®åŠ¨æ˜¾ç¤ºdon't show cell title tips
 
-    m_bWysiwygPrinting    = TRUE;      // use size-to-width printing,±í¸ñÊµ¼Ê´óĞ¡´òÓ¡
+    m_bWysiwygPrinting    = TRUE;      // use size-to-width printing,è¡¨æ ¼å®é™…å¤§å°æ‰“å°
 
     m_bHiddenColUnhide    = TRUE;       // 0-width columns can be expanded via mouse
     m_bHiddenRowUnhide    = TRUE;       // 0-Height rows can be expanded via mouse
@@ -1591,7 +1591,7 @@ void CGridCtrl::OnDraw(CDC* pDC)
 	pen.CreatePen(PS_SOLID, 0, m_crGridLineColour);
 	pDC->SelectObject(&pen);
 
-	// draw vertical lines (drawn at ends of cells) ÊúÏß
+	// draw vertical lines (drawn at ends of cells) ç«–çº¿
 	if (m_nGridLines == GVL_BOTH || m_nGridLines == GVL_VERT)
 	{
 		int x = nFixedColWidth;
@@ -1605,7 +1605,7 @@ void CGridCtrl::OnDraw(CDC* pDC)
 		}
 	}
 	
-	// draw horizontal lines (drawn at bottom of each cell) ºáÏß
+	// draw horizontal lines (drawn at bottom of each cell) æ¨ªçº¿
 	if (m_nGridLines == GVL_BOTH || m_nGridLines == GVL_HORZ)
 	{
 		int y = nFixedRowHeight;
@@ -1621,7 +1621,7 @@ void CGridCtrl::OnDraw(CDC* pDC)
 	
 	pDC->SelectStockObject(NULL_PEN);
 
-	// draw top-left cells 0..m_nFixedRows-1, 0..m_nFixedCols-1  ×î×óÉÏ½ÇµÄ¸ñ×Ó
+	// draw top-left cells 0..m_nFixedRows-1, 0..m_nFixedCols-1  æœ€å·¦ä¸Šè§’çš„æ ¼å­
 	rect.bottom = -1;
 	for (row = 0; row < m_nFixedRows; row++)
 	{
@@ -1678,7 +1678,7 @@ void CGridCtrl::OnDraw(CDC* pDC)
 		}
 	}
 
-	// draw fixed column cells:  m_nFixedRows..n, 0..m_nFixedCols-1 ¹Ì¶¨ÁĞ
+	// draw fixed column cells:  m_nFixedRows..n, 0..m_nFixedCols-1 å›ºå®šåˆ—
 	rect.bottom = nFixedRowHeight-1;
 	for (row = minVisibleRow; row <= maxVisibleRow; row++)
 	{
@@ -1746,7 +1746,7 @@ void CGridCtrl::OnDraw(CDC* pDC)
 		}
 	}
 
-	// draw fixed row cells  0..m_nFixedRows, m_nFixedCols..n   ¹Ì¶¨ºá
+	// draw fixed row cells  0..m_nFixedRows, m_nFixedCols..n   å›ºå®šæ¨ª
 	rect.bottom = -1;
 	for (row = 0; row < m_nFixedRows; row++)
 	{
@@ -1814,7 +1814,7 @@ void CGridCtrl::OnDraw(CDC* pDC)
 		}
 	}
 	
-	// draw rest of non-fixed cells ÆÕÍ¨µÄ¸ñ×Ó
+	// draw rest of non-fixed cells æ™®é€šçš„æ ¼å­
 	rect.bottom = nFixedRowHeight-1;
 	for (row = minVisibleRow; row <= maxVisibleRow; row++)
 	{
@@ -4025,7 +4025,7 @@ int CGridCtrl::InsertColumn(LPCTSTR strHeading,
     for (int row = 0; row < m_nRows; row++) 
         SetItemFormat(row, nColumn, nFormat);
     
-    // initialized column width, ÒÔÎÄ×ÖµÄ³¤¶È×÷ÎªÁĞ¿í, ¸Äµô°É
+    // initialized column width, ä»¥æ–‡å­—çš„é•¿åº¦ä½œä¸ºåˆ—å®½, æ”¹æ‰å§
     //m_arColWidths[nColumn] = GetTextExtent(0, nColumn, strHeading).cx;
 
 	//Modify by liqs99
@@ -5286,7 +5286,7 @@ void CGridCtrl::ExpandColumnsToFit(BOOL bExpandFixed /*=TRUE*/)
     GetClientRect(rect);
 
     //int nFirstColumn = (bExpandFixed)? 0 : GetFixedColumnCount();
-	int nFirstColumn = GetFixedColumnCount(); //¹Ì¶¨ÁĞ²»ĞèÒªÀ©Õ¹
+	int nFirstColumn = GetFixedColumnCount(); //å›ºå®šåˆ—ä¸éœ€è¦æ‰©å±•
 
     int nNumColumnsAffected = 0;
     for (col = nFirstColumn; col < GetColumnCount(); col++)
@@ -5571,7 +5571,7 @@ void CGridCtrl::EnsureVisible(int nRow, int nCol)
         InvalidateRect(rectWindow);
     }
 //	*/
-	//×¢£ºÒÔÏÂ±»ÎÒÈ¥µôÁË£¬ÒòÎªÌ«ÂıÁË£¬Modify By Liqs99
+	//æ³¨ï¼šä»¥ä¸‹è¢«æˆ‘å»æ‰äº†ï¼Œå› ä¸ºå¤ªæ…¢äº†ï¼ŒModify By Liqs99
 	/*
     // We are going to send some scroll messages, which will steal the focus 
     // from it's rightful owner. Squirrel it away ourselves so we can give
@@ -6186,10 +6186,10 @@ void CGridCtrl::OnLButtonDown(UINT nFlags, CPoint point)
     m_LeftClickDownCell  = GetCellFromPt(point);
     if (!IsValid(m_LeftClickDownCell))   
 	{
-		ResetSelectedRange();//²»ÊÇµ¥Ôª¸ñ£¬Çå³ıÑ¡Ôñ
+		ResetSelectedRange();//ä¸æ˜¯å•å…ƒæ ¼ï¼Œæ¸…é™¤é€‰æ‹©
 
 		if(GetSingleRowSelection())	return;
-		//¿ªÊ¼CRectTrackerµÄ¹¤×÷
+		//å¼€å§‹CRectTrackerçš„å·¥ä½œ
 		m_MouseMode = MOUSE_TRACKER;
 		Invalidate();
 		m_RectTracker.TrackRubberBand(this,point,TRUE);
@@ -6232,8 +6232,8 @@ void CGridCtrl::OnLButtonDown(UINT nFlags, CPoint point)
 
     // If the user clicks on the current cell, then prepare to edit it.
     // (If the user moves the mouse, then dragging occurs)
-	//Èç¹ûµã»÷µ±Ç°Ñ¡ÖĞ¸ñ£¬×¼±¸±à¼­
-	//Èç¹û°´×¡×ó¼üÅÌÒÆ¶¯Êó±ê£¬ÍÏÀ­
+	//å¦‚æœç‚¹å‡»å½“å‰é€‰ä¸­æ ¼ï¼Œå‡†å¤‡ç¼–è¾‘
+	//å¦‚æœæŒ‰ä½å·¦é”®ç›˜ç§»åŠ¨é¼ æ ‡ï¼Œæ‹–æ‹‰
     if (m_LeftClickDownCell == m_idCurrentCell && 
         !(nFlags & MK_CONTROL) && bInTextArea &&
         IsCellEditable(m_LeftClickDownCell))
@@ -6574,7 +6574,7 @@ void CGridCtrl::OnLButtonUp(UINT nFlags, CPoint point)
     // and then didn't move mouse before clicking up (releasing button)
     if (m_MouseMode == MOUSE_PREPARE_EDIT)
     {
-		//AfxMessageBox("¿ªÊ¼±à¼­¸ñ×Ó");
+		//AfxMessageBox("å¼€å§‹ç¼–è¾‘æ ¼å­");
         OnEditCell(m_idCurrentCell.row, m_idCurrentCell.col, pointClickedRel, VK_LBUTTON);
     }
 #ifndef GRIDCONTROL_NO_DRAGDROP
@@ -6730,8 +6730,8 @@ void CGridCtrl::OnRButtonUp(UINT nFlags, CPoint point)
     }
 /*
 	if(Cell(FocusCell.row, FocusCell.col).IsFixedRow())
-	{	//Èç¹ûÓÒ¼üµã»÷¹Ì¶¨ĞĞ£¬½«Ñ¡ÖĞ±¾ÁĞ
-	//Ñ¡ÖĞ±¾ÁĞ
+	{	//å¦‚æœå³é”®ç‚¹å‡»å›ºå®šè¡Œï¼Œå°†é€‰ä¸­æœ¬åˆ—
+	//é€‰ä¸­æœ¬åˆ—
 	//ResetSelectedRange();
 	SetSelectedRange(0, FocusCell.col ,GetRowCount()-1, FocusCell.col, 
 		TRUE, TRUE);
@@ -6958,7 +6958,7 @@ void CGridCtrl::OnPrint(CDC *pDC, CPrintInfo *pInfo)
     CFont *pOldFont = pDC->SelectObject(&m_PrinterFont);
 
     // Set the page map mode to use GridCtrl units, and setup margin
-    pDC->SetMapMode(MM_ANISOTROPIC);	//Ó³ÉäÄ£Ê½
+    pDC->SetMapMode(MM_ANISOTROPIC);	//æ˜ å°„æ¨¡å¼
     pDC->SetWindowExt(m_LogicalPageSize);
     pDC->SetViewportExt(m_PaperSize);
     pDC->SetWindowOrg(-m_nLeftMargin * m_CharSize.cx, 0);
@@ -7932,7 +7932,7 @@ void CGridCtrl::OnEditCell(int nRow, int nCol, CPoint point, UINT nChar)
         CGridCellBase* pCell = GetCell(nRow, nCol);
         if (pCell)
             pCell->Edit(nRow, nCol, rect, point, IDC_INPLACE_CONTROL, nChar);
-		//AfxMessageBox("±à¼­Íê±Ï");
+		//AfxMessageBox("ç¼–è¾‘å®Œæ¯•");
     }
 }
 
@@ -8134,17 +8134,17 @@ int  CGridCtrl::GetMergeCellHeight(CCellID cell)
 
 //////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
-//ÒÔÏÂÊÇÎÒ×Ô¼ºÌí¼ÓµÄº¯Êı Added By Liqs99
+//ä»¥ä¸‹æ˜¯æˆ‘è‡ªå·±æ·»åŠ çš„å‡½æ•° Added By Liqs99
 
 /*----------------------
-	µ¼³öExcel
-	ÁĞ±êÌâ²»ÄÜÎª¿Õ£¬×ó¹Ì¶¨ÁĞ²»µ¼³ö£¬²¢ÇÒ¼ÙÉè×ó¹Ì¶¨ÁĞÊÇ1;
+	å¯¼å‡ºExcel
+	åˆ—æ ‡é¢˜ä¸èƒ½ä¸ºç©ºï¼Œå·¦å›ºå®šåˆ—ä¸å¯¼å‡ºï¼Œå¹¶ä¸”å‡è®¾å·¦å›ºå®šåˆ—æ˜¯1;
 ----------------------*/
 BOOL CGridCtrl::ExportToExcel(CString FileName, BOOL bShowFileDlg)
 {
 	CString strFileName;
 
-	if(bShowFileDlg)//ÏÔÊ¾ÎÄ¼şÑ¡Ôñ¶Ô»°¿ò
+	if(bShowFileDlg)//æ˜¾ç¤ºæ–‡ä»¶é€‰æ‹©å¯¹è¯æ¡†
 	{
 		static TCHAR BASED_CODE szFilter[] = _T("Excel(*.xls)|*.xls|All Files (*.*)|*.*||");
 		CFileDialog fileDlg(FALSE,_T("xls"),FileName,  OFN_HIDEREADONLY | OFN_OVERWRITEPROMPT,szFilter);
@@ -8152,10 +8152,10 @@ BOOL CGridCtrl::ExportToExcel(CString FileName, BOOL bShowFileDlg)
 		if(fileDlg.DoModal() != IDOK)	return FALSE;
 		strFileName = fileDlg.GetPathName();
 	}
-	else	//²»ÏÔÊ¾ÎÄ¼şÑ¡Ôñ¶Ô»°¿ò,´ËÊ±´«ËÍµÄÎÄ¼şÃû±ØĞë°üº¬Â·¾¶
+	else	//ä¸æ˜¾ç¤ºæ–‡ä»¶é€‰æ‹©å¯¹è¯æ¡†,æ­¤æ—¶ä¼ é€çš„æ–‡ä»¶åå¿…é¡»åŒ…å«è·¯å¾„
 		strFileName = FileName;
 
-	//Èç¹û´æÔÚ£¬É¾³ıÖ®
+	//å¦‚æœå­˜åœ¨ï¼Œåˆ é™¤ä¹‹
 	CFileFind finder;
 	BOOL bFind = finder.FindFile(strFileName);
 	if(bFind)	::DeleteFile(strFileName);
@@ -8235,8 +8235,8 @@ BOOL CGridCtrl::ExportToExcel(CString FileName, BOOL bShowFileDlg)
 }
 
 /*----------------------
-	µ¼³öHtmlÍøÒ³
-	ÁĞ±êÌâ²»ÄÜÎª¿Õ£¬×ó¹Ì¶¨ÁĞ²»µ¼³ö£¬²¢ÇÒ¼ÙÉè×ó¹Ì¶¨ÁĞ1¸ö;
+	å¯¼å‡ºHtmlç½‘é¡µ
+	åˆ—æ ‡é¢˜ä¸èƒ½ä¸ºç©ºï¼Œå·¦å›ºå®šåˆ—ä¸å¯¼å‡ºï¼Œå¹¶ä¸”å‡è®¾å·¦å›ºå®šåˆ—1ä¸ª;
 ----------------------*/
 BOOL CGridCtrl::ExportToHtml(CString FileName, BOOL bShowFileDlg)
 {
@@ -8248,19 +8248,19 @@ BOOL CGridCtrl::ExportToHtml(CString FileName, BOOL bShowFileDlg)
 	CString strFileName = fileDlg.GetPathName();
 	CString strFileTitle = fileDlg.GetFileTitle();
 
-	//Èç¹û´æÔÚ£¬É¾³ıÖ®
+	//å¦‚æœå­˜åœ¨ï¼Œåˆ é™¤ä¹‹
 	CFileFind finder;
 	BOOL bFind = finder.FindFile(strFileName);
 	if(bFind)	::DeleteFile(strFileName);
 
-	//´´½¨ÎÄ¼ş
+	//åˆ›å»ºæ–‡ä»¶
 	CStdioFile htmlFile;
 	CFileException mExcept;
 
 	if(!htmlFile.Open(strFileName, CFile::modeCreate|CFile::modeReadWrite, &mExcept))
 		return FALSE;
 
-	//¿ªÊ¼Ğ´ÎÄ¼ş
+	//å¼€å§‹å†™æ–‡ä»¶
 	CString temp;
 	temp = _T("<meta http-equiv=Content-Type content=text/html; charset=gb2312 />");
 	htmlFile.WriteString(_T("<html>\n"));
@@ -8272,7 +8272,7 @@ BOOL CGridCtrl::ExportToHtml(CString FileName, BOOL bShowFileDlg)
 	htmlFile.WriteString(_T("<style type=text/css>"));
 	htmlFile.WriteString(_T("	<!--"));
 	htmlFile.WriteString(_T("	.STYLE2 {"));
-	htmlFile.WriteString(_T("	font-family: \"ËÎÌå\";"));
+	htmlFile.WriteString(_T("	font-family: \"å®‹ä½“\";"));
 	htmlFile.WriteString(_T("	font-size: 12px;"));
 	htmlFile.WriteString(_T("}"));
 	htmlFile.WriteString(_T("-->"));
@@ -8286,12 +8286,12 @@ BOOL CGridCtrl::ExportToHtml(CString FileName, BOOL bShowFileDlg)
 
 	for (int i=0; i<nRow; i++)
 	{
-		if(GetCell(i,0)->IsFixedRow())	//¹Ì¶¨ĞĞ¼Ó±³¾°É«
+		if(GetCell(i,0)->IsFixedRow())	//å›ºå®šè¡ŒåŠ èƒŒæ™¯è‰²
 			htmlFile.WriteString(_T("<tr class=\"STYLE2\" valign=middle  height=25 bgcolor=#CCCCCC>\n"));
 		else htmlFile.WriteString(_T("<tr class=\"STYLE2\" valign=middle  height=24>\n"));
 		for (int j=0; j<nCol; j++)
 		{
-			if(GetCell(i,j)->IsFixedCol())	continue;	//²»Ğ´¹Ì¶¨ÁĞ
+			if(GetCell(i,j)->IsFixedCol())	continue;	//ä¸å†™å›ºå®šåˆ—
 
 			temp.Format(_T("<td width=%d>"), GetItemText(i,j).GetLength()*8);
 			htmlFile.WriteString(temp);
@@ -8314,10 +8314,10 @@ BOOL CGridCtrl::ExportToHtml(CString FileName, BOOL bShowFileDlg)
 	return TRUE;
 }
 
-//ÊÇ·ñÖ»Ñ¡ÖĞÒ»ĞĞ
+//æ˜¯å¦åªé€‰ä¸­ä¸€è¡Œ
 BOOL CGridCtrl::IsSelectedSingleRow()
 {
-	//Èç¹û²»ÊÇÁĞÄ£Ê½
+	//å¦‚æœä¸æ˜¯åˆ—æ¨¡å¼
 	if(!m_bListMode)	return TRUE;
 
 	int row = -1;
@@ -8342,7 +8342,7 @@ BOOL CGridCtrl::GetSelectedRows(CUIntArray &arRow)
 {
 	arRow.RemoveAll();
 
-	//Èç¹û²»ÊÇÁĞÄ£Ê½
+	//å¦‚æœä¸æ˜¯åˆ—æ¨¡å¼
 	if(!m_bListMode)	return FALSE;
 
 	for (POSITION pos = m_SelectedCellMap.GetStartPosition(); pos != NULL; )
@@ -8351,19 +8351,19 @@ BOOL CGridCtrl::GetSelectedRows(CUIntArray &arRow)
         CCellID cell;
         m_SelectedCellMap.GetNextAssoc(pos, key, (CCellID&)cell);
 		
-		//¼ì²éÊÇ·ñĞĞºÅÒÑ¾­±£´æ
+		//æ£€æŸ¥æ˜¯å¦è¡Œå·å·²ç»ä¿å­˜
 		int j=0;
 		for(j=0; j<arRow.GetSize(); j++)
 		{
 			if(arRow.GetAt(j) == cell.row)	break;
 		}
-		if(j == arRow.GetSize())	//Ã»ÓĞ±£´æ
+		if(j == arRow.GetSize())	//æ²¡æœ‰ä¿å­˜
 		{
 			arRow.Add(cell.row);
 		}
 	}
 
-	//ĞĞºÅ´ÓĞ¡µ½´óÅÅĞò
+	//è¡Œå·ä»å°åˆ°å¤§æ’åº
 	int temp;
 	INT_PTR size = arRow.GetSize();
 	for (INT_PTR i=0; i<size-1; i++)
@@ -8384,7 +8384,7 @@ BOOL CGridCtrl::GetSelectedRows(CUIntArray &arRow)
 
 int CGridCtrl::GetSelectedRow()
 {
-	//Èç¹û²»ÊÇÁĞÄ£Ê½
+	//å¦‚æœä¸æ˜¯åˆ—æ¨¡å¼
 	if(!m_bListMode)	return -1;
 	
 	CUIntArray ar;
@@ -8394,7 +8394,7 @@ int CGridCtrl::GetSelectedRow()
 	return ar.GetAt(0);	
 }
 
-//ÊÇ·ñÑ¡ÖĞĞĞ
+//æ˜¯å¦é€‰ä¸­è¡Œ
 BOOL CGridCtrl::IsRowSelected(int row)
 {
 	if(!m_bListMode)	return FALSE;
@@ -8411,37 +8411,37 @@ GRID_ROW &CGridCtrl::Row(int nRow)
 
 void CGridCtrl::FormatReport()
 {
-	SetFixedColumnSelection(FALSE);	//²»ÔÊĞíÑ¡ÖĞ¹Ì¶¨ÁĞÊ±Ñ¡ÖĞÕûÁĞ
-	SetFixedRowSelection(TRUE);		//ÔÊĞíÑ¡ÖĞ¹Ì¶¨ĞĞÊ±Ñ¡ÖĞÕûĞĞ
-	SetFrameFocusCell(FALSE);	//Ñ¡ÖĞµ¥Ôª¸ñ²»ÏÔÊ¾Íâ±ß¿ò
-	//SetTrackFocusCell(FALSE); //Í¬ĞĞ/ÁĞÖĞµÄ¹Ì¶¨µ¥Ôª¸ñ×÷Îª½¹µãµ¥Ôª¸ñÊ±ÊÇ·ñ¸ßÁÁÏÔÊ¾²¢ÇÒÊ¹ÓÃ°¼Ïİ±ßÔµ
+	SetFixedColumnSelection(FALSE);	//ä¸å…è®¸é€‰ä¸­å›ºå®šåˆ—æ—¶é€‰ä¸­æ•´åˆ—
+	SetFixedRowSelection(TRUE);		//å…è®¸é€‰ä¸­å›ºå®šè¡Œæ—¶é€‰ä¸­æ•´è¡Œ
+	SetFrameFocusCell(FALSE);	//é€‰ä¸­å•å…ƒæ ¼ä¸æ˜¾ç¤ºå¤–è¾¹æ¡†
+	//SetTrackFocusCell(FALSE); //åŒè¡Œ/åˆ—ä¸­çš„å›ºå®šå•å…ƒæ ¼ä½œä¸ºç„¦ç‚¹å•å…ƒæ ¼æ—¶æ˜¯å¦é«˜äº®æ˜¾ç¤ºå¹¶ä¸”ä½¿ç”¨å‡¹é™·è¾¹ç¼˜
 	//EnableHiddenColUnhide(TRUE);
 	//EnableColumnHide(TRUE);
-	SetListMode(TRUE);			//ÁĞ±íÄ£Ê½
+	SetListMode(TRUE);			//åˆ—è¡¨æ¨¡å¼
 	SetViewFixedColNo();
-	SetEditable(FALSE);			//²»ÄÜ±à¼­
+	SetEditable(FALSE);			//ä¸èƒ½ç¼–è¾‘
 	SetSingleRowSelection();
-	ExpandColumnsToFit(TRUE);	//À©Õ¹×îºóÒ»ÁĞµ½¿Ø¼ş¿í¶È
+	ExpandColumnsToFit(TRUE);	//æ‰©å±•æœ€åä¸€åˆ—åˆ°æ§ä»¶å®½åº¦
 
-	SetDefCellMargin(0);	//±ß¾à£»µ¥Ôª¸ñÎÄ×Öµ½µ¥Ôª¸ñ±ß¿òµÄ´óĞ¡
-	//m_cellDefault.SetFormat(DT_CENTER|DT_VCENTER|DT_SINGLELINE);//µ¥Ôª¸ñ¶ÔÆë·½Ê½
+	SetDefCellMargin(0);	//è¾¹è·ï¼›å•å…ƒæ ¼æ–‡å­—åˆ°å•å…ƒæ ¼è¾¹æ¡†çš„å¤§å°
+	//m_cellDefault.SetFormat(DT_CENTER|DT_VCENTER|DT_SINGLELINE);//å•å…ƒæ ¼å¯¹é½æ–¹å¼
 	m_cellFixedRowDef.SetFormat(DT_CENTER|DT_VCENTER|DT_SINGLELINE);//
 
 	SetRowCount(1);
 	SetColumnCount(1);
 	SetFixedRowCount(1);
 	SetFixedColumnCount(1);
-	SetColumnWidth(0, 30);	//×ó¹Ì¶¨ÁĞ¿í20	
+	SetColumnWidth(0, 30);	//å·¦å›ºå®šåˆ—å®½20	
 }
 
-//·µ»Øµ¥Ôª¸ñÒıÓÃ
+//è¿”å›å•å…ƒæ ¼å¼•ç”¨
 CGridCell & CGridCtrl::Cell(int nRow, int nCol)
 {
 	return *(CGridCell *)GetCell(nRow, nCol);
 	//return *cellBase;
 }
 
-//·µ»ØÄ¬ÈÏµ¥Ôª¸ñÒıÓÃ
+//è¿”å›é»˜è®¤å•å…ƒæ ¼å¼•ç”¨
 CGridDefaultCell & CGridCtrl::CellDef()
 {
 	return m_cellDefault;
@@ -8459,7 +8459,7 @@ CGridDefaultCell & CGridCtrl::CellFixedRowColDef()
 	return m_cellFixedRowColDef;
 }
 
-//ÊÇ·ñÖØ»­±í¸ñ
+//æ˜¯å¦é‡ç”»è¡¨æ ¼
 void CGridCtrl::SetAutoReDraw(BOOL bReDraw)
 {
 	m_bAllowDraw = bReDraw;
@@ -8470,7 +8470,7 @@ BOOL CGridCtrl::GetAutoDraw()
 	return m_bAllowDraw;
 }
 
-//·µ»ØComboBoxÒıÓÃÀà
+//è¿”å›ComboBoxå¼•ç”¨ç±»
 CGridCellCombo &CGridCtrl::ComboBox(int nRow, int nCol)
 {
 	//CRuntimeClass *pRuntimeClass = get
@@ -8479,7 +8479,7 @@ CGridCellCombo &CGridCtrl::ComboBox(int nRow, int nCol)
 	return *(CGridCellCombo *)GetCell(nRow, nCol);
 }
 
-//·µ»ØCheckBoxÒıÓÃÀà
+//è¿”å›CheckBoxå¼•ç”¨ç±»
 CGridCellCheck &CGridCtrl::CheckBox(int nRow, int nCol)
 {
 	ASSERT(Cell(nRow, nCol).IsKindOf(RUNTIME_CLASS(CGridCellCheck)));
@@ -8492,7 +8492,7 @@ CGridCellDateTime &CGridCtrl::DateTime(int nRow, int nCol)
 	return *(CGridCellDateTime *)GetCell(nRow, nCol);
 }
 
-//Ñ¡ÖĞÒ»ĞĞ£¬Ê¹»ñµÃ½¹µã£¬È·±£¸ÃĞĞ¿É¼û
+//é€‰ä¸­ä¸€è¡Œï¼Œä½¿è·å¾—ç„¦ç‚¹ï¼Œç¡®ä¿è¯¥è¡Œå¯è§
 BOOL CGridCtrl::SelectRow(int row,
 						  int col,
 						  BOOL bForceRedraw /*=FALSE*/, BOOL bSelectCells /*=TRUE*/)
@@ -8517,7 +8517,7 @@ BOOL CGridCtrl::SelectRow(int row,
 	return TRUE;
 }
 
-//ÉèÖÃÕûĞĞµÄÎÄ×ÖÑÕÉ«
+//è®¾ç½®æ•´è¡Œçš„æ–‡å­—é¢œè‰²
 void CGridCtrl::SetRowTextColor(int row, COLORREF clr)
 {
 	int nfixed = GetFixedColumnCount();
@@ -8529,7 +8529,7 @@ void CGridCtrl::SetRowTextColor(int row, COLORREF clr)
 	}
 }
 
-//Ñ¡ÔñËùÓĞ
+//é€‰æ‹©æ‰€æœ‰
 BOOL CGridCtrl::SelectRowsAll()
 {
 	SelectAllCells();
@@ -8537,7 +8537,7 @@ BOOL CGridCtrl::SelectRowsAll()
 	return TRUE;
 }
 
-//·´ÏòÑ¡Ôñ
+//åå‘é€‰æ‹©
 BOOL CGridCtrl::SelectRowsInvert()
 {
 	for (int row=1; row<GetRowCount(); row++)
@@ -8576,27 +8576,27 @@ BOOL CGridCtrl::SelectRowsInvert()
  	return TRUE;
 }
 
-//È¡ÏûËùÓĞÑ¡ÖĞĞĞ
+//å–æ¶ˆæ‰€æœ‰é€‰ä¸­è¡Œ
 void CGridCtrl::ClearSelectedRows()
 {
 	ResetSelectedRange();
 }
 
-//ÉèÖÃ´òÓ¡±í¸ñÖĞ¼ä±êÌâ
+//è®¾ç½®æ‰“å°è¡¨æ ¼ä¸­é—´æ ‡é¢˜
 void CGridCtrl::SetPrintCenterTitle(LPCTSTR str, BOOL bPrint)
 {
 	m_bPrintCenterTitle = bPrint;
 	m_strCenterTitle = str;
 }
 
-//ÉèÖÃ´òÓ¡±í¸ñÓÒ±êÌâ
+//è®¾ç½®æ‰“å°è¡¨æ ¼å³æ ‡é¢˜
 void CGridCtrl::SetPrintRightTitle(LPCTSTR str, BOOL bPrint)
 {
 	m_bPrintRightTitle = bPrint;
 	m_strRightTitle = str;
 }
 
-//ÉèÖÃ´òÓ¡±í¸ñ×ó±ßµÚ¶ş¸±±êÌâ
+//è®¾ç½®æ‰“å°è¡¨æ ¼å·¦è¾¹ç¬¬äºŒå‰¯æ ‡é¢˜
 void CGridCtrl::SetPrintLeftSecondTile(LPCTSTR str, BOOL bPrint)
 {
 	m_bPrintLeftSecondTile = bPrint;

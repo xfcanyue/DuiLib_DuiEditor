@@ -1,4 +1,4 @@
-#include "StdAfx.h"
+ï»¿#include "StdAfx.h"
 #include "DuiEditor.h"
 #include "UIBuilder.h"
 
@@ -14,55 +14,7 @@ CUIBuilder::CUIBuilder()  : m_pCallback(NULL), m_pstrtype(NULL)
 CUIBuilder::~CUIBuilder(void)
 {
 }
-/*
-CControlUI* CUIBuilder::Create(STRINGorID xml, LPCTSTR type, IDialogBuilderCallback* pCallback,
-	CPaintManagerUI* pManager, CControlUI* pParent)
-{
-	//×ÊÔ´IDÎª0-65535£¬Á½¸ö×Ö½Ú£»×Ö·û´®Ö¸ÕëÎª4¸ö×Ö½Ú
-	//×Ö·û´®ÒÔ<¿ªÍ·ÈÏÎªÊÇXML×Ö·û´®£¬·ñÔòÈÏÎªÊÇXMLÎÄ¼ş
-	if(HIWORD(xml.m_lpstr) != NULL && *(xml.m_lpstr) != _T('<')) {
-		LPCTSTR xmlpath = CResourceManager::GetInstance()->GetXmlPath(xml.m_lpstr);
-		if (xmlpath != NULL) {
-			xml = xmlpath;
-		}
-	}
-
-	if( HIWORD(xml.m_lpstr) != NULL ) {
-		if( *(xml.m_lpstr) == _T('<') ) {
-			if( !m_xml.load_string(xml.m_lpstr, XML_PARSER_OPTIONS) ) return NULL;
-		}
-		else {
-			if( !m_xml.load_file(xml.m_lpstr, XML_PARSER_OPTIONS) ) return NULL;
-		}
-	}
-	else {
-		HINSTANCE dll_instence = NULL;
-		if (m_instance)
-		{
-			dll_instence = m_instance;
-		}
-		else
-		{
-			dll_instence = CPaintManagerUI::GetResourceDll();
-		}
-		HRSRC hResource = ::FindResource(dll_instence, xml.m_lpstr, type);
-		if( hResource == NULL ) return NULL;
-		HGLOBAL hGlobal = ::LoadResource(dll_instence, hResource);
-		if( hGlobal == NULL ) {
-			FreeResource(hResource);
-			return NULL;
-		}
-
-		m_pCallback = pCallback;
-		if( !m_xml.load_buffer((BYTE*)::LockResource(hGlobal), ::SizeofResource(dll_instence, hResource) )) return NULL;
-		::FreeResource(hResource);
-		m_pstrtype = type;
-	}
-
-	return Create(m_xml, pCallback, pManager, pParent);
-}
-*/
-CControlUI* CUIBuilder::Create(pugi::xml_node xmldoc, IDialogBuilderCallback* pCallback, CPaintManagerUI* pManager, CControlUI* pParent)
+CControlUI* CUIBuilder::Create(pugi::xml_node xmldoc, IUIBuilderCallback* pCallback, CPaintManagerUI* pManager, CControlUI* pParent)
 {
 	m_pCallback = pCallback;
 	//pugi::xml_node root = xmldoc.child(_T("Window"));
@@ -71,7 +23,7 @@ CControlUI* CUIBuilder::Create(pugi::xml_node xmldoc, IDialogBuilderCallback* pC
 	pugi::xml_node root;
 	for (xml_node node=xmldoc.first_child(); node; node=node.next_sibling())
 	{
-		if(node.type() == node_element) //ÕÒµ½µÚÒ»¸ö½Úµã, ¶ø²»ÊÇÕÒWindow½Úµã, ÒòÎªÊÖĞ´µÄInclude×Ó´°¿Ú²»´øwindow½Úµã
+		if(node.type() == node_element) //æ‰¾åˆ°ç¬¬ä¸€ä¸ªèŠ‚ç‚¹, è€Œä¸æ˜¯æ‰¾WindowèŠ‚ç‚¹, å› ä¸ºæ‰‹å†™çš„Includeå­çª—å£ä¸å¸¦windowèŠ‚ç‚¹
 		{
 			root = node;
 			break;
@@ -93,32 +45,8 @@ CControlUI* CUIBuilder::Create(pugi::xml_node xmldoc, IDialogBuilderCallback* pC
 		for( xml_node node = root.first_child() ; node; node = node.next_sibling() ) {
 			if(node.type() != node_element)	continue;
 			pstrClass = XML2T(node.name());
-			if( _tcsicmp(pstrClass, _T("Image")) == 0 ) {
-				CString pImageName = NULL;
-				CString pImageResType = NULL;
-				bool shared = false;
-				DWORD mask = 0;
-				for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-					pstrName = XML2T(attr.name());
-					pstrValue = XML2T(attr.value());
-					if( _tcsicmp(pstrName, _T("name")) == 0 ) {
-						pImageName = pstrValue;
-					}
-					else if( _tcsicmp(pstrName, _T("restype")) == 0 ) {
-						pImageResType = pstrValue;
-					}
-					else if( _tcsicmp(pstrName, _T("mask")) == 0 ) {
-						if( *pstrValue == _T('#')) pstrValue = ::CharNext(pstrValue);
-						mask = _tcstoul(pstrValue, &pstr, 16);
-					}
-					else if( _tcsicmp(pstrName, _T("shared")) == 0 ) {
-						shared = (_tcsicmp(pstrValue, _T("true")) == 0);
-					}
-				}
-				if( pImageName ) pManager->AddImage(pImageName, pImageResType, mask, false, shared);
-			}
-			else if( _tcsicmp(pstrClass, _T("Font")) == 0 ) {
-				int id = -1;
+			if( _tcsicmp(pstrClass, _T("Font")) == 0 ) {
+				CString id;
 				CString pFontName = NULL;
 				int size = 12;
 				bool bold = false;
@@ -130,7 +58,7 @@ CControlUI* CUIBuilder::Create(pugi::xml_node xmldoc, IDialogBuilderCallback* pC
 					pstrName = XML2T(attr.name());
 					pstrValue = XML2T(attr.value());
 					if( _tcsicmp(pstrName, _T("id")) == 0 ) {
-						id = _tcstol(pstrValue, &pstr, 10);
+						id = pstrValue;
 					}
 					else if( _tcsicmp(pstrName, _T("name")) == 0 ) {
 						pFontName = pstrValue;
@@ -154,9 +82,15 @@ CControlUI* CUIBuilder::Create(pugi::xml_node xmldoc, IDialogBuilderCallback* pC
 						shared = (_tcsicmp(pstrValue, _T("true")) == 0);
 					}
 				}
-				if( id >= 0 ) {
-					pManager->AddFont(id, pFontName, size, bold, underline, italic, shared);
-					if( defaultfont ) pManager->SetDefaultFont(pFontName, pManager->GetDPIObj()->ScaleInt(size), bold, underline, italic, shared);
+				if( !id.IsEmpty() && id != _T("-1") ) {
+					TFontInfo info;
+					info.id = (LPCTSTR)id;
+					if( !pFontName.IsEmpty() ) info.sFontName = (LPCTSTR)pFontName;
+					info.iSize = size;
+					info.bBold = bold;
+					info.bUnderline = underline;
+					info.bItalic = italic;
+					pManager->AddFontInfo(info, defaultfont, shared);
 				}
 			}
 			else if( _tcsicmp(pstrClass, _T("Default")) == 0 ) {
@@ -211,7 +145,7 @@ CControlUI* CUIBuilder::Create(pugi::xml_node xmldoc, IDialogBuilderCallback* pC
 					}
 				}
 				if (pstrPath) {
-					pManager->AddFontArray(pstrPath); 
+					CPaintManagerUI::ImportFont(pstrPath, _T("")); 
 				}
 			}
 		}
@@ -395,7 +329,18 @@ void CUIBuilder::SetWindowAttribute(CPaintManagerUI *pManager, xml_node node)
 			l = _tcstol(pstr + 1, &pstr, 10);  ASSERT(pstr); 
 			pManager->SetHSL(h, s, l);
 		} 
+		else if( _tcsicmp(pstrName, _T("theme")) == 0 ) 
+		{
+			CDuiString strValue = pstrValue;
+			if(strValue.CompareNoCase(_T("none"))  == 0)
+				CThemeManager::Instance().Clear();
+			else
+				CThemeManager::Instance().LoadTheme(strValue);
+		}
 	}
+
+	// Match CDialogBuilder::ParseWindow so theme window attributes (defaultfontcolor, ...) apply.
+	CThemeManager::Instance().ApplyWindow(pManager);
 }
 
 
@@ -414,17 +359,22 @@ CControlUI* CUIBuilder::_Parse(pugi::xml_node root,  CControlUI* pParent, CPaint
 
 		CControlUI* pControl = NULL;
 		if (_tcsicmp(pstrClass, _T("Import")) == 0) continue;
-		if( _tcsicmp(pstrClass, _T("Include")) == 0 ) {			//ÔØÈëInclude±ØĞëÊ¹ÓÃÔ­À´µÄCDialogBuilder
+		if( _tcsicmp(pstrClass, _T("Include")) == 0 ) {			//è½½å…¥Includeå¿…é¡»ä½¿ç”¨åŸæ¥çš„CDialogBuilder
 			int count = node.attribute(XTEXT("count")).as_int(1);
 			for ( int i = 0; i < count; i++ ) {
 				CDialogBuilder builder;
-				if( m_pstrtype != NULL ) { // Ê¹ÓÃ×ÊÔ´dll£¬´Ó×ÊÔ´ÖĞ¶ÁÈ¡
+				CUIFile f;
+				if( m_pstrtype != NULL ) { // ä½¿ç”¨èµ„æºdllï¼Œä»èµ„æºä¸­è¯»å–
 					WORD id = node.attribute(XTEXT("source")).as_int(); 
-					pControl = builder.Create((UINT)id, m_pstrtype, m_pCallback, pManager, pParent);
+					if( f.LoadResource(MAKEINTRESOURCE(id), m_pstrtype) ) {
+						pControl = builder.Create(f, pManager, pParent);
+					}
 				}
 				else {
 					CString szValue = XML2T(node.attribute(XTEXT("source")).value());
-					pControl = builder.Create((LPCTSTR)szValue, (UINT)0, m_pCallback, pManager, pParent);
+					if( f.LoadFile(szValue) ) {
+						pControl = builder.Create(f, pManager, pParent);
+					}
 				}
 			}
 
@@ -436,9 +386,9 @@ CControlUI* CUIBuilder::_Parse(pugi::xml_node root,  CControlUI* pParent, CPaint
 			continue;
 		}
 		else {
-			//pControl = CreateControl(node);	//·Åµ½ÏÂÃæÈ¥£¬ÓÅÏÈ´Ó»Øµ÷´´½¨
+			//pControl = CreateControl(node);	//æ”¾åˆ°ä¸‹é¢å»ï¼Œä¼˜å…ˆä»å›è°ƒåˆ›å»º
 
-			// ¼ì²é²å¼ş
+			// æ£€æŸ¥æ’ä»¶
 			if( pControl == NULL ) {
 				CStdPtrArray* pPlugins = CPaintManagerUI::GetPlugins();
 				LPCREATECONTROL lpCreateControl = NULL;
@@ -450,21 +400,21 @@ CControlUI* CUIBuilder::_Parse(pugi::xml_node root,  CControlUI* pParent, CPaint
 					}
 				}
 			}
-			// »Øµô´´½¨
+			// å›æ‰åˆ›å»º
 			if( pControl == NULL && m_pCallback != NULL ) {
 				pControl = m_pCallback->CreateControl(pstrClass);
 			}
 
 			if(pControl == NULL)
 			{
-				pControl = CreateControl(node);	//ÓÅÏÈ´Ó»Øµ÷´´½¨
+				pControl = CreateControl(node);	//ä¼˜å…ˆä»å›è°ƒåˆ›å»º
 			}
 
 		}
 
 		if( pControl == NULL ) {
 #ifdef _DEBUG
-			DUITRACE(_T("Î´Öª¿Ø¼ş:%s"), pstrClass);
+			DUITRACE(_T("æœªçŸ¥æ§ä»¶:%s"), pstrClass);
 			continue;
 #else
 			continue;
@@ -480,13 +430,13 @@ CControlUI* CUIBuilder::_Parse(pugi::xml_node root,  CControlUI* pParent, CPaint
 			_Parse(node, pControl, pManager);
 		}
 		// Attach to parent
-		// ÒòÎªÄ³Ğ©ÊôĞÔºÍ¸¸´°¿ÚÏà¹Ø£¬±ÈÈçselected£¬±ØĞëÏÈAddµ½¸¸´°¿Ú
+		// å› ä¸ºæŸäº›å±æ€§å’Œçˆ¶çª—å£ç›¸å…³ï¼Œæ¯”å¦‚selectedï¼Œå¿…é¡»å…ˆAddåˆ°çˆ¶çª—å£
 		CTreeViewUI* pTreeView = NULL;
 		if( pParent != NULL && pControl != NULL ) {
 			CTreeNodeUI* pParentTreeNode = static_cast<CTreeNodeUI*>(pParent->GetInterface(_T("TreeNode")));
 			CTreeNodeUI* pTreeNode = static_cast<CTreeNodeUI*>(pControl->GetInterface(_T("TreeNode")));
 			pTreeView = static_cast<CTreeViewUI*>(pParent->GetInterface(_T("TreeView")));
-			// TreeNode×Ó½Úµã
+			// TreeNodeå­èŠ‚ç‚¹
 			if(pTreeNode != NULL) {
 				if(pParentTreeNode) {
 					pTreeView = pParentTreeNode->GetTreeView();
@@ -506,11 +456,11 @@ CControlUI* CUIBuilder::_Parse(pugi::xml_node root,  CControlUI* pParent, CPaint
 					}
 				}
 			}
-			// TreeNode×Ó¿Ø¼ş
+			// TreeNodeå­æ§ä»¶
 			else if(pParentTreeNode != NULL) {
 				pParentTreeNode->GetTreeNodeHoriznotal()->Add(pControl);
 			}
-			// ÆÕÍ¨¿Ø¼ş
+			// æ™®é€šæ§ä»¶
 			else {
 				if( pContainer == NULL ) pContainer = static_cast<IContainerUI*>(pParent->GetInterface(_T("IContainer")));
 				//ASSERT(pContainer);
@@ -524,6 +474,15 @@ CControlUI* CUIBuilder::_Parse(pugi::xml_node root,  CControlUI* pParent, CPaint
 			}
 		}
 		if( pControl == NULL ) continue;
+
+		// ä¸»é¢˜å±æ€§æœ€å…ˆå¡«å……ï¼Œåç»­ Default / Style / XML æ˜¾å¼å±æ€§å¯è¦†ç›–å®ƒ
+		{
+			pugi::xml_attribute themeAttr = node.attribute(XTEXT("theme"));
+			if( themeAttr ) {
+				pControl->SetTheme(XML2T(themeAttr.value()));
+			}
+		}	
+		CThemeManager::Instance().ApplyControls(pControl);
 
 		// Init default attributes
 		if( pManager ) {
@@ -547,16 +506,16 @@ CControlUI* CUIBuilder::_Parse(pugi::xml_node root,  CControlUI* pParent, CPaint
 // 		}
 		if( node.first_attribute() ) 
 		{
-			//first find style attribute  ÏÈÉèÖÃstyleÊôĞÔ
+			//first find style attribute  å…ˆè®¾ç½®styleå±æ€§
 			xml_attribute attr = node.attribute("style");
 			if(attr)
 			{
 				pControl->SetAttribute(XML2T(attr.name()), XML2T(attr.value()));
 			}
 
-			// Set ordinary attributes£¬ ÉèÖÃ³ıÁËstyleÖ®ÍâµÄÊôĞÔ
+			// Set ordinary attributesï¼Œ è®¾ç½®é™¤äº†style/themeä¹‹å¤–çš„å±æ€§
 			for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-				if(stricmp(attr.name(), "style") != 0)
+				if(stricmp(attr.name(), "style") != 0 && stricmp(attr.name(), "theme") != 0)
 					pControl->SetAttribute(XML2T(attr.name()), XML2T(attr.value()));
 			}
 		}
@@ -606,7 +565,7 @@ CControlUI* CUIBuilder::CreateControl(xml_node node)
 		{
 			pControl = CreateControl(XML2T(attr.value()));
 		}
-// 		else //²»ÈÏÊ¶µÄ¿Ø¼ş£¬Ö±½Ó´ÓCContainner´´½¨, ²»ÄÜÕâÑù×ÓÅ¶
+// 		else //ä¸è®¤è¯†çš„æ§ä»¶ï¼Œç›´æ¥ä»CContainneråˆ›å»º, ä¸èƒ½è¿™æ ·å­å“¦
 // 		{
 // 			pControl = CreateControl(DUI_CTR_CONTROL);
 // 		}

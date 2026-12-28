@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 选项未选中形状：16x16 直角空心方框，颜色由 fillcolor 覆盖 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill-rule="evenodd" fill="#000000"
+        d="M1,1 H15 V15 H1 Z M3,3 H13 V13 H3 Z"/>
+</svg>

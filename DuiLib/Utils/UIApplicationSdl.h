@@ -5,11 +5,11 @@ namespace DuiLib {
 
 
 
-class UILIB_API CUIApplicationSDL : public CUIApplicationBase
+class UILIB_API CUIApplicationSdl : public CUIApplicationBase
 {
 public:
-	CUIApplicationSDL(void);
-	virtual ~CUIApplicationSDL(void);
+	CUIApplicationSdl(void);
+	virtual ~CUIApplicationSdl(void);
 
 	virtual bool InitInstance(int argc, char* argv[])  override;
 	virtual void Run() override;
@@ -17,5 +17,5 @@ public:
 protected:
 	virtual int ExitInstance() override;
 };
-}  //namespace DuiLib {
+} // namespace DuiLib
 #endif //#ifdef DUILIB_SDL

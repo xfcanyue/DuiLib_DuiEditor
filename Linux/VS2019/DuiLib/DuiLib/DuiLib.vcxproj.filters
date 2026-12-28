@@ -303,9 +303,6 @@
     <ClInclude Include="..\..\..\..\DuiLib\Utils\DuiString.h">
       <Filter>Header Files\Utils</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\..\DuiLib\Utils\FlashEventHandler.h">
-      <Filter>Header Files\Utils</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\..\..\DuiLib\Utils\nanosvg.h">
       <Filter>Header Files\Utils</Filter>
     </ClInclude>
@@ -344,9 +341,6 @@
     </ClInclude>
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIFrameWnd.h">
       <Filter>Header Files\Utils</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIFlash.h">
-      <Filter>Header Files\Control</Filter>
     </ClInclude>
     <ClInclude Include="..\..\..\..\DuiLib\compat.h">
       <Filter>Header Files</Filter>
@@ -702,9 +696,6 @@
     </ClCompile>
     <ClCompile Include="..\..\..\..\DuiLib\Utils\WinImplBase.cpp">
       <Filter>Source Files\Utils</Filter>
-    </ClCompile>
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIFlash.cpp">
-      <Filter>Source Files\Control</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\DuiLib\StdAfx.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\UIlib.cpp" />

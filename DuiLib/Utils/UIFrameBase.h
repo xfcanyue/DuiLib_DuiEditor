@@ -20,7 +20,7 @@ public:
 	uiBool IsMenuCommand(const MenuCmd *cmd, LPCTSTR name) { return _tcsicmp(cmd->szName, name) == 0; }
 	uiBool IsMenuCommand(CMenuCmdUI *cmdUI, LPCTSTR name) { return _tcsicmp(cmdUI->GetName(), name) == 0; }
 
-	CMenuWnd* CreateMenu(STRINGorID xml);
+	CMenuWnd* CreateMenu(CDuiString xml);
 
 
 	virtual CPaintManagerUI* GetManager() = 0;
@@ -92,4 +92,4 @@ public:
 	DUI_DECLARE_MESSAGE_MAP()
 };
 
-} //namespace DuiLib {
+} // namespace DuiLib

@@ -22,7 +22,7 @@ CTreeBodyUI::~CTreeBodyUI(void)
 
 LPCTSTR CTreeBodyUI::GetClass() const
 {
-	return _T("TreeBodyUI");
+	return _T("TreeBody");
 }
 
 LPVOID CTreeBodyUI::GetInterface(LPCTSTR pstrName)
@@ -100,7 +100,7 @@ CTreeUI::~CTreeUI( void )
 
 LPCTSTR CTreeUI::GetClass() const
 {
-	return _T("TreelUI");
+	return _T("Tree");
 }
 
 LPVOID CTreeUI::GetInterface( LPCTSTR pstrName )
@@ -211,10 +211,7 @@ void CTreeUI::SetPos(CDuiRect rc, bool bNeedInvalidate)
 
 	// Adjust for inset
 	CDuiRect rcInset = GetInset();
-	rc.left += rcInset.left;
-	rc.top += rcInset.top;
-	rc.right -= rcInset.right;
-	rc.bottom -= rcInset.bottom;
+	rc.SetInset(rcInset);
 	if( m_pVerticalScrollBar && m_pVerticalScrollBar->IsVisible() ) rc.right -= m_pVerticalScrollBar->GetFixedWidth();
 	if( m_pHorizontalScrollBar && m_pHorizontalScrollBar->IsVisible() ) rc.bottom -= m_pHorizontalScrollBar->GetFixedHeight();
 
@@ -227,17 +224,17 @@ void CTreeUI::SetPos(CDuiRect rc, bool bNeedInvalidate)
 	int iPosX = rc.left;
 	if( m_pHorizontalScrollBar && m_pHorizontalScrollBar->IsVisible()) 
 	{
-		szAvailable.cx += m_pHorizontalScrollBar->GetScrollRange();
+		szAvailable.Inflate(m_pHorizontalScrollBar->GetScrollRange(), 0);
 		iPosX -= m_pHorizontalScrollBar->GetScrollPos();
 	}
 
 	CDuiRect rcBody(iPosX, rc.top, iPosX + m_pBody->GetCxNeeded(), rc.bottom);
 	m_pBody->SetPos(rcBody);
 
-	if(m_pBody->GetCxNeeded() < rc.right - rc.left)
+	if(m_pBody->GetCxNeeded() < rc.GetWidth())
 	{
 		rcBody.left = iPosX;
-		rcBody.right = iPosX + rc.right - rc.left;
+		rcBody.right = iPosX + rc.GetWidth();
 		m_pBody->SetPos(rcBody);
 	}
 
@@ -306,6 +303,7 @@ void CTreeUI::BuildRows(CDuiRect rc, bool bNeedInvalidate)
 		{
 			CTreeItemUI *pRow = new CTreeItemUI();
 			pRow->SetOwner(this);
+			CThemeManager::Instance().ApplyControls(pRow);
 			m_pBody->Add(pRow);
 			pRow->ApplyAttributeList(GetStyleNode());
 		}
@@ -328,7 +326,7 @@ void CTreeUI::BuildRows(CDuiRect rc, bool bNeedInvalidate)
 
 		//pRowUI->GetFolderButton()->SetVisible(pNode->NodeHasChildren());
 
-		int nNodeWidth = pRowUI->GetCxNeeded(CDuiSize(rc.right-rc.left, GetNodeHeight()));
+		int nNodeWidth = pRowUI->GetCxNeeded(CDuiSize(rc.GetWidth(), GetNodeHeight()));
 		cxNeeded = MAX(cxNeeded, nNodeWidth);
 
 		CDuiRect rcRow( rc.left, iPosY, rc.right, iPosY + GetNodeHeight() );
@@ -367,10 +365,7 @@ void CTreeUI::SetScrollPos(CDuiSize szPos, bool bMsg)
 		if( pControl->IsFloat() ) continue;
 
 		rcPos = pControl->GetPos();
-		rcPos.left -= cx;
-		rcPos.right -= cx;
-		//rcPos.top -= cy;	//竖向滚动时，不改变竖向位置
-		//rcPos.bottom -= cy;
+		rcPos.Offset(-cx, 0);
 		pControl->SetPos(rcPos);
 	}
 
@@ -390,10 +385,10 @@ void CTreeUI::ProcessScrollBar(CDuiRect rc, int cxRequired, int cyRequired)
 	while (m_pHorizontalScrollBar)
 	{
 		// Scroll needed
-		if (cxRequired > rc.right - rc.left && !m_pHorizontalScrollBar->IsVisible())
+		if (cxRequired > rc.GetWidth() && !m_pHorizontalScrollBar->IsVisible())
 		{
 			m_pHorizontalScrollBar->SetVisible(true);
-			m_pHorizontalScrollBar->SetScrollRange(cxRequired - (rc.right - rc.left));
+			m_pHorizontalScrollBar->SetScrollRange(cxRequired - rc.GetWidth());
 			m_pHorizontalScrollBar->SetScrollPos(0);
 			SetPos(m_rcItem);
 			break;
@@ -403,7 +398,7 @@ void CTreeUI::ProcessScrollBar(CDuiRect rc, int cxRequired, int cyRequired)
 		if (!m_pHorizontalScrollBar->IsVisible()) break;
 
 		// Scroll not needed anymore?
-		int cxScroll = cxRequired - (rc.right - rc.left);
+		int cxScroll = cxRequired - rc.GetWidth();
 		if (cxScroll <= 0)
 		{
 			m_pHorizontalScrollBar->SetVisible(false);
@@ -430,7 +425,7 @@ void CTreeUI::ProcessScrollBar(CDuiRect rc, int cxRequired, int cyRequired)
 	}
 
 	CDuiRect rcBody = m_pBody->GetPos();
-	int nBodyHeight = rcBody.bottom - rcBody.top;
+	int nBodyHeight = rcBody.GetHeight();
 	while (m_pVerticalScrollBar)
 	{
 		// Scroll needed
@@ -516,5 +511,5 @@ void CTreeUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 }
 
 
-}
+} // namespace DuiLib
 

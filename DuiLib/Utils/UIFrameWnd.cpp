@@ -5,16 +5,16 @@ namespace DuiLib{
 
 CUIFrameWndBase::CUIFrameWndBase(void) : m_pApplication(NULL)
 {
-	m_vctStaticName.push_back(_T("controlui"));
-	m_vctStaticName.push_back(_T("textui"));
-	m_vctStaticName.push_back(_T("labelui"));
-	m_vctStaticName.push_back(_T("containerui"));
-	m_vctStaticName.push_back(_T("horizontallayoutui"));
-	m_vctStaticName.push_back(_T("verticallayoutui"));
-	m_vctStaticName.push_back(_T("tablayoutui"));
-	m_vctStaticName.push_back(_T("childlayoutui"));
-	m_vctStaticName.push_back(_T("dialoglayoutui"));
-	m_vctStaticName.push_back(_T("progresscontainerui"));
+	m_vctStaticName.push_back(_T("control"));
+	m_vctStaticName.push_back(_T("text"));
+	m_vctStaticName.push_back(_T("label"));
+	m_vctStaticName.push_back(_T("container"));
+	m_vctStaticName.push_back(_T("horizontallayout"));
+	m_vctStaticName.push_back(_T("verticallayout"));
+	m_vctStaticName.push_back(_T("tablayout"));
+	m_vctStaticName.push_back(_T("childlayout"));
+	m_vctStaticName.push_back(_T("dialoglayout"));
+	m_vctStaticName.push_back(_T("progresscontainer"));
 }
 
 CUIFrameWndBase::~CUIFrameWndBase(void)
@@ -176,6 +176,7 @@ LRESULT CUIFrameWndBase::MessageHandler(UINT uMsg, WPARAM wParam, LPARAM /*lPara
 
 LRESULT CUIFrameWndBase::HandleCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
+	bHandled = uiTrue;
 	//当你的窗口移动到DPI不同的显示器上时，会收到 WM_DPICHANGED 消息。
 	//直接修改当前显示设置改动dpi，不会收到此消息
 	if (uMsg == WM_DPICHANGED)
@@ -183,7 +184,6 @@ LRESULT CUIFrameWndBase::HandleCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lP
 		//wParam 的 HIWORD 包含窗口的新 dpi 的 Y 轴值。wParam 的 LOWORD 包含窗口的新 DPI 的 X 轴值。
 		//例如，96、120、144 或 192。对于 Windows 应用，X 轴和 Y 轴的值是相同的。
 		GetManager()->SetDPI(LOWORD(wParam));
-		GetManager()->ResetDPIAssets();
 		return 0;
 	}
 
@@ -216,6 +216,7 @@ LRESULT CUIFrameWndBase::HandleCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lP
 		ASSERT(act);
 		UIAction(act, true);
 		delete act;
+		return 0;
 	}
 
 	if(OnCustomMessage(uMsg, wParam, lParam))
@@ -228,7 +229,6 @@ LRESULT CUIFrameWndBase::HandleCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lP
 		CUIForm *pForm = (CUIForm *)m_listForm.GetAt(i);
 		if(pForm->OnCustomMessage(uMsg, wParam, lParam))
 		{
-			bHandled = uiTrue;
 			return 0;
 		}
 	}
@@ -312,11 +312,11 @@ void CUIFrameWndBase::__InitWindow()
 void CUIFrameWndBase::UIAction(TUIAction *act, bool bAsync)
 {
 	CControlUI *pControl = GetManager()->FindControl(act->sControlName);
-	if(!pControl) return;
 
 	if (act->action == UIACTION_SetText)
 	{
-		pControl->SetText((LPCTSTR)act->wParam);
+		if(pControl)
+			pControl->SetText((LPCTSTR)act->wParam);
 		return;
 	}
 
@@ -393,7 +393,18 @@ void CUIFrameWndBase::UIAction(TUIAction *act, bool bAsync)
 
 	if (act->action == UIACTION_SetVisible)
 	{
-		pControl->SetVisible((uiBool)act->wParam == uiTrue);
+		if(pControl)
+			pControl->SetVisible((uiBool)act->wParam == uiTrue);
+		return;
+	}
+
+	if (act->action == UIACTION_AddString)
+	{
+		CComboUI *pCombo = dynamic_cast<CComboUI *>(pControl);
+		if(pCombo)
+		{
+			pCombo->AddString((LPCTSTR)act->wParam, (UINT_PTR)act->lParam);
+		}
 		return;
 	}
 
@@ -438,4 +449,4 @@ uiBool CUIFrameWndBase::IsInStaticControl(CControlUI *pControl)
 	return bRet;
 }
 
-} //namespace DuiLib{
+} // namespace DuiLib

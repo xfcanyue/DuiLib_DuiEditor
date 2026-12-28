@@ -1,12 +1,12 @@
 ﻿#include "StdAfx.h"
-#include "UIRender_Sdl.h"
+#include "UIRender_sdl.h"
 
 #ifdef DUILIB_SDL
 namespace DuiLib {
 	//////////////////////////////////////////////////////////////////////////
 	//
 	//
-UIClipSDL::UIClipSDL()
+UIClipSdl::UIClipSdl()
 	: m_pRenderer(nullptr)
 	, m_bClipSaved(false)
 {
@@ -14,7 +14,7 @@ UIClipSDL::UIClipSDL()
 	SDL_zero(m_newClipRect);
 }
 
-UIClipSDL::~UIClipSDL()
+UIClipSdl::~UIClipSdl()
 {
 	// 恢复裁剪矩形（避免影响后续绘制）
 	if (m_pRenderer && m_bClipSaved) 
@@ -23,7 +23,7 @@ UIClipSDL::~UIClipSDL()
 	}
 }
 
-void UIClipSDL::GenerateClip(UIRender * pRender, CDuiRect rc)
+void UIClipSdl::GenerateClip(UIRender * pRender, CDuiRect rc)
 {
 	if (!pRender) return;
 	m_pRenderer = (SDL_Renderer * )pRender->GetHandle();
@@ -53,12 +53,12 @@ void UIClipSDL::GenerateClip(UIRender * pRender, CDuiRect rc)
 	SDL_SetRenderClipRect(m_pRenderer, &m_newClipRect);
 }
 
-void UIClipSDL::GenerateRoundClip(UIRender * pRender, CDuiRect rc, CDuiRect rcItem, int roundX, int roundY)
+void UIClipSdl::GenerateRoundClip(UIRender * pRender, CDuiRect rc, CDuiRect rcItem, int roundX, int roundY)
 {
 	GenerateClip(pRender, rc);
 }
 
-void UIClipSDL::UseOldClipBegin(UIRender * pRender)
+void UIClipSdl::UseOldClipBegin(UIRender * pRender)
 {
 	if (!m_pRenderer || !m_bClipSaved) return;
 
@@ -66,7 +66,7 @@ void UIClipSDL::UseOldClipBegin(UIRender * pRender)
 	SDL_SetRenderClipRect(m_pRenderer, &m_oldClipRect);
 }
 
-void UIClipSDL::UseOldClipEnd(UIRender * pRender)
+void UIClipSdl::UseOldClipEnd(UIRender * pRender)
 {
 	if (!m_pRenderer || !m_bClipSaved) return;
 

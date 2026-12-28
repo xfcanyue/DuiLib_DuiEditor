@@ -5,115 +5,115 @@
 
 namespace DuiLib
 {
-	#define MAX_TABLE_COLUMN_COUNT	16
+#define MAX_TABLE_COLUMN_COUNT	16
 
-	//////////////////////////////////////////////////////////////////////////
-	//Table布局
-	class UILIB_API CTableLayoutUI : public CVerticalLayoutUI
-	{
-		DECLARE_DUICONTROL(CTableLayoutUI)
-	public:
-		CTableLayoutUI();
+//////////////////////////////////////////////////////////////////////////
+//Table布局
+class UILIB_API CTableLayoutUI : public CVerticalLayoutUI
+{
+	DECLARE_DUICONTROL(CTableLayoutUI)
+public:
+	CTableLayoutUI();
 
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 
-		void SetColWidth(int col, int nWidth);
-		int GetColWidth(int col) const;
-		void SetColMinWidth(int col, int nWidth);
-		int GetColMinWidth(int col) const;
-		void SetColMaxWidth(int col, int nWidth);
-		int GetColMaxWidth(int col) const;
+	void SetColWidth(int col, int nWidth);
+	int GetColWidth(int col) const;
+	void SetColMinWidth(int col, int nWidth);
+	int GetColMinWidth(int col) const;
+	void SetColMaxWidth(int col, int nWidth);
+	int GetColMaxWidth(int col) const;
 
-		bool IsColAutoCalcWidth(int col) const;
-		void SetColAutoCalcWidth(int col, bool bAutoCalcWidth);
+	bool IsColAutoCalcWidth(int col) const;
+	void SetColAutoCalcWidth(int col, bool bAutoCalcWidth);
 
-		CDuiRect GetColInset(int col) const;
-		void SetColInset(int col, CDuiRect rcInset);
+	CDuiRect GetColInset(int col) const;
+	void SetColInset(int col, CDuiRect rcInset);
 
-		CDuiRect GetColTextPadding(int col) const;
-		void SetColTextPadding(int col, CDuiRect rc);
+	CDuiRect GetColTextPadding(int col) const;
+	void SetColTextPadding(int col, CDuiRect rc);
 
-		void SetDefRowHeight(int height);
-		int GetDefRowHeight() const;
+	void SetDefRowHeight(int height);
+	int GetDefRowHeight() const;
 
-		virtual void DoInit() override;
-		virtual void DoEvent(TEventUI& event) override;
+	virtual void DoInit() override;
+	virtual void DoEvent(TEventUI& event) override;
 
-		virtual void SetPos(CDuiRect rc, bool bNeedInvalidate = true) override;
+	virtual void SetPos(CDuiRect rc, bool bNeedInvalidate = true) override;
 
-		virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
-	protected:
-		int m_aColWidth[MAX_TABLE_COLUMN_COUNT];
-		int m_aColMinWidth[MAX_TABLE_COLUMN_COUNT];
-		int m_aColMaxWidth[MAX_TABLE_COLUMN_COUNT];
-		bool m_aColAutoCalcWidth[MAX_TABLE_COLUMN_COUNT];
+	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
+protected:
+	int m_aColWidth[MAX_TABLE_COLUMN_COUNT];
+	int m_aColMinWidth[MAX_TABLE_COLUMN_COUNT];
+	int m_aColMaxWidth[MAX_TABLE_COLUMN_COUNT];
+	bool m_aColAutoCalcWidth[MAX_TABLE_COLUMN_COUNT];
 
-		CDuiRect m_aColInset[MAX_TABLE_COLUMN_COUNT];
-		CDuiRect m_aColTextPadding[MAX_TABLE_COLUMN_COUNT];
+	CDuiRect m_aColInset[MAX_TABLE_COLUMN_COUNT];
+	CDuiRect m_aColTextPadding[MAX_TABLE_COLUMN_COUNT];
 
-		int   m_nDefRowHeight;				//default row's height
-	};
+	int   m_nDefRowHeight;				//default row's height
+};
 
-	//////////////////////////////////////////////////////////////////////////
-	//Table行标记
-	class UILIB_API CTRUI : public COptionLayoutUI
-	{
-		DECLARE_DUICONTROL(CTRUI)
-	public:
-		CTRUI();
+//////////////////////////////////////////////////////////////////////////
+//Table行标记
+class UILIB_API CTRUI : public COptionLayoutUI
+{
+	DECLARE_DUICONTROL(CTRUI)
+public:
+	CTRUI();
 
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
-		virtual UINT GetControlFlags() const override;
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+	virtual UINT GetControlFlags() const override;
 
-		CTableLayoutUI *GetTable() const;
+	CTableLayoutUI *GetTable() const;
 
-		virtual bool Add(CControlUI* pControl) override;
-		virtual bool AddAt(CControlUI* pControl, int iIndex) override;
+	virtual bool Add(CControlUI* pControl) override;
+	virtual bool AddAt(CControlUI* pControl, int iIndex) override;
 
-		virtual void DoInit() override;
-		virtual CDuiSize EstimateSize(CDuiSize szAvailable) override;
-		virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
-	};
+	virtual void DoInit() override;
+	virtual CDuiSize EstimateSize(CDuiSize szAvailable) override;
+	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
+};
 
-	//////////////////////////////////////////////////////////////////////////
-	//Table列标记
-	class UILIB_API CTDUI : public COptionLayoutUI
-	{
-		DECLARE_DUICONTROL(CTDUI)
-	public:
-		CTDUI();
+//////////////////////////////////////////////////////////////////////////
+//Table列标记
+class UILIB_API CTDUI : public COptionLayoutUI
+{
+	DECLARE_DUICONTROL(CTDUI)
+public:
+	CTDUI();
 
-		virtual LPCTSTR GetClass() const override;
-		virtual LPVOID GetInterface(LPCTSTR pstrName) override;
-		virtual UINT GetControlFlags() const override;
+	virtual LPCTSTR GetClass() const override;
+	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
+	virtual UINT GetControlFlags() const override;
 
-		CTRUI *GetRow() const;
-		CTableLayoutUI *GetTable() const;
+	CTRUI *GetRow() const;
+	CTableLayoutUI *GetTable() const;
 
-		virtual void SetFixedWidth(int nWidth) override;
-		virtual int GetFixedWidth() const override;
-		virtual void SetMinWidth(int nWidth) override;
-		virtual int GetMinWidth() const override;
-		virtual void SetMaxWidth(int nWidth) override;
-		virtual int GetMaxWidth() const override;
+	virtual void SetFixedWidth(int nWidth) override;
+	virtual int GetFixedWidth() const override;
+	virtual void SetMinWidth(int nWidth) override;
+	virtual int GetMinWidth() const override;
+	virtual void SetMaxWidth(int nWidth) override;
+	virtual int GetMaxWidth() const override;
 
-		virtual bool IsAutoCalcWidth() const override;
-		virtual void SetAutoCalcWidth(bool bAutoCalcWidth) override;
+	virtual bool IsAutoCalcWidth() const override;
+	virtual void SetAutoCalcWidth(bool bAutoCalcWidth) override;
 
-		virtual CDuiRect GetInset() const override;
-		virtual void SetInset(CDuiRect rcInset) override;
+	virtual CDuiRect GetInset() const override;
+	virtual void SetInset(CDuiRect rcInset) override;
 
-		virtual CDuiRect GetTextPadding() const override;
-		virtual void SetTextPadding(CDuiRect rc) override;
+	virtual CDuiRect GetTextPadding() const override;
+	virtual void SetTextPadding(CDuiRect rc) override;
 
-		virtual void SetTextStyle(UINT uStyle) override; //需要在代码中设定，xml中配置不生效。
+	virtual void SetTextStyle(UINT uStyle) override; //需要在代码中设定，xml中配置不生效。
 
-		virtual void DoInit() override;
-		virtual CDuiSize EstimateSize(CDuiSize szAvailable) override;
-		virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
-	};
-}
+	virtual void DoInit() override;
+	virtual CDuiSize EstimateSize(CDuiSize szAvailable) override;
+	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
+};
+} // namespace DuiLib
 #endif // __UIVERTICALLAYOUT_H__
 

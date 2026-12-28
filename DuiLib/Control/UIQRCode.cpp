@@ -27,7 +27,7 @@ CQRCodeUI::~CQRCodeUI(void)
 
 LPCTSTR CQRCodeUI::GetClass() const
 {
-	return _T("QRCodeUI");
+	return _T("QRCode");
 }
 
 LPVOID	CQRCodeUI::GetInterface(LPCTSTR pstrName)
@@ -241,5 +241,5 @@ void CQRCodeUI::MakeQrImage()
 	}
 }
 
-} //namespace DuiLib
+} // namespace DuiLib
 

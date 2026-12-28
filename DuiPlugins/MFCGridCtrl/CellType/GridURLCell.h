@@ -1,4 +1,4 @@
-// GridURLCell.h: interface for the CGridURLCell class.
+﻿// GridURLCell.h: interface for the CGridURLCell class.
 //
 //////////////////////////////////////////////////////////////////////
 

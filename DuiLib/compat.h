@@ -87,6 +87,21 @@ typedef unsigned __int64 uiUInt64;
 #include <langinfo.h>
 #include <locale.h>
 
+#if defined(__OHOS__)
+    #include <syslog.h>
+    #include <stdarg.h>
+    #include <assert.h>
+    #include <unistd.h>
+    #include <sys/types.h>
+    #include <sys/stat.h>
+    #include <dirent.h>
+    #include <fcntl.h>
+    #include <pthread.h>
+    #ifndef _UNICODE
+        #define _UTF8CODE   // OHOS 上不定义 _UNICODE，默认走 UTF-8
+    #endif
+#endif
+
 #ifdef __linux__
     #include <syslog.h>
     #include <stdarg.h>
@@ -294,7 +309,6 @@ typedef const CHAR *LPCSTR, PCSTR;
 typedef unsigned short      WORD;
 typedef ULONG DWORD;
 typedef unsigned short USHORT;
-typedef USHORT WORD;
 typedef void* LPVOID, * PVOID;
 typedef const void* LPCVOID, * PCVOID;
 typedef void VOID;
@@ -305,13 +319,16 @@ typedef unsigned long long    INT64;
 
 #if (defined _M_X64 || defined __amd64 || defined __x86_64__ || defined __arm64 || defined __aarch64__ || defined __mips64 || defined __loongarch64__ || defined __loongarch64 || defined __sw64__ || defined __sw_64)
 typedef uint64_t UINT_PTR;
-typedef __int64_t LONG_PTR;
-typedef uint64_t    ULONG_PTR;
+typedef int64_t  LONG_PTR;
+typedef uint64_t ULONG_PTR;
+typedef uint64_t DWORD_PTR;
 #else
-typedef unsigned int UINT_PTR;
-typedef unsigned int LONG_PTR;
-typedef unsigned long  ULONG_PTR;
+typedef uintptr_t UINT_PTR;
+typedef intptr_t  LONG_PTR;
+typedef uintptr_t ULONG_PTR;
+typedef uintptr_t DWORD_PTR;
 #endif
+typedef DWORD_PTR *PDWORD_PTR;
 
 typedef UINT_PTR WPARAM;
 typedef LONG_PTR LPARAM;
@@ -377,8 +394,6 @@ typedef long HRESULT;
 #define SB_RIGHT            7
 #define SB_ENDSCROLL        8
 
-#define DT_END_ELLIPSIS             0x00008000
-
 /*
  * Key State Masks for Mouse Messages
  */
@@ -401,6 +416,8 @@ typedef long HRESULT;
 #define PS_ALTERNATE        8
 #define PS_STYLE_MASK       0x0000000F
 
+// 注意：Windows 消息参数约定只用低 32 位，这里先截断到 DWORD 再强转指针大小类型
+// 在 64-bit 下若传入了超过 32 位的值会静默截断 —— 但这是 Windows API 的语义契约
 #define MAKELONG(a, b)      ((LONG)(((WORD)(((DWORD)(a)) & 0xffff)) | ((DWORD)((WORD)(((DWORD)(b)) & 0xffff))) << 16))
 #define MAKEWPARAM(l, h)    ((WPARAM)(DWORD)MAKELONG(l, h))
 #define MAKELPARAM(l, h)    ((LPARAM)(DWORD)MAKELONG(l, h))
@@ -408,14 +425,18 @@ typedef long HRESULT;
 //////////////////////////////////////////////////////////////////////////
 #define MAX_PATH    4096
 
-typedef unsigned long DWORD_PTR, * PDWORD_PTR;
 #define MAKEWORD(a, b)      ((WORD)(((BYTE)(((DWORD_PTR)(a)) & 0xff)) | ((WORD)((BYTE)(((DWORD_PTR)(b)) & 0xff))) << 8))
 #define LOWORD(l)           ((WORD)(((DWORD_PTR)(l)) & 0xffff))
 #define HIWORD(l)           ((WORD)((((DWORD_PTR)(l)) >> 16) & 0xffff))
 #define LOBYTE(w)           ((BYTE)(((DWORD_PTR)(w)) & 0xff))
 #define HIBYTE(w)           ((BYTE)((((DWORD_PTR)(w)) >> 8) & 0xff))
 
-#define BYTE unsigned char
+// 判断资源 ID / 指针的标准宏，等价于 Windows SDK IS_INTRESOURCE
+// MAKEINTRESOURCE 仅将低 16 位填入 ID，高 (sizeof(ULONG_PTR)*8 - 16) 位必须全零
+#ifndef IS_INTRESOURCE
+#define IS_INTRESOURCE(_r) (((ULONG_PTR)(_r) >> 16) == 0)
+#endif
+
 typedef BYTE * PBYTE;
 typedef BYTE * LPBYTE;
 

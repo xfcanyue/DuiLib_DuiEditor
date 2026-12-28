@@ -12,13 +12,12 @@ CUIFrmBase::~CUIFrmBase(void)
 	
 }
 
-CMenuWnd *CUIFrmBase::CreateMenu(STRINGorID xml)
+CMenuWnd *CUIFrmBase::CreateMenu(CDuiString xml)
 {
 	CDuiPoint pt2;
 	GetManager()->GetCursorPos(&pt2);
 	CMenuWnd *pMenuWnd = CMenuWnd::CreateMenu(NULL, xml, pt2,  GetManager());
-	pMenuWnd->m_bAutoDestroy = true;
-	if(pMenuWnd) pMenuWnd->ResizeMenu();
+	if (pMenuWnd == NULL) return NULL;
 	return pMenuWnd;
 }
 
@@ -81,4 +80,4 @@ DUI_BEGIN_MESSAGE_MAP(CUIFrmBase,CNotifyPump)
 DUI_END_MESSAGE_MAP()
 
 
-} //namespace DuiLib{
+} // namespace DuiLib

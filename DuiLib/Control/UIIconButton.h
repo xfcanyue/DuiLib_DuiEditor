@@ -20,21 +20,21 @@ public:
 
 	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
 
-	LPCTSTR GetIconNormalImage() const;
+	CDuiString GetIconNormalImage() const;
 	void SetIconNormalImage(LPCTSTR pStrImage);
-	LPCTSTR GetIconHotImage() const;
+	CDuiString GetIconHotImage() const;
 	void SetIconHotImage(LPCTSTR pStrImage);
-	LPCTSTR GetIconPushedImage() const;
+	CDuiString GetIconPushedImage() const;
 	void SetIconPushedImage(LPCTSTR pStrImage);
-	LPCTSTR GetIconFocusedImage() const;
+	CDuiString GetIconFocusedImage() const;
 	void SetIconFocusedImage(LPCTSTR pStrImage);
-	LPCTSTR GetIconDisabledImage() const;
+	CDuiString GetIconDisabledImage() const;
 	void SetIconDisabledImage(LPCTSTR pStrImage);
 
 	CButtonUI *m_pIconUI;
 	CDuiSize m_szIcon;
 };
 
-}
+} // namespace DuiLib
 
 

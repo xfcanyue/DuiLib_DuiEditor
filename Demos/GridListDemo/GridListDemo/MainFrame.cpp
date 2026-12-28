@@ -44,11 +44,22 @@ void CMainFrame::InitWindow()
 	ddxText(_T("edit_cols"), m_nCols);
 	ddxText(_T("edit_fixed_rows"), m_nFixedRows);
 	ddxText(_T("edit_fixed_cols"), m_nFixedCols);
+	ddxText(_T("edit_default_row_height"), m_nDefaultRowHeight);
+	ddxText(_T("edit_default_col_width"), m_nDefaultColWidth);
+	ddxCheckBox(_T("chk_read_only"), m_bReadOnly);
 	ddxCheckBox(_T("chk_list_mode"), m_bListMode);
 	ddxCheckBox(_T("chk_single_row_selection"), m_bSingleRowSelection);
 	ddxCheckBox(_T("chk_view_list_no"), m_bViewListNumber);
 	ddxCheckBox(_T("chk_view_grid_row_line"), m_bViewRowLine);
 	ddxCheckBox(_T("chk_view_grid_col_line"), m_bViewColLine);
+	ddxCheckBox(_T("chk_adjust_col_width"), m_bAdjustColWidth);
+	ddxCheckBox(_T("chk_adjust_row_height"), m_bAdjustRowHeight);
+	ddxCheckBox(_T("chk_fit_col_by_text"), m_bFitColByText);
+	ddxCheckBox(_T("chk_fit_last_col"), m_bFitLastColumn);
+	ddxCheckBox(_T("chk_fit_all_cols"), m_bFitAllColumns);
+	ddxCheckBox(_T("chk_fit_all_rows"), m_bFistAllRows);
+	ddxCheckBox(_T("chk_checkbox_selection"), m_bCheckBoxSelection);
+	ddxCheckBox(_T("chk_sort_header"), m_bSorHeader);
 	
 	GetGridPara();
 	m_pGrid->SetCellType(1, celltypeCheckBox);
@@ -83,11 +94,23 @@ void CMainFrame::GetGridPara()
 	m_nCols = m_pGrid->GetColumnCount();
 	m_nFixedRows = m_pGrid->GetFixedRowCount();
 	m_nFixedCols = m_pGrid->GetFixedColumnCount();
+	m_nDefaultRowHeight = m_pGrid->GetDefRowHeight();
+	m_nDefaultColWidth = m_pGrid->GetDefColWidth();
 	m_bListMode = m_pGrid->IsListMode();
 	m_bSingleRowSelection = m_pGrid->IsSingleRowSelection();
 	m_bViewListNumber = m_pGrid->IsViewListNumber();
 	m_bViewRowLine = m_pGrid->IsDrawRowLine();
 	m_bViewColLine = m_pGrid->IsDrawColumnLine();
+
+	m_bAdjustColWidth = m_pGrid->IsEnableSizeColumn();
+	m_bAdjustRowHeight = m_pGrid->IsEnableSizeRow();
+	m_bFitColByText = m_pGrid->IsExpandColumnByText();
+	m_bFitLastColumn = m_pGrid->IsExpandLastColumn();
+	m_bFitAllColumns = m_pGrid->IsFitColumns();
+	m_bFistAllRows = m_pGrid->IsFitRows();
+	m_bCheckBoxSelection = m_pGrid->IsCheckBoxSelection();
+	m_bSorHeader = m_pGrid->IsHeaderSort();
+
 	UpdateDataUI(false);
 }
 
@@ -115,6 +138,10 @@ void CMainFrame::OnNotifyClick(TNotifyUI& msg)
 	else if(IsControl(msg, _T("btn_set_fixed_cols")))
 	{
 		m_pGrid->SetFixedColumnCount(m_nFixedCols);
+	}
+	else if(IsControl(msg, _T("chk_read_only")))
+	{
+		m_pGrid->SetReadOnly(m_bReadOnly);
 	}
 	else if(IsControl(msg, _T("chk_list_mode")))
 	{
@@ -239,6 +266,9 @@ void CMainFrame::OnNotifyClick(TNotifyUI& msg)
 			pComboCol->SelectItem(cellColumn);
 		}
 	}
+
+	m_pGrid->Refresh(true);
+
 	if(IsControl(msg, _T("btn_end_down")))
 	{
 		int row = m_pGrid->InsertRow();
@@ -246,8 +276,66 @@ void CMainFrame::OnNotifyClick(TNotifyUI& msg)
 		m_pGrid->EndDown();
 		return;
 	}
-	m_pGrid->Refresh();
+	if(IsControl(msg, _T("btn_set_default_row_height")))
+	{
+		m_pGrid->SetDefRowHeight(m_nDefaultRowHeight);
+		m_pGrid->Refresh(true);
+		return;
+	}
+	if(IsControl(msg, _T("btn_set_default_col_width")))
+	{
+		m_pGrid->SetDefColWidth(m_nDefaultColWidth);
+		m_pGrid->Refresh(true);
+		return;
+	}
 
+	if(IsControl(msg, _T("chk_adjust_col_width")))
+	{
+		m_pGrid->EnableSizeColumn(m_bAdjustColWidth);
+		return;
+	}
+
+	if(IsControl(msg, _T("chk_adjust_row_height")))
+	{
+		m_pGrid->EnableSizeRow(m_bAdjustRowHeight);
+		return;
+	}
+
+	if(IsControl(msg, _T("chk_fit_col_by_text")))
+	{
+		m_pGrid->SetExpandColumnByText(m_bFitColByText);
+		return;
+	}
+
+	if(IsControl(msg, _T("chk_fit_last_col")))
+	{
+		m_pGrid->SetExpandLastColumn(m_bFitLastColumn);
+		return;
+	}
+
+	if(IsControl(msg, _T("chk_fit_all_cols")))
+	{
+		m_pGrid->SetFitColumns(m_bFitAllColumns);
+		return;
+	}
+
+	if(IsControl(msg, _T("chk_fit_all_rows")))
+	{
+		m_pGrid->SetFitRows(m_bFistAllRows);
+		return;
+	}
+
+	if(IsControl(msg, _T("chk_checkbox_selection")))
+	{
+		m_pGrid->SetCheckBoxSelection(m_bCheckBoxSelection);
+		return;
+	}
+
+	if(IsControl(msg, _T("chk_sort_header")))
+	{
+		m_pGrid->SetHeaderSort(m_bSorHeader);
+		return;
+	}
 }
 
 void CMainFrame::OnNotifyRClick(TNotifyUI& msg)
@@ -345,10 +433,10 @@ void CMainFrame::OnNotifySelectChanged(TNotifyUI& msg)
 {
 	if(IsControl(msg, _T("grid_main")))
 	{
-		TCellData *pCellData = m_pGrid->GetCellData(msg.wParam, msg.lParam);
-		CDuiString s;
-		s.Format(_T("checkbox cell selectchanged, row=%d, col=%d, %s"), msg.wParam, msg.lParam, pCellData->IsCheckBoxCheck() ? _T("Select") : _T("UnSelect"));
-		InsertMsgUI(s);
+// 		TCellData *pCellData = m_pGrid->GetCellData(msg.wParam, msg.lParam);
+// 		CDuiString s;
+// 		s.Format(_T("checkbox cell selectchanged, row=%d, col=%d, %s"), msg.wParam, msg.lParam, pCellData->IsCheckBoxCheck() ? _T("Select") : _T("UnSelect"));
+// 		InsertMsgUI(s);
 	}
 }
 

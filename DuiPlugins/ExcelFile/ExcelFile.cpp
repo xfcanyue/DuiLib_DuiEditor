@@ -1,4 +1,4 @@
-//#include "stdafx.h"
+ï»¿//#include "stdafx.h"
 #include "ExcelFile.h"
 
 #include <comdef.h>
@@ -168,7 +168,7 @@ BOOL CExcelFile::GetCell(int iRow, int iColumn, CString &ret)
 	range.AttachDispatch(_range.get_Item(COleVariant((long)iRow),COleVariant((long)iColumn)).pdispVal, true);  
 	COleVariant vResult =range.get_Value2();  
 	CString str;  
-	if(vResult.vt == VT_BSTR)       //×Ö·û´®   
+	if(vResult.vt == VT_BSTR)       //å­—ç¬¦ä¸²   
 	{  
 		str=vResult.bstrVal;  
 	}  
@@ -176,19 +176,19 @@ BOOL CExcelFile::GetCell(int iRow, int iColumn, CString &ret)
 	{  
 		str.Format(_T("%d"),vResult.pintVal);  
 	}  
-	else if (vResult.vt==VT_R8)     //8×Ö½ÚµÄÊı×Ö    
+	else if (vResult.vt==VT_R8)     //8å­—èŠ‚çš„æ•°å­—    
 	{  
 		str.Format(_T("%f"),vResult.dblVal);  
 		//str.Format("%.0f",vResult.dblVal);   
 		//str.Format("%1f",vResult.fltVal);   
 	}  
-	else if(vResult.vt==VT_DATE)    //Ê±¼ä¸ñÊ½   
+	else if(vResult.vt==VT_DATE)    //æ—¶é—´æ ¼å¼   
 	{  
 		SYSTEMTIME st;  
 		VariantTimeToSystemTime(vResult.date, &st); 
 		str.Format(_T("%04d-%02d-%02d %02d:%02d:%02d"));
 	}  
-	else if(vResult.vt==VT_EMPTY)   //µ¥Ôª¸ñ¿ÕµÄ   
+	else if(vResult.vt==VT_EMPTY)   //å•å…ƒæ ¼ç©ºçš„   
 	{  
 		str="";  
 	}   

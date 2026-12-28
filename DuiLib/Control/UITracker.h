@@ -25,7 +25,6 @@ public:
 	void MoveRect(int cx, int cy);
 	void SizeRect(int cx, int cy);
 	int GetCorIndex(int fx, int fy, int sx, int sy);
-	//void DoPostPaint(HDC hDC, const RECT& rcPaint);
 	CDuiRect GetRect();
 protected:
 	int m_iCursor;
@@ -33,5 +32,5 @@ protected:
 	bool m_bMouseDown;
 };
 
-};
+}; // namespace DuiLib
 

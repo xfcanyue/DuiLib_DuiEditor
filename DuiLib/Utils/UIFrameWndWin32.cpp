@@ -19,7 +19,7 @@ UIWND CUIFrameWndWin32::Create(UIWND hwndParent, LPCTSTR pstrName, DWORD dwStyle
 	UIWND hWnd = CWindowWin32::Create(hwndParent, pstrName, dwStyle, dwExStyle, x, y, cx, cy);
 	if(hWnd != NULL)
 	{
-		GetManager()->SetDPI(GetManager()->GetDPIObj()->GetMainMonitorDPI());
+		GetManager()->SetMainMonitorDefaultDPI();
 	}
 	return hWnd;
 }
@@ -28,6 +28,8 @@ LRESULT CUIFrameWndWin32::HandleCustomMessage(UINT uMsg, WPARAM wParam, LPARAM l
 {
 	LRESULT lRet = CUIFrameWndBase::HandleCustomMessage(uMsg, wParam, lParam, bHandled);
 	if(bHandled) return lRet;
+
+	bHandled = uiTrue;
 
 	if(uMsg == UIMSG_INSERT_MSG)
 	{
@@ -68,7 +70,7 @@ LRESULT CUIFrameWndWin32::OnNcPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiB
 
 LRESULT CUIFrameWndWin32::OnNcHitTest(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
-	CDuiPoint pt; pt.x = GET_X_LPARAM(lParam); pt.y = GET_Y_LPARAM(lParam);
+	CDuiPoint pt(lParam);
 	::ScreenToClient(*this, &pt);
 
 	CDuiRect rcClient;
@@ -95,7 +97,7 @@ LRESULT CUIFrameWndWin32::OnNcHitTest(UINT uMsg, WPARAM wParam, LPARAM lParam, u
 	}
 
 	CDuiRect rcCaption = GetManager()->GetCaptionRect();
-	rcCaption = GetManager()->GetDPIObj()->ScaleRect(rcCaption);
+	rcCaption = GetManager()->GetDPIObj()->LogicalToPixelThickness(rcCaption);
 	if (-1 == rcCaption.bottom)
 	{
 		rcCaption.bottom = rcClient.bottom;
@@ -127,10 +129,10 @@ LRESULT CUIFrameWndWin32::OnGetMinMaxInfo(UINT uMsg, WPARAM wParam, LPARAM lPara
 	LPMINMAXINFO lpMMI = (LPMINMAXINFO) lParam;
 	lpMMI->ptMaxPosition.x	= rcWork.left;
 	lpMMI->ptMaxPosition.y	= rcWork.top;
-	lpMMI->ptMaxSize.x = rcWork.right - rcWork.left;
-	lpMMI->ptMaxSize.y = rcWork.bottom - rcWork.top;
-	lpMMI->ptMaxTrackSize.x = GetManager()->GetMaxInfo().cx == 0?rcWork.right - rcWork.left:GetManager()->GetMaxInfo().cx;
-	lpMMI->ptMaxTrackSize.y = GetManager()->GetMaxInfo().cy == 0?rcWork.bottom - rcWork.top:GetManager()->GetMaxInfo().cy;
+	lpMMI->ptMaxSize.x = rcWork.GetWidth();
+	lpMMI->ptMaxSize.y = rcWork.GetHeight();
+	lpMMI->ptMaxTrackSize.x = GetManager()->GetMaxInfo().cx == 0 ? rcWork.GetWidth() : GetManager()->GetMaxInfo().cx;
+	lpMMI->ptMaxTrackSize.y = GetManager()->GetMaxInfo().cy == 0 ? rcWork.GetHeight() : GetManager()->GetMaxInfo().cy;
 	lpMMI->ptMinTrackSize.x = GetManager()->GetMinInfo().cx;
 	lpMMI->ptMinTrackSize.y = GetManager()->GetMinInfo().cy;
 
@@ -228,14 +230,9 @@ LRESULT CUIFrameWndWin32::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBo
 	// 创建主窗口
 	CControlUI* pRoot=NULL;
 	CDialogBuilder builder;
-	CDuiString sSkinType = GetSkinType();
-	if (!sSkinType.IsEmpty()) {
-		STRINGorID xml(_ttoi(GetSkinFile().GetData()));
-		pRoot = builder.Create(xml, sSkinType, this, GetManager());
-	}
-	else {
-		pRoot = builder.Create(GetSkinFile().GetData(), (UINT)0, this, GetManager());
-	}
+	CUIFile f;
+	f.LoadFile(GetSkinFile());
+	pRoot = builder.Create(f, GetManager());
 
 	if (pRoot == NULL) {
 		CDuiString sError = _T("Loading resource failed :");
@@ -253,5 +250,5 @@ LRESULT CUIFrameWndWin32::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBo
 	return 0;
 }
 
-} //namespace DuiLib{
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32

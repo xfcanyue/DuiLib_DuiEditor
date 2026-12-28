@@ -7,6 +7,8 @@
 
 #if defined(__ANDROID__)
 #define DUILIB_ANDROID
+#elif defined(__OHOS__)
+#define DUILIB_OHOS
 #elif defined(__linux__)
 #define DUILIB_LINUX
 #elif defined(__APPLE__)
@@ -19,16 +21,15 @@
 	typedef HWND UIWND;
 	#define DuiLibWindowWnd	CWindowWin32
 	#define CShadowUI	CShadowWin32UI
-	#define CDPI		CDpiWin32
 	#define UIClip		UIClipWin32
 	#define DuiLibPaintManagerUI CPaintManagerWin32UI
 	#define CUIApplication CUIApplicationWin32
 	#define CUIFrameWnd CUIFrameWndWin32
 	#define DuiLibEditWnd CEditWndWin32
-	#define CComboWnd CComboWndWin32
-	#define CDateTimeWnd CDateTimeWndWin32
-	#define CMenuWnd CMenuWndWin32
-	#define CIPAddressWnd CIPAddressWndWin32
+	#define DuiLibComboWnd CComboWndWin32
+	#define DuiLibDateTimeWnd CDateTimeWndWin32
+	#define DuiLibMenuWnd CMenuWndWin32
+	#define DuiLibIPAddressWnd CIPAddressWndWin32
 #elif defined DUILIB_SDL
 	struct SDL_Window;
 	struct SDL_Color;
@@ -38,18 +39,17 @@
 	struct SDL_Mutex; 
 	struct SDL_IOStream;
 	typedef struct SDL_Window* UIWND;
-	#define DuiLibWindowWnd	CWindowSDL
-	#define CShadowUI CShadowSDLUI
-	#define CDPI CDpiSDL
-	#define UIClip UIClipSDL
-	#define DuiLibPaintManagerUI CPaintManagerSDLUI
-	#define CUIApplication CUIApplicationSDL
-	#define CUIFrameWnd CUIFrameWndSDL
-	#define DuiLibEditWnd CEditWndSDL
-	#define CComboWnd CComboWndSDL
-	#define CDateTimeWnd CDateTimeWndSDL
-	#define CMenuWnd CMenuWndSDL
-	#define CIPAddressWnd CIPAddressWndSDL
+	#define DuiLibWindowWnd	CWindowSdl
+	#define CShadowUI CShadowSdlUI
+	#define UIClip UIClipSdl
+	#define DuiLibPaintManagerUI CPaintManagerSdlUI
+	#define CUIApplication CUIApplicationSdl
+	#define CUIFrameWnd CUIFrameWndSdl
+	#define DuiLibEditWnd CEditWndSdl
+	#define DuiLibComboWnd CComboWndSdl
+	#define DuiLibDateTimeWnd CDateTimeWndSdl
+	#define DuiLibMenuWnd CMenuWndSdl
+	#define DuiLibIPAddressWnd CIPAddressWndSdl
 #endif //#ifdef DUILIB_WIN32
 
 #include "Utils/DuiString.h"
@@ -71,21 +71,27 @@
 #include "Utils/DpiSdl.h"
 
 #include "Core/UIDefine.h"
+
+#include "Core/UIResourceManager.h"
+#include "Core/UIThemeBase.h"
+#include "Core/UIThemeManager.h"
+#include "Core/UIThemeDark.h"
+#include "Core/UIThemeGray.h"
+#include "Core/UIThemeBlue.h"
+#include "Core/UILangManager.h"
+#include "Render/IRender.h"
 #include "Utils/UIShadowBase.h"
 #include "Utils/UIShadowWin32.h"
 #include "Utils/UIShadowSdl.h"
-
-#include "Core/UIResourceManager.h"
-#include "Core/UILangManager.h"
-#include "Render/IRender.h"
 #include "Core/UIScript.h"
 #include "Core/UIManager.h"
 #include "Core/UIManagerWin32.h"
-#include "Core/UIManagerSDL.h"
+#include "Core/UIManagerSdl.h"
+
 
 #include "Core/UIBase.h"
 #include "Core/UIWindowWin32.h"
-#include "Core/UIWindowSDL.h"
+#include "Core/UIWindowSdl.h"
 
 #include "Core/ControlFactory.h"
 
@@ -128,13 +134,12 @@
 #include "Control/UIRichEdit.h"
 #include "Control/UIDateTime.h"
 #include "Control/UIIPAddress.h"
-#include "Control/UIIPAddressEx.h"
 
 #include "Control/UIActiveX.h"
 #include "Control/UIWebBrowser.h"
-#include "Control/UIFlash.h"
 
 #include "Control/UIMenu.h"
+#include "Control/UIMenuWnd.h"
 #include "Control/UIMenuWndWin32.h"
 #include "Control/UIMenuWndSdl.h"
 
@@ -162,7 +167,14 @@
 #include "Control/UIPictureBox.h"
 #include "Control/UIQRCode.h"
 #include "Control/UIBarCode.h"
+
+#include "Control/UIGridDef.h"
+#include "Control/UIGridCell.h"
+#include "Control/UIGridHeader.h"
+#include "Control/UIGridRowUI.h"
+#include "Control/UIGridBody.h"
 #include "Control/UIGrid.h"
+
 #include "Control/ITreeUI.h"
 #include "Control/UITree.h"
 #include "Control/UITreeItem.h"

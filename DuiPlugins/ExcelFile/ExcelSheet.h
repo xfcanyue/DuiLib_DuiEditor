@@ -1,21 +1,21 @@
-#pragma once
+ï»¿#pragma once
 
 
 class CExcelSheet : public COleDispatchDriver
 {
 public:
-	CExcelSheet(){} // µ÷ÓÃ COleDispatchDriver Ä¬ÈÏ¹¹Ôìº¯Êı
+	CExcelSheet(){} // è°ƒç”¨ COleDispatchDriver é»˜è®¤æ„é€ å‡½æ•°
 	CExcelSheet(LPDISPATCH pDispatch) : COleDispatchDriver(pDispatch) {}
 	CExcelSheet(const CExcelSheet& dispatchSrc) : COleDispatchDriver(dispatchSrc) {}
 
-	// ÌØĞÔ
+	// ç‰¹æ€§
 public:
 
-	// ²Ù×÷
+	// æ“ä½œ
 public:
 
 
-	// _Worksheet ·½·¨
+	// _Worksheet æ–¹æ³•
 public:
 	LPDISPATCH get_Application()
 	{
@@ -822,7 +822,7 @@ public:
 		return result;
 	}
 
-	// _Worksheet ÊôĞÔ
+	// _Worksheet å±æ€§
 public:
 
 };

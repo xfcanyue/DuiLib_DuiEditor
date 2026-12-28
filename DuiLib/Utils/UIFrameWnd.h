@@ -9,8 +9,6 @@ class CUIForm;
 class UILIB_API CUIFrameWndBase 
 	: public CUIFrmBase
 	, public DuiLibWindowWnd
-	, public IDialogBuilderCallback
-	, public IQueryControlText
 	, public IMessageFilterUI
 {
 public:
@@ -22,14 +20,9 @@ public:
 
 	virtual LPCTSTR GetWindowClassName() const = 0;
 	virtual CDuiString GetSkinFile() = 0;
-	virtual CDuiString GetSkinType() { return _T(""); }
 	virtual LPCTSTR GetManagerName() { return NULL; }
 
-	virtual CControlUI* CreateControl(LPCTSTR pstrClass) override { return NULL; }
-
-	virtual CDuiString QueryControlText(LPCTSTR lpstrId, LPCTSTR lpstrType) override { return _T(""); }
-
-	CControlUI *GetRoot() override;
+	virtual CControlUI *GetRoot() override;
 	void AttachVirtualForm(CUIFrmBase *pForm);
 	void DetachVirtualForm(CUIFrmBase *pForm);
 
@@ -54,4 +47,4 @@ protected:
 	CStdPtrArray	m_listForm;
 };
 
-} //namespace DuiLib {
+} // namespace DuiLib

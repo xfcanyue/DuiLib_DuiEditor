@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 选项选中形状：16x16 直角空心方框 + 实心对勾，颜色由 fillcolor 覆盖 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill-rule="evenodd" fill="#000000"
+        d="M1,1 H15 V15 H1 Z M3,3 H13 V13 H3 Z"/>
+  <!-- 勾：笔画约 2.3px，左段 45°，右段约 48° -->
+  <path fill="#000000"
+        d="M4.12,8.51 L7.03,11.36 L11.87,5.96 L10.63,4.85 L6.96,8.96 L5.19,7.35 Z"/>
+</svg>

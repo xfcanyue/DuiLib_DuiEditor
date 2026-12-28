@@ -95,7 +95,7 @@ CMsgWndUI::~CMsgWndUI(void)
 
 LPCTSTR CMsgWndUI::GetClass() const
 {
-	return _T("MsgWndUI");
+	return _T("MsgWnd");
 	return CRichEditUI::GetClass();
 }
 
@@ -204,6 +204,6 @@ void CMsgWndUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 	else CRichEditUI::SetAttribute(pstrName, pstrValue);
 }
 
-}
+} // namespace DuiLib
 #endif //#ifdef DUILIB_WIN32
 
