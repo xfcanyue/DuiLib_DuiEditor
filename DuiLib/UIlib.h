@@ -136,7 +136,9 @@
 #include "Control/UIIPAddress.h"
 
 #include "Control/UIActiveX.h"
+#ifndef DUILIB_NO_ACTIVEX
 #include "Control/UIWebBrowser.h"
+#endif
 
 #include "Control/UIMenu.h"
 #include "Control/UIMenuWnd.h"
@@ -160,7 +162,9 @@
 #include "Control/UIIconButton.h"
 #include "Control/UIDateTimeEx.h"
 #include "Control/UIComboEx.h"
+#ifndef DUILIB_NO_IMAGEBOXEX
 #include "Control/UIImageBoxEx.h"
+#endif
 #include "Control/UIRollTextEx.h"
 #include "Control/UIMsgWnd.h"
 #include "Control/UIPicture.h"
