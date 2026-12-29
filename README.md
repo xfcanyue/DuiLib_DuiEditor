@@ -40,6 +40,29 @@ https://blog.csdn.net/mmcanyu/article/details/162272826
 ```
 
 ### 三. 项目编译说明：
+
+#### 用 xmake 构建 DuiLib 核心库
+
+从仓库根目录运行。CI 使用 xmake 3.0.9 和 C++17；此入口不构建 MFC 编辑器、插件或 APK。
+
+```powershell
+xmake f -c -p windows -a x64 -m release -k static -y
+xmake build DuiLib
+xmake test
+xmake install -o build/sdk
+```
+
+| 平台 | 后端 | CI 检查 |
+| --- | --- | --- |
+| Windows x64 | MSVC，Win32/GDI，Unicode | Debug、Release × 静态、DLL；HiDPI 示例链接、公共 API、独立 SDK 消费端 |
+| Windows x86 | 同上，关闭两组 ATL 控件 | Release 静态与 DLL，同样验证安装包 |
+| Linux / macOS | SDL3 + SDL3_ttf，UTF-8 | 构建依赖和静态库，链接桌面示例，以 dummy 视频驱动创建窗口、加载皮肤，运行 XML 测试 |
+| Android arm64-v8a | NDK + SDL3 头文件 | 仅交叉编译并检查两份静态库，不代表 APK 链接或设备运行 |
+
+* Windows 静态库另跑 `duilib_test`；动态库用 `-k shared`。没有 ATL 时同时加 `--no_imageboxex=y --no_activex=y`。
+* [完整命令、SDK 与宿主接入](xmake说明.txt) · [CI](.github/workflows/build.yml)。
+
+#### 原生工程与示例
 ```
 DuiEditor2010.sln	VS2010解决方案  
 DuiEditor2019.sln	VS2019解决方案  
@@ -74,9 +97,7 @@ cd DuiLib
 sh makeDuiLib.sh
 sudo cmake --install build
 
-或者使用xmake编译
-xmake
-xmake install --root
+或者使用 xmake：见本节开头，在仓库根目录构建。
 
 MacOS可以使用xcode编译，项目路径：MacOS/DuiLib/DuiLib.xcodeproj
 
