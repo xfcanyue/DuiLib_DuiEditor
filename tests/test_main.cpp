@@ -602,7 +602,7 @@ void CheckScrollPainting(HWND host)
         CHECK(column->GetScrollPos().cy == step * 32);
         CHECK(row->GetPos().top == 200 - step * 32);
         // Follow OnPaint's DC and object restore order on the hidden test host.
-        render->Resize(viewport);
+        CHECK(render->Resize(viewport) == (i == 0));
         const HBITMAP target = render->GetBitmap()->GetHBITMAP();
         render->SaveDC();
         column->Paint(render, viewport, nullptr);
@@ -615,20 +615,39 @@ void CheckScrollPainting(HWND host)
     }
 }
 
+void CheckDeferredLayout(HWND host)
+{
+    struct Manager : CPaintManagerWin32UI {
+        int invalidations = 0;
+        uiBool InvalidateRect(UIWND, const CDuiRect*, uiBool) override {
+            ++invalidations;
+            return uiTrue;
+        }
+    } pm;
+    pm.Init(host);
+    pm.LockUpdate(true);
+    pm.NeedUpdate();
+    pm.invalidations = 0;
+    pm.LockUpdate(false);
+    CHECK(pm.invalidations == 1);
+    pm.LockUpdate(false);
+    CHECK(pm.invalidations == 1);
+}
+
 void CheckBackBufferResize(HWND host)
 {
     CPaintManagerWin32UI pm;
     pm.Init(host);
     UIRender* render = pm.Render();
     CHECK(render->Resize(64, 64));
-    const COLORREF marker = RGB(17, 33, 55);
-    ::SetPixelV(render->GetDC(), 8, 12, marker);
     CHECK(render->Resize(128, 128));
-    CHECK(::GetPixel(render->GetDC(), 8, 12) == marker);
     CHECK(render->Resize(32, 32));
+    const HBITMAP target = render->GetBitmap()->GetHBITMAP();
+    const COLORREF marker = RGB(17, 33, 55);
+    CHECK(::SetPixelV(render->GetDC(), 8, 12, marker));
     CHECK(!render->Resize(32, 32));
     CHECK(!render->Resize(0, 32));
-    const HBITMAP target = render->GetBitmap()->GetHBITMAP();
+    CHECK(render->GetWidth() == 32 && render->GetHeight() == 32);
     render->RestoreDefaultObject();
     CHECK(::GetCurrentObject(render->GetDC(), OBJ_BITMAP) == target);
     CHECK(::GetPixel(render->GetDC(), 8, 12) == marker);
@@ -712,6 +731,7 @@ DWORD WINAPI Win32RegressionThread(void*)
     CheckScrollCapture(host);
     CheckScrollPainting(host);
     CheckBackBufferResize(host);
+    CheckDeferredLayout(host);
     {
         CPaintManagerWin32UI pm;
         pm.Init(host);

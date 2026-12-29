@@ -619,7 +619,10 @@ void CPaintManagerUI::NeedUpdate()
 
 void CPaintManagerUI::LockUpdate(bool bLock)
 {
+	if (m_bLockUpdate == bLock) return;
 	m_bLockUpdate = bLock;
+	// 解锁时补发被延后的布局请求，避免锁定期间反复触发重绘。
+	if (!bLock && m_bUpdateNeeded && m_hWndPaint) Invalidate();
 }
 
 bool CPaintManagerUI::IsLockUpdate()

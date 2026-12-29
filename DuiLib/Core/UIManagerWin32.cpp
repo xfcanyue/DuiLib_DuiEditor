@@ -414,45 +414,6 @@ bool CPaintManagerWin32UI::OnPaint(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 	CDuiRect rcClient;
 	::GetClientRect(m_hWndPaint, &rcClient);
 
-	if (m_bLockUpdate)
-	{
-		// 拖动缩放时冻结布局和控件绘制，只给旧后备位图以外的新区域补底。
-		PAINTSTRUCT ps = { 0 };
-		::BeginPaint(m_hWndPaint, &ps);
-		CDuiRect rcUpdate(ps.rcPaint);
-		if (!rcClient.IsEmpty() && !rcUpdate.IsEmpty() && !::IsIconic(m_hWndPaint))
-		{
-			UIRender* pRender = Render();
-			const int nOldWidth = pRender->GetWidth();
-			const int nOldHeight = pRender->GetHeight();
-			pRender->Resize(rcClient.GetWidth(), rcClient.GetHeight());
-
-			CDuiRect rcRight = rcUpdate;
-			CDuiRect rcBottom = rcUpdate;
-			if (rcRight.left < nOldWidth) rcRight.left = nOldWidth;
-			if (rcBottom.top < nOldHeight) rcBottom.top = nOldHeight;
-			if (rcBottom.right > nOldWidth) rcBottom.right = nOldWidth;
-
-			CDuiColor clrBk = m_pRoot->GetBkColor();
-			if (clrBk.IsTransparent()) clrBk = CDuiColor::Black;
-			if (!rcRight.IsEmpty())
-			{
-				pRender->ClearAlpha(rcRight);
-				pRender->DrawColor(rcRight, CDuiSize(), clrBk);
-			}
-			if (!rcBottom.IsEmpty())
-			{
-				pRender->ClearAlpha(rcBottom);
-				pRender->DrawColor(rcBottom, CDuiSize(), clrBk);
-			}
-			if (!rcRight.IsEmpty() || !rcBottom.IsEmpty())
-				::BitBlt(m_hDcPaint, rcUpdate.left, rcUpdate.top, rcUpdate.GetWidth(), rcUpdate.GetHeight(),
-					pRender->GetDC(), rcUpdate.left, rcUpdate.top, SRCCOPY);
-		}
-		::EndPaint(m_hWndPaint, &ps);
-		return true;
-	}
-
 	CDuiRect rcPaint;
 	if( !::GetUpdateRect(m_hWndPaint, &rcPaint, uiFalse) ) 
 		return true;
@@ -467,7 +428,7 @@ bool CPaintManagerWin32UI::OnPaint(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 	DWORD dwHeight = rcClient.GetHeight();
 
 	SetPainting(true);
-	if (m_bUpdateNeeded)
+	if (m_bUpdateNeeded && !m_bLockUpdate)
 	{
 		m_bUpdateNeeded = false;
 		if( !rcClient.IsEmpty() && !::IsIconic(m_hWndPaint) ) 
@@ -538,7 +499,8 @@ bool CPaintManagerWin32UI::OnPaint(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 	Render()->BeginPaint();
 	::BeginPaint(m_hWndPaint, &ps);
 
-	Render()->Resize(dwWidth, dwHeight);
+	// 新画布没有上一帧内容，即使只收到局部失效也要完整重绘。
+	if (Render()->Resize(dwWidth, dwHeight)) rcPaint = rcClient;
 
 	Render()->ClearAlpha(rcPaint);
 
@@ -597,7 +559,7 @@ bool CPaintManagerWin32UI::OnPaint(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 	// 绘制结束
 	SetPainting(false);
 	m_bLayeredChanged = false;
-	if( m_bUpdateNeeded ) Invalidate();
+	if (m_bUpdateNeeded && !m_bLockUpdate) Invalidate();
 
 	// 发送窗口大小改变消息
 	if(bNeedSizeMsg) {

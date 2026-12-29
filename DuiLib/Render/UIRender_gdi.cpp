@@ -240,30 +240,11 @@ bool UIRender_gdi::Resize(int width, int height)
 	if(m_curBmp->GetWidth() == width && m_curBmp->GetHeight() == height)
 		return false;
 
-	// 保留缩放前的重叠区域，避免拖动窗口时闪黑。
+	// 新位图选入成功后才释放原位图。替换画布不是临时选入绘图对象，
+	// 不能让 RestoreObject() 在绘制中途切回旧画布。
 	CStdRefPtr<UIBitmap> bmpNew = MakeRefPtr<UIBitmap>(UIGlobal::CreateBitmap());
-	if(!bmpNew || !bmpNew->CreateARGB32Bitmap(m_hDC, width, height, uiTrue))
+	if (!bmpNew || !bmpNew->CreateARGB32Bitmap(m_hDC, width, height, uiTrue))
 		return false;
-
-	const int oldWidth = m_curBmp->GetWidth();
-	const int oldHeight = m_curBmp->GetHeight();
-	const int copyWidth = width < oldWidth ? width : oldWidth;
-	const int copyHeight = height < oldHeight ? height : oldHeight;
-	BYTE* pSrcBits = m_curBmp->GetBits();
-	BYTE* pDstBits = bmpNew->GetBits();
-	if(copyWidth > 0 && copyHeight > 0 && pSrcBits != NULL && pDstBits != NULL)
-	{
-		::GdiFlush(); // 直接读取 DIB 之前先完成挂起的 GDI 绘制。
-		const int pitchSrc = oldWidth * 4;
-		const int pitchDst = width * 4;
-		const size_t cbRow = static_cast<size_t>(copyWidth) * 4;
-		for(int y = 0; y < copyHeight; ++y)
-			memcpy(pDstBits + static_cast<size_t>(y) * pitchDst,
-				pSrcBits + static_cast<size_t>(y) * pitchSrc, cbRow);
-	}
-
-	// Resize 替换当前画布，不是临时选择绘图对象。保留原有的恢复关系，
-	// 否则 GetTextSize 或帧末 RestoreObject 会切回缩放前的 1x1 位图。
 	if (!::SelectObject(m_hDC, bmpNew->GetHBITMAP())) return false;
 	if (m_defBmp == m_curBmp)
 	{
