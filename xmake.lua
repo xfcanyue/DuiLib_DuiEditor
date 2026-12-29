@@ -109,6 +109,13 @@ target("DuiLib")
     end)
 target_end()
 
-if standalone and is_plat("linux", "macosx") then
-    includes("Linux/gcc")
+if standalone then
+    if not is_plat("android") then
+        includes("tests")
+    end
+    if is_plat("windows") then
+        includes("Demos/HiDPITest")
+    elseif is_plat("linux", "macosx") then
+        includes("Linux/gcc")
+    end
 end
