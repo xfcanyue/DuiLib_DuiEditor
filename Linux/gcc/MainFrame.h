@@ -8,8 +8,7 @@ public:
 	CMainFrame(void);
 	virtual ~CMainFrame(void);
 	virtual LPCTSTR GetWindowClassName() const  { return _T("MainFrame"); }
-	virtual CDuiString GetSkinFile() 			{ return _T("TestSDL.xml"); }
-	virtual CDuiString GetSkinFolder()			{ return _T(""); }
+	virtual CDuiString GetSkinFile() 			{ return _T("MainFrame.xml"); }
 	virtual void OnFinalMessage( UIWND hWnd ) { CUIFrameWnd::OnFinalMessage(hWnd); }
 
 	virtual void InitWindow();

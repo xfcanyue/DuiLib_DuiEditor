@@ -864,7 +864,7 @@ int CControlUI::GetFixedWidth() const
 
 void CControlUI::SetFixedWidth(int cx)
 {
-	if (cx < 0) return;
+	if (cx < 0 || m_cxyFixed.cx == cx) return;
 	m_cxyFixed.cx = cx;
 	NeedParentUpdate();
 }
@@ -876,7 +876,7 @@ int CControlUI::GetFixedHeight() const
 
 void CControlUI::SetFixedHeight(int cy)
 {
-	if (cy < 0) return;
+	if (cy < 0 || m_cxyFixed.cy == cy) return;
 	m_cxyFixed.cy = cy;
 	NeedParentUpdate();
 }
@@ -1234,8 +1234,9 @@ bool CControlUI::IsUpdateNeeded() const
 
 void CControlUI::NeedUpdate()
 {
-	if (!IsVisible()) return;
+	// 隐藏时保留布局请求，重新显示后再刷新。
 	m_bUpdateNeeded = true;
+	if (!IsVisible()) return;
 	Invalidate();
 
 	if (m_pManager != NULL) m_pManager->NeedUpdate();
@@ -1624,6 +1625,7 @@ void CControlUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 	}
 	else if (_tcsicmp(pstrName, _T("bkcolor")) == 0)			SetBkColor(pstrValue);
 	else if (_tcsicmp(pstrName, _T("bkcolor1")) == 0)			SetBkColor(pstrValue);
+	else if (_tcsicmp(pstrName, _T("normalbkcolor")) == 0)		SetBkColor(pstrValue);
 	else if (_tcsicmp(pstrName, _T("bkcolor2")) == 0)			SetBkColor2(pstrValue);
 	else if (_tcsicmp(pstrName, _T("bkcolor3")) == 0)			SetBkColor3(pstrValue);
 	else if (_tcsicmp(pstrName, _T("hotbkcolor")) == 0)		SetHotBkColor(pstrValue);

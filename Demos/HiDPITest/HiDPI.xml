@@ -1,0 +1,60 @@
+<Window caption='0,0,0,44'>
+  <Font id='0' name='Microsoft YaHei' size='12' default='true'/>
+  <VerticalLayout name='root' bkcolor='#FFF2F2F2'>
+  <HorizontalLayout height='56'>
+    <Label width='12'/>
+    <Label name='lbldpi' text='当前 DPI: ?' width='300' height='32' textcolor='#FF1A1A1A'/>
+    <Label/>
+    <Button name='windowclosebtn' text='关闭' width='64' height='32' hotbkcolor='#FFFFCCCC'/>
+  </HorizontalLayout>
+  <HorizontalLayout height='44'>
+    <Label width='12'/>
+    <Button name='btn_96' text='96' width='64' height='32' normalbkcolor='#FF4472C4' hotbkcolor='#FF5B9BD5' bordersize='1' bordercolor='#FF2F5597'/>
+    <Label width='6'/>
+    <Button name='btn_120' text='120' width='64' height='32' bkcolor='#FF4472C4' hotbkcolor='#FF5B9BD5' bordersize='1' bordercolor='#FF2F5597'/>
+    <Label width='6'/>
+    <Button name='btn_144' text='144' width='64' height='32' bkcolor='#FF4472C4' hotbkcolor='#FF5B9BD5' bordersize='1' bordercolor='#FF2F5597'/>
+    <Label width='6'/>
+    <Button name='btn_168' text='168' width='64' height='32' bkcolor='#FF4472C4' hotbkcolor='#FF5B9BD5' bordersize='1' bordercolor='#FF2F5597'/>
+    <Label width='6'/>
+    <Button name='btn_192' text='192' width='64' height='32' bkcolor='#FF4472C4' hotbkcolor='#FF5B9BD5' bordersize='1' bordercolor='#FF2F5597'/>
+    <Label width='16'/>
+    <Label text='点击切换 DPI（不移动窗口）' height='32' textcolor='#FF888888'/>
+  </HorizontalLayout>
+  <HorizontalLayout height='52'>
+    <Label width='12'/>
+    <Label text='边框 2px / 文本内边距 8px' width='340' height='44' bkcolor='#FFFFFFFF' bordersize='2' bordercolor='#FF3C78AA' textpadding='8,4,8,4'/>
+  </HorizontalLayout>
+  <HorizontalLayout height='44'>
+    <Label width='12'/>
+    <Edit name='edit' text='输入框' width='300' height='32' bkcolor='#FFFFFFFF' bordersize='1' bordercolor='#FF9A9A9A'/>
+    <Label width='10'/>
+    <Combo name='combo' dropboxsize='320,220' width='300' height='32' bkcolor='#FFFFFFFF' bordersize='1' bordercolor='#FF9A9A9A' textpadding='6,0,6,0'>
+      <ListLabelElement text='下拉项 DPI 同步验证'/>
+      <ListLabelElement text='选项二'/>
+      <ListLabelElement text='选项三'/>
+      <ListLabelElement text='选项四'/>
+    </Combo>
+  </HorizontalLayout>
+  <HorizontalLayout height='160'>
+    <Label width='12'/>
+    <VerticalLayout width='260' bkcolor='#FFEAF1F8' bordersize='1' bordercolor='#FF7F9DB9'>
+      <Label text='高 30' height='30' bkcolor='#FFE8A33D'/>
+      <Label text='高 30' height='30' bkcolor='#FF67B168'/>
+      <Label text='高 30' height='30' bkcolor='#FFDD7E6B'/>
+      <Label text='高 30' height='30' bkcolor='#FFFFD966'/>
+      <Label text='弹性填充区' bkcolor='#FFEAF1F8'/>
+    </VerticalLayout>
+    <Label width='10'/>
+    <VerticalLayout width='340' bkcolor='#FFFBEED5' bordersize='1' bordercolor='#FFB7945F'>
+      <Button text='fixed 180 x 36' width='180' height='36' bkcolor='#FF70AD47'/>
+      <Button text='fixed 180 x 36' width='180' height='36' bkcolor='#FF5B9BD5'/>
+      <Label text='弹性填充区' bkcolor='#FFFBEED5'/>
+    </VerticalLayout>
+  </HorizontalLayout>
+  <HorizontalLayout height='60'>
+    <Label width='12'/>
+    <Label text='跨屏拖动窗口应收到 WM_DPICHANGED 并整体缩放；请在不同缩放比例的显示器间验证。' height='40' textcolor='#FF888888'/>
+  </HorizontalLayout>
+  </VerticalLayout>
+</Window>

@@ -16,26 +16,36 @@ void CComboWndWin32::Init()
 {
 	m_iOldSel = m_pOwner->GetCurSel();
 
-	CDuiRect rc = CalcDropRect();
-
-	::MapWindowRect(m_pOwner->GetManager()->GetPaintWindow(), HWND_DESKTOP, &rc);
-
-	MONITORINFO oMonitor = {}; oMonitor.cbSize = sizeof(oMonitor);
-	::GetMonitorInfo(::MonitorFromWindow(*this, MONITOR_DEFAULTTOPRIMARY), &oMonitor);
-	CDuiRect rcWork = oMonitor.rcWork;
-	if (rc.bottom > rcWork.bottom) {
-		CDuiRect rcOwner = m_pOwner->GetPos();
-		int cyFixed = rc.GetHeight();
-		rc.left  = rcOwner.left;
-		rc.right = rcOwner.right;
-		if (m_pOwner->GetDropBoxSize().cx > 0)
-			rc.right = rc.left + m_pOwner->GetDropBoxSize().cx;
-		rc.top    = rcOwner.top - cyFixed;
-		rc.bottom = rcOwner.top;
-		::MapWindowRect(m_pOwner->GetManager()->GetPaintWindow(), HWND_DESKTOP, &rc);
+	CDPI* pDPI = m_pOwner->GetManager()->GetDPIObj();
+	CDuiRect rc;
+	if (pDPI->GetScale() == 100) {
+		rc = CalcDropRect();
+	}
+	else {
+		// GetPos 和 EstimateSize 已是物理像素，只转换下拉框的逻辑尺寸和边距。
+		CDuiSize szDrop = pDPI->LogicalToPixel(m_pOwner->GetDropBoxSize());
+		rc = m_pOwner->GetPos();
+		rc.top = rc.bottom;
+		if (szDrop.cx > 0) rc.right = rc.left + szDrop.cx;
+		CDuiSize szAvail(rc.GetWidth(), szDrop.cy);
+		int cyFixed = pDPI->LogicalToPixel(4);
+		for (int i = 0; i < m_pOwner->GetCount(); ++i) {
+			CControlUI* pItem = m_pOwner->GetItemAt(i);
+			if (pItem->IsVisible()) cyFixed += pItem->EstimateSize(szAvail).cy;
+		}
+		rc.bottom = rc.top + MIN(cyFixed, szDrop.cy);
 	}
 
-	Create(m_pOwner->GetManager()->GetPaintWindow(), NULL, WS_POPUP, WS_EX_TOOLWINDOW, rc.left, rc.top, rc.GetWidth(), rc.GetHeight());
+	HWND hOwner = m_pOwner->GetManager()->GetPaintWindow();
+	::MapWindowRect(hOwner, HWND_DESKTOP, &rc);
+
+	MONITORINFO oMonitor = { sizeof(oMonitor) };
+	if (::GetMonitorInfo(::MonitorFromWindow(hOwner, MONITOR_DEFAULTTONEAREST), &oMonitor) &&
+		rc.bottom > oMonitor.rcWork.bottom) {
+		rc.Offset(0, -m_pOwner->GetPos().GetHeight() - rc.GetHeight());
+	}
+
+	Create(hOwner, NULL, WS_POPUP, WS_EX_TOOLWINDOW, rc.left, rc.top, rc.GetWidth(), rc.GetHeight());
 	// HACK: Don't deselect the parent's caption
 	HWND hWndParent = m_hWnd;
 	while( ::GetParent(hWndParent) != NULL ) hWndParent = ::GetParent(hWndParent);

@@ -1063,7 +1063,7 @@ void CContainerUI::ProcessScrollBar(CDuiRect rc, int cxRequired, int cyRequired)
 			m_pHorizontalScrollBar->SetScrollRange(cxRequired - rc.GetWidth());
 			m_pHorizontalScrollBar->SetScrollPos(0);
 			SetPos(m_rcItem);
-			break;
+			return;
 		}
 
 		// No scrollbar required
@@ -1077,6 +1077,7 @@ void CContainerUI::ProcessScrollBar(CDuiRect rc, int cxRequired, int cyRequired)
 			m_pHorizontalScrollBar->SetScrollPos(0);
 			m_pHorizontalScrollBar->SetScrollRange(0);
 			SetPos(m_rcItem);
+			return;
 		}
 		else
 		{
@@ -1090,6 +1091,7 @@ void CContainerUI::ProcessScrollBar(CDuiRect rc, int cxRequired, int cyRequired)
 				if(iScrollPos > m_pHorizontalScrollBar->GetScrollPos()) 
 				{
 					SetPos(m_rcItem);
+					return;
 				}
 			}
 		}
@@ -1270,21 +1272,6 @@ void CContainerUI::SetPosHorizontalLayout(CDuiRect rc1, bool bNeedInvalidate)
 
 	// Determine the minimum size
 	CDuiSize szAvailable(rc);
-	const int kUnboundedEstimate = 8192; // EstimateSize 的上限，足够大让子控件返回自然尺寸
-	if( m_pHorizontalScrollBar ) 
-	{
-		if( m_pHorizontalScrollBar->IsVisible() ) 
-			szAvailable.Inflate(m_pHorizontalScrollBar->GetScrollRange(), 0);
-		else
-			szAvailable.cx = max(szAvailable.cx, kUnboundedEstimate);
-	}
-	if( m_pVerticalScrollBar ) 
-	{
-		if( m_pVerticalScrollBar->IsVisible() ) 
-			szAvailable.Inflate(0, m_pVerticalScrollBar->GetScrollRange());
-		else
-			szAvailable.cy = max(szAvailable.cy, kUnboundedEstimate);
-	}
 
 	//第一次循环，计算哪些控件需要自动布局，以及剩余可自动布局的尺寸。
 	int nAutoSizeCount = 0;	//需要自动布局的数量
@@ -1547,21 +1534,6 @@ void CContainerUI::SetPosVerticalLayout(CDuiRect rc1, bool bNeedInvalidate)
 
 	// Determine the minimum size
 	CDuiSize szAvailable(rc);
-	const int kUnboundedEstimate = 8192; // EstimateSize 的上限，足够大让子控件返回自然尺寸
-	if( m_pHorizontalScrollBar ) 
-	{
-		if( m_pHorizontalScrollBar->IsVisible() ) 
-			szAvailable.Inflate(m_pHorizontalScrollBar->GetScrollRange(), 0);
-		else
-			szAvailable.cx = max(szAvailable.cx, kUnboundedEstimate);
-	}
-	if( m_pVerticalScrollBar ) 
-	{
-		if( m_pVerticalScrollBar->IsVisible() ) 
-			szAvailable.Inflate(0, m_pVerticalScrollBar->GetScrollRange());
-		else
-			szAvailable.cy = max(szAvailable.cy, kUnboundedEstimate);
-	}
 
 	//第一次循环，计算哪些控件需要自动布局，以及剩余可自动布局的尺寸。
 	int nAutoSizeCount = 0;	//需要自动布局的数量
@@ -1794,6 +1766,11 @@ void CContainerUI::SetPosVerticalLayout(CDuiRect rc1, bool bNeedInvalidate)
 //按控件的预设尺寸/最大尺寸收敛可用空间（调用方已扣除 padding）
 inline CDuiSize CContainerUI::GetAvailableMaxSize(CDuiSize szAvailable, const CDuiRect& rcPadding, CControlUI* pControl)
 {
+	// 只在估算自然尺寸时放宽可滚动方向的上限。百分比和自动布局仍按本次视口分配，
+	// 不把上次的滚动范围累加到可用空间中。
+	const int kUnboundedEstimate = 8192;
+	if (m_pHorizontalScrollBar) szAvailable.cx = max(szAvailable.cx, kUnboundedEstimate);
+	if (m_pVerticalScrollBar) szAvailable.cy = max(szAvailable.cy, kUnboundedEstimate);
 	szAvailable.Deflate(0, rcPadding.top + rcPadding.bottom);
 
 	int iControlMaxWidth = pControl->GetFixedWidth();

@@ -1,0 +1,16 @@
+[submodule "3rd/SDL_ttf/external/freetype"]
+	path = 3rd/SDL_ttf/external/freetype
+	url = https://github.com/libsdl-org/freetype.git
+	branch = VER-2-13-3-SDL
+[submodule "3rd/SDL_ttf/external/harfbuzz"]
+	path = 3rd/SDL_ttf/external/harfbuzz
+	url = https://github.com/libsdl-org/harfbuzz.git
+	branch = 8.5.0-SDL
+[submodule "3rd/SDL_ttf/external/plutosvg"]
+	path = 3rd/SDL_ttf/external/plutosvg
+	url = https://github.com/libsdl-org/plutosvg.git
+	branch = v0.0.7-SDL
+[submodule "3rd/SDL_ttf/external/plutovg"]
+	path = 3rd/SDL_ttf/external/plutovg
+	url = https://github.com/libsdl-org/plutovg.git
+	branch = v1.1.0-SDL

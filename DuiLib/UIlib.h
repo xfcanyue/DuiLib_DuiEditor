@@ -86,12 +86,12 @@
 #include "Core/UIScript.h"
 #include "Core/UIManager.h"
 #include "Core/UIManagerWin32.h"
-#include "Core/UIManagerSdl.h"
+#include "Core/UIManagerSDL.h"
 
 
 #include "Core/UIBase.h"
 #include "Core/UIWindowWin32.h"
-#include "Core/UIWindowSdl.h"
+#include "Core/UIWindowSDL.h"
 
 #include "Core/ControlFactory.h"
 
@@ -136,7 +136,9 @@
 #include "Control/UIIPAddress.h"
 
 #include "Control/UIActiveX.h"
+#ifndef DUILIB_NO_ACTIVEX
 #include "Control/UIWebBrowser.h"
+#endif
 
 #include "Control/UIMenu.h"
 #include "Control/UIMenuWnd.h"
@@ -160,7 +162,9 @@
 #include "Control/UIIconButton.h"
 #include "Control/UIDateTimeEx.h"
 #include "Control/UIComboEx.h"
+#ifndef DUILIB_NO_IMAGEBOXEX
 #include "Control/UIImageBoxEx.h"
+#endif
 #include "Control/UIRollTextEx.h"
 #include "Control/UIMsgWnd.h"
 #include "Control/UIPicture.h"

@@ -184,9 +184,10 @@ RefUIFont UIFontAttr::GetFont(CPaintManagerUI* pManager)
 
 	// 释放旧的UIFont，不需要主动释放. 
 	m_pFont = MakeRefPtr<UIFont>(UIGlobal::CreateFont());
-	if (!m_pFont) { m_pFont = NULL; return NULL; }
-
-	if(!m_pFont->CreateFont(info)) { m_pFont = NULL; return NULL; }
+	if (!m_pFont || !m_pFont->CreateFont(info)) {
+		m_pFont = NULL;
+		return RefUIFont();
+	}
 
 	UIFont::AddCachedFont(sKey, m_pFont);
 	m_sKey = sKey;
@@ -245,6 +246,9 @@ bool UIPen::operator == (UIPen &obj) const
 //////////////////////////////////////////////////////////////////////////
 //
 //
+} // namespace DuiLib
+
+// Keep standard headers and the single-header implementations at global scope.
 #ifdef WIN32
 #	ifndef strtoll
 #		define strtoll _strtoi64
@@ -265,6 +269,7 @@ double roundf(double r){ return (r > 0.0) ? floor(r + 0.5) : ceil(r - 0.5);}
 #include <vector>
 #include <math.h>
 
+namespace DuiLib {
 // Append one gradient stop using plain ASCII/hex formatting (no CRT format dependency).
 static void svg_append_gradient_stop(std::string& out, CDuiColor color, int stopIndex, int stopCount)
 {
@@ -1063,7 +1068,7 @@ void UIImageAttr::CopyFrom(const UIImageAttr& src)
 CDuiString UIImageAttr::BuildKey(CPaintManagerUI* pManager, const CDuiRect *rcTarget)
 {
 	CDuiString sKey;
-	BOOL bUseTarget = IsSvgImg() && (m_svg.width == 0 || m_svg.height == 0);
+	const bool bUseTarget = IsSvgImg() && (m_svg.width == 0 || m_svg.height == 0);
 	if (!m_sFileName.IsEmpty())
 	{
 		sKey.Format(_T("%s|%d|%d|%d|%08X|%08X|%08X|%s|%08X|%08X|%08X|%s|%08X|%d|%d|%d,%d"),

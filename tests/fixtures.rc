@@ -1,0 +1,11 @@
+101 RCDATA BEGIN
+    "<VerticalLayout name='root'><Font id='0' name='Arial' size='12' default='true'/><Label name='l' text='x' width='100' height='30'/></VerticalLayout>"
+END
+
+102 RCDATA BEGIN
+    "<VerticalLayout name='root'><Label name='l' text='x' width='100' height='30'/></VerticalLayout>"
+END
+
+103 RCDATA BEGIN
+    "<VerticalLayout name='root'><Button name='b' text='b' width='100' height='30' normalbkcolor='#FF112233' hotbkcolor='#FF445566' pushedbkcolor='#FF778899'/></VerticalLayout>"
+END

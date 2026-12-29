@@ -83,6 +83,9 @@ typedef __int64 uiInt64;
 typedef unsigned __int64 uiUInt64;
 
 #else //非WIN32
+#include <ctype.h>
+#include <wctype.h>
+#include <strings.h>
 #include <iconv.h>
 #include <langinfo.h>
 #include <locale.h>
@@ -456,7 +459,10 @@ typedef BYTE * LPBYTE;
 #define _tcsstr		wcsstr
 #define _tcschr		wcschr
 #define _tcsrchr	wcsrchr
-#define _tcsnicmp	wcsnicmp
+#define _tcsncmp	wcsncmp
+#define _tcsnicmp	wcsncasecmp
+#define _totlower	towlower
+#define _totupper	towupper
 #define _istalnum   iswalnum
 #define _tcstol		wcstol
 #define _tcstoul	wcstoul
@@ -484,7 +490,10 @@ typedef BYTE * LPBYTE;
 #define _tcsstr		strstr
 #define _tcschr		strchr
 #define _tcsrchr	strrchr
-#define _tcsnicmp	strcasecmp
+#define _tcsncmp	strncmp
+#define _tcsnicmp	strncasecmp
+#define _totlower(c) tolower((unsigned char)(c))
+#define _totupper(c) toupper((unsigned char)(c))
 #define _istalnum   isalnum
 #define _tcstol		strtol
 #define _tcstoul	strtoul

@@ -1,4 +1,5 @@
 ﻿#include "StdAfx.h"
+#include <wctype.h>
 
 namespace DuiLib
 {

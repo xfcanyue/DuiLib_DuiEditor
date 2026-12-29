@@ -16,6 +16,8 @@ public:
 	virtual CDuiRect CalPos() override;
 	virtual uiBool SetWindowPos(int x, int y, int cx, int cy, UINT uFlags) override;
 
+	void UpdateBrush();
+
 	virtual void SetEditText(LPCTSTR sText) override;
 
 	virtual void SetSel(long nStartChar, long nEndChar) override;
@@ -32,18 +34,23 @@ public:
 	LRESULT OnEditChanged(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled);
 
 protected:
-	enum { 
+	enum {
 		DEFAULT_TIMERID = 20,
+		CLOSE_IF_UNFOCUSED = WM_APP + 0x351,
 	};
 
-	HBRUSH m_hBkBrush;
+	CDuiColor m_solidColor;
 	bool m_bDrawCaret;
+	bool m_initializing;
+	bool m_hasClip;
+	RECT m_clipRect;
 	CStdRefPtr<UIFont> m_font;
 	CStdRefPtr<UIBitmap> m_bmpBrush;
 	CStdRefPtr<UIBrush> m_brush;
 
 	UINT m_uFontDpi;			//克隆字体时使用的 DPI
-	void RefreshFontByDpi();	//DPI 变化后重新克隆字体并同步到原生编辑框
+	void RefreshFont();
+	void UpdateClip(const CDuiRect& full);
 };
 } // namespace DuiLib
 #endif // #ifdef DUILIB_WIN32
