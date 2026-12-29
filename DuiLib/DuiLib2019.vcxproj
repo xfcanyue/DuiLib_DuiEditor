@@ -105,7 +105,7 @@
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Label="Configuration">
-	<PlatformToolset>v142</PlatformToolset>
+    <PlatformToolset>v142</PlatformToolset>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|Win32'" Label="Configuration">
     <ConfigurationType>DynamicLibrary</ConfigurationType>
@@ -329,11 +329,11 @@
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
     <_ProjectFileVersion>10.0.30319.1</_ProjectFileVersion>
-    <OutDir>$(ProjectDir)Build_$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <OutDir>$(ProjectDir)../bin\</OutDir>
     <IntDir>$(ProjectDir)Build_$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
     <GenerateManifest>false</GenerateManifest>
-    <EmbedManifest>false</EmbedManifest>   
+    <EmbedManifest>false</EmbedManifest>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|Win32'">$(ProjectName)_ud</TargetName>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|x64'">$(ProjectName)_x64ud</TargetName>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|ARM64'">$(ProjectName)_arm64ud</TargetName>
@@ -1033,12 +1033,12 @@
     <ClCompile Include="Control\UIIconButton.cpp" />
     <ClCompile Include="Control\UIImageBoxEx.cpp" />
     <ClCompile Include="Control\UIIPAddress.cpp" />
-    <ClCompile Include="Control\UIIPAddressEx.cpp" />
     <ClCompile Include="Control\UIIPAddressWndWin32.cpp" />
     <ClCompile Include="Control\UILabel.cpp" />
     <ClCompile Include="Control\UIList.cpp" />
     <ClCompile Include="Control\UIListEx.cpp" />
     <ClCompile Include="Control\UIMenu.cpp" />
+    <ClCompile Include="Control\UIMenuWnd.cpp" />
     <ClCompile Include="Control\UIMenuWndWin32.cpp" />
     <ClCompile Include="Control\UIMsgWnd.cpp" />
     <ClCompile Include="Control\UIOption.cpp" />
@@ -1099,7 +1099,7 @@
     <ClCompile Include="Render\UIRender_gdi.cpp" />
     <ClCompile Include="Render\UIRender_gdiplus.cpp" />
     <ClCompile Include="StdAfx.cpp">
-		<PrecompiledHeader>Create</PrecompiledHeader>
+      <PrecompiledHeader>Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="UIlib.cpp" />
     <ClCompile Include="Utils\DPI.cpp" />
@@ -1150,12 +1150,12 @@
     <ClInclude Include="Control\UIIconButton.h" />
     <ClInclude Include="Control\UIImageBoxEx.h" />
     <ClInclude Include="Control\UIIPAddress.h" />
-    <ClInclude Include="Control\UIIPAddressEx.h" />
     <ClInclude Include="Control\UIIPAddressWndWin32.h" />
     <ClInclude Include="Control\UILabel.h" />
     <ClInclude Include="Control\UIList.h" />
     <ClInclude Include="Control\UIListEx.h" />
     <ClInclude Include="Control\UIMenu.h" />
+    <ClInclude Include="Control\UIMenuWnd.h" />
     <ClInclude Include="Control\UIMenuWndWin32.h" />
     <ClInclude Include="Control\UIMsgWnd.h" />
     <ClInclude Include="Control\UIOption.h" />
@@ -1188,7 +1188,6 @@
     <ClInclude Include="Core\UILangManager.h" />
     <ClInclude Include="Core\UIManager.h" />
     <ClInclude Include="Core\UIManagerWin32.h" />
-    <ClInclude Include="Core\UIMarkup.h" />
     <ClInclude Include="Core\UIResourceManager.h" />
     <ClInclude Include="Core\UIThemeBase.h" />
     <ClInclude Include="Core\UIThemeBlue.h" />
@@ -1210,7 +1209,6 @@
     <ClInclude Include="Layout\UITileLayout.h" />
     <ClInclude Include="Layout\UIVerticalLayout.h" />
     <ClInclude Include="Render\IRender.h" />
-    <ClInclude Include="Render\UIClipGtk.h" />
     <ClInclude Include="Render\UIClipWin32.h" />
     <ClInclude Include="Render\UIObject_gdi.h" />
     <ClInclude Include="Render\UIObject_gdiplus.h" />

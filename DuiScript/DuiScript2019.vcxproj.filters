@@ -55,6 +55,12 @@
     <ClInclude Include="RegCControlUI.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="RegCDialog.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="regColor.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
     <ClInclude Include="angelscript\angelscript\include\angelscript.h">
       <Filter>头文件</Filter>
     </ClInclude>

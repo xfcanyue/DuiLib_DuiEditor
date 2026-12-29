@@ -11,12 +11,11 @@
 #endif
 
 // 判断 VC 版本：VS2010 或更早时不添加后缀，VS2019+ 添加 "2019"
-// #if _MSC_VER >= 1920
-//     #define DUI_LIB_SUFFIX "2019"
-// #else
-//     #define DUI_LIB_SUFFIX ""
-// #endif
-#define DUI_LIB_SUFFIX ""
+#if _MSC_VER >= 1920
+    #define DUI_LIB_SUFFIX "2019"
+#else
+    #define DUI_LIB_SUFFIX ""
+#endif
 // 辅助宏：将 DuiLib 与版本后缀拼接，然后接其余部分
 #define DUI_LIB_NAME(base) "DuiLib" DUI_LIB_SUFFIX base
 

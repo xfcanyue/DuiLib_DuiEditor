@@ -246,7 +246,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <OutDir>$(ProjectDir)Build_$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <OutDir>$(ProjectDir)../bin\</OutDir>
     <IntDir>$(ProjectDir)Build_$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|Win32'">$(ProjectName)_ud</TargetName>
     <TargetName Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|x64'">$(ProjectName)_x64ud</TargetName>
@@ -695,7 +695,6 @@
     <None Include="res\properties.bmp" />
     <None Include="res\properties_hc.bmp" />
     <None Include="res\scrollbar.bmp" />
-    <None Include="res\skin.zip" />
     <None Include="res\sys_dlg_close.png" />
     <None Include="res\sys_dlg_max.png" />
     <None Include="res\sys_dlg_min.png" />
@@ -706,7 +705,6 @@
     <None Include="res\Toolbar256.bmp" />
     <None Include="res\ToolBox\00764.ico" />
     <None Include="res\ToolBox\Active.ico" />
-    <None Include="res\toolbox\bmp1.bin" />
     <None Include="res\ToolBox\Button.ico" />
     <None Include="res\ToolBox\CheckBox.ico" />
     <None Include="res\ToolBox\ChildLayout.ico" />
@@ -723,7 +721,6 @@
     <None Include="res\ToolBox\Grid.ico" />
     <None Include="res\ToolBox\GroupBox.ico" />
     <None Include="res\ToolBox\HorizontalLayout.ico" />
-    <None Include="res\toolbox\icon1.ico" />
     <None Include="res\ToolBox\ie.ico" />
     <None Include="res\ToolBox\ImageBox.ico" />
     <None Include="res\ToolBox\keyboard.ico" />

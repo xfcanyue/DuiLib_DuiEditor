@@ -197,9 +197,6 @@
     <None Include="res\00290.bmp">
       <Filter>资源文件</Filter>
     </None>
-    <None Include="res\toolbox\icon1.ico">
-      <Filter>资源文件</Filter>
-    </None>
     <None Include="res\ToolBox\ColorPalette.ico">
       <Filter>资源文件</Filter>
     </None>
@@ -227,7 +224,6 @@
     <None Include="res\bmp00007.bmp">
       <Filter>资源文件</Filter>
     </None>
-    <None Include="res\skin.zip" />
     <None Include="res\DlgLangTextEdit.xml" />
     <None Include="res\scrollbar.bmp">
       <Filter>资源文件</Filter>
@@ -245,9 +241,6 @@
       <Filter>资源文件</Filter>
     </None>
     <None Include="res\edtico.png">
-      <Filter>资源文件</Filter>
-    </None>
-    <None Include="res\toolbox\bmp1.bin">
       <Filter>资源文件</Filter>
     </None>
   </ItemGroup>

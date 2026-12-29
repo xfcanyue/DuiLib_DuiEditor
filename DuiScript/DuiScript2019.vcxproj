@@ -241,7 +241,7 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <OutDir>$(ProjectDir)Build_$(ProjectName)\$(Platform)\$(Configuration)\</OutDir>
+    <OutDir>$(ProjectDir)../bin\</OutDir>
     <IntDir>$(ProjectDir)Build_$(ProjectName)\$(Platform)\$(Configuration)\</IntDir>
     <LinkIncremental>false</LinkIncremental>
     <GenerateManifest>false</GenerateManifest>
@@ -629,8 +629,10 @@
     <ClInclude Include="basedefine.h" />
     <ClInclude Include="Include\DuiScriptInterface.h" />
     <ClInclude Include="RegCControlUI.h" />
+    <ClInclude Include="RegCDialog.h" />
     <ClInclude Include="RegCDuiString.h" />
     <ClInclude Include="regCLangManagerUI.h" />
+    <ClInclude Include="regColor.h" />
     <ClInclude Include="regCRenderEngine.h" />
     <ClInclude Include="regPaintManagerUI.h" />
     <ClInclude Include="RegPOINT.h" />
