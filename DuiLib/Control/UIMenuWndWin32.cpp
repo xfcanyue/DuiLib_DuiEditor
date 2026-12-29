@@ -1,4 +1,5 @@
 ﻿#include "StdAfx.h"
+#include "../Utils/WindowGeometryWin32.h"
 #include "UIMenuWndWin32.h"
 
 #ifdef DUILIB_WIN32
@@ -57,18 +58,7 @@ LRESULT CMenuWndWin32::OnKillFocus(UINT, WPARAM wParam, LPARAM, uiBool& bHandled
 
 LRESULT CMenuWndWin32::OnSize(UINT, WPARAM, LPARAM, uiBool& bHandled)
 {
-    CDuiSize szRoundCorner = GetPaintManager()->GetRoundCorner();
-    if (!::IsIconic(*this))
-    {
-        CDuiRect rcWnd;
-        ::GetWindowRect(*this, &rcWnd);
-        rcWnd.Offset(-rcWnd.left, -rcWnd.top);
-        rcWnd.right++; rcWnd.bottom++;
-        HRGN hRgn = ::CreateRoundRectRgn(rcWnd.left, rcWnd.top, rcWnd.right, rcWnd.bottom,
-                                         szRoundCorner.cx, szRoundCorner.cy);
-        ::SetWindowRgn(*this, hRgn, uiTrue);
-        //::DeleteObject(hRgn); //系统已接管，不应删
-    }
+    WindowGeometry::UpdateRegion(*this, GetPaintManager()->GetRoundCorner());
     bHandled = uiFalse;
     return 0;
 }

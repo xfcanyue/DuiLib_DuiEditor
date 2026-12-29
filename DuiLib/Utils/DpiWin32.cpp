@@ -9,31 +9,42 @@ typedef HRESULT(WINAPI* LPSetProcessDpiAwareness)(_In_ PROCESS_DPI_AWARENESS val
 typedef HRESULT(WINAPI* LPGetProcessDpiAwareness)(_In_ HANDLE hprocess, _Out_ PROCESS_DPI_AWARENESS* value);
 typedef HRESULT(WINAPI* LPGetDpiForMonitor)(_In_ HMONITOR hmonitor, _In_ MONITOR_DPI_TYPE dpiType, _Out_ UINT* dpiX, _Out_ UINT* dpiY);
 
-HMODULE GetShcoreModule()
+// 按系统目录加载可选的 Shcore API，不依赖应用清单报告的系统版本。
+HMODULE LoadSystemShcore()
 {
-	static HMODULE s_hShcore = ::LoadLibrary(_T("Shcore.dll"));
-	return s_hShcore;
+	TCHAR path[MAX_PATH];
+	const TCHAR suffix[] = _T("\\Shcore.dll");
+	const UINT length = ::GetSystemDirectory(path, MAX_PATH);
+	if (!length || length >= MAX_PATH || length + _countof(suffix) > MAX_PATH) return NULL;
+	::lstrcat(path, suffix);
+	return ::LoadLibrary(path);
 }
 
-LPGetDpiForMonitor GetGetDpiForMonitorProc()
+struct ShcoreApi
 {
-	static LPGetDpiForMonitor s_fn =
-		(LPGetDpiForMonitor)::GetProcAddress(GetShcoreModule(), "GetDpiForMonitor");
-	return s_fn;
-}
+	HMODULE module;
+	LPGetDpiForMonitor getMonitor;
+	LPGetProcessDpiAwareness getAwareness;
+	LPSetProcessDpiAwareness setAwareness;
 
-LPGetProcessDpiAwareness GetGetProcessDpiAwarenessProc()
-{
-	static LPGetProcessDpiAwareness s_fn =
-		(LPGetProcessDpiAwareness)::GetProcAddress(GetShcoreModule(), "GetProcessDpiAwareness");
-	return s_fn;
-}
+	ShcoreApi() : module(LoadSystemShcore()), getMonitor(NULL), getAwareness(NULL), setAwareness(NULL)
+	{
+		if (module) {
+			getMonitor = (LPGetDpiForMonitor)::GetProcAddress(module, "GetDpiForMonitor");
+			getAwareness = (LPGetProcessDpiAwareness)::GetProcAddress(module, "GetProcessDpiAwareness");
+			setAwareness = (LPSetProcessDpiAwareness)::GetProcAddress(module, "SetProcessDpiAwareness");
+		}
+	}
+	~ShcoreApi() { if (module) ::FreeLibrary(module); }
+private:
+	ShcoreApi(const ShcoreApi&);
+	ShcoreApi& operator=(const ShcoreApi&);
+};
 
-LPSetProcessDpiAwareness GetSetProcessDpiAwarenessProc()
+const ShcoreApi& GetShcoreApi()
 {
-	static LPSetProcessDpiAwareness s_fn =
-		(LPSetProcessDpiAwareness)::GetProcAddress(GetShcoreModule(), "SetProcessDpiAwareness");
-	return s_fn;
+	static ShcoreApi api;
+	return api;
 }
 
 } // namespace
@@ -60,22 +71,17 @@ UINT CDpiWin32::GetScale() const
 
 int CDpiWin32::GetDPIOfMonitor(HMONITOR hMonitor)
 {
-	UINT xdpi = 96, ydpi = 96;
-	if (IsWindows8OrGreater())
-	{
-		LPGetDpiForMonitor GetDpiForMonitor = GetGetDpiForMonitorProc();
-		if (GetDpiForMonitor != NULL &&
-			GetDpiForMonitor(hMonitor, MDT_EFFECTIVE_DPI, &xdpi, &ydpi) == S_OK)
-		{
-			return xdpi;
-		}
-	}
+	UINT xdpi = 0, ydpi = 0;
+	LPGetDpiForMonitor getMonitor = GetShcoreApi().getMonitor;
+	if (hMonitor && getMonitor && SUCCEEDED(getMonitor(hMonitor, MDT_EFFECTIVE_DPI, &xdpi, &ydpi)) && xdpi > 0)
+		return static_cast<int>(xdpi);
 
 	// Win7 或 Shcore 调用失败时的回退
-	HDC screen = GetDC(0);
-	xdpi = GetDeviceCaps(screen, LOGPIXELSX);
-	ReleaseDC(0, screen);
-	return xdpi;
+	HDC screen = ::GetDC(NULL);
+	if (!screen) return 96;
+	const int dpi = ::GetDeviceCaps(screen, LOGPIXELSX);
+	::ReleaseDC(NULL, screen);
+	return dpi > 0 ? dpi : 96;
 }
 
 static BOOL CALLBACK FindPrimaryProc(HMONITOR hMon, HDC, LPRECT, LPARAM lp)
@@ -99,24 +105,10 @@ int CDpiWin32::GetMainMonitorDPI()
 
 PROCESS_DPI_AWARENESS CDpiWin32::GetDPIAwareness()
 {
-	if (IsWindows8OrGreater())
-	{
-		LPGetProcessDpiAwareness GetProcessDpiAwareness = GetGetProcessDpiAwarenessProc();
-		if (GetProcessDpiAwareness != NULL)
-		{
-			PROCESS_DPI_AWARENESS awareness = m_Awareness;
-			if (GetProcessDpiAwareness(GetCurrentProcess(), &awareness) == S_OK)
-			{
-				m_Awareness = awareness;
-			}
-		}
-	}
-	else 
-	{
-		if (m_Awareness == PROCESS_PER_MONITOR_DPI_AWARE) {
-			m_Awareness = PROCESS_DPI_UNAWARE;
-		}
-	}
+	LPGetProcessDpiAwareness getAwareness = GetShcoreApi().getAwareness;
+	PROCESS_DPI_AWARENESS awareness = m_Awareness;
+	if (getAwareness && SUCCEEDED(getAwareness(::GetCurrentProcess(), &awareness)))
+		m_Awareness = awareness;
 
 	UpdateSDAScale();
 	return m_Awareness;
@@ -124,39 +116,16 @@ PROCESS_DPI_AWARENESS CDpiWin32::GetDPIAwareness()
 
 uiBool CDpiWin32::SetDPIAwareness(PROCESS_DPI_AWARENESS Awareness)
 {
-	uiBool bRet = uiFalse;
-	if (IsWindows8OrGreater())
-	{
-		LPSetProcessDpiAwareness SetProcessDpiAwareness = GetSetProcessDpiAwarenessProc();
-		if (SetProcessDpiAwareness != NULL)
-		{
-			if (SetProcessDpiAwareness(Awareness) == S_OK)
-			{
-				m_Awareness = Awareness;
-				bRet = uiTrue;
-			}
-			else
-			{
-				GetDPIAwareness();
-			}
-		}
-	}
-	else
-	{
-		if (Awareness == PROCESS_PER_MONITOR_DPI_AWARE)
-		{
-			m_Awareness = PROCESS_SYSTEM_DPI_AWARE;
-			bRet = uiFalse;
-		}
-		else
-		{
-			m_Awareness = Awareness;
-			bRet = uiTrue;
-		}
+	LPSetProcessDpiAwareness setAwareness = GetShcoreApi().setAwareness;
+	if (setAwareness && FAILED(setAwareness(Awareness))) {
+		GetDPIAwareness();
+		return uiFalse;
 	}
 
+	// 旧系统仍保留本地缩放模式，但不报告进程 API 调用成功。
+	m_Awareness = Awareness;
 	UpdateSDAScale();
-	return bRet;
+	return setAwareness ? uiTrue : uiFalse;
 }
 
 uiBool CDpiWin32::SetDPIAwarenessContext(DPI_AWARENESS_CONTEXT context)
@@ -185,7 +154,7 @@ uiBool CDpiWin32::SetPerMonitorV2Awareness()
 	if (SetDPIAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2))
 		return uiTrue;
 
-	LPSetProcessDpiAwareness SetProcessDpiAwareness =GetSetProcessDpiAwarenessProc();
+	LPSetProcessDpiAwareness SetProcessDpiAwareness = GetShcoreApi().setAwareness;
 
 	uiBool bRet = uiFalse;
 	if (SetProcessDpiAwareness != NULL &&

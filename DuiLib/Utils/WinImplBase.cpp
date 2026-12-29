@@ -1,4 +1,5 @@
 ﻿#include "StdAfx.h"
+#include "WindowGeometryWin32.h"
 
 #ifdef DUILIB_WIN32
 #include <algorithm>
@@ -193,24 +194,13 @@ LRESULT WindowImplBase::OnNcHitTest(UINT uMsg, WPARAM wParam, LPARAM lParam, uiB
 
 LRESULT WindowImplBase::OnGetMinMaxInfo(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
-	MONITORINFO Monitor = {};
-	Monitor.cbSize = sizeof(Monitor);
-	::GetMonitorInfo(::MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTOPRIMARY), &Monitor);
-	CDuiRect rcWork = Monitor.rcWork;
-	if( Monitor.dwFlags != MONITORINFOF_PRIMARY ) {
-		rcWork.Offset(-rcWork.left, -rcWork.top);
+	MONITORINFO monitor = { sizeof(monitor) };
+	if (!lParam || !::GetMonitorInfo(::MonitorFromWindow(m_hWnd, MONITOR_DEFAULTTONEAREST), &monitor)) {
+		bHandled = uiFalse;
+		return 0;
 	}
-
-	LPMINMAXINFO lpMMI = (LPMINMAXINFO) lParam;
-	lpMMI->ptMaxPosition.x	= rcWork.left;
-	lpMMI->ptMaxPosition.y	= rcWork.top;
-	lpMMI->ptMaxSize.x = rcWork.GetWidth();
-	lpMMI->ptMaxSize.y = rcWork.GetHeight();
-	lpMMI->ptMaxTrackSize.x = m_pm.GetMaxInfo().cx == 0 ? rcWork.GetWidth() : m_pm.GetMaxInfo().cx;
-	lpMMI->ptMaxTrackSize.y = m_pm.GetMaxInfo().cy == 0 ? rcWork.GetHeight() : m_pm.GetMaxInfo().cy;
-	lpMMI->ptMinTrackSize.x = m_pm.GetMinInfo().cx;
-	lpMMI->ptMinTrackSize.y = m_pm.GetMinInfo().cy;
-
+	WindowGeometry::ApplyWorkArea(*reinterpret_cast<MINMAXINFO*>(lParam), monitor,
+		m_pm.GetMinInfo(), m_pm.GetMaxInfo());
 	bHandled = uiTrue;
 	return 0;
 }
@@ -230,18 +220,7 @@ LRESULT WindowImplBase::OnMouseHover(UINT uMsg, WPARAM wParam, LPARAM lParam, ui
 
 LRESULT WindowImplBase::OnSize(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
-	CDuiSize szRoundCorner = m_pm.GetRoundCorner();
-#if defined(WIN32) && !defined(UNDER_CE)
-	if( !::IsIconic(*this) ) {
-		CDuiRect rcWnd;
-		::GetWindowRect(*this, &rcWnd);
-		rcWnd.Offset(-rcWnd.left, -rcWnd.top);
-		rcWnd.Inflate(0, 0, 1, 1);
-		HRGN hRgn = ::CreateRoundRectRgn(rcWnd.left, rcWnd.top, rcWnd.right, rcWnd.bottom, szRoundCorner.cx, szRoundCorner.cy);
-		::SetWindowRgn(*this, hRgn, uiTrue);
-		::DeleteObject(hRgn);
-	}
-#endif
+	WindowGeometry::UpdateRegion(*this, m_pm.GetRoundCorner());
 	bHandled = uiFalse;
 	return 0;
 }
@@ -389,6 +368,11 @@ LRESULT WindowImplBase::HandleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 	lRes = HandleCustomMessage(uMsg, wParam, lParam, bHandled);
 	if (bHandled) return lRes;
+
+	// 直接发送到窗口的消息不经过消息循环，先允许宿主在 HandleCustomMessage 中拦截。
+	bool bMsgHandled = false;
+	lRes = MessageHandler(uMsg, wParam, lParam, bMsgHandled);
+	if (bMsgHandled) return lRes;
 
 	if (m_pm.MessageHandler(uMsg, wParam, lParam, lRes))
 		return lRes;

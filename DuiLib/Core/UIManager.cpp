@@ -23,6 +23,7 @@ short CPaintManagerUI::m_S = 100;
 short CPaintManagerUI::m_L = 100;
 CStdPtrArray CPaintManagerUI::m_aPreMessages;
 CStdPtrArray CPaintManagerUI::m_aPlugins;
+bool CPaintManagerUI::m_bInitDPIFromMonitor = false;
 CStdPtrArray CPaintManagerUI::m_aFontFiles;
 
 uiBool CPaintManagerUI::UIDESIGNMODE = uiFalse;
@@ -823,28 +824,61 @@ CDPI * CPaintManagerUI::GetDPIObj()
 
 void CPaintManagerUI::SetDPI(int iDPI)
 {
-	if (GetDPIObj()->GetDPI() == iDPI)
-		return;
+	SetDPI(iDPI, NULL);
+}
+
+void CPaintManagerUI::SetDPI(int iDPI, const CDuiRect* pSuggestedRect)
+{
+	if (iDPI <= 0 || MulDiv(iDPI, 100, 96) <= 0) return;
+	CDPI* pDPI = GetDPIObj();
+	const bool bChanged = pDPI->GetDPI() != static_cast<UINT>(iDPI);
+	if (!bChanged && !pSuggestedRect) return;
 
 	CDuiRect rcWnd;
-	GetWindowRect(&rcWnd);
-	const uiBool bZoomed = IsZoomed();
+	const bool bHasWindow = GetWindowRect(&rcWnd) != uiFalse;
+	const bool bResize = bHasWindow && !IsZoomed();
 	CDuiSize szWindowLogical;
-	if (!bZoomed)
-		szWindowLogical = GetDPIObj()->PixelToLogical(CDuiSize(rcWnd));
+	if (bResize && !pSuggestedRect)
+		szWindowLogical = pDPI->PixelToLogical(CDuiSize(rcWnd));
 
-	GetDPIObj()->SetDPI(iDPI);
-
-	ResetDPIAssets();
-	CDuiRect rcNewWindow = rcWnd;
-	if (!bZoomed)
+	if (bChanged)
 	{
-		CDuiSize szWindowPixel = GetDPIObj()->LogicalToPixel(szWindowLogical);
-		rcNewWindow.SetRect(rcWnd.LeftTop(), szWindowPixel);
+		pDPI->SetDPI(iDPI);
+		ResetDPIAssets();
 	}
-	SetWindowPos(rcNewWindow.left, rcNewWindow.top, rcNewWindow.GetWidth(), rcNewWindow.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);
+
+	if (bHasWindow)
+	{
+		// 跨屏时优先使用系统建议的位置和尺寸，最大化窗口保持原矩形。
+		if (bResize)
+		{
+			if (pSuggestedRect)
+				rcWnd = *pSuggestedRect;
+			else
+				rcWnd.SetRect(rcWnd.LeftTop(), pDPI->LogicalToPixel(szWindowLogical));
+		}
+		SetWindowPos(rcWnd.left, rcWnd.top, rcWnd.GetWidth(), rcWnd.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);
+	}
 	if (GetRoot() != NULL) GetRoot()->NeedUpdate();
 	PostMessage(UIMSG_SET_DPI, 0, 0);
+}
+
+bool CPaintManagerUI::SetInitDPIFromMonitor(bool bAuto)
+{
+	const bool bOld = m_bInitDPIFromMonitor;
+	m_bInitDPIFromMonitor = bAuto;
+	return bOld;
+}
+
+bool CPaintManagerUI::EnablePerMonitorDPIAwareness()
+{
+#ifdef DUILIB_WIN32
+	static bool bEnabled = false;
+	if (!bEnabled) bEnabled = CDpiWin32::SetPerMonitorV2Awareness() != uiFalse;
+	return bEnabled;
+#else
+	return false;
+#endif
 }
 
 void CPaintManagerUI::SetMainMonitorDefaultDPI()
@@ -879,15 +913,6 @@ CControlUI* CPaintManagerUI::GetFocus() const
 
 void CPaintManagerUI::SetFocus(CControlUI* pControl)
 {
-	//设计器模式，设置控件的焦点，不要设置窗口焦点
-	if(!UIDESIGNMODE)
-	{
-		// Paint manager window has focus?
-		UIWND hFocusWnd = GetWndFocus();
-		if( hFocusWnd != m_hWndPaint && pControl != m_pFocus ) 
-			SetWndFocus();
-	}
-
 	// Already has focus?
 	if( pControl == m_pFocus ) return;
 	// Remove focus from old control
@@ -902,6 +927,8 @@ void CPaintManagerUI::SetFocus(CControlUI* pControl)
 		m_pLastFocus = m_pFocus;
 		m_pFocus = NULL;
 	}
+	// SetWndFocus 会同步触发 WM_SETFOCUS，须先清空旧焦点，避免原生 EDIT 再次抢回焦点。
+	if (!UIDESIGNMODE && GetWndFocus() != m_hWndPaint) SetWndFocus();
 	if( pControl == NULL ) return;
 	// Set focus to new control
 	if( pControl != NULL 
@@ -1837,6 +1864,22 @@ bool CPaintManagerUI::PreMessageHandler(UINT uMsg, WPARAM wParam, LPARAM lParam,
 bool CPaintManagerUI::MessageHandler(UINT uMsg, WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 {
 	if (m_hWndPaint == NULL) return false;
+#ifdef DUILIB_WIN32
+	if (uMsg == WM_CAPTURECHANGED || uMsg == WM_CANCELMODE)
+	{
+		if (uMsg == WM_CAPTURECHANGED) m_bMouseCapture = false;
+		// 捕获意外丢失时取消拖动，不用模拟抬起提交滑块位置。
+		if (m_pEventClick)
+		{
+			CScrollBarUI* pBar = static_cast<CScrollBarUI*>(m_pEventClick->GetInterface(DUI_CTR_SCROLLBAR));
+			if (pBar)
+			{
+				m_pEventClick = NULL;
+				pBar->CancelInteraction();
+			}
+		}
+	}
+#endif
 	// Cycle through listeners
 	for (int i = 0; i < m_aMessageFilters.GetSize(); i++)
 	{
@@ -1908,6 +1951,28 @@ bool CPaintManagerUI::MessageHandler(UINT uMsg, WPARAM wParam, LPARAM lParam, LR
 			return false;
 			return OnPrintClient(wParam, lParam, lRes);
 			break;
+#ifdef DUILIB_WIN32
+		case WM_MOVE:
+			// 分层窗口的原生 EDIT 是独立弹窗，不随宿主自动移动。
+			if (IsLayered() && m_pFocus)
+			{
+				CEditUI* pEdit = static_cast<CEditUI*>(m_pFocus->GetInterface(DUI_CTR_EDIT));
+				if (pEdit) pEdit->UpdateNativeWindowPosition();
+			}
+			return false;
+#endif
+		case WM_DPICHANGED:
+#ifdef DUILIB_WIN32
+			if (lParam)
+			{
+				CDuiRect rcSuggested(reinterpret_cast<LPCRECT>(lParam));
+				SetDPI(LOWORD(wParam), &rcSuggested);
+			}
+			else
+#endif
+				SetDPI(LOWORD(wParam));
+			lRes = 0;
+			return true;
 		case WM_GETMINMAXINFO:
 			return OnGetMaxMinInfo(wParam, lParam, lRes);
 			break;
@@ -2160,6 +2225,10 @@ bool CPaintManagerUI::OnLButtonDown(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 
 	// 开启捕获
 	SetCapture();
+#ifdef DUILIB_WIN32
+	if (!IsCaptured() && pControl->IsEnabled() && pControl->IsMouseEnabled() && pControl->GetInterface(DUI_CTR_SCROLLBAR))
+		return false;
+#endif
 	// 事件处理
 	m_pEventClick = pControl;
 	pControl->SetFocus();
@@ -2182,18 +2251,19 @@ bool CPaintManagerUI::OnLButtonUp(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 	CDuiPoint pt(lParam);
 	m_ptLastMousePos = pt;
 	if (m_pEventClick == NULL) return false;
+	// 正常抬起先取走点击目标，避免 ReleaseCapture 同步触发取消。
+	CControlUI* pClick = m_pEventClick;
+	m_pEventClick = NULL;
 	ReleaseCapture();
 	TEventUI event = { 0 };
 	event.Type = UIEVENT_BUTTONUP;
-	event.pSender = m_pEventClick;
+	event.pSender = pClick;
 	event.wParam = wParam;
 	event.lParam = lParam;
 	event.ptMouse = pt;
 	event.wKeyState = (WORD)wParam;
 	event.dwTimestamp = GetTickCount();
 
-	CControlUI* pClick = m_pEventClick;
-	m_pEventClick = NULL;
 	pClick->Event(event);
 
 	return false;

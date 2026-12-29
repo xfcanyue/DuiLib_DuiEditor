@@ -15,7 +15,7 @@ CEditUI::CEditUI()
 {
 	SetTextPadding(CDuiRect(4, 3, 4, 3));
 	SetBkColor(0xFFFFFFFF);
-	
+
 	m_uMaxChar = 255;
 	m_bPasswordMode = false;
 	m_bAutoSelAll = false;
@@ -36,6 +36,10 @@ CEditUI::CEditUI()
 
 CEditUI::~CEditUI()
 {
+#ifdef DUILIB_WIN32
+	// OnFinalMessage 和 CEditWnd 析构时仍会访问所属控件。
+	if (HWND hWnd = GetNativeEditWindow()) ::DestroyWindow(hWnd);
+#endif
 }
 
 LPCTSTR CEditUI::GetClass() const
@@ -56,6 +60,84 @@ UINT CEditUI::GetControlFlags() const
 	return UIFLAG_SETCURSOR | UIFLAG_TABSTOP;
 }
 
+void CEditUI::FocusEditor()
+{
+	if (!m_pWindow) {
+		m_pWindow = new DuiLibEditWnd(this);
+		m_pWindow->Init();
+		Invalidate();
+		return;
+	}
+#ifdef DUILIB_WIN32
+	HWND hwnd = GetNativeEditWindow();
+	if (hwnd && ::GetFocus() != hwnd) ::SetFocus(hwnd);
+#endif
+}
+
+#ifdef DUILIB_WIN32
+HWND CEditUI::GetNativeEditWindow() const
+{
+	if (!m_pWindow) return NULL;
+	HWND hwnd = m_pWindow->GetHWND();
+	return ::IsWindow(hwnd) ? hwnd : NULL;
+}
+
+void CEditUI::SetFocus()
+{
+	// 逻辑焦点未变时只恢复原生焦点，避免重复触发焦点通知。
+	if (m_pManager && m_pManager->GetFocus() == this) {
+		if (IsVisible() && IsEnabled()) FocusEditor();
+		return;
+	}
+	CLabelUI::SetFocus();
+}
+
+void CEditUI::SetFont(LPCTSTR index)
+{
+	// 同一 ID 可能已重新注册，重新解析缓存的字体属性。
+	if (index && m_pFont && GetFont() == index) m_pFont.Release();
+	CLabelUI::SetFont(index);
+	UpdateNativeWindowPosition();
+}
+#endif
+
+void CEditUI::SetMaxChar(UINT uMax)
+{
+	m_uMaxChar = uMax;
+#ifdef DUILIB_WIN32
+	if (HWND hwnd = GetNativeEditWindow()) ::SendMessage(hwnd, EM_SETLIMITTEXT, uMax, 0);
+#endif
+}
+
+void CEditUI::SetReadOnly(bool bReadOnly)
+{
+	CLabelUI::SetReadOnly(bReadOnly);
+#ifdef DUILIB_WIN32
+	if (HWND hwnd = GetNativeEditWindow()) ::SendMessage(hwnd, EM_SETREADONLY, bReadOnly, 0);
+#endif
+}
+
+void CEditUI::SetNativeEditBkColor(CDuiColor dwColor)
+{
+	if (m_dwEditbkColor == dwColor) return;
+	m_dwEditbkColor = dwColor;
+#ifdef DUILIB_WIN32
+	if (HWND hwnd = GetNativeEditWindow()) {
+		static_cast<CEditWndWin32*>(m_pWindow)->UpdateBrush();
+		::InvalidateRect(hwnd, NULL, TRUE);
+	}
+#endif
+}
+
+void CEditUI::SetNativeEditTextColor(CDuiColor dwColor)
+{
+	if (m_dwEditTextColor == dwColor) return;
+	m_dwEditTextColor = dwColor;
+#ifdef DUILIB_WIN32
+	if (HWND hwnd = GetNativeEditWindow()) ::InvalidateRect(hwnd, NULL, TRUE);
+#endif
+}
+
 void CEditUI::DoEvent(TEventUI& event)
 {
 	if( !IsMouseEnabled() && event.Type > UIEVENT__MOUSEBEGIN && event.Type < UIEVENT__MOUSEEND ) {
@@ -69,36 +151,43 @@ void CEditUI::DoEvent(TEventUI& event)
 		GetManager()->SetCursor(DUI_IBEAM);
 		return;
 	}
+#ifndef DUILIB_WIN32
 	if( event.Type == UIEVENT_WINDOWSIZE )
 	{
 		if( m_pWindow != NULL ) m_pManager->SetFocusNeeded(this);
 	}
+#endif
 	if( event.Type == UIEVENT_SCROLLWHEEL )
 	{
 		if( m_pWindow != NULL ) return;
 	}
-	if( event.Type == UIEVENT_SETFOCUS && IsEnabled() ) 
+#ifdef DUILIB_WIN32
+	// 宿主可能已收到排队的 WM_CHAR，只转发可打印字符，不抢其他子窗口的焦点。
+	if (event.Type == UIEVENT_CHAR && event.wParam >= 0x20 && event.wParam != 0x7F &&
+		IsEnabled() && IsVisible() && !IsReadOnly() && m_pManager && m_pManager->GetFocus() == this) {
+		HWND focus = ::GetFocus();
+		if (focus && (focus == m_pManager->GetPaintWindow() || focus == GetNativeEditWindow())) {
+			FocusEditor();
+			if (HWND hwnd = GetNativeEditWindow()) ::SendMessage(hwnd, WM_CHAR, event.wParam, event.lParam);
+			return;
+		}
+	}
+#endif
+	if (event.Type == UIEVENT_SETFOCUS && IsEnabled()) {
+#ifndef DUILIB_WIN32
+		if (m_pWindow) return;
+#endif
+		FocusEditor();
+	}
+	if( event.Type == UIEVENT_KILLFOCUS && IsEnabled() )
 	{
-		if( m_pWindow ) return;
-		m_pWindow = new DuiLibEditWnd(this);
-		ASSERT(m_pWindow);
-		m_pWindow->Init();
 		Invalidate();
 	}
-	if( event.Type == UIEVENT_KILLFOCUS && IsEnabled() ) 
-	{
-		Invalidate();
-	}
-	if( event.Type == UIEVENT_BUTTONDOWN || event.Type == UIEVENT_DBLCLICK || event.Type == UIEVENT_RBUTTONDOWN) 
+	if( event.Type == UIEVENT_BUTTONDOWN || event.Type == UIEVENT_DBLCLICK || event.Type == UIEVENT_RBUTTONDOWN)
 	{
 		if( IsEnabled() ) {
 			GetManager()->ReleaseCapture();
-			if( IsFocused() && m_pWindow == NULL )
-			{
-				m_pWindow = new DuiLibEditWnd(this);
-				ASSERT(m_pWindow);
-				m_pWindow->Init();
-			}
+			if (IsFocused() && !m_pWindow) FocusEditor();
 			else if( m_pWindow != NULL )
 			{
 				if (!m_bAutoSelAll) {
@@ -114,11 +203,11 @@ void CEditUI::DoEvent(TEventUI& event)
 		}
 		return;
 	}
-	if( event.Type == UIEVENT_MOUSEMOVE ) 
+	if( event.Type == UIEVENT_MOUSEMOVE )
 	{
 		return;
 	}
-	if( event.Type == UIEVENT_BUTTONUP ) 
+	if( event.Type == UIEVENT_BUTTONUP )
 	{
 		return;
 	}
@@ -172,44 +261,31 @@ void CEditUI::SetSelAll()
 
 void CEditUI::SetReplaceSel(LPCTSTR lpszReplace)
 {
-	if (m_pWindow) m_pWindow->ReplaceSel(lpszReplace);
+	if (m_pWindow && lpszReplace) m_pWindow->ReplaceSel(lpszReplace);
+}
+
+void CEditUI::UpdateNativeWindowPosition()
+{
+	if (!m_pWindow) return;
+	CDuiRect rcPos = m_pWindow->CalPos();
+	m_pWindow->SetWindowPos(rcPos.left, rcPos.top, rcPos.GetWidth(), rcPos.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
 void CEditUI::SetPos(CDuiRect rc, bool bNeedInvalidate)
 {
 	CControlUI::SetPos(rc, bNeedInvalidate);
-	if( m_pWindow != NULL ) 
-	{
-		CDuiRect rcPos = m_pWindow->CalPos();
-		m_pWindow->SetWindowPos(rcPos.left, rcPos.top, rcPos.GetWidth(), rcPos.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);        
-	}
+	UpdateNativeWindowPosition();
 }
 
 void CEditUI::Move(CDuiSize szOffset, bool bNeedInvalidate)
 {
 	CControlUI::Move(szOffset, bNeedInvalidate);
-	if( m_pWindow != NULL ) 
-	{
-		CDuiRect rcPos = m_pWindow->CalPos();
-		m_pWindow->SetWindowPos(rcPos.left, rcPos.top, rcPos.GetWidth(), rcPos.GetHeight(), SWP_NOZORDER | SWP_NOACTIVATE);        
-	}
-}
-
-void CEditUI::SetVisible(bool bVisible)
-{
-	CControlUI::SetVisible(bVisible);
-	if( !IsVisible() && m_pWindow != NULL ) m_pManager->SetFocus(NULL);
-}
-
-void CEditUI::SetInternVisible(bool bVisible)
-{
-	CControlUI::SetInternVisible(bVisible);
-	if( !IsVisible() && m_pWindow != NULL ) m_pManager->SetFocus(NULL);
+	UpdateNativeWindowPosition();
 }
 
 CDuiSize CEditUI::EstimateSize(CDuiSize szAvailable)
 {
-	if(IsAutoCalcHeight() && !IsMultiLine()) 
+	if(IsAutoCalcHeight() && !IsMultiLine())
 		return CDuiSize(GetFixedWidth(), GetFontHeight() + LogicalToPixel(6));
 	return CControlUI::EstimateSize(szAvailable);
 }
@@ -217,7 +293,7 @@ CDuiSize CEditUI::EstimateSize(CDuiSize szAvailable)
 void CEditUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 {
 	if( _tcsicmp(pstrName, _T("numberonly")) == 0 ) SetNumberOnly(_tcsicmp(pstrValue, _T("true")) == 0);
-	else if( _tcscmp(pstrName, _T("autoselall")) == 0 ) SetAutoSelAll(_tcscmp(pstrValue, _T("true")) == 0);	
+	else if( _tcscmp(pstrName, _T("autoselall")) == 0 ) SetAutoSelAll(_tcscmp(pstrValue, _T("true")) == 0);
 	else if( _tcsicmp(pstrName, _T("password")) == 0 ) SetPasswordMode(_tcsicmp(pstrValue, _T("true")) == 0);
 	else if( _tcsicmp(pstrName, _T("passwordchar")) == 0 ) SetPasswordChar(*pstrValue);
 	else if( _tcsicmp(pstrName, _T("maxchar")) == 0 ) SetMaxChar(_ttoi(pstrValue));
@@ -248,13 +324,13 @@ void CEditUI::PaintText(UIRender *pRender)
 		sText = GetTipValue();
 		dwColor = GetTipValueColor();
 	}
-	else 
+	else
 	{
 		if(IsPasswordMode())
 		{
 			int length = sText.GetLength();
 			sText.Empty();
-			for(int i=0; i<length; i++) 
+			for(int i=0; i<length; i++)
 				sText += GetPasswordChar();
 		}
 
@@ -298,8 +374,8 @@ CEditWnd::~CEditWnd()
 	else if(m_pOwner->GetInterface(DUI_CTR_COMBO)) { ((CComboUI *)m_pOwner)->m_pEditWindow = NULL; }
 }
 
-void CEditWnd::SetOwnerText(LPCTSTR sText)	
-{ 
+void CEditWnd::SetOwnerText(LPCTSTR sText)
+{
 	if(m_pOwner->GetInterface(DUI_CTR_EDIT)) { ((CEditUI *)m_pOwner)->m_sText = sText; }
 	else if(m_pOwner->GetInterface(DUI_CTR_COMBO)) { ((CComboUI *)m_pOwner)->m_sText = sText; }
 }
@@ -372,7 +448,6 @@ CDuiColor CEditWnd::GetNativeEditBkColor() const
 	if(m_pOwner->GetInterface(DUI_CTR_EDIT))
 		return ((CEditUI *)m_pOwner)->GetNativeEditBkColor();
 	return m_pOwner->GetBkColor();
-	return CDuiColor::White; //内嵌窗口的背景透明时，应该仿照WIN32的方式，暂时返回白色。
 }
 
 CDuiColor CEditWnd::GetNativeEditTextColor() const
@@ -380,7 +455,6 @@ CDuiColor CEditWnd::GetNativeEditTextColor() const
 	if(m_pOwner->GetInterface(DUI_CTR_EDIT))
 		return ((CEditUI *)m_pOwner)->GetNativeEditTextColor();
 	return m_pOwner->GetTextColor();
-	return CDuiColor::Black;
 }
 
 bool CEditWnd::IsAutoSelAll()

@@ -18,7 +18,8 @@ public:
 	virtual LPVOID GetInterface(LPCTSTR pstrName) override;
 	virtual UINT GetControlFlags() const override;
 
-	void SetMaxChar(UINT uMax)					{ m_uMaxChar = uMax; }
+	void SetMaxChar(UINT uMax);
+	virtual void SetReadOnly(bool bReadOnly) override;
 	UINT GetMaxChar()							{ return m_uMaxChar; }
 	void SetPasswordMode(bool bPasswordMode)	{ m_bPasswordMode = bPasswordMode; }
 	bool IsPasswordMode() const					{ return m_bPasswordMode; }
@@ -35,9 +36,9 @@ public:
 	void SetWantReturn(bool bWantReturn = true) { m_bWantReturn = bWantReturn; }
 	bool IsWantReturn()							{ return m_bWantReturn; }
 
-	void SetNativeEditBkColor(CDuiColor dwColor)	{ m_dwEditbkColor = dwColor; }
+	void SetNativeEditBkColor(CDuiColor dwColor);
 	CDuiColor GetNativeEditBkColor() const			{ return m_dwEditbkColor; }
-	void SetNativeEditTextColor(CDuiColor dwColor ) { m_dwEditTextColor = dwColor; }
+	void SetNativeEditTextColor(CDuiColor dwColor);
 	CDuiColor GetNativeEditTextColor() const		{ return m_dwEditTextColor; }
 
 	bool IsAutoSelAll()							{ return m_bAutoSelAll; }
@@ -55,10 +56,16 @@ public:
 	void SetSelAll();
 	void SetReplaceSel(LPCTSTR lpszReplace);
 
+#ifdef DUILIB_WIN32
+	// 借用句柄，编辑框失焦或销毁后可能失效。
+	HWND GetNativeEditWindow() const;
+	virtual void SetFocus() override;
+	virtual void SetFont(LPCTSTR index) override;
+#endif
+	// 分层窗口在不触发布局的情况下移动后，也需同步编辑框位置。
+	void UpdateNativeWindowPosition();
 	virtual void SetPos(CDuiRect rc, bool bNeedInvalidate = true) override;
 	virtual void Move(CDuiSize szOffset, bool bNeedInvalidate = true) override;
-	virtual void SetVisible(bool bVisible = true) override;
-	virtual void SetInternVisible(bool bVisible = true) override;
 	virtual CDuiSize EstimateSize(CDuiSize szAvailable) override;
 	virtual void DoEvent(TEventUI& event) override;
 	virtual void SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue) override;
@@ -67,6 +74,7 @@ public:
 
 	virtual bool OnEnableResponseDefaultKeyEvent(WPARAM wParam) override;
 protected:
+	void FocusEditor();
 	CEditWnd* m_pWindow;
 
 	UINT m_uMaxChar;
