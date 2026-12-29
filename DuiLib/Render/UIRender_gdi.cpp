@@ -234,18 +234,15 @@ UIBitmap *UIRender_gdi::GetBitmap()
 
 bool UIRender_gdi::Resize(int width, int height)
 {
-	if(!m_curBmp) 
+	if (!m_curBmp || width <= 0 || height <= 0)
 		return false;
 
 	if(m_curBmp->GetWidth() == width && m_curBmp->GetHeight() == height)
 		return false;
 
-	// 保留旧帧内容:先按新尺寸另建位图,把旧内容按左上角对齐逐行拷入,
-	// 再切换并释放旧位图。原先"销毁+重建"使后备位图在每次尺寸变化后
-	// 都是全零(黑)图像:窗口缩放扩大时,新暴露区域在下一次整窗重绘之前
-	// 一直是黑块/未定义像素,释放鼠标后的整帧重绘也多出一次大块分配。
+	// 保留缩放前的重叠区域，避免拖动窗口时闪黑。
 	CStdRefPtr<UIBitmap> bmpNew = MakeRefPtr<UIBitmap>(UIGlobal::CreateBitmap());
-	if(!bmpNew->CreateARGB32Bitmap(m_hDC, width, height, uiTrue))
+	if(!bmpNew || !bmpNew->CreateARGB32Bitmap(m_hDC, width, height, uiTrue))
 		return false;
 
 	const int oldWidth = m_curBmp->GetWidth();
@@ -256,6 +253,7 @@ bool UIRender_gdi::Resize(int width, int height)
 	BYTE* pDstBits = bmpNew->GetBits();
 	if(copyWidth > 0 && copyHeight > 0 && pSrcBits != NULL && pDstBits != NULL)
 	{
+		::GdiFlush(); // 直接读取 DIB 之前先完成挂起的 GDI 绘制。
 		const int pitchSrc = oldWidth * 4;
 		const int pitchDst = width * 4;
 		const size_t cbRow = static_cast<size_t>(copyWidth) * 4;
@@ -264,9 +262,19 @@ bool UIRender_gdi::Resize(int width, int height)
 				pSrcBits + static_cast<size_t>(y) * pitchSrc, cbRow);
 	}
 
-	// SelectObject 会把新位图选入 m_hDC 并完成 m_curBmp 的引用交接,
-	// 旧位图在脱选后被真正释放(与原实现的 GDI 生命周期一致)。
-	SelectObject(bmpNew);
+	// Resize 替换当前画布，不是临时选择绘图对象。保留原有的恢复关系，
+	// 否则 GetTextSize 或帧末 RestoreObject 会切回缩放前的 1x1 位图。
+	if (!::SelectObject(m_hDC, bmpNew->GetHBITMAP())) return false;
+	if (m_defBmp == m_curBmp)
+	{
+		m_defBmp = bmpNew;
+		m_lastBmp = bmpNew;
+	}
+	else if (m_lastBmp == m_curBmp)
+	{
+		m_lastBmp = bmpNew;
+	}
+	m_curBmp = bmpNew;
 	return true;
 }
 

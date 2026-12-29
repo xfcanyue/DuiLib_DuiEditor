@@ -563,6 +563,86 @@ void CheckNativeEditColors(HWND edit, COLORREF text, COLORREF background, UINT c
     ::DeleteDC(dc);
 }
 
+// NormalControl.xml scrolls a titled GroupBox into view. Measuring its title
+// must not switch the bitmap underneath the controls that paint after it.
+void CheckScrollPainting(HWND host)
+{
+    CPaintManagerWin32UI pm;
+    pm.Init(host);
+    pm.GetDPIObj()->SetDPI(96);
+    auto* column = new CVerticalLayoutUI;
+    column->EnableScrollBar(true, false);
+    column->SetScrollStepSize(32);
+    column->SetBkColor(0xFF101010);
+    auto* spacer = new CControlUI;
+    spacer->SetFixedHeight(160);
+    column->Add(spacer);
+    auto* group = new CGroupBoxUI;
+    group->SetText(L"Title");
+    group->SetFixedHeight(40);
+    column->Add(group);
+    auto* row = new CControlUI;
+    row->SetFixedHeight(200);
+    row->SetBkColor(0xFF336699);
+    column->Add(row);
+    pm.AttachDialog(column);
+    const CDuiRect viewport(0, 0, 240, 160);
+    column->SetPos(viewport, false);
+    POINT pt{10, 10};
+    ::ClientToScreen(host, &pt);
+    UIRender* render = pm.Render();
+    // Scroll past the group and back through it, not just to the first visible row.
+    for (int i = 0; i <= 14; ++i) {
+        const int step = i <= 7 ? i : 14 - i;
+        if (i) {
+            LRESULT result = 0;
+            const int delta = i <= 7 ? -WHEEL_DELTA : WHEEL_DELTA;
+            pm.MessageHandler(WM_MOUSEWHEEL, MAKEWPARAM(0, delta), MAKELPARAM(pt.x, pt.y), result);
+        }
+        CHECK(column->GetScrollPos().cy == step * 32);
+        CHECK(row->GetPos().top == 200 - step * 32);
+        // Follow OnPaint's DC and object restore order on the hidden test host.
+        render->Resize(viewport);
+        const HBITMAP target = render->GetBitmap()->GetHBITMAP();
+        render->SaveDC();
+        column->Paint(render, viewport, nullptr);
+        CHECK(::GetCurrentObject(render->GetDC(), OBJ_BITMAP) == target);
+        render->RestoreDC();
+        CHECK(::GetPixel(render->GetDC(), 30, 150) == (step < 2 ? RGB(16, 16, 16) : RGB(51, 102, 153)));
+        render->RestoreObject();
+        CHECK(render->GetBitmap()->GetHBITMAP() == target);
+        CHECK(render->GetWidth() == 240 && render->GetHeight() == 160);
+    }
+}
+
+void CheckBackBufferResize(HWND host)
+{
+    CPaintManagerWin32UI pm;
+    pm.Init(host);
+    UIRender* render = pm.Render();
+    CHECK(render->Resize(64, 64));
+    const COLORREF marker = RGB(17, 33, 55);
+    ::SetPixelV(render->GetDC(), 8, 12, marker);
+    CHECK(render->Resize(128, 128));
+    CHECK(::GetPixel(render->GetDC(), 8, 12) == marker);
+    CHECK(render->Resize(32, 32));
+    CHECK(!render->Resize(32, 32));
+    CHECK(!render->Resize(0, 32));
+    const HBITMAP target = render->GetBitmap()->GetHBITMAP();
+    render->RestoreDefaultObject();
+    CHECK(::GetCurrentObject(render->GetDC(), OBJ_BITMAP) == target);
+    CHECK(::GetPixel(render->GetDC(), 8, 12) == marker);
+
+    // A temporary drawing surface still needs to restore the original canvas.
+    CStdRefPtr<UIBitmap> temp = MakeRefPtr<UIBitmap>(UIGlobal::CreateBitmap());
+    CHECK(temp->CreateARGB32Bitmap(render->GetDC(), 16, 16, uiTrue));
+    render->SelectObject(temp);
+    CHECK(render->Resize(24, 24));
+    render->RestoreObject();
+    CHECK(::GetCurrentObject(render->GetDC(), OBJ_BITMAP) == target);
+    CHECK(::GetPixel(render->GetDC(), 8, 12) == marker);
+}
+
 void CheckScrollCapture(HWND host)
 {
     struct Manager : CPaintManagerWin32UI {
@@ -611,9 +691,9 @@ void CheckScrollCapture(HWND host)
     ::SetWindowLongPtrW(host, GWLP_USERDATA, 0);
 }
 
-DWORD WINAPI NativeEditRegressionThread(void*)
+DWORD WINAPI Win32RegressionThread(void*)
 {
-    const wchar_t* class_name = L"DuiLibNativeEditRegressionHost";
+    const wchar_t* class_name = L"DuiLibWin32RegressionHost";
     WNDCLASSW wc{};
     wc.lpfnWndProc = NativeEditTestHostProc;
     wc.hInstance = ::GetModuleHandleW(nullptr);
@@ -630,6 +710,8 @@ DWORD WINAPI NativeEditRegressionThread(void*)
     }
     CHECK(!::IsWindowVisible(host));
     CheckScrollCapture(host);
+    CheckScrollPainting(host);
+    CheckBackBufferResize(host);
     {
         CPaintManagerWin32UI pm;
         pm.Init(host);
@@ -759,11 +841,11 @@ DWORD WINAPI NativeEditRegressionThread(void*)
 }
 } // namespace
 
-static void test_native_edit_regressions()
+static void test_win32_window_regressions()
 {
     // A private message queue prevents focus and message pumping from touching the
     // test runner's window thread or requiring a foreground interactive desktop.
-    HANDLE thread = ::CreateThread(nullptr, 0, NativeEditRegressionThread, nullptr, 0, nullptr);
+    HANDLE thread = ::CreateThread(nullptr, 0, Win32RegressionThread, nullptr, 0, nullptr);
     CHECK(thread != nullptr);
     if (!thread) return;
     CHECK(::WaitForSingleObject(thread, INFINITE) == WAIT_OBJECT_0);
@@ -794,7 +876,7 @@ int main()
 	RUN_TEST(test_native_focus_handoff);
 	RUN_TEST(test_layout_noop_and_early_dpi);
 #ifdef DUILIB_WIN32
-	RUN_TEST(test_native_edit_regressions);
+	RUN_TEST(test_win32_window_regressions);
 #endif
 
 	wprintf(L"== %d passed, %d failed ==\n", g_passed, g_failed);
