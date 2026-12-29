@@ -56,7 +56,7 @@ public:
 		CControlUI* pControl = this->GetManager()->FindControl(this->m_sSwitchControlVisible);
 		if(!pControl) return;
 		bool bVisible = pControl->IsPaneVisible();
-		bool bSel = IsSelectedState();
+		bool bSel = this->IsSelectedState();
 		if(bSel && !bVisible)
 		{
 			pControl->SetPaneVisible(true);
@@ -100,10 +100,10 @@ public:
 	virtual bool IsSelected() const
 	{
 		if(this->m_sSwitchControlVisible.IsEmpty())
-			return IsSelectedState();
+			return this->IsSelectedState();
 
 		CControlUI* pControl = static_cast<CControlUI*>(this->GetManager()->FindControl(this->m_sSwitchControlVisible.GetData()));
-		if(!pControl) return IsSelectedState();
+		if(!pControl) return this->IsSelectedState();
 		return pControl->IsVisible();
 	}
 

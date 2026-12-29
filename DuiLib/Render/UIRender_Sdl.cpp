@@ -1,6 +1,7 @@
 ﻿#include "StdAfx.h"
+#include <math.h>
 
-#include "../Render/UIRender_sdl.h"
+#include "../Render/UIRender_Sdl.h"
 
 #ifdef DUILIB_SDL
 namespace DuiLib {

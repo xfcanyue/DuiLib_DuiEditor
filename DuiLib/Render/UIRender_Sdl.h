@@ -2,7 +2,7 @@
 #define __UIRENDER_Sdl_H__
 #pragma once
 
-#include "UIObject_sdl.h"
+#include "UIObject_Sdl.h"
 
 #ifdef DUILIB_SDL
 namespace DuiLib {
