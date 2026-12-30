@@ -1,5 +1,7 @@
 ﻿#include "StdAfx.h"
 
+#include <math.h>
+
 #include "../Render/UIRender_sdl.h"
 
 #ifdef DUILIB_SDL
