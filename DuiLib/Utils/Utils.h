@@ -751,11 +751,6 @@ public:
 	{
 		p = NULL;
 	}
-	CStdRefPtr(int nNull) throw()
-	{
-		(void)nNull;
-		p = NULL;
-	}
 	CStdRefPtr(T* lp) throw()
 	{
 		p = lp;

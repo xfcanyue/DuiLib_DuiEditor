@@ -205,9 +205,9 @@ RefUIFont UIFontAttr::GetFont(CPaintManagerUI* pManager)
 
 	// 释放旧的UIFont，不需要主动释放. 
 	m_pFont = MakeRefPtr<UIFont>(UIGlobal::CreateFont());
-	if (!m_pFont) { m_pFont = NULL; return NULL; }
+	if (!m_pFont) { m_pFont = nullptr; return nullptr; }
 
-	if(!m_pFont->CreateFont(info)) { m_pFont = NULL; return NULL; }
+	if(!m_pFont->CreateFont(info)) { m_pFont = nullptr; return nullptr; }
 
 	UIFont::AddCachedFont(sKey, m_pFont);
 	m_sKey = sKey;
