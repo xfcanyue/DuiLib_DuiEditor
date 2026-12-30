@@ -13,7 +13,7 @@ xmake run duilib_hidpi
   Per-Monitor DPI 感知（需在创建首个窗口前调用）。
 - 窗口通过 `CUIFrameWndWin32` 创建，并按主显示器 DPI 初始化；跨屏
   `WM_DPICHANGED` 由 `CPaintManagerUI::MessageHandler()` 统一处理。
-- 窗口内按钮用于验证运行时 `SetAllDPI` 切换后的字体、尺寸、边框与
+- 窗口内按钮用于验证运行时 `SetDPI` 切换后的字体、尺寸、边框与
   内边距缩放。
 - 该演示仅支持 Win32，目标默认关闭（`set_default(false)`），需要显式
   构建或 `xmake run duilib_hidpi`。

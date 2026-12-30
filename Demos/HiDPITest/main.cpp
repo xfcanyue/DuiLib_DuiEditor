@@ -4,9 +4,9 @@
 // Demos/HiDPITest/main.cpp - DPI verification window
 //
 // Verifies:
-//   1. Runtime switching 96/120/144/168/192 DPI via SetAllDPI scales
+//   1. Runtime switching 96/120/144/168/192 DPI via SetDPI scales
 //      default fonts, fixed sizes, borders and text paddings uniformly.
-//   2. Moving the window across monitors lets CFrameWnd handle WM_DPICHANGED.
+//   2. Moving the window across monitors lets CPaintManagerUI handle WM_DPICHANGED.
 //   3. XML <Font default> size stays 12 logical pixels at 150%.
 //
 // Build: xmake build duilib_hidpi && xmake run duilib_hidpi
@@ -46,7 +46,7 @@ public:
 		};
 		for (int i = 0; i < (int)(sizeof(kBtns) / sizeof(kBtns[0])); ++i) {
 			if (IsControl(msg, kBtns[i].name)) {
-				GetManager()->SetAllDPI(kBtns[i].dpi);
+				GetManager()->SetDPI(kBtns[i].dpi);
 				UpdateDpiLabel();
 				return;
 			}

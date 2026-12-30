@@ -1163,7 +1163,7 @@
     </ClCompile>
     <ClCompile Include="UIlib.cpp" />
     <ClCompile Include="Utils\DPI.cpp" />
-    <ClCompile Include="Utils\DpiSDL.cpp" />
+    <ClCompile Include="Utils\DpiSdl.cpp" />
     <ClCompile Include="Utils\DpiWin32.cpp" />
     <ClCompile Include="Utils\DuiString.cpp" />
     <ClCompile Include="Utils\Md5.cpp" />
@@ -1181,7 +1181,7 @@
     <ClCompile Include="Utils\UIFrameWndSdl.cpp" />
     <ClCompile Include="Utils\UIFrameWndWin32.cpp" />
     <ClCompile Include="Utils\UIShadowBase.cpp" />
-    <ClCompile Include="Utils\UIShadowSDL.cpp" />
+    <ClCompile Include="Utils\UIShadowSdl.cpp" />
     <ClCompile Include="Utils\UIShadowWin32.cpp" />
     <ClCompile Include="Utils\Utils.cpp" />
     <ClCompile Include="Utils\WinImplBase.cpp" />

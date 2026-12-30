@@ -330,10 +330,10 @@
     <ClCompile Include="Control\UITracker.cpp">
       <Filter>Source Files\Control</Filter>
     </ClCompile>
-    <ClCompile Include="Utils\DpiSDL.cpp">
+    <ClCompile Include="Utils\DpiSdl.cpp">
       <Filter>Source Files\Utils</Filter>
     </ClCompile>
-    <ClCompile Include="Utils\UIShadowSDL.cpp">
+    <ClCompile Include="Utils\UIShadowSdl.cpp">
       <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="Utils\UIApplicationSdl.cpp">

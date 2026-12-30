@@ -67,7 +67,7 @@ target("DuiLib")
               "DuiLib/Layout/*.cpp", "DuiLib/Render/*.cpp", "DuiLib/Utils/*.cpp")
     remove_files("DuiLib/Utils/unzip.cpp", "DuiLib/Utils/UIDataExchange.cpp")
     if is_plat("windows") then
-        remove_files("DuiLib/**/*Sdl.cpp", "DuiLib/**/*SDL.cpp")
+        remove_files("DuiLib/**/*Sdl.cpp", "DuiLib/**/*SDL.cpp", "DuiLib/**/*_sdl.cpp")
         add_defines("WIN32", "WINDOWS", "UNICODE", "_UNICODE", {public = true})
         if kind == "static" then
             add_defines("UILIB_STATIC", {public = true})
