@@ -28,7 +28,7 @@ bool CThemeManager::GetThemesList(CDuiStringArray &arr)
 	arr.Add(_T("blue"));
 
 	CDuiString sPath;
-	sPath.Format(_T("%s/theme/themes.xml"), CResourceManager::Instance().GetResourcePath());
+	sPath.Format(_T("%s/theme/themes.xml"), CResourceManager::Instance().GetResourcePath().GetData());
 
 	CUIFile file;
 	if (!file.LoadFile(sPath))
@@ -97,7 +97,7 @@ bool CThemeManager::LoadTheme(LPCTSTR pstrName)
 	if(m_pTheme) return uiTrue;
 
 	CDuiString sPath;
-	sPath.Format(_T("%s/theme/%s/theme.xml"), CResourceManager::Instance().GetResourcePath(),pstrName);
+	sPath.Format(_T("%s/theme/%s/theme.xml"), CResourceManager::Instance().GetResourcePath().GetData(),pstrName);
 
 	CUIFile file;
 	if (!file.LoadFile(sPath))
