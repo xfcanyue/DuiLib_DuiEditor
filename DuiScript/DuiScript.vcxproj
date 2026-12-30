@@ -227,97 +227,97 @@
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiScript_d</TargetName>
-    <IntDir>.\Build\Debug\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiScript_64d</TargetName>
-    <IntDir>.\Build\x64\Debug\</IntDir>
+    <TargetName>DuiScript_x64d</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|Win32'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiScript_sd</TargetName>
-    <IntDir>.\Build\xsDebug\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiScript_64sd</TargetName>
-    <IntDir>.\Build\x64\xsDebug\</IntDir>
+    <TargetName>DuiScript_x64sd</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|Win32'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiScript_ud</TargetName>
-    <IntDir>.\Build\Debug_u\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiScript_64ud</TargetName>
-    <IntDir>.\Build\x64\Debug_u\</IntDir>
+    <TargetName>DuiScript_x64ud</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|Win32'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiScript_usd</TargetName>
-    <IntDir>.\Build\xsDebug_u\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiScript_64usd</TargetName>
-    <IntDir>.\Build\x64\xsDebug_u\</IntDir>
+    <TargetName>DuiScript_x64usd</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiScript</TargetName>
-    <IntDir>.\Build\Release\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiScript_64</TargetName>
-    <IntDir>.\Build\x64\Release\</IntDir>
+    <TargetName>DuiScript_x64</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsRelease|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiScript_s</TargetName>
-    <IntDir>.\Build\xsRelease\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsRelease|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiScript_64s</TargetName>
-    <IntDir>.\Build\x64\xsRelease\</IntDir>
+    <TargetName>DuiScript_x64s</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiScript_u</TargetName>
-    <IntDir>.\Build\Release_u\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiScript_64u</TargetName>
-    <IntDir>.\Build\x64\Release_u\</IntDir>
+    <TargetName>DuiScript_x64u</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiScript_us</TargetName>
-    <IntDir>.\Build\xsRelease_u\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiScript_64us</TargetName>
-    <IntDir>.\Build\x64\xsRelease_u\</IntDir>
+    <TargetName>DuiScript_x64us</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -332,6 +332,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../bin/DuiScript_d.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -347,6 +348,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../bin/DuiScript_d.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|Win32'">
@@ -363,6 +365,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../../Exec/DuiScript_d.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|x64'">
@@ -379,6 +382,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../../Exec/DuiScript_d.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|Win32'">
@@ -395,6 +399,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../bin/DuiScript_ud.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|x64'">
@@ -411,6 +416,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../bin/DuiScript_ud.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|Win32'">
@@ -428,6 +434,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../../Exec/DuiScript_ud.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|x64'">
@@ -445,6 +452,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../../Exec/DuiScript_ud.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -464,6 +472,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <OutputFile>../bin/DuiScript.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -483,6 +492,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <OutputFile>../bin/DuiScript.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsRelease|Win32'">
@@ -503,6 +513,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <OutputFile>../bin/DuiScript.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsRelease|x64'">
@@ -523,6 +534,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <OutputFile>../bin/DuiScript.dll</OutputFile>
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|Win32'">
@@ -544,6 +556,7 @@
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
       <ShowProgress>NotSet</ShowProgress>
       <LinkStatus>false</LinkStatus>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|x64'">
@@ -565,6 +578,7 @@
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
       <ShowProgress>NotSet</ShowProgress>
       <LinkStatus>false</LinkStatus>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|Win32'">
@@ -587,6 +601,7 @@
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
       <ShowProgress>NotSet</ShowProgress>
       <LinkStatus>false</LinkStatus>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|x64'">
@@ -609,6 +624,7 @@
       <ModuleDefinitionFile>DuiScript.def</ModuleDefinitionFile>
       <ShowProgress>NotSet</ShowProgress>
       <LinkStatus>false</LinkStatus>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

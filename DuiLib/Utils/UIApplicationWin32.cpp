@@ -354,7 +354,6 @@ uiBool CUIAppRegistryKey::ReadBinary(LPCTSTR lpszSection, LPCTSTR lpszEntry, LPB
 			return uiFalse;
 		}
 
-		// 原以 ::ATL::CRegKey rkSecKey(hSecKey) RAII 关闭句柄；去 ATL 后改为显式关闭
 		DWORD dwType=0;
 		DWORD dwCount=0;
 		LONG lResult = RegQueryValueEx(hSecKey, (LPTSTR)lpszEntry, NULL, &dwType, NULL, &dwCount);
@@ -486,7 +485,7 @@ uiBool CUIAppRegistryKey::GetValue(LPCTSTR lpszSection, LPCTSTR lpszEntry, CDuiS
 			strRet = lpszDefault;
 			return uiFalse;
 		}
-		// 原 ATL CString（同 ReadString 处说明），改用 CDuiString
+		
 		CDuiString strValue;
 		DWORD dwType=REG_NONE;
 		DWORD dwCount=0;

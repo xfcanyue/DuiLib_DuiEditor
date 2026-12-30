@@ -80,6 +80,7 @@ LRESULT CUIFrameWndSdl::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool
 {
 	// 关联UI管理器
 	GetManager()->Init(GetHWND(), GetManagerName(), this);
+
 	// 注册PreMessage回调
 	GetManager()->AddPreMessageFilter(this);
 
@@ -109,6 +110,15 @@ LRESULT CUIFrameWndSdl::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool
 
 	// 窗口初始化完毕
 	__InitWindow();
+
+	// Apply initial display scale before the first show; runtime scale changes
+	// are handled via SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED -> WM_DPICHANGED.
+	{
+		const float fScale = SDL_GetWindowDisplayScale(GetHWND());
+		const int iDPI = static_cast<int>(96.0f * fScale + 0.5f);
+		if (iDPI > 0)
+			GetManager()->SetDPI(iDPI);
+	}
 
 	ShowWindow();
 	return 0;

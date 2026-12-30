@@ -30,9 +30,19 @@ inline void UpdateRegion(HWND hwnd, CDuiSize corner)
     if (!::GetWindowRect(hwnd, &rc)) return;
     HRGN region = ::CreateRoundRectRgn(0, 0, rc.right - rc.left + 1, rc.bottom - rc.top + 1, corner.cx, corner.cy);
     if (!region) return;
-    // SetWindowRgn 成功后系统接管 HRGN，失败时才由调用方释放。
-    if (::SetWindowRgn(hwnd, region, TRUE)) ::SetPropW(hwnd, marker, hwnd);
-    else ::DeleteObject(region);
+ 
+	const bool hadMarker = ::GetPropW(hwnd, marker) != NULL;
+	if (!hadMarker && !::SetPropW(hwnd, marker, hwnd))
+	{
+		::DeleteObject(region);
+		return;
+	}
+	if (!::SetWindowRgn(hwnd, region, TRUE))
+	{
+		::DeleteObject(region);
+		if (!hadMarker)
+			::RemovePropW(hwnd, marker);
+	}
 }
 
 } } // namespace DuiLib::WindowGeometry

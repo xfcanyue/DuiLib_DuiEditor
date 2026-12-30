@@ -369,9 +369,6 @@
     <ClInclude Include="..\..\..\..\DuiLib\Utils\pugixml\pugixml.hpp">
       <Filter>Header Files\Utils\pugixml</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\..\DuiLib\Utils\UIShadowGtk.h">
-      <Filter>Header Files\Utils</Filter>
-    </ClInclude>
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIShadowBase.h">
       <Filter>Header Files\Utils</Filter>
     </ClInclude>
@@ -381,34 +378,18 @@
     <ClInclude Include="..\..\..\..\DuiLib\Utils\DpiWin32.h">
       <Filter>Header Files\Utils</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\..\DuiLib\Utils\DpiGtk.h">
-      <Filter>Header Files\Utils</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\..\DuiLib\Core\UIWindowGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Core\UIWindowWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Render\UIClipWin32.h">
       <Filter>Header Files\Render</Filter>
     </ClInclude>
-    <ClInclude Include="..\..\..\..\DuiLib\Render\UIClipGtk.h">
-      <Filter>Header Files\Render</Filter>
-    </ClInclude>
-    <ClInclude Include="..\..\..\..\DuiLib\Core\UIManagerGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Core\UIManagerWin32.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Utils\UIApplicationGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIApplicationWin32.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Utils\UIFrameWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIFrameWndWin32.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIComboWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIComboWndWin32.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIDateTimeWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIDateTimeWndWin32.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIEditWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIEditWndWin32.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIMenuWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIMenuWndWin32.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIDateTimeExWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIDateTimeExWndWin32.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIComboEditWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIComboEditWndWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Render\UIRender_CairoWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UITracker.h" />
@@ -702,46 +683,27 @@
     <ClCompile Include="..\..\..\..\DuiLib\Utils\pugixml\pugixml.cpp">
       <Filter>Source Files\Utils\pugixml</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\DuiLib\Utils\UIShadowGtk.cpp">
-      <Filter>Source Files\Utils</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIShadowBase.cpp">
       <Filter>Source Files\Utils</Filter>
     </ClCompile>
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIShadowWin32.cpp">
       <Filter>Source Files\Utils</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\DuiLib\Utils\DpiGtk.cpp">
-      <Filter>Source Files\Utils</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\..\..\DuiLib\Utils\DpiWin32.cpp">
       <Filter>Source Files\Utils</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\DuiLib\Core\UIWindowGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Core\UIWindowWin32.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Render\UIClipGtk.cpp">
-      <Filter>Source Files\Render</Filter>
-    </ClCompile>
     <ClCompile Include="..\..\..\..\DuiLib\Render\UIClipWin32.cpp">
       <Filter>Source Files\Render</Filter>
     </ClCompile>
-    <ClCompile Include="..\..\..\..\DuiLib\Core\UIManagerGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Core\UIManagerWin32.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Utils\UIApplicationGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIApplicationWin32.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Utils\UIFrameWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIFrameWndWin32.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIComboWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIComboWndWin32.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIDateTimeWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIDateTimeWndWin32.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIEditWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIEditWndWin32.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIMenuWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIMenuWndWin32.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIDateTimeExWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIDateTimeExWndWin32.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIComboEditWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIComboEditWndWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Render\UIRender_CairoWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UITracker.cpp" />

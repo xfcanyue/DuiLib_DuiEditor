@@ -15,27 +15,8 @@ CComboWndWin32::CComboWndWin32(CComboUI* pOwner) : CComboWnd(pOwner)
 void CComboWndWin32::Init()
 {
 	m_iOldSel = m_pOwner->GetCurSel();
-
-	CDPI* pDPI = m_pOwner->GetManager()->GetDPIObj();
-	CDuiRect rc;
-	if (pDPI->GetScale() == 100) {
-		rc = CalcDropRect();
-	}
-	else {
-		// GetPos 和 EstimateSize 已是物理像素，只转换下拉框的逻辑尺寸和边距。
-		CDuiSize szDrop = pDPI->LogicalToPixel(m_pOwner->GetDropBoxSize());
-		rc = m_pOwner->GetPos();
-		rc.top = rc.bottom;
-		if (szDrop.cx > 0) rc.right = rc.left + szDrop.cx;
-		CDuiSize szAvail(rc.GetWidth(), szDrop.cy);
-		int cyFixed = pDPI->LogicalToPixel(4);
-		for (int i = 0; i < m_pOwner->GetCount(); ++i) {
-			CControlUI* pItem = m_pOwner->GetItemAt(i);
-			if (pItem->IsVisible()) cyFixed += pItem->EstimateSize(szAvail).cy;
-		}
-		rc.bottom = rc.top + MIN(cyFixed, szDrop.cy);
-	}
-
+	CDuiRect rc = CalcDropRect();
+	
 	HWND hOwner = m_pOwner->GetManager()->GetPaintWindow();
 	::MapWindowRect(hOwner, HWND_DESKTOP, &rc);
 

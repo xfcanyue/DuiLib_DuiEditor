@@ -230,97 +230,97 @@
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiPlugins_d</TargetName>
-    <IntDir>.\Build\Debug\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiPlugins_64d</TargetName>
-    <IntDir>.\Build\x64\Debug\</IntDir>
+    <TargetName>DuiPlugins_x64d</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|Win32'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiPlugins_usd</TargetName>
-    <IntDir>.\Build\xsDebug_u\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiPlugins_64usd</TargetName>
-    <IntDir>.\Build\x64\xsDebug_u\</IntDir>
+    <TargetName>DuiPlugins_x64usd</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|Win32'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiPlugins_sd</TargetName>
-    <IntDir>.\Build\xsDebug\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiPlugins_64sd</TargetName>
-    <IntDir>.\Build\x64\xsDebug\</IntDir>
+    <TargetName>DuiPlugins_x64sd</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|Win32'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiPlugins_ud</TargetName>
-    <IntDir>.\Build\Debug_u\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|x64'">
     <LinkIncremental>true</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiPlugins_64ud</TargetName>
-    <IntDir>.\Build\x64\Debug_u\</IntDir>
+    <TargetName>DuiPlugins_x64ud</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiPlugins</TargetName>
-    <IntDir>.\Build\Release\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiPlugins_64</TargetName>
-    <IntDir>.\Build\x64\Release\</IntDir>
+    <TargetName>DuiPlugins_x64</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <TargetName>DuiPlugins_us</TargetName>
     <OutDir>Lib\</OutDir>
-    <IntDir>.\Build\xsRelease_u\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|x64'">
     <LinkIncremental>false</LinkIncremental>
-    <TargetName>DuiPlugins_64us</TargetName>
+    <TargetName>DuiPlugins_x64us</TargetName>
     <OutDir>Lib\</OutDir>
-    <IntDir>.\Build\x64\xsRelease_u\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsRelease|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiPlugins_s</TargetName>
-    <IntDir>.\Build\xsRelease\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='xsRelease|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiPlugins_64s</TargetName>
-    <IntDir>.\Build\x64\xsRelease\</IntDir>
+    <TargetName>DuiPlugins_x64s</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|Win32'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
     <TargetName>DuiPlugins_u</TargetName>
-    <IntDir>.\Build\Release_u\</IntDir>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|x64'">
     <LinkIncremental>false</LinkIncremental>
     <OutDir>Lib\</OutDir>
-    <TargetName>DuiPlugins_64u</TargetName>
-    <IntDir>.\Build\x64\Release_u\</IntDir>
+    <TargetName>DuiPlugins_x64u</TargetName>
+    <IntDir>$(ProjectDir)Buildvc2010\$(Platform)\$(Configuration)\</IntDir>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -334,6 +334,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../bin/DuiPlugins_d.dll</OutputFile>
       <ModuleDefinitionFile>DuiPlugins.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -348,6 +349,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../bin/DuiPlugins_d.dll</OutputFile>
       <ModuleDefinitionFile>DuiPlugins.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|Win32'">
@@ -361,6 +363,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeDebug|x64'">
@@ -374,6 +377,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|Win32'">
@@ -387,6 +391,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|x64'">
@@ -400,6 +405,7 @@
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|Win32'">
@@ -414,6 +420,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../bin/DuiPlugins_ud.dll</OutputFile>
       <ModuleDefinitionFile>DuiPlugins.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeDebug|x64'">
@@ -428,6 +435,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <OutputFile>../bin/DuiPlugins_ud.dll</OutputFile>
       <ModuleDefinitionFile>DuiPlugins.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -446,6 +454,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <OutputFile>../bin/DuiPlugins.dll</OutputFile>
       <ModuleDefinitionFile>DuiPlugins.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -464,6 +473,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <OutputFile>../bin/DuiPlugins.dll</OutputFile>
       <ModuleDefinitionFile>DuiPlugins.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|Win32'">
@@ -481,6 +491,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsUnicodeRelease|x64'">
@@ -498,6 +509,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsRelease|Win32'">
@@ -515,6 +527,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsRelease|x64'">
@@ -532,6 +545,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|Win32'">
@@ -550,6 +564,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <OutputFile>../bin/DuiPlugins_u.dll</OutputFile>
       <ModuleDefinitionFile>DuiPlugins.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='UnicodeRelease|x64'">
@@ -568,6 +583,7 @@
       <OptimizeReferences>true</OptimizeReferences>
       <OutputFile>../bin/DuiPlugins_u.dll</OutputFile>
       <ModuleDefinitionFile>DuiPlugins.def</ModuleDefinitionFile>
+      <ProgramDatabaseFile>$(IntDir)$(TargetName).pdb</ProgramDatabaseFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>

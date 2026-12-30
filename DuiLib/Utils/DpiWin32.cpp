@@ -106,9 +106,17 @@ int CDpiWin32::GetMainMonitorDPI()
 PROCESS_DPI_AWARENESS CDpiWin32::GetDPIAwareness()
 {
 	LPGetProcessDpiAwareness getAwareness = GetShcoreApi().getAwareness;
-	PROCESS_DPI_AWARENESS awareness = m_Awareness;
-	if (getAwareness && SUCCEEDED(getAwareness(::GetCurrentProcess(), &awareness)))
-		m_Awareness = awareness;
+	if (getAwareness) 
+	{
+		PROCESS_DPI_AWARENESS awareness = m_Awareness;
+		if (SUCCEEDED(getAwareness(::GetCurrentProcess(), &awareness)))
+			m_Awareness = awareness;
+	}
+	else if (m_Awareness == PROCESS_PER_MONITOR_DPI_AWARE) 
+	{
+		// Win7 等没有 Shcore DPI API 的系统
+		m_Awareness = PROCESS_DPI_UNAWARE;
+	}
 
 	UpdateSDAScale();
 	return m_Awareness;
@@ -117,15 +125,30 @@ PROCESS_DPI_AWARENESS CDpiWin32::GetDPIAwareness()
 uiBool CDpiWin32::SetDPIAwareness(PROCESS_DPI_AWARENESS Awareness)
 {
 	LPSetProcessDpiAwareness setAwareness = GetShcoreApi().setAwareness;
-	if (setAwareness && FAILED(setAwareness(Awareness))) {
+	if (!setAwareness) 
+	{
+		// Win7 等没有 Shcore DPI API：保留旧行为
+		if (Awareness == PROCESS_PER_MONITOR_DPI_AWARE) 
+		{
+			m_Awareness = PROCESS_SYSTEM_DPI_AWARE;
+			UpdateSDAScale();
+			return uiFalse;
+		}
+
+		m_Awareness = Awareness;
+		UpdateSDAScale();
+		return uiTrue;
+	}
+
+	if (FAILED(setAwareness(Awareness))) 
+	{
 		GetDPIAwareness();
 		return uiFalse;
 	}
 
-	// 旧系统仍保留本地缩放模式，但不报告进程 API 调用成功。
 	m_Awareness = Awareness;
 	UpdateSDAScale();
-	return setAwareness ? uiTrue : uiFalse;
+	return uiTrue;
 }
 
 uiBool CDpiWin32::SetDPIAwarenessContext(DPI_AWARENESS_CONTEXT context)

@@ -1,5 +1,5 @@
 ﻿#include "StdAfx.h"
-#include "UIRender_Sdl.h"
+#include "UIRender_sdl.h"
 
 #ifdef DUILIB_SDL
 namespace DuiLib {

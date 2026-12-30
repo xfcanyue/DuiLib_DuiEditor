@@ -864,6 +864,7 @@ uiBool CWindowSdl::TranslateMessage(PVOID ev1, MSG* msg)
 			float scale = SDL_GetWindowDisplayScale(info.sdlWindow);
 			int dpi = (int)(96.0f * scale + 0.5f);
 			msg->wParam = MAKEWPARAM(dpi, 0);
+			msg->lParam = 0;
 		}
 	}
 	else if (ev.type == SDL_EVENT_KEY_DOWN)

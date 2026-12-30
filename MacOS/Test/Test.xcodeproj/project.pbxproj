@@ -32,16 +32,6 @@
 		0C1A03D02A8B4AD700026EBB /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 		0C1A03D12A8B4B8700026EBB /* libDuiLib.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libDuiLib.a; path = ../../bin/libDuiLib.a; sourceTree = "<group>"; };
 		0C8664422A4BCB0A00076737 /* libDuiLib.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libDuiLib.a; path = ../../DuiLib/Lib/Release/libDuiLib.a; sourceTree = "<group>"; };
-		0C8664442A4BCCED00076737 /* libcairo.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libcairo.a; path = ../../../../../../opt/homebrew/Cellar/cairo/1.16.0_5/lib/libcairo.a; sourceTree = "<group>"; };
-		0C8664462A4BCD6A00076737 /* libcairo.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; name = libcairo.a; path = ../../../../../../opt/homebrew/lib/libcairo.a; sourceTree = "<group>"; };
-		0C8664492A4BCE1100076737 /* libcairo.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libcairo.dylib; path = ../../../../../../opt/homebrew/lib/libcairo.dylib; sourceTree = "<group>"; };
-		0C86644B2A4BCE2500076737 /* libgtk-3.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libgtk-3.0.dylib"; path = "../../../../../../opt/homebrew/lib/libgtk-3.0.dylib"; sourceTree = "<group>"; };
-		0C86644D2A4BCE3800076737 /* libgobject-2.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libgobject-2.0.dylib"; path = "../../../../../../opt/homebrew/lib/libgobject-2.0.dylib"; sourceTree = "<group>"; };
-		0C86644F2A4BCE6D00076737 /* libgdk-3.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libgdk-3.dylib"; path = "../../../../../../opt/homebrew/lib/libgdk-3.dylib"; sourceTree = "<group>"; };
-		0C8664512A4BCE8200076737 /* libgdk_pixbuf-2.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libgdk_pixbuf-2.0.dylib"; path = "../../../../../../opt/homebrew/lib/libgdk_pixbuf-2.0.dylib"; sourceTree = "<group>"; };
-		0C8664532A4BCEAF00076737 /* libpango-1.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libpango-1.0.dylib"; path = "../../../../../../opt/homebrew/lib/libpango-1.0.dylib"; sourceTree = "<group>"; };
-		0C8664552A4BCEB600076737 /* libpangocairo-1.0.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libpangocairo-1.0.0.dylib"; path = "../../../../../../opt/homebrew/lib/libpangocairo-1.0.0.dylib"; sourceTree = "<group>"; };
-		0C8664572A4BCEDC00076737 /* libglib-2.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libglib-2.0.dylib"; path = "../../../../../../opt/homebrew/lib/libglib-2.0.dylib"; sourceTree = "<group>"; };
 		10F0E6E92A4979CB0013A3B1 /* Test */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = Test; sourceTree = BUILT_PRODUCTS_DIR; };
 		10F0E6EC2A4979CB0013A3B1 /* main.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = main.cpp; sourceTree = "<group>"; };
 		10F0E6F32A497A8B0013A3B1 /* App.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; path = App.cpp; sourceTree = "<group>"; };
@@ -108,16 +98,6 @@
 				52E714D32FE90303003701EB /* libSDL3.a */,
 				0C1A03D12A8B4B8700026EBB /* libDuiLib.a */,
 				52E714D12FE9023A003701EB /* libDuiLib.a */,
-				0C8664572A4BCEDC00076737 /* libglib-2.0.dylib */,
-				0C8664552A4BCEB600076737 /* libpangocairo-1.0.0.dylib */,
-				0C8664532A4BCEAF00076737 /* libpango-1.0.dylib */,
-				0C8664512A4BCE8200076737 /* libgdk_pixbuf-2.0.dylib */,
-				0C86644F2A4BCE6D00076737 /* libgdk-3.dylib */,
-				0C86644D2A4BCE3800076737 /* libgobject-2.0.dylib */,
-				0C86644B2A4BCE2500076737 /* libgtk-3.0.dylib */,
-				0C8664492A4BCE1100076737 /* libcairo.dylib */,
-				0C8664442A4BCCED00076737 /* libcairo.a */,
-				0C8664462A4BCD6A00076737 /* libcairo.a */,
 				0C8664422A4BCB0A00076737 /* libDuiLib.a */,
 				10F0E6FA2A4985FA0013A3B1 /* libDuiLib.dylib */,
 			);

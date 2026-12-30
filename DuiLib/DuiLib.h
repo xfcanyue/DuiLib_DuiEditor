@@ -10,19 +10,26 @@
 #define _LIBPATH_(p,f)   p##f
 #endif
 
-// 判断 VC 版本：VS2010 或更早时不添加后缀，VS2019+ 添加 "2019"
-#if _MSC_VER >= 1920
-    #define DUI_LIB_SUFFIX "2019"
-#else
-    #define DUI_LIB_SUFFIX ""
-#endif
-// 辅助宏：将 DuiLib 与版本后缀拼接，然后接其余部分
-#define DUI_LIB_NAME(base) "DuiLib" DUI_LIB_SUFFIX base
+// Helper macro: concatenate DuiLib and the remaining library name.
+#define DUI_LIB_NAME(base) "DuiLib" base
 
 //////////////////////////////////////////////////////////////////////////
 #ifdef UILIB_STATIC
 #ifdef _M_ARM64EC
 #elif defined(_M_ARM64)
+#	ifdef _UNICODE
+#		ifdef _DEBUG
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../Lib/" DUI_LIB_NAME("_arm64usd.lib")))
+#		else
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../Lib/" DUI_LIB_NAME("_arm64us.lib")))
+#		endif
+#	else
+#		ifdef _DEBUG
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../Lib/" DUI_LIB_NAME("_arm64sd.lib")))
+#		else
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../Lib/" DUI_LIB_NAME("_arm64s.lib")))
+#		endif
+#	endif
 #elif defined(_WIN64)
 #	ifdef _UNICODE
 #		ifdef _DEBUG
@@ -58,6 +65,19 @@
 
 #ifdef _M_ARM64EC
 #elif defined(_M_ARM64)
+#	ifdef _UNICODE
+#		ifdef _DEBUG
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../Lib/" DUI_LIB_NAME("_arm64ud.lib")))
+#		else
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../Lib/" DUI_LIB_NAME("_arm64u.lib")))
+#		endif
+#	else
+#		ifdef _DEBUG
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../Lib/" DUI_LIB_NAME("_arm64d.lib")))
+#		else
+#			pragma comment(lib,  _LIBPATH_(__FILE__,   "/../Lib/" DUI_LIB_NAME("_arm64.lib")))
+#		endif
+#	endif
 #elif defined(_WIN64)
 #	ifdef _UNICODE
 #		ifdef _DEBUG

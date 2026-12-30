@@ -819,15 +819,16 @@ void CComboWnd::BuildLayout(CPaintManagerUI* pManager)
 
 CDuiRect CComboWnd::CalcDropRect() const
 {
-	CDuiSize  szDrop = m_pOwner->GetDropBoxSize();
-	CDuiRect  rcOwner = m_pOwner->GetPos();
+	CDPI* pDPI = m_pOwner->GetManager()->GetDPIObj();
+	const CDuiSize szDrop = pDPI->LogicalToPixel(m_pOwner->GetDropBoxSize());
+	const CDuiRect rcOwner = m_pOwner->GetPos();
 	CDuiRect rc = rcOwner;
 	rc.top = rcOwner.bottom;
 	rc.bottom = rc.top + szDrop.cy;
 	if (szDrop.cx > 0) rc.right = rc.left + szDrop.cx;
-
-	int cyFixed = 4;
-	CDuiSize szAvail = rc;
+	
+	int cyFixed = pDPI->LogicalToPixel(4);
+	const CDuiSize szAvail(rc.GetWidth(), szDrop.cy);
 	for (int i = 0; i < m_pOwner->GetCount(); ++i) {
 		CControlUI* p = static_cast<CControlUI*>(m_pOwner->GetItemAt(i));
 		if (!p->IsVisible()) continue;

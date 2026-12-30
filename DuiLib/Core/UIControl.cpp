@@ -1625,7 +1625,6 @@ void CControlUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 	}
 	else if (_tcsicmp(pstrName, _T("bkcolor")) == 0)			SetBkColor(pstrValue);
 	else if (_tcsicmp(pstrName, _T("bkcolor1")) == 0)			SetBkColor(pstrValue);
-	else if (_tcsicmp(pstrName, _T("normalbkcolor")) == 0)		SetBkColor(pstrValue);
 	else if (_tcsicmp(pstrName, _T("bkcolor2")) == 0)			SetBkColor2(pstrValue);
 	else if (_tcsicmp(pstrName, _T("bkcolor3")) == 0)			SetBkColor3(pstrValue);
 	else if (_tcsicmp(pstrName, _T("hotbkcolor")) == 0)		SetHotBkColor(pstrValue);

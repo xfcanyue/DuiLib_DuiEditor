@@ -487,15 +487,6 @@
 		10F0E6C32A4975630013A3B1 /* UITree.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UITree.h; path = ../../../DuiLib/Control/UITree.h; sourceTree = "<group>"; };
 		10F0E6C42A4975630013A3B1 /* UITreeView.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UITreeView.cpp; path = ../../../DuiLib/Control/UITreeView.cpp; sourceTree = "<group>"; };
 		10F0E6C52A4975640013A3B1 /* UITreeItem.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UITreeItem.cpp; path = ../../../DuiLib/Control/UITreeItem.cpp; sourceTree = "<group>"; };
-		10F0E6CE2A4977690013A3B1 /* libgtk-3.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libgtk-3.dylib"; path = "../../../../../../usr/local/lib/libgtk-3.dylib"; sourceTree = "<group>"; };
-		10F0E6D02A49779C0013A3B1 /* libgobject-2.0.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libgobject-2.0.0.dylib"; path = "../../../../../../usr/local/lib/libgobject-2.0.0.dylib"; sourceTree = "<group>"; };
-		10F0E6D22A4977B20013A3B1 /* libgobject-2.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libgobject-2.0.dylib"; path = "../../../../../../usr/local/lib/libgobject-2.0.dylib"; sourceTree = "<group>"; };
-		10F0E6D42A4977CF0013A3B1 /* libglib-2.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libglib-2.0.dylib"; path = "../../../../../../usr/local/lib/libglib-2.0.dylib"; sourceTree = "<group>"; };
-		10F0E6D62A4977DD0013A3B1 /* libgdk-3.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libgdk-3.dylib"; path = "../../../../../../usr/local/lib/libgdk-3.dylib"; sourceTree = "<group>"; };
-		10F0E6D82A4977FE0013A3B1 /* libgdk_pixbuf-2.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libgdk_pixbuf-2.0.dylib"; path = "../../../../../../usr/local/lib/libgdk_pixbuf-2.0.dylib"; sourceTree = "<group>"; };
-		10F0E6DA2A49781A0013A3B1 /* libpango-1.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libpango-1.0.dylib"; path = "../../../../../../usr/local/lib/libpango-1.0.dylib"; sourceTree = "<group>"; };
-		10F0E6DC2A49782D0013A3B1 /* libpangocairo-1.0.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = "libpangocairo-1.0.dylib"; path = "../../../../../../usr/local/lib/libpangocairo-1.0.dylib"; sourceTree = "<group>"; };
-		10F0E6DE2A4978710013A3B1 /* libcairo.dylib */ = {isa = PBXFileReference; lastKnownFileType = "compiled.mach-o.dylib"; name = libcairo.dylib; path = ../../../../../../usr/local/lib/libcairo.dylib; sourceTree = "<group>"; };
 		52E713A72FDCF740003701EB /* UIFrameWndSdl.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIFrameWndSdl.h; path = ../../../DuiLib/Utils/UIFrameWndSdl.h; sourceTree = "<group>"; };
 		52E713A92FDCF75A003701EB /* UIFrameWndSdl.cpp */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.cpp.cpp; name = UIFrameWndSdl.cpp; path = ../../../DuiLib/Utils/UIFrameWndSdl.cpp; sourceTree = "<group>"; };
 		52E713AB2FDCF78B003701EB /* UIDialogCalendar.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; name = UIDialogCalendar.h; path = ../../../DuiLib/Utils/UIDialogCalendar.h; sourceTree = "<group>"; };
@@ -874,15 +865,6 @@
 		10F0E6CD2A4977670013A3B1 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				10F0E6DE2A4978710013A3B1 /* libcairo.dylib */,
-				10F0E6DC2A49782D0013A3B1 /* libpangocairo-1.0.dylib */,
-				10F0E6DA2A49781A0013A3B1 /* libpango-1.0.dylib */,
-				10F0E6D82A4977FE0013A3B1 /* libgdk_pixbuf-2.0.dylib */,
-				10F0E6D62A4977DD0013A3B1 /* libgdk-3.dylib */,
-				10F0E6D42A4977CF0013A3B1 /* libglib-2.0.dylib */,
-				10F0E6D22A4977B20013A3B1 /* libgobject-2.0.dylib */,
-				10F0E6D02A49779C0013A3B1 /* libgobject-2.0.0.dylib */,
-				10F0E6CE2A4977690013A3B1 /* libgtk-3.dylib */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -1261,7 +1243,6 @@
 				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = "";
 				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DUILIB_GTK=1",
 					"DEBUG=1",
 					"$(inherited)",
 				);
@@ -1278,28 +1259,6 @@
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
 				SYSTEM_HEADER_SEARCH_PATHS = "";
-				USER_HEADER_SEARCH_PATHS = (
-					"/opt/homebrew/include/gtk-3.0",
-					/opt/homebrew/include/cairo,
-					/opt/homebrew/include/harfbuzz,
-					"/opt/homebrew/include/gdk-pixbuf-2.0",
-					"/opt/homebrew/lib/glib-2.0/include",
-					"/opt/homebrew/lib/glib-2.0/include",
-					"/opt/homebrew/include/glib-2.0/glib",
-					"/opt/homebrew/include/glib-2.0",
-					"/opt/homebrew/include/pango-1.0",
-					"/opt/homebrew/include/atk-1.0",
-					"/usr/local/include/gtk-3.0",
-					/usr/local/include/cairo,
-					/usr/local/include/harfbuzz,
-					"/usr/local/include/gdk-pixbuf-2.0",
-					"/usr/local/lib/glib-2.0/include",
-					"/usr/local/lib/glib-2.0/include",
-					"/usr/local/include/glib-2.0/glib",
-					"/usr/local/include/glib-2.0",
-					"/usr/local/include/pango-1.0",
-					"/usr/local/include/atk-1.0",
-				);
 			};
 			name = Debug;
 		};
@@ -1344,7 +1303,6 @@
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_PRECOMPILE_PREFIX_HEADER = NO;
 				GCC_PREFIX_HEADER = "";
-				GCC_PREPROCESSOR_DEFINITIONS = "DUILIB_GTK=1";
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
 				GCC_WARN_UNDECLARED_SELECTOR = YES;
@@ -1357,28 +1315,6 @@
 				MTL_FAST_MATH = YES;
 				SDKROOT = macosx;
 				SYSTEM_HEADER_SEARCH_PATHS = "";
-				USER_HEADER_SEARCH_PATHS = (
-					"/opt/homebrew/include/gtk-3.0",
-					/opt/homebrew/include/cairo,
-					/opt/homebrew/include/harfbuzz,
-					"/opt/homebrew/include/gdk-pixbuf-2.0",
-					"/opt/homebrew/lib/glib-2.0/include",
-					"/opt/homebrew/lib/glib-2.0/include",
-					"/opt/homebrew/include/glib-2.0/glib",
-					"/opt/homebrew/include/glib-2.0",
-					"/opt/homebrew/include/pango-1.0",
-					"/opt/homebrew/include/atk-1.0",
-					"/usr/local/include/gtk-3.0",
-					/usr/local/include/cairo,
-					/usr/local/include/harfbuzz,
-					"/usr/local/include/gdk-pixbuf-2.0",
-					"/usr/local/lib/glib-2.0/include",
-					"/usr/local/lib/glib-2.0/include",
-					"/usr/local/include/glib-2.0/glib",
-					"/usr/local/include/glib-2.0",
-					"/usr/local/include/pango-1.0",
-					"/usr/local/include/atk-1.0",
-				);
 			};
 			name = Release;
 		};

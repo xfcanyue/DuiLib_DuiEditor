@@ -17,6 +17,7 @@ int main(int argc, char* argv[])
 		return 1;
 	}
 
+	//进入消息循环
 	// CI creates a real SDL window and loads the skin without waiting for input.
 	if (argc != 2 || std::strcmp(argv[1], "--smoke") != 0)
 		uiApp.Run();

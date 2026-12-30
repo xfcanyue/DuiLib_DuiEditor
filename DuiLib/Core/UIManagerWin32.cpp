@@ -69,24 +69,6 @@ void CPaintManagerWin32UI::Init(HWND hWnd, LPCTSTR pstrName, CWindowWnd *pWindow
 	{
 		m_hDcPaint = ::GetDC(hWnd);
 		Render()->Init(this, m_hDcPaint);
-
-		// 在解析资源和首次布局前按所在屏幕初始化，子窗口由宿主布局。
-		CDuiRect rcWnd;
-		if (IsInitDPIFromMonitor() && !(GetWindowStyle(hWnd) & WS_CHILD) && ::GetWindowRect(hWnd, &rcWnd))
-		{
-			CDpiWin32* pDPI = static_cast<CDpiWin32*>(GetDPIObj());
-			HMONITOR hMonitor = ::MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST);
-			const int iDPI = pDPI->GetDPIOfMonitor(hMonitor);
-			if (iDPI > 0)
-			{
-				pDPI->SetDPI(iDPI);
-				if (pDPI->GetScale() != 100 && !IsZoomed())
-				{
-					CDuiSize szWindow = pDPI->LogicalToPixel(CDuiSize(rcWnd));
-					SetWindowPos(rcWnd.left, rcWnd.top, szWindow.cx, szWindow.cy, SWP_NOZORDER | SWP_NOACTIVATE);
-				}
-			}
-		}
 	}
 }
 
@@ -189,15 +171,14 @@ static WORD ColorTableSize(LPVOID lpv)
 
 void CPaintManagerWin32UI::SetCapture()
 {
-	// 重复捕获同一窗口可能同步中断当前点击。
-	if (m_hWndPaint && ::GetCapture() != m_hWndPaint) ::SetCapture(m_hWndPaint);
-	m_bMouseCapture = m_hWndPaint && ::GetCapture() == m_hWndPaint;
+	::SetCapture(m_hWndPaint);
+	m_bMouseCapture = true;
 }
 
 void CPaintManagerWin32UI::ReleaseCapture()
 {
+	::ReleaseCapture();
 	m_bMouseCapture = false;
-	if (m_hWndPaint && ::GetCapture() == m_hWndPaint) ::ReleaseCapture();
 }
 
 bool CPaintManagerWin32UI::IsCaptured()
@@ -414,45 +395,6 @@ bool CPaintManagerWin32UI::OnPaint(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 	CDuiRect rcClient;
 	::GetClientRect(m_hWndPaint, &rcClient);
 
-	if (m_bLockUpdate)
-	{
-		// 拖动缩放时冻结布局和控件绘制，只给旧后备位图以外的新区域补底。
-		PAINTSTRUCT ps = { 0 };
-		::BeginPaint(m_hWndPaint, &ps);
-		CDuiRect rcUpdate(ps.rcPaint);
-		if (!rcClient.IsEmpty() && !rcUpdate.IsEmpty() && !::IsIconic(m_hWndPaint))
-		{
-			UIRender* pRender = Render();
-			const int nOldWidth = pRender->GetWidth();
-			const int nOldHeight = pRender->GetHeight();
-			pRender->Resize(rcClient.GetWidth(), rcClient.GetHeight());
-
-			CDuiRect rcRight = rcUpdate;
-			CDuiRect rcBottom = rcUpdate;
-			if (rcRight.left < nOldWidth) rcRight.left = nOldWidth;
-			if (rcBottom.top < nOldHeight) rcBottom.top = nOldHeight;
-			if (rcBottom.right > nOldWidth) rcBottom.right = nOldWidth;
-
-			CDuiColor clrBk = m_pRoot->GetBkColor();
-			if (clrBk.IsTransparent()) clrBk = CDuiColor::Black;
-			if (!rcRight.IsEmpty())
-			{
-				pRender->ClearAlpha(rcRight);
-				pRender->DrawColor(rcRight, CDuiSize(), clrBk);
-			}
-			if (!rcBottom.IsEmpty())
-			{
-				pRender->ClearAlpha(rcBottom);
-				pRender->DrawColor(rcBottom, CDuiSize(), clrBk);
-			}
-			if (!rcRight.IsEmpty() || !rcBottom.IsEmpty())
-				::BitBlt(m_hDcPaint, rcUpdate.left, rcUpdate.top, rcUpdate.GetWidth(), rcUpdate.GetHeight(),
-					pRender->GetDC(), rcUpdate.left, rcUpdate.top, SRCCOPY);
-		}
-		::EndPaint(m_hWndPaint, &ps);
-		return true;
-	}
-
 	CDuiRect rcPaint;
 	if( !::GetUpdateRect(m_hWndPaint, &rcPaint, uiFalse) ) 
 		return true;
@@ -467,7 +409,7 @@ bool CPaintManagerWin32UI::OnPaint(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 	DWORD dwHeight = rcClient.GetHeight();
 
 	SetPainting(true);
-	if (m_bUpdateNeeded)
+	if( m_bUpdateNeeded && !m_bLockUpdate) 
 	{
 		m_bUpdateNeeded = false;
 		if( !rcClient.IsEmpty() && !::IsIconic(m_hWndPaint) ) 
@@ -481,8 +423,6 @@ bool CPaintManagerWin32UI::OnPaint(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 				}
 				m_pRoot->SetPos(rcRoot, true);
 				bNeedSizeMsg = true;
-				// 根布局改变后，子控件的旧位置也需要重绘。
-				rcPaint = rcClient;
 			}
 			else 
 			{
@@ -670,8 +610,7 @@ bool CPaintManagerWin32UI::OnMouseOver(WPARAM wParam, LPARAM lParam, LRESULT& lR
 bool CPaintManagerWin32UI::OnMouseLeave(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 {
 	if( m_hwndTooltip != NULL ) ::SendMessage(m_hwndTooltip, TTM_TRACKACTIVATE, uiFalse, (LPARAM) &m_ToolTip);
-	// 捕获期间仍会收到客户区外的真实坐标，不能用 (-1, -1) 打断拖动。
-	if (m_bMouseTracking && !IsCaptured()) {
+	if( m_bMouseTracking ) {
 		CDuiPoint pt;
 		CDuiRect rcWnd;
 		::GetCursorPos(&pt);
@@ -737,7 +676,6 @@ bool CPaintManagerWin32UI::OnContextMenu(WPARAM wParam, LPARAM lParam, LRESULT& 
 	m_ptLastMousePos = pt;
 	if( m_pEventClick == NULL ) return false;
 	ReleaseCapture();
-	if (m_pEventClick == NULL) return false; // 捕获丢失可能已取消滚动条交互
 	TEventUI event = { 0 };
 	event.Type = UIEVENT_CONTEXTMENU;
 	event.pSender = m_pEventClick;

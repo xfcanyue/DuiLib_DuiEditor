@@ -77,19 +77,14 @@
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIButton.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIColorPalette.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UICombo.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIComboEditWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIComboEditWndWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIComboEx.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIComboWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIComboWndWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIDateTime.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIDateTimeEx.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIDateTimeExWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIDateTimeExWndWin32.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIDateTimeWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIDateTimeWndWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIEdit.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIEditWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIEditWndWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIFadeButton.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIGifAnim.h" />
@@ -108,7 +103,6 @@
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIList.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIListEx.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIMenu.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Control\UIMenuWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIMenuWndWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIMsgWnd.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Control\UIOption.h" />
@@ -139,11 +133,9 @@
     <ClInclude Include="..\..\..\..\DuiLib\Core\UIGlobal.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Core\UILangManager.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Core\UIManager.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Core\UIManagerGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Core\UIManagerWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Core\UIResourceManager.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Core\UIScript.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Core\UIWindowGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Core\UIWindowWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Core\UIXmlAttribute.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Core\UIXmlDocument.h" />
@@ -158,7 +150,6 @@
     <ClInclude Include="..\..\..\..\DuiLib\Layout\UITileLayout.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Layout\UIVerticalLayout.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Render\IRender.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Render\UIClipGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Render\UIClipWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Render\UIObject_Cairo.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Render\UIObject_gdi.h" />
@@ -174,7 +165,6 @@
     <ClInclude Include="..\..\..\..\DuiLib\UIlib.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\downloadmgr.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\DPI.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Utils\DpiGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\DpiWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\DragDropImpl.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\DuiString.h" />
@@ -189,17 +179,14 @@
     <ClInclude Include="..\..\..\..\DuiLib\Utils\stb_image_write.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\TrayIcon.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIApplication.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Utils\UIApplicationGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIApplicationWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIDelegate.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIDialog.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIForm.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIFrameBase.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIFrameWnd.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Utils\UIFrameWndGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIFrameWndWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIShadowBase.h" />
-    <ClInclude Include="..\..\..\..\DuiLib\Utils\UIShadowGtk.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\UIShadowWin32.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\Utils.h" />
     <ClInclude Include="..\..\..\..\DuiLib\Utils\VersionHelpers.h" />
@@ -216,19 +203,14 @@
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIButton.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIColorPalette.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UICombo.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIComboEditWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIComboEditWndWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIComboEx.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIComboWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIComboWndWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIDateTime.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIDateTimeEx.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIDateTimeExWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIDateTimeExWndWin32.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIDateTimeWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIDateTimeWndWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIEdit.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIEditWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIEditWndWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIFadeButton.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIGifAnim.cpp" />
@@ -247,7 +229,6 @@
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIList.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIListEx.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIMenu.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Control\UIMenuWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIMenuWndWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIMsgWnd.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Control\UIOption.cpp" />
@@ -277,11 +258,9 @@
     <ClCompile Include="..\..\..\..\DuiLib\Core\UIGlobal.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Core\UILangManager.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Core\UIManager.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Core\UIManagerGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Core\UIManagerWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Core\UIResourceManager.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Core\UIScript.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Core\UIWindowGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Core\UIWindowWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Core\UIXmlAttribute.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Core\UIXmlDocument.cpp" />
@@ -296,7 +275,6 @@
     <ClCompile Include="..\..\..\..\DuiLib\Layout\UITileLayout.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Layout\UIVerticalLayout.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Render\IRender.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Render\UIClipGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Render\UIClipWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Render\UIObject_Cairo.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Render\UIObject_gdi.cpp" />
@@ -311,7 +289,6 @@
     <ClCompile Include="..\..\..\..\DuiLib\StdAfx.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\UIlib.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\DPI.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Utils\DpiGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\DpiWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\DragDropImpl.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\DuiString.cpp" />
@@ -320,17 +297,14 @@
     <ClCompile Include="..\..\..\..\DuiLib\Utils\QREncode.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\TrayIcon.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIApplication.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Utils\UIApplicationGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIApplicationWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIDelegate.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIDialog.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIForm.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIFrameBase.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIFrameWnd.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Utils\UIFrameWndGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIFrameWndWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIShadowBase.cpp" />
-    <ClCompile Include="..\..\..\..\DuiLib\Utils\UIShadowGtk.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\UIShadowWin32.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\Utils.cpp" />
     <ClCompile Include="..\..\..\..\DuiLib\Utils\WinImplBase.cpp" />
@@ -410,20 +384,18 @@
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <PreprocessorDefinitions>_DEBUG;</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>/home/test/projects/DuiLib/DuiLib;/usr/include/gtk-3.0;/usr/include/cairo;/usr/include/harfbuzz;/usr/include/gdk-pixbuf-2.0;/usr/lib/x86_64-linux-gnu/glib-2.0/include;/usr/include/glib-2.0/glib;/usr/include/glib-2.0;/usr/include/pango-1.0;/usr/include/atk-1.0;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>/home/test/projects/DuiLib/DuiLib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <LibraryDependencies>gtk-3; gobject-2.0; glib-2.0;gdk-3;cairo;gdk_pixbuf-2.0;pango-1.0;pangocairo-1.0;</LibraryDependencies>
       <OutputFile>/home/test/projects/DuiLib/libDuiLib.so</OutputFile>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='xsDebug|x64'">
     <ClCompile>
       <PreprocessorDefinitions>_DEBUG;</PreprocessorDefinitions>
-      <AdditionalIncludeDirectories>/home/test/projects/DuiLib/DuiLib;/usr/include/gtk-3.0;/usr/include/cairo;/usr/include/harfbuzz;/usr/include/gdk-pixbuf-2.0;/usr/lib/x86_64-linux-gnu/glib-2.0/include;/usr/include/glib-2.0/glib;/usr/include/glib-2.0;/usr/include/pango-1.0;/usr/include/atk-1.0;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>/home/test/projects/DuiLib/DuiLib;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <LibraryDependencies>gtk-3; gobject-2.0; glib-2.0;gdk-3;cairo;gdk_pixbuf-2.0;pango-1.0;pangocairo-1.0;</LibraryDependencies>
       <OutputFile>/home/test/Desktop/DuiLib/Linux/bin/libDuiLib.so</OutputFile>
     </Link>
     <Lib>

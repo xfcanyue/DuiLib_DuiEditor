@@ -49,7 +49,7 @@ typedef struct tagTIMERINFO
 	UINT nLocalID;
 	UIWND hWnd;
 	PVOID pWindow;
-	UINT uWinTimer; // TIMERID WIN32/sdl/gtk
+	UINT uWinTimer; // TIMERID WIN32/sdl
 	bool bKilled;
 } TIMERINFO;
 

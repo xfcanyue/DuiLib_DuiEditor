@@ -38,7 +38,7 @@ void CUIFrameWndBase::OnFinalMessage( UIWND hWnd )
 
 	GetManager()->RemovePreMessageFilter(this);
 	GetManager()->RemoveNotifier(this);
-	GetManager()->ReapObjects(GetManager()->GetRoot());
+	if( GetManager()->GetRoot() != NULL ) GetManager()->ReapObjects(GetManager()->GetRoot());
 }
 
 CControlUI *CUIFrameWndBase::GetRoot()
@@ -177,7 +177,7 @@ LRESULT CUIFrameWndBase::MessageHandler(UINT uMsg, WPARAM wParam, LPARAM /*lPara
 LRESULT CUIFrameWndBase::HandleCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bHandled)
 {
 	bHandled = uiTrue;
-	// WM_DPICHANGED 交由 CPaintManagerUI 统一处理，保留系统建议的窗口矩形。
+	// WM_DPICHANGED is handled by CPaintManagerUI::MessageHandler().
 	if (uMsg == UIMSG_GRID_NOTIFY)
 	{
 		CGridUI* pGrid = (CGridUI*)wParam;

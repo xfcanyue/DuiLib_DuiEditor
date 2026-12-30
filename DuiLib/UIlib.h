@@ -86,12 +86,12 @@
 #include "Core/UIScript.h"
 #include "Core/UIManager.h"
 #include "Core/UIManagerWin32.h"
-#include "Core/UIManagerSDL.h"
+#include "Core/UIManagerSdl.h"
 
 
 #include "Core/UIBase.h"
 #include "Core/UIWindowWin32.h"
-#include "Core/UIWindowSDL.h"
+#include "Core/UIWindowSdl.h"
 
 #include "Core/ControlFactory.h"
 

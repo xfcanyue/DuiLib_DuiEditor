@@ -1766,8 +1766,6 @@ void CContainerUI::SetPosVerticalLayout(CDuiRect rc1, bool bNeedInvalidate)
 //按控件的预设尺寸/最大尺寸收敛可用空间（调用方已扣除 padding）
 inline CDuiSize CContainerUI::GetAvailableMaxSize(CDuiSize szAvailable, const CDuiRect& rcPadding, CControlUI* pControl)
 {
-	// 只在估算自然尺寸时放宽可滚动方向的上限。百分比和自动布局仍按本次视口分配，
-	// 不把上次的滚动范围累加到可用空间中。
 	const int kUnboundedEstimate = 8192;
 	if (m_pHorizontalScrollBar) szAvailable.cx = max(szAvailable.cx, kUnboundedEstimate);
 	if (m_pVerticalScrollBar) szAvailable.cy = max(szAvailable.cy, kUnboundedEstimate);

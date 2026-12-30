@@ -161,7 +161,7 @@
       </PreprocessorDefinitions>
     </ClCompile>
     <Link>
-      <LibraryDependencies>DuiLib;gtk-3; gobject-2.0; glib-2.0;gdk-3;cairo;gdk_pixbuf-2.0;pango-1.0;pangocairo-1.0;</LibraryDependencies>
+      <LibraryDependencies>DuiLib</LibraryDependencies>
       <AdditionalLibraryDirectories>/home/test/Desktop/DuiLib/bin/;%(Link.AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <OutputFile>/home/test/Desktop/DuiLib/bin/VS2019_Linux_static.out</OutputFile>
       <SharedLibrarySearchPath>%(Link.SharedLibrarySearchPath)</SharedLibrarySearchPath>

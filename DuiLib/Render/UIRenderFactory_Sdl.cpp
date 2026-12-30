@@ -1,8 +1,8 @@
 ﻿#include "StdAfx.h"
 
-#include "../Render/UIRenderFactory_Sdl.h"
-#include "../Render/UIRender_Sdl.h"
-#include "../Render/UIObject_Sdl.h"
+#include "../Render/UIRenderFactory_sdl.h"
+#include "../Render/UIRender_sdl.h"
+#include "../Render/UIObject_sdl.h"
 
 #ifdef DUILIB_SDL
 ///////////////////////////////////////////////////////////////////////////////////////

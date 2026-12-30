@@ -79,9 +79,7 @@ CMsgWndUI::CMsgWndUI(void)
 	SetMultiLine(true);
 	SetWantCtrlReturn(true);
 	SetWantReturn(true);
-	// 原为 ATL CRect(经 UIImageBoxEx.h→atlimage.h 传递可见)；
-	// DUILIB_NO_IMAGEBOXEX 门控下无 ATL，改用等价 CDuiRect
-	SetInset(CDuiRect(5, 5, 5, 5));
+	SetInset(CDuiRect(5,5,5,5));
 
 	m_pStaticWindow = this;
 

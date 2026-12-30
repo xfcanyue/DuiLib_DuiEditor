@@ -456,16 +456,7 @@ public:
 
 	CDPI* GetDPIObj();
 	void ResetDPIAssets();
-	virtual void SetDPI(int iDPI);
-	// WM_DPICHANGED 建议的窗口矩形使用屏幕坐标。
-	void SetDPI(int iDPI, const CDuiRect* pSuggestedRect);
-	// 可选：新建顶层窗口时按所在显示器初始化 DPI，返回原设置。
-	static bool SetInitDPIFromMonitor(bool bAuto = true);
-	static bool IsInitDPIFromMonitor() { return m_bInitDPIFromMonitor; }
-	// 在创建任何窗口之前调用，非 Win32 平台返回 false。
-	static bool EnablePerMonitorDPIAwareness();
-	void SetMainMonitorDefaultDPI();
-	static void SetAllDPI(int iDPI);
+	virtual void SetDPI(int iDPI, const CDuiRect* pSuggestedRect = NULL);
 
 	static bool TranslateMessage(const LPMSG pMsg);
 	bool AddTranslateAccelerator(ITranslateAccelerator* pTranslateAccelerator);
@@ -652,7 +643,6 @@ protected:
 	static short m_L;
 	static CStdPtrArray m_aPreMessages;
 	static CStdPtrArray m_aPlugins;
-	static bool m_bInitDPIFromMonitor;
 
 public: 
 	CLangManagerUI *GetLangManager() { return m_pLangManager; }

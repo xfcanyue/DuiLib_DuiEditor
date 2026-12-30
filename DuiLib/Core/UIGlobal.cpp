@@ -3,7 +3,7 @@
 
 #include "../Render/UIRenderFactory_gdi.h"
 #include "../Render/UIRenderFactory_gdiplus.h"
-#include "../Render/UIRenderFactory_Sdl.h"
+#include "../Render/UIRenderFactory_sdl.h"
 ///////////////////////////////////////////////////////////////////////////////////////
 namespace DuiLib {
 

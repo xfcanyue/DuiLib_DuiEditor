@@ -30,7 +30,7 @@ void WindowImplBase::OnFinalMessage( HWND hWnd )
 {
 	m_pm.RemovePreMessageFilter(this);
 	m_pm.RemoveNotifier(this);
-	m_pm.ReapObjects(m_pm.GetRoot());
+	if( m_pm.GetRoot() != NULL ) m_pm.ReapObjects(m_pm.GetRoot());
 }
 
 LRESULT WindowImplBase::ResponseDefaultKeyEvent(WPARAM wParam)
@@ -368,11 +368,6 @@ LRESULT WindowImplBase::HandleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 	lRes = HandleCustomMessage(uMsg, wParam, lParam, bHandled);
 	if (bHandled) return lRes;
-
-	// 直接发送到窗口的消息不经过消息循环，先允许宿主在 HandleCustomMessage 中拦截。
-	bool bMsgHandled = false;
-	lRes = MessageHandler(uMsg, wParam, lParam, bMsgHandled);
-	if (bMsgHandled) return lRes;
 
 	if (m_pm.MessageHandler(uMsg, wParam, lParam, lRes))
 		return lRes;

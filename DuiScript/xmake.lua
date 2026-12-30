@@ -67,9 +67,7 @@ target("DuiScript")
     add_deps("DuiLib")
 	
 	--不同平台的特殊操作
-	if is_plat("linux", "macosx") then
-        setup_gtk_includedirs()
-    elseif is_plat("windows") then	
+    if is_plat("windows") then
         if is_kind("shared") then
             add_defines("UISCRIPT_EXPORTS","ANGELSCRIPT_EXPORT")
         end

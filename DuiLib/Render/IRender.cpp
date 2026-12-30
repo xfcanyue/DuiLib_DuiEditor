@@ -3,6 +3,27 @@
 #include "UIRender_gdi.h"
 #include "UIRender_gdiplus.h"
 
+
+#ifdef WIN32
+#	ifndef strtoll
+#		define strtoll _strtoi64
+#	endif
+#	if _MSC_VER <= 1600
+static double roundf(double r){ return (r > 0.0) ? floor(r + 0.5) : ceil(r - 0.5);}
+#	endif
+#endif
+#define STB_IMAGE_IMPLEMENTATION
+#include "../Utils/stb_image.h"
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "../Utils/stb_image_write.h"
+#define NANOSVG_IMPLEMENTATION
+#include "../Utils/nanosvg.h"
+#define NANOSVGRAST_IMPLEMENTATION
+#include "../Utils/nanosvgrast.h"
+#include <string>
+#include <vector>
+#include <math.h>
+
 namespace DuiLib {
 
 CStdStringPtrMap UIFont::m_sCashFont;
@@ -184,10 +205,9 @@ RefUIFont UIFontAttr::GetFont(CPaintManagerUI* pManager)
 
 	// 释放旧的UIFont，不需要主动释放. 
 	m_pFont = MakeRefPtr<UIFont>(UIGlobal::CreateFont());
-	if (!m_pFont || !m_pFont->CreateFont(info)) {
-		m_pFont = NULL;
-		return RefUIFont();
-	}
+	if (!m_pFont) { m_pFont = NULL; return NULL; }
+
+	if(!m_pFont->CreateFont(info)) { m_pFont = NULL; return NULL; }
 
 	UIFont::AddCachedFont(sKey, m_pFont);
 	m_sKey = sKey;
@@ -246,30 +266,7 @@ bool UIPen::operator == (UIPen &obj) const
 //////////////////////////////////////////////////////////////////////////
 //
 //
-} // namespace DuiLib
 
-// Keep standard headers and the single-header implementations at global scope.
-#ifdef WIN32
-#	ifndef strtoll
-#		define strtoll _strtoi64
-#	endif
-#	if _MSC_VER <= 1600
-double roundf(double r){ return (r > 0.0) ? floor(r + 0.5) : ceil(r - 0.5);}
-#	endif
-#endif
-#define STB_IMAGE_IMPLEMENTATION
-#include "../Utils/stb_image.h"
-#define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "../Utils/stb_image_write.h"
-#define NANOSVG_IMPLEMENTATION
-#include "../Utils/nanosvg.h"
-#define NANOSVGRAST_IMPLEMENTATION
-#include "../Utils/nanosvgrast.h"
-#include <string>
-#include <vector>
-#include <math.h>
-
-namespace DuiLib {
 // Append one gradient stop using plain ASCII/hex formatting (no CRT format dependency).
 static void svg_append_gradient_stop(std::string& out, CDuiColor color, int stopIndex, int stopCount)
 {

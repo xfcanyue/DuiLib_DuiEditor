@@ -492,8 +492,8 @@ typedef BYTE * LPBYTE;
 #define _tcsrchr	strrchr
 #define _tcsncmp	strncmp
 #define _tcsnicmp	strncasecmp
-#define _totlower(c) tolower((unsigned char)(c))
-#define _totupper(c) toupper((unsigned char)(c))
+#define _totlower(c)	tolower((unsigned char)(c))
+#define _totupper(c)	toupper((unsigned char)(c))
 #define _istalnum   isalnum
 #define _tcstol		strtol
 #define _tcstoul	strtoul

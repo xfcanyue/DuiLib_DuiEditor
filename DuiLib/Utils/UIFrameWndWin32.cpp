@@ -18,10 +18,14 @@ CUIFrameWndWin32::~CUIFrameWndWin32(void)
 UIWND CUIFrameWndWin32::Create(UIWND hwndParent, LPCTSTR pstrName, DWORD dwStyle, DWORD dwExStyle, int x, int y, int cx, int cy)
 {
 	UIWND hWnd = CWindowWin32::Create(hwndParent, pstrName, dwStyle, dwExStyle, x, y, cx, cy);
-	// 按窗口所在屏初始化时，不再用主屏 DPI 覆盖 Init 的结果。
-	if (hWnd != NULL && !CPaintManagerUI::IsInitDPIFromMonitor())
+	if(hWnd != NULL)
 	{
-		GetManager()->SetMainMonitorDefaultDPI();
+		CPaintManagerUI* pManager = GetManager();
+		CDpiWin32* pDPI = static_cast<CDpiWin32*>(pManager->GetDPIObj());
+		const HMONITOR hMonitor = ::MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST);
+		int iDPI = pDPI->GetDPIOfMonitor(hMonitor);
+		if (iDPI <= 0) iDPI = pDPI->GetMainMonitorDPI();
+		pManager->SetDPI(iDPI);
 	}
 	return hWnd;
 }

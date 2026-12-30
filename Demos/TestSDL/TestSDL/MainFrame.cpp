@@ -67,27 +67,27 @@ void CMainFrame::OnNotifyClick(TNotifyUI& msg)
 {
 	if (IsControl(msg, _T("dpi_96")))
 	{
-		GetManager()->SetAllDPI(96);
+		GetManager()->SetDPI(96);
 		GetManager()->ResetDPIAssets();
 	}
 	if (IsControl(msg, _T("dpi_120")))
 	{
-		GetManager()->SetAllDPI(120);
+		GetManager()->SetDPI(120);
 		GetManager()->ResetDPIAssets();
 	}
 	if (IsControl(msg, _T("dpi_144")))
 	{
-		GetManager()->SetAllDPI(144);
+		GetManager()->SetDPI(144);
 		GetManager()->ResetDPIAssets();
 	}
 	if (IsControl(msg, _T("dpi_168")))
 	{
-		GetManager()->SetAllDPI(168);
+		GetManager()->SetDPI(168);
 		GetManager()->ResetDPIAssets();
 	}
 	if (IsControl(msg, _T("dpi_192")))
 	{
-		GetManager()->SetAllDPI(192);
+		GetManager()->SetDPI(192);
 		GetManager()->ResetDPIAssets();
 	}
 
