@@ -946,7 +946,7 @@ void UIRender_sdl::DrawText(CDuiRect& rc, LPCTSTR pstrText, CDuiColor clr, UIFon
 		CDuiRect rcTemp = rc;
 
 		int w = 0, h = 0;
-		TTF_GetStringSize(ttfFont, utf8Text.toString(), utf8Text.GetLength(), &w, &h);
+		TTF_GetStringSize(ttfFont, utf8Text, utf8Text.GetLength(), &w, &h);
 		rc.right = rc.left + w;
 		rc.bottom = rc.top + h;
 
@@ -976,7 +976,7 @@ void UIRender_sdl::DrawText(CDuiRect& rc, LPCTSTR pstrText, CDuiColor clr, UIFon
 	}
 
 	// 创建 TTF_Text 对象 (SDL3内部会有缓存）
-	TTF_Text* ttfText = TTF_CreateText(m_ttfEngine, ttfFont, utf8Text.toString(), utf8Text.GetLength());
+	TTF_Text* ttfText = TTF_CreateText(m_ttfEngine, ttfFont, utf8Text, utf8Text.GetLength());
 	if(!ttfText) return;
 
 	// 设置颜色
@@ -1041,7 +1041,7 @@ CDuiSize UIRender_sdl::GetTextSize(LPCTSTR pstrText, UIFont* pFont, UINT uStyle)
 	if (!ttfFont) return sz;
 	CDuiStringUtf8 sUtf8 = CDuiString(pstrText);
 	int w = 0, h = 0;
-	TTF_GetStringSize(ttfFont, sUtf8.toString(), sUtf8.GetLength(), &w, &h);
+	TTF_GetStringSize(ttfFont, sUtf8, sUtf8.GetLength(), &w, &h);
 	sz.SetSize(w, h);
 	return sz;
 }

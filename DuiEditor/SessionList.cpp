@@ -14,7 +14,7 @@ CSessionList::~CSessionList(void)
 
 void CSessionList::Init()
 {
-	xml.load_file(g_strAppPath + _T("session.xml"), pugi::parse_full);
+	xml.load_file(g_strAppPath + _T("session.xml"));
 }
 
 BOOL CSessionList::Save()
@@ -22,15 +22,15 @@ BOOL CSessionList::Save()
 	return xml.save_to_default_file();
 }
 
-xml_node CSessionList::GetSession(LPCTSTR lpszPathName)
+CDuiXmlNode CSessionList::GetSession(LPCTSTR lpszPathName)
 {
-	if(!lpszPathName || *lpszPathName=='\0') return xml_node();
-	xml_node nodeFile;
+	if(!lpszPathName || *lpszPathName=='\0') return CDuiXmlNode();
+	CDuiXmlNode nodeFile;
 
-	xml_node nodeSession = xml.child_auto("Session");
-	for (xml_node node = nodeSession.child("File"); node; node=node.next_sibling("File"))
+	CDuiXmlNode nodeSession = xml.child_auto("Session");
+	for (CDuiXmlNode node = nodeSession.child("File"); node; node=node.next_sibling("File"))
 	{
-		if(CompareString(LSUTF82T(node.attribute("filename").as_string()), lpszPathName))
+		if(CompareString(node.attribute("filename").as_string(), lpszPathName))
 		{
 			nodeFile = node;
 		}
@@ -39,12 +39,12 @@ xml_node CSessionList::GetSession(LPCTSTR lpszPathName)
 	if(!nodeFile)
 	{
 		nodeFile = nodeSession.append_child("File");
-		nodeFile.attribute_auto("filename").set_value(LST2UTF8(lpszPathName));
+		nodeFile.attribute_auto("filename").set_value(lpszPathName);
 		Save();
 	}
 
-	xml_attribute attrBackup = nodeFile.attribute_auto("backup");
-	CString backupfile = LSUTF82T(attrBackup.as_string());
+	CDuiXmlAttribute attrBackup = nodeFile.attribute_auto("backup");
+	CString backupfile = attrBackup.as_string().GetData();
 	if(backupfile.IsEmpty())
 	{
 		// always capture the complete file name including extension (if present)
@@ -66,7 +66,7 @@ xml_node CSessionList::GetSession(LPCTSTR lpszPathName)
 		CreateDirectory(backupfile,NULL);
 		backupfile += file;
 
-		attrBackup.set_value(LST2UTF8(backupfile));
+		attrBackup.set_value(backupfile);
 		Save();
 	}
 
@@ -76,12 +76,12 @@ xml_node CSessionList::GetSession(LPCTSTR lpszPathName)
 CString CSessionList::GetSessionFile(LPCTSTR lpszPathName)
 {
 	CString strFileName = lpszPathName;
-	xml_node fileSession = GetSession(lpszPathName);
+	CDuiXmlNode fileSession = GetSession(lpszPathName);
 
 	//对比时间戳，判断是否载入备份文件
 	BOOL bModify = fileSession.attribute("ismodify").as_bool();
-	BOOL bSafeClose = fileSession.attribute_auto(XTEXT("safeclose")).as_bool();
-	CString backup = LSUTF82T(fileSession.attribute("backup").as_string());
+	BOOL bSafeClose = fileSession.attribute_auto("safeclose").as_bool();
+	CString backup = fileSession.attribute("backup").as_string().GetData();
 	if(!backup.IsEmpty() && PathFileExists(backup))
 	{
 		CFileStatus sta1;
@@ -126,7 +126,7 @@ CString CSessionList::GetSessionFile(LPCTSTR lpszPathName)
 
 CString CSessionList::GetSessionBackup(LPCTSTR lpszPathName)
 {
-	xml_node node = GetSession(lpszPathName);
+	CDuiXmlNode node = GetSession(lpszPathName);
 	if(!node) return _T("");
 
 	if(node.attribute("ismodify").as_bool() == false)
@@ -134,20 +134,20 @@ CString CSessionList::GetSessionBackup(LPCTSTR lpszPathName)
 		node.attribute_auto("ismodify").set_value(true);
 		Save();
 	}
-	return LSUTF82T(node.attribute("backup").as_string());
+	return node.attribute("backup").as_string().GetData();
 }
 
 void CSessionList::DeleteSession(LPCTSTR lpszPathName)
 {
 	if(!lpszPathName || *lpszPathName=='\0') return;
 
-	xml_node nodeSession = xml.child_auto("Session");
-	for (xml_node node = nodeSession.child("File"); node; node=node.next_sibling("File"))
+	CDuiXmlNode nodeSession = xml.child_auto("Session");
+	for (CDuiXmlNode node = nodeSession.child("File"); node; node=node.next_sibling("File"))
 	{
-		if(CompareString(LSUTF82T(node.attribute("filename").as_string()), lpszPathName))
+		if(CompareString(node.attribute("filename").as_string(), lpszPathName))
 		{
 			//删除备份文件
-			CString backup = LSUTF82T(node.attribute("backup").as_string());
+			CString backup = node.attribute("backup").as_string().GetData();
 			if(!backup.IsEmpty()) 
 				::DeleteFile(backup);
 			int err = GetLastError();
@@ -162,11 +162,11 @@ void CSessionList::DeleteSession(LPCTSTR lpszPathName)
 
 void CSessionList::OpenSession(LPCTSTR lpszPathName)
 {
-	xml_node fileSession = GetSession(lpszPathName);
+	CDuiXmlNode fileSession = GetSession(lpszPathName);
 	if(fileSession)
 	{
-		fileSession.attribute_auto(XTEXT("safeclose")).set_value(false);
-		fileSession.attribute_auto(XTEXT("ismodify")).set_value(false);
+		fileSession.attribute_auto("safeclose").set_value(false);
+		fileSession.attribute_auto("ismodify").set_value(false);
 		Save();
 	}
 }
@@ -174,23 +174,23 @@ void CSessionList::OpenSession(LPCTSTR lpszPathName)
 //正常关闭文件
 void CSessionList::CloseSession(LPCTSTR lpszPathName)
 {
-	xml_node fileSession = GetSession(lpszPathName);
+	CDuiXmlNode fileSession = GetSession(lpszPathName);
 	if(fileSession)
 	{
-		fileSession.attribute_auto(XTEXT("safeclose")).set_value(true);
+		fileSession.attribute_auto("safeclose").set_value(true);
 		Save();
 	}
 }
 
 void CSessionList::ProcessSessionFileList()
 {
-	xml_node nodeSession = xml.child_auto("Session");
+	CDuiXmlNode nodeSession = xml.child_auto("Session");
 
 	BOOL bMoveNext = TRUE;
-	xml_node node=nodeSession.child("File");
+	CDuiXmlNode node=nodeSession.child("File");
 	while (node)
 	{
-		CString filename = LSUTF82T(node.attribute("filename").as_string());
+		CString filename = node.attribute("filename").as_string().GetData();
 		if(PathFileExists(filename))
 		{		
 			CDocTemplate* pTemplate;
@@ -215,7 +215,7 @@ void CSessionList::ProcessSessionFileList()
 		else
 		{
 			//文件不存在，删除这个节点
-			xml_node nodeTemp = node.next_sibling("File");
+			CDuiXmlNode nodeTemp = node.next_sibling("File");
 			nodeSession.remove_child(node);
 			bMoveNext = FALSE;
 			node = nodeTemp;

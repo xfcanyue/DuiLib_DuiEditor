@@ -103,7 +103,7 @@ UIWND CWindowSdl::Create(UIWND hwndParent, LPCTSTR pstrName, DWORD dwStyle, DWOR
 	if (hwndParent)
 	{
 		SDL_PropertiesID props = SDL_CreateProperties();
-		SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING, strNameUtf8.toString());
+		SDL_SetStringProperty(props, SDL_PROP_WINDOW_CREATE_TITLE_STRING, strNameUtf8);
 
 		SDL_SetPointerProperty(props, SDL_PROP_WINDOW_CREATE_PARENT_POINTER, hwndParent);
 
@@ -127,7 +127,7 @@ UIWND CWindowSdl::Create(UIWND hwndParent, LPCTSTR pstrName, DWORD dwStyle, DWOR
 	}
 	else
 	{
-		m_hWnd = SDL_CreateWindow(strNameUtf8.toString(), cx, cy, flags);
+		m_hWnd = SDL_CreateWindow(strNameUtf8, cx, cy, flags);
 	}
 
 	if (!m_hWnd) return NULL;
@@ -813,7 +813,7 @@ static void PrintSdlMessageInfo(SDL_Event& ev)
 		{
 			lastWindowID = ev.window.windowID;
 			lastEventType = ev.type;
-			DUITRACE(tmp.toString());
+			DUITRACE(tmp);
 		}
 	}
 }

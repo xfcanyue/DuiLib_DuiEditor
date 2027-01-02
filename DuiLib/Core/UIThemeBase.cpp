@@ -141,7 +141,7 @@ CThemeBase::CThemeBase()
 		TThemeFile* pSvg = new TThemeFile;
 		pSvg->sName = kBuiltinSvgSources[i].pszName;
 		pSvg->sContent = kBuiltinSvgSources[i].pszContent;
-		m_mapSvg.Set(pSvg->sName.GetData(), pSvg);
+		m_mapSvg.Set(pSvg->sName, pSvg);
 	}
 	m_mapIcon.SetAutoDeleteItem();
 	m_mapColor.SetAutoDeleteItem();
@@ -169,10 +169,10 @@ void CThemeBase::BuildImageMap()
 	m_mapIcon.RemoveAll();
 	m_bImageMapBuilt = true;
 
-	CXmlNodeUI root = m_xml.child(_T("theme"));
+	CDuiXmlNode root = m_xml.child(_T("theme"));
 	if (!root) return;
 
-	for (CXmlNodeUI node = root.child(_T("Icon")); node; node = node.next_sibling(_T("Icon")))
+	for (CDuiXmlNode node = root.child(_T("Icon")); node; node = node.next_sibling(_T("Icon")))
 	{
 		CDuiString sName = node.attribute(_T("name")).as_string();
 		CDuiString sImage = node.attribute(_T("image")).as_string();
@@ -182,7 +182,7 @@ void CThemeBase::BuildImageMap()
 		TThemeIcon* pImage = new TThemeIcon;
 		pImage->sName = sName;
 		pImage->sImage = sImage;
-		m_mapIcon.Set(pImage->sName.GetData(), pImage);
+		m_mapIcon.Set(pImage->sName, pImage);
 	}
 }
 
@@ -200,16 +200,16 @@ void CThemeBase::BuildColorMap()
 	m_mapColor.RemoveAll();
 	m_bColorMapBuilt = true;
 
-	CXmlNodeUI root = m_xml.child(_T("theme"));
+	CDuiXmlNode root = m_xml.child(_T("theme"));
 	if (!root) return;
 
-	for (CXmlNodeUI node = root.child(_T("Color")); node; node = node.next_sibling(_T("Color")))
+	for (CDuiXmlNode node = root.child(_T("Color")); node; node = node.next_sibling(_T("Color")))
 	{
 		CDuiString sName = node.attribute(_T("name")).as_string();
 		if (sName.IsEmpty())
 			continue;
 
-		CXmlAttributeUI valueAttr = node.attribute(_T("clr"));
+		CDuiXmlAttribute valueAttr = node.attribute(_T("clr"));
 		if (!valueAttr)
 			valueAttr = node.attribute(_T("value"));
 		if (!valueAttr)
@@ -222,13 +222,13 @@ void CThemeBase::BuildColorMap()
 			continue;
 
 		CDuiColor color;
-		if (!color.FromString(sValue.GetData()))
+		if (!color.FromString(sValue))
 			continue;
 
 		TThemeColor* pColor = new TThemeColor;
 		pColor->sName = sName;
 		pColor->color = color;
-		m_mapColor.Set(pColor->sName.GetData(), pColor);
+		m_mapColor.Set(pColor->sName, pColor);
 	}
 }
 
@@ -252,10 +252,10 @@ bool CThemeBase::ResolveThemeColor(LPCTSTR sName, CDuiColor& color)
 
 bool CThemeBase::GetLocalThemeList(CDuiStringArray &arr)
 {
-	CXmlNodeUI root = m_xml.child(_T("theme"));
+	CDuiXmlNode root = m_xml.child(_T("theme"));
 	if (!root) return false;
 
-	for (CXmlNodeUI node = root.first_child(); node; node = node.next_sibling())
+	for (CDuiXmlNode node = root.first_child(); node; node = node.next_sibling())
 	{
 		if(_tcsicmp(node.name(), _T("Color")) == 0) continue;
 		if(_tcsicmp(node.name(), _T("Font")) == 0) continue;
@@ -276,17 +276,17 @@ CDuiString CThemeBase::GetName() const
 	return m_sName;
 }
 
-CXmlNodeUI CThemeBase::GetNode(LPCTSTR sName)
+CDuiXmlNode CThemeBase::GetNode(LPCTSTR sName)
 {
 	return m_xml.child_auto(_T("theme")).child_auto(sName);
 }
 
-CXmlNodeUI CThemeBase::AddNode(LPCTSTR sNodeName)
+CDuiXmlNode CThemeBase::AddNode(LPCTSTR sNodeName)
 {
 	return m_xml.child_auto(_T("theme")).append_child(sNodeName);
 }
 
-void CThemeBase::SetAttr(CXmlNodeUI node, LPCTSTR sName, LPCTSTR sValue)
+void CThemeBase::SetAttr(CDuiXmlNode node, LPCTSTR sName, LPCTSTR sValue)
 {
 	node.attribute_auto(sName).set_value(sValue);
 }
@@ -294,10 +294,10 @@ void CThemeBase::SetAttr(CXmlNodeUI node, LPCTSTR sName, LPCTSTR sValue)
 void CThemeBase::ApplyFont(CPaintManagerUI* pManager)
 {
 	if (pManager == NULL) return;
-	CXmlNodeUI root = m_xml.child(_T("theme"));
+	CDuiXmlNode root = m_xml.child(_T("theme"));
 	if (!root) return;
 
-	for (CXmlNodeUI node = root.child(_T("Font")); node; node = node.next_sibling(_T("Font")))
+	for (CDuiXmlNode node = root.child(_T("Font")); node; node = node.next_sibling(_T("Font")))
 	{
 		CDuiString id = node.attribute(_T("id")).as_string();
 		CDuiString pFontName = node.attribute(_T("name")).as_string();
@@ -325,10 +325,10 @@ void CThemeBase::ApplyFont(CPaintManagerUI* pManager)
 void CThemeBase::ApplyWindow(CPaintManagerUI* pManager)
 {
 	if (pManager == NULL) return;
-	CXmlNodeUI node = m_xml.child(_T("theme")).child(_T("Window"));
+	CDuiXmlNode node = m_xml.child(_T("theme")).child(_T("Window"));
 
 	CDialogBuilder builder;
-	for (CXmlAttributeUI attr = node.first_attribute(); attr; attr = attr.next_attribute())
+	for (CDuiXmlAttribute attr = node.first_attribute(); attr; attr = attr.next_attribute())
 	{
 		builder.ApplyWindowAttribute(attr, pManager);
 	}
@@ -356,7 +356,7 @@ void CThemeBase::applyNodeRecursive(CControlUI* pControl, const CDuiString& sNod
 {
 	if (nDepth > 10) return; // 防止循环继承
 
-	CXmlNodeUI node = m_xml.child(_T("theme")).child(sNodeName);
+	CDuiXmlNode node = m_xml.child(_T("theme")).child(sNodeName);
 	if (!node) return;
 
 	// 1. 先递归应用 parent 的属性
@@ -367,7 +367,7 @@ void CThemeBase::applyNodeRecursive(CControlUI* pControl, const CDuiString& sNod
 	}
 
 	// 2. 再应用当前节点自身的属性（会覆盖 parent 同名属性）
-	for (CXmlAttributeUI attr = node.first_attribute(); attr; attr = attr.next_attribute())
+	for (CDuiXmlAttribute attr = node.first_attribute(); attr; attr = attr.next_attribute())
 	{
 		const CDuiString& sName = attr.name();
 		if (_tcsicmp(sName, _T("class")) == 0) continue;

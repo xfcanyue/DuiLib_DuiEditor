@@ -48,7 +48,7 @@ BOOL CThreadWork::InitInstance()
 	{
 		for (int i=0; i<m_arrFileList.GetSize(); i++)
 		{
-			CXmlDocumentUI xml;
+			CDuiXmlDocument xml;
 			AutoSelectDestLanguage(m_arrFileList[i]);
 			if(!xml.load_file(m_arrFileList[i]))
 			{
@@ -104,15 +104,15 @@ void CThreadWork::AutoSelectDestLanguage(LPCTSTR lpszFileName)
 
 }
 
-void CThreadWork::Trans(CXmlDocumentUI &xml)
+void CThreadWork::Trans(CDuiXmlDocument &xml)
 {
-	CXmlNodeUI nodeRoot = xml.child(_T("Language"));
+	CDuiXmlNode nodeRoot = xml.child(_T("Language"));
 	if(nodeRoot)
 	{
 		nodeRoot.attribute_auto(_T("isocode")).set_value(m_langCode.sISOcode);
 	}
 
-	for (CXmlNodeUI node=nodeRoot.first_child(); node; node=node.next_sibling())
+	for (CDuiXmlNode node=nodeRoot.first_child(); node; node=node.next_sibling())
 	{
 		TransNode(node);
 	}
@@ -120,11 +120,11 @@ void CThreadWork::Trans(CXmlDocumentUI &xml)
 	::SendMessage(::GetMainWnd()->GetHWND(), WM_TRANSLATE_COMPLETION, (WPARAM)&xml, 0);	
 }
 
-void CThreadWork::TransNode(CXmlNodeUI node)
+void CThreadWork::TransNode(CDuiXmlNode node)
 {
-	CXmlAttributeUI attrText = node.attribute(_T("text"));
-	CXmlAttributeUI attrTooltip = node.attribute(_T("tooltip"));
-	CXmlAttributeUI attrTipValue = node.attribute(_T("tipvalue"));
+	CDuiXmlAttribute attrText = node.attribute(_T("text"));
+	CDuiXmlAttribute attrTooltip = node.attribute(_T("tooltip"));
+	CDuiXmlAttribute attrTipValue = node.attribute(_T("tipvalue"));
 
 	::GetMainWnd()->m_transBaiDu.m_to = m_langCode.sCodeBaiDu;
 
@@ -232,7 +232,7 @@ void CThreadWork::CopyFromPath(LPCTSTR sBaseFolder, LPCTSTR newFolder, LPCTSTR s
 			{
 				CMsgWndUI::InsertMsgV(_T("Copy new file: %s"), sNewFilePath);
 
-				CXmlDocumentUI xml;
+				CDuiXmlDocument xml;
 				if(!xml.load_file(sNewFilePath))
 				{
 					MessageBox(NULL, xml.GetError(), _T(""), MB_OK);
@@ -275,7 +275,7 @@ void CThreadWork::CopyFromFile(LPCTSTR strBaseFile)
 			{
 				CMsgWndUI::InsertMsgV(_T("Copy new file: %s"), newFile);
 
-				CXmlDocumentUI xml;
+				CDuiXmlDocument xml;
 				if(!xml.load_file(newFile))
 				{
 					MessageBox(NULL, xml.GetError(), _T(""), MB_OK);
@@ -298,17 +298,17 @@ void CThreadWork::UpdateXmlFile(LPCTSTR sBaseFile, LPCTSTR sNewFile)
 {
 	AutoSelectDestLanguage(sNewFile);
 
-	CXmlDocumentUI xmlBase;
+	CDuiXmlDocument xmlBase;
 	xmlBase.load_file(sBaseFile);
 
-	CXmlDocumentUI xmlNew;
+	CDuiXmlDocument xmlNew;
 	xmlNew.load_file(sNewFile);
-	for (CXmlNodeUI nodeBase=xmlBase.child(_T("Language")).first_child(); nodeBase; nodeBase=nodeBase.next_sibling())
+	for (CDuiXmlNode nodeBase=xmlBase.child(_T("Language")).first_child(); nodeBase; nodeBase=nodeBase.next_sibling())
 	{
 		CDuiString name = nodeBase.name();
 		CDuiString id = nodeBase.attribute(_T("id")).as_string();
 
-		CXmlNodeUI nodeNew = xmlNew.child_auto(_T("Language")).find_child_by_attribute(name, _T("id"), id);
+		CDuiXmlNode nodeNew = xmlNew.child_auto(_T("Language")).find_child_by_attribute(name, _T("id"), id);
 		if(!nodeNew)
 		{
 			nodeNew = xmlNew.child_auto(_T("Language")).append_copy(nodeBase);

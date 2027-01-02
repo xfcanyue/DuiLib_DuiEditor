@@ -90,23 +90,23 @@ void CImageEditorAdjust::InitData()
 	if(m_bDoInitData)
 	{
 		CImageEditor *pDlgMain = (CImageEditor *)GetParent()->GetParent()->GetParent();
-		xml_node nodedata = pDlgMain->m_nodeImage.child(XTEXT("IMAGE"));
+		CDuiXmlNode nodedata = pDlgMain->m_nodeImage.child("IMAGE");
 
 		{
-			xml_attribute attr = nodedata.attribute(XTEXT("dest"));
-			CDuiRect rc(XML2T(attr.value()));
+			CDuiXmlAttribute attr = nodedata.attribute("dest");
+			CDuiRect rc(attr.value());
 			GetDlgItem(IDC_EDIT_DEST_WIDTH)->SetWindowText(NumberToString(rc.GetWidth()));
 			GetDlgItem(IDC_EDIT_DEST_HEIGHT)->SetWindowText(NumberToString(rc.GetHeight()));
 		}
 		{
-			xml_attribute attr = nodedata.attribute(XTEXT("source"));
-			CDuiRect rc(XML2T(attr.value()));
+			CDuiXmlAttribute attr = nodedata.attribute("source");
+			CDuiRect rc(attr.value());
 			GetDlgItem(IDC_EDIT_SOURCE_WIDTH)->SetWindowText(NumberToString(rc.GetWidth()));
 			GetDlgItem(IDC_EDIT_SOURCE_HEIGHT)->SetWindowText(NumberToString(rc.GetHeight()));
 		}
 		{
-			xml_attribute attr = nodedata.attribute(XTEXT("corner"));
-			CDuiRect rc(XML2T(attr.value()));
+			CDuiXmlAttribute attr = nodedata.attribute("corner");
+			CDuiRect rc(attr.value());
 			GetDlgItem(IDC_EDIT_CORNER_WIDTH)->SetWindowText(NumberToString(rc.GetWidth()));
 			GetDlgItem(IDC_EDIT_CORNER_HEIGHT)->SetWindowText(NumberToString(rc.GetHeight()));
 		}
@@ -140,8 +140,8 @@ void CImageEditorAdjust::UpdatePara(RECT rc, LPCTSTR attrName)
 
 RECT CImageEditorAdjust::GetAttributeRect(LPCTSTR attrName)
 {
-	xml_attribute attr = g_pEditorImage->m_nodedata.attribute(T2XML(attrName));
-	CDuiRect rc(XML2T(attr.value()));
+	CDuiXmlAttribute attr = g_pEditorImage->m_nodedata.attribute(attrName);
+	CDuiRect rc(attr.value());
 	return rc;
 }
 

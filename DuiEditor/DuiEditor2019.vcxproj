@@ -805,7 +805,6 @@
     <ClInclude Include="ImageEditorPaneImage.h" />
     <ClInclude Include="ImageEditorPaneFile.h" />
     <ClInclude Include="ImageEditorView.h" />
-    <ClInclude Include="LsStringConverter.h" />
     <ClInclude Include="MySplitterWnd.h" />
     <ClInclude Include="MyStatusBar.h" />
     <ClInclude Include="SciFind.h" />

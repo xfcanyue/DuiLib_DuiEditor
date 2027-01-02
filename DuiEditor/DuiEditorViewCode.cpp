@@ -27,7 +27,7 @@ CDuiEditorViewCode::CDuiEditorViewCode()
 	m_bAutoUpdateDesign = TRUE;
 	m_bNeedUpdate = FALSE;
 	m_bUpdateDesignWhileModified = TRUE;
-	m_xmlParseResult.status = pugi::status_ok;
+	m_xmlParseResult.status = CDuiXmlParseResult::status_ok;
 
 	m_dwLastClickCode = 0;
 }
@@ -101,7 +101,7 @@ int CDuiEditorViewCode::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	sci.InitXML();
 	sci.sci_UsePopup(FALSE);
 
-	sci.SendEditor(SCI_STYLESETFONT, STYLE_DEFAULT, (LPARAM)(const char *)LST2UTF8(g_cfg.strXmlFontName));
+	sci.SendEditor(SCI_STYLESETFONT, STYLE_DEFAULT, (LPARAM)(const char *)CDuiString((LPCTSTR)(g_cfg.strXmlFontName)).convert_to_utf8());
 	sci.sci_StyleSetSize(STYLE_DEFAULT, g_cfg.nXmlFontSize);
 
 	sci.sci_StyleSetBack(STYLE_DEFAULT, g_cfg.crXmlBkColor);
@@ -131,9 +131,7 @@ void CDuiEditorViewCode::OnInitialUpdate()
 	if(xmlfile.IsEmpty()) //应该是新建的文档
 	{
 		m_bAutoUpdateDesign = FALSE;
-		xml_writer_string w;
-		GetUIManager()->GetDocument()->m_doc.print(w);
-		sci.sci_SetText(w.strText.c_str());
+		sci.sci_SetText(GetUIManager()->GetDocument()->m_doc.ToStringUtf8());
 		m_bAutoUpdateDesign = TRUE;
 	}
 	else //直接从文件中载入
@@ -186,9 +184,7 @@ void CDuiEditorViewCode::LoadDocument()
 	//初始化打开的文档，不应该从xml中载入，因为手写的xml并不标准，容易产生定位错误。
 	m_bAutoUpdateDesign = FALSE;
 	sci.sci_ClearTextAll();
-	xml_writer_string w;
-	pDoc->m_doc.print(w);
-	sci.sci_InsertText(0, w.strText.c_str());
+	sci.sci_InsertText(0, pDoc->m_doc.ToStringUtf8());
 	m_bAutoUpdateDesign = TRUE;
 
 	if(m_nTargetLine >= 0)
@@ -216,10 +212,9 @@ BOOL CDuiEditorViewCode::ApplyDocument()
 {
 	m_nTargetLine = sci.sci_GetCurLine();
 
-	LSSTRING_CONVERSION;
 	CStringA strTextUtf8;
 	sci.sci_GetTextAll(strTextUtf8);
-	CString strText = LSUTF82T(strTextUtf8);
+	CString strText = CDuiString(CDuiStringUtf8((LPCSTR)(strTextUtf8))).GetData();
 
 	//尝试解析修改后的xml文档
 // 	tinyxml2::XMLDocument xml;
@@ -233,28 +228,27 @@ BOOL CDuiEditorViewCode::ApplyDocument()
 // 		return FALSE;
 // 	}
 
-	xml_document doc;
-	xml_parse_result ret = doc.load_string(T2XML(strText), XML_PARSER_OPTIONS);
-	if(ret.status != pugi::status_ok)
+	CDuiXmlDocument doc;
+	CDuiXmlParseResult ret = doc.load_string(strText);
+	if(ret.status != CDuiXmlParseResult::status_ok)
 	{
-		LSSTRING_CONVERSION;
 		CString temp;
 		int row = sci.sci_LineFromPosition(ret.offset);
 		int col = ret.offset - sci.sci_PositionFromLine(row);
 		temp.Format(_T("解析错误: \r\n行: %d \r\n列: %d \r\n位置: %d \r\n错误信息: %s"), 
 			row+1, col+1,
 			ret.offset, 
-			LSA2T(ret.description()));
+			CDuiString(ret.description()).GetData());
 		AfxMessageBox(temp);
 		return FALSE;
 	}
 
 	//更新到主框架
 	// Clear the tracker before replacing the XML document, otherwise it
-	// keeps xml_node / control pointers into the freed old document.
+	// keeps CDuiXmlNode / control pointers into the freed old document.
 	GetUIManager()->GetUiTracker()->RemoveAll();
 	CDuiEditorDoc *pDoc = (CDuiEditorDoc *)GetDocument();
-	pDoc->m_doc.load_string(T2XML(strText), XML_PARSER_OPTIONS);
+	pDoc->m_doc.load_string(strText);
 
 	GetUIManager()->GetTreeView()->InitTreeContent();
 	GetUIManager()->GetDesignView()->InitView();
@@ -266,11 +260,11 @@ BOOL CDuiEditorViewCode::UpdateDocument()
 {
 	CStringA strTextUtf8;
 	sci.sci_GetTextAll(strTextUtf8);
-	CString strText = LSUTF82T(strTextUtf8);
+	CString strText = CDuiString(CDuiStringUtf8((LPCSTR)(strTextUtf8))).GetData();
 
-	xml_document xml;
-	xml_parse_result ret = xml.load_string(T2XML(strText), XML_PARSER_OPTIONS);
-	if(ret.status != pugi::status_ok)
+	CDuiXmlDocument xml;
+	CDuiXmlParseResult ret = xml.load_string(strText);
+	if(ret.status != CDuiXmlParseResult::status_ok)
 	{
 		CString temp;
 		int row = sci.sci_LineFromPosition(ret.offset);
@@ -278,7 +272,7 @@ BOOL CDuiEditorViewCode::UpdateDocument()
 		temp.Format(_T("解析错误: \r\n行: %d \r\n列: %d \r\n位置: %d \r\n错误信息: %s"), 
 			row+1, col+1,
 			ret.offset, 
-			LSA2T(ret.description()));
+			CDuiString(ret.description()).GetData());
 		AfxMessageBox(temp);
 		return FALSE;
 	}
@@ -299,11 +293,11 @@ BOOL CDuiEditorViewCode::UpdateDocument()
 void CDuiEditorViewCode::SelectXmlNode(CControlUI *pControl)
 {
 	//切换到行，设计界面中选中的控件
-	xml_node node((xml_node_struct *)pControl->GetTag());
+	CDuiXmlNode node(pControl->GetTag());
 	SelectXmlNode(node);
 }
 
-void CDuiEditorViewCode::SelectXmlNode(xml_node node)
+void CDuiEditorViewCode::SelectXmlNode(CDuiXmlNode node)
 {
 	//文档有变动，重新载入一次
 	if(m_bNeedUpdate)
@@ -331,11 +325,11 @@ void CDuiEditorViewCode::SelectXmlNode(xml_node node)
 
 #ifdef _DEBUG
 //	InsertMsgV(_T("node:%s, open_start_pos=%d, open_end_pos=%d, close_start_pos=%d, close_end_pos=%d"), 
-//		XML2T(node.name()), node.get_open_start_pos(), node.get_open_end_pos(), node.get_close_start_pos(), node.get_close_end_pos());
+//		node.name(), node.get_open_start_pos(), node.get_open_end_pos(), node.get_close_start_pos(), node.get_close_end_pos());
 #endif
 }
 
-void CDuiEditorViewCode::AddNode(xml_node node)
+void CDuiEditorViewCode::AddNode(CDuiXmlNode node)
 {
 	m_bAutoUpdateDesign = FALSE;
 	CSciXmlWriter w(&sci);
@@ -343,7 +337,7 @@ void CDuiEditorViewCode::AddNode(xml_node node)
 	m_bAutoUpdateDesign = TRUE;
 }
 
-void CDuiEditorViewCode::DeleteNode(xml_node node)
+void CDuiEditorViewCode::DeleteNode(CDuiXmlNode node)
 {
 	m_bAutoUpdateDesign = FALSE;
 	CSciXmlWriter w(&sci);
@@ -351,7 +345,7 @@ void CDuiEditorViewCode::DeleteNode(xml_node node)
 	m_bAutoUpdateDesign = TRUE;
 }
 
-void CDuiEditorViewCode::AddAttribute(xml_node node, xml_attribute attr)
+void CDuiEditorViewCode::AddAttribute(CDuiXmlNode node, CDuiXmlAttribute attr)
 {
 	m_bAutoUpdateDesign = FALSE;
 	CSciXmlWriter w(&sci);
@@ -359,7 +353,7 @@ void CDuiEditorViewCode::AddAttribute(xml_node node, xml_attribute attr)
 	m_bAutoUpdateDesign = TRUE;
 }
 
-void CDuiEditorViewCode::ModifyAttribute(xml_node node, xml_attribute attr)
+void CDuiEditorViewCode::ModifyAttribute(CDuiXmlNode node, CDuiXmlAttribute attr)
 {
 	m_bAutoUpdateDesign = FALSE;
 	CSciXmlWriter w(&sci);
@@ -367,7 +361,7 @@ void CDuiEditorViewCode::ModifyAttribute(xml_node node, xml_attribute attr)
 	m_bAutoUpdateDesign = TRUE;
 }
 
-void CDuiEditorViewCode::DeleteAttribute(xml_node node, xml_attribute attr)
+void CDuiEditorViewCode::DeleteAttribute(CDuiXmlNode node, CDuiXmlAttribute attr)
 {
 	m_bAutoUpdateDesign = FALSE;
 	CSciXmlWriter w(&sci);
@@ -375,7 +369,7 @@ void CDuiEditorViewCode::DeleteAttribute(xml_node node, xml_attribute attr)
 	m_bAutoUpdateDesign = TRUE;
 }
 
-BOOL CDuiEditorViewCode::SelectControlUI(int pos, xml_node node)
+BOOL CDuiEditorViewCode::SelectControlUI(int pos, CDuiXmlNode node)
 {
 	CUIManager *pManager = GetUIManager();
 
@@ -396,15 +390,15 @@ BOOL CDuiEditorViewCode::SelectControlUI(int pos, xml_node node)
 		
 #ifdef _DEBUG
 //		InsertMsgV(_T("node:%s, open_start_pos=%d, open_end_pos=%d, close_start_pos=%d, close_end_pos=%d"), 
-//			XML2T(node.name()), node.get_open_start_pos(), node.get_open_end_pos(), node.get_close_start_pos(), node.get_close_end_pos());
+//			node.name(), node.get_open_start_pos(), node.get_open_end_pos(), node.get_close_start_pos(), node.get_close_end_pos());
 #endif
-		for (xml_attribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
+		for (CDuiXmlAttribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
 		{
 			if(pos >= attr.get_name_start_pos() && pos <= attr.get_value_end_pos()+1)
 			{
 #ifdef _DEBUG
 //				InsertMsgV(_T("attr: %s, name_start_pos=%d, name_end_pos=%d, value_start_pos=%d, value_end_pos=%d"), 
-//					XML2T(attr.name()), attr.get_name_start_pos(), attr.get_name_end_pos(), attr.get_value_start_pos(), attr.get_value_end_pos());
+//					attr.name(), attr.get_name_start_pos(), attr.get_name_end_pos(), attr.get_value_start_pos(), attr.get_value_end_pos());
 #endif
 				continue;
 			}
@@ -413,7 +407,7 @@ BOOL CDuiEditorViewCode::SelectControlUI(int pos, xml_node node)
 		return TRUE;
 	}
 
-	for (xml_node nd=node.first_child(); nd; nd=nd.next_sibling())
+	for (CDuiXmlNode nd=node.first_child(); nd; nd=nd.next_sibling())
 	{
 		if(SelectControlUI(pos, nd))
 			return TRUE;
@@ -431,23 +425,23 @@ LRESULT CDuiEditorViewCode::OnSciClick(WPARAM WParam, LPARAM LParam)
 	//点击文档内容时，同时选中设计界面中的控件 以及 树控件
 	int pos = (int)WParam;
 
-	xml_node node = GetDocument()->m_doc.first_child();
-	if(node.type() == node_declaration)
+	CDuiXmlNode node = GetDocument()->m_doc.first_child();
+	if(node.type() == ui_node_declaration)
 	{
 		if((pos>=node.get_open_start_pos() && pos<=node.get_open_end_pos()) ||
 			(pos>=node.get_close_start_pos() && pos<=node.get_close_end_pos()))
 		{
 #ifdef _DEBUG
 //			InsertMsgV(_T("node:%s, open_start_pos=%d, open_end_pos=%d, close_start_pos=%d, close_end_pos=%d"), 
-//				XML2T(node.name()), node.get_open_start_pos(), node.get_open_end_pos(), node.get_close_start_pos(), node.get_close_end_pos());
+//				node.name(), node.get_open_start_pos(), node.get_open_end_pos(), node.get_close_start_pos(), node.get_close_end_pos());
 #endif
-			for (xml_attribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
+			for (CDuiXmlAttribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
 			{
 				if(pos >= attr.get_name_start_pos() && pos <= attr.get_value_end_pos()+1)
 				{
 #ifdef _DEBUG
 //					InsertMsgV(_T("attr: %s, name_start_pos=%d, name_end_pos=%d, value_start_pos=%d, value_end_pos=%d"), 
-//						XML2T(attr.name()), attr.get_name_start_pos(), attr.get_name_end_pos(), attr.get_value_start_pos(), attr.get_value_end_pos());
+//						attr.name(), attr.get_name_start_pos(), attr.get_name_end_pos(), attr.get_value_start_pos(), attr.get_value_end_pos());
 #endif
 					continue;
 				}
@@ -456,7 +450,7 @@ LRESULT CDuiEditorViewCode::OnSciClick(WPARAM WParam, LPARAM LParam)
 		}
 	}
 
-	xml_node root = GetDocument()->m_doc.child(XTEXT("Window"));
+	CDuiXmlNode root = GetDocument()->m_doc.child("Window");
 	SelectControlUI(pos, root);
 	return 0;
 }
@@ -488,7 +482,7 @@ void CDuiEditorViewCode::UpdateFrameStatus()
 	if(m_bUpdateDesignWhileModified)
 		pFrame->m_wndStatusBar.SetXmlUpdateStatus(!m_bNeedUpdate);
 	else
-		pFrame->m_wndStatusBar.SetXmlUpdateStatus(m_xmlParseResult.status == pugi::status_ok);
+		pFrame->m_wndStatusBar.SetXmlUpdateStatus(m_xmlParseResult.status == CDuiXmlParseResult::status_ok);
 
 	CString temp;
 	temp.Format(_T("行: %d"), curLine+1);
@@ -510,7 +504,6 @@ void CDuiEditorViewCode::UpdateFrameStatus()
 
 BOOL CDuiEditorViewCode::OnNotify(WPARAM wParam, LPARAM lParam, LRESULT* pResult)
 {
-	LSSTRING_CONVERSION;
 
 	NMHDR *phDR;
 	phDR = (NMHDR*)lParam;
@@ -581,7 +574,7 @@ BOOL CDuiEditorViewCode::OnNotify(WPARAM wParam, LPARAM lParam, LRESULT* pResult
 #endif
 
 				if (!propertiesName.IsEmpty()) {
-					sci.sci_AutocShow(0, LST2UTF8(propertiesName));
+					sci.sci_AutocShow(0, CDuiString((LPCTSTR)(propertiesName)).convert_to_utf8());
 				}
 			}
 			else if(pMsg->ch == '>')
@@ -608,12 +601,12 @@ BOOL CDuiEditorViewCode::OnNotify(WPARAM wParam, LPARAM lParam, LRESULT* pResult
 				sci.sci_GetTextRange(startPos-1, startPos, strLeftA);
 				if(strLeftA == '<' || strLeftA == '/')
 				{
-					AutoCompleteNode(LSUTF82T(objectNameA));
+					AutoCompleteNode(CDuiString(CDuiStringUtf8((LPCSTR)(objectNameA))).GetData());
 				}
 				else
 				{
 					std::vector<CString> properties;
-					AutoCompleteProperty(GetNodeName(), LSUTF82T(objectNameA), &properties);
+					AutoCompleteProperty(GetNodeName(), CDuiString(CDuiStringUtf8((LPCSTR)(objectNameA))).GetData(), &properties);
 
 					CString propertiesName;
 
@@ -630,7 +623,7 @@ BOOL CDuiEditorViewCode::OnNotify(WPARAM wParam, LPARAM lParam, LRESULT* pResult
 #endif
 
 					if (!propertiesName.IsEmpty()) {
-						sci.sci_AutocShow(0, LST2UTF8(propertiesName));
+						sci.sci_AutocShow(0, CDuiString((LPCTSTR)(propertiesName)).convert_to_utf8());
 					}
 				}
 			}			
@@ -647,9 +640,9 @@ BOOL CDuiEditorViewCode::OnNotify(WPARAM wParam, LPARAM lParam, LRESULT* pResult
 				//InsertMsg(_T("SCN_MODIFIED"));
 				CStringA strTextUtf8;
 				sci.sci_GetTextAll(strTextUtf8);
-				CString strText = LSUTF82T(strTextUtf8);
-				xml_document xml;
-				m_xmlParseResult = xml.load_string(T2XML(strText), XML_PARSER_OPTIONS);
+				CString strText = CDuiString(CDuiStringUtf8((LPCSTR)(strTextUtf8))).GetData();
+				CDuiXmlDocument xml;
+				m_xmlParseResult = xml.load_string(strText);
 
 				//尝试实时提交修改
 				if(m_bUpdateDesignWhileModified && 
@@ -657,7 +650,7 @@ BOOL CDuiEditorViewCode::OnNotify(WPARAM wParam, LPARAM lParam, LRESULT* pResult
 				{
 					m_bNeedUpdate = TRUE;
 
-					if(m_xmlParseResult.status == pugi::status_ok)
+					if(m_xmlParseResult.status == CDuiXmlParseResult::status_ok)
 					{
 						CSciXmlParse parse;
 						parse.SetUIManager(GetUIManager());
@@ -771,8 +764,7 @@ CString CDuiEditorViewCode::GetNodeName()
 				CStringA strRetA;
 				sci.sci_GetTextRange(nodePos+2, nSpacePos, strRetA);
 				//InsertMsg(CStringToolExt::CStrA2CStrW(strRetA));
-				LSSTRING_CONVERSION;
-				strRet = LSUTF82T(strRetA);
+				strRet = CDuiString(CDuiStringUtf8((LPCSTR)(strRetA))).GetData();
 				break;
 			}
 		}
@@ -790,30 +782,29 @@ void CDuiEditorViewCode::AutoCompleteNode(CString objectName)		//自动完成控件名
 
 	objectName.MakeUpper();
 
-	for (xml_node node=g_duiProp.GetRoot().first_child(); node; node=node.next_sibling())
+	for (CDuiXmlNode node=g_duiProp.GetRoot().first_child(); node; node=node.next_sibling())
 	{
-		CString nodeName = XML2T(node.name());
+		CString nodeName = node.name().GetData();
 		nodeName.MakeUpper();
 		if(nodeName.Find(objectName) >= 0)
 		{
-			strShow += XML2T(node.name());
+			strShow += node.name().GetData();
 			strShow += _T(" ");
 		}
 	}
 
-	LSSTRING_CONVERSION;
 	if(!strShow.IsEmpty())
 	{
-		sci.sci_AutocShow(0, LST2UTF8(strShow));
+		sci.sci_AutocShow(0, CDuiString((LPCTSTR)(strShow)).convert_to_utf8());
 	}
 }
 
 void CDuiEditorViewCode::AutoCompleteProperty(CString objectName, CString AttrName, std::vector<CString>* PtrProperties) {
-	xml_node node = g_duiProp.FindControl(objectName);
+	CDuiXmlNode node = g_duiProp.FindControl(objectName);
 
-	for (xml_node nodeAttr = node.first_child(); nodeAttr; nodeAttr = nodeAttr.next_sibling())
+	for (CDuiXmlNode nodeAttr = node.first_child(); nodeAttr; nodeAttr = nodeAttr.next_sibling())
 	{
-		CString className = XML2T(nodeAttr.attribute(XTEXT("name")).value());
+		CString className = nodeAttr.attribute("name").value().GetData();
 
 		auto FindPropertiesName = [className](const CString& name) {
 			return name == className;
@@ -841,7 +832,7 @@ void CDuiEditorViewCode::AutoCompleteProperty(CString objectName, CString AttrNa
 		}
 	}
 
-	CString parentName = XML2T(node.attribute(XTEXT("parent")).as_string());
+	CString parentName = node.attribute("parent").as_string().GetData();
 	if (!parentName.IsEmpty())
 	{
 		AutoCompleteProperty(parentName, AttrName, PtrProperties);
@@ -913,10 +904,9 @@ bool CDuiEditorViewCode::BraceHighLightAttributes(int attrbegin, int attrend, in
 
 	//当前光标点击在某个属性上
 #ifdef _DEBUG
-	// 	LSSTRING_CONVERSION;
 	// 	CStringA temp;
 	// 	sci_GetTextRange(attrbegin, attrend, temp);
-	// 	InsertMsg(LSA2T(temp));
+	// 	InsertMsg(CDuiString(temp).GetData());
 #endif
 	//先找双引号，然后在双引号里面寻找单引号
 	int findpos1 = 0; 
@@ -944,7 +934,7 @@ bool CDuiEditorViewCode::BraceHighLightAttributes(int attrbegin, int attrend, in
 
 #ifdef _DEBUG
 	// 	sci_GetTextRange(findpos1+1, findpos2, temp);
-	// 	InsertMsg(LSA2T(temp));
+	// 	InsertMsg(CDuiString(temp).GetData());
 #endif
 
 	//检查双引号内部的单引号匹配

@@ -22,26 +22,26 @@ public:
 	CUIManager(void);
 	virtual ~CUIManager(void);
 
-	BOOL IsUiWindow(xml_node node);
-	xml_node FindContainer(xml_node node); //获取控件对应的容器
+	BOOL IsUiWindow(CDuiXmlNode node);
+	CDuiXmlNode FindContainer(CDuiXmlNode node); //获取控件对应的容器
 
-	BOOL SelectItem(xml_node node);
+	BOOL SelectItem(CDuiXmlNode node);
 	BOOL SelectItem(CControlUI *pControl);
 
-	void EnsureVisible(xml_node node);
+	void EnsureVisible(CDuiXmlNode node);
 	void EnsureVisible(CControlUI *pControl);
 
-	CDuiRect GetRectFromXml(xml_node node);
+	CDuiRect GetRectFromXml(CDuiXmlNode node);
 
-	BOOL UpdateControlPos(xml_node node, CRect rect, BOOL bUpdateWithHeight=TRUE);
-	BOOL UpdateControlWidth(xml_node node, int width);
-	BOOL UpdateControlHeight(xml_node node, int height);
-	BOOL UpdateControlUI(xml_node node);
-	BOOL UpdateControlUI(xml_node node, xml_attribute attr);
+	BOOL UpdateControlPos(CDuiXmlNode node, CRect rect, BOOL bUpdateWithHeight=TRUE);
+	BOOL UpdateControlWidth(CDuiXmlNode node, int width);
+	BOOL UpdateControlHeight(CDuiXmlNode node, int height);
+	BOOL UpdateControlUI(CDuiXmlNode node);
+	BOOL UpdateControlUI(CDuiXmlNode node, CDuiXmlAttribute attr);
 
-	BOOL DeleteControl(xml_node node);
-	BOOL IsNeedDeleteLangText(xml_node node);
-	void DeleteLangText(xml_node node);
+	BOOL DeleteControl(CDuiXmlNode node);
+	BOOL IsNeedDeleteLangText(CDuiXmlNode node);
+	void DeleteLangText(CDuiXmlNode node);
 
 	void SetScrollSize();
 	void SetZoom(int zoom);

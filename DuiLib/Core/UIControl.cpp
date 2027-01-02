@@ -778,11 +778,17 @@ void CControlUI::SetPos(CDuiRect rc, bool bNeedInvalidate)
 	m_rcItem = rc;
 	if (m_pManager == NULL) return;
 
-	if (!m_bSetPos) {
+	if (!m_bSetPos) 
+	{
 		m_bSetPos = true;
 		if (!m_asOnSize.IsEmpty())
+		{
 			if (GetManager()->ExecuteScript(m_asOnSize, this))
+			{
+				m_bSetPos = false;
 				return;
+			}
+		}
 		if (OnSize) OnSize(this);
 		m_bSetPos = false;
 	}
@@ -1701,7 +1707,7 @@ void CControlUI::SetAttribute(LPCTSTR pstrName, LPCTSTR pstrValue)
 	else if (_tcsicmp(pstrName, _T("innerstyle")) == 0) {
 		CDuiString sXmlData = pstrValue;
 		sXmlData.Replace(_T("&quot;"), _T("\""));
-		LPCTSTR pstrList = sXmlData.GetData();
+		LPCTSTR pstrList = sXmlData;
 		CDuiString sItem;
 		CDuiString sValue;
 		while (*pstrList != _T('\0')) {
@@ -1792,7 +1798,7 @@ void CControlUI::ApplyAttributeList(LPCTSTR pstrValue)
 	}
 	CDuiString sXmlData = pstrValue;
 	sXmlData.Replace(_T("&quot;"), _T("\""));
-	LPCTSTR pstrList = sXmlData.GetData();
+	LPCTSTR pstrList = sXmlData;
 	// 解析样式属性
 	CDuiString sItem;
 	CDuiString sValue;

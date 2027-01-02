@@ -1289,10 +1289,10 @@ INT_PTR CDockToolBoxCtrl::OnToolHitTest(CPoint point, TOOLINFO* pTI) const
 
 	CString strTipText;
 
-	xml_node nodeToolBox((xml_node_struct *)pHover->GetTag());
+	CDuiXmlNode nodeToolBox(pHover->GetTag());
 	if(nodeToolBox)
 	{
-		strTipText = XML2T(nodeToolBox.attribute(XTEXT("comment")).as_string());
+		strTipText = nodeToolBox.attribute("comment").as_string().GetData();
 	}
 	
 

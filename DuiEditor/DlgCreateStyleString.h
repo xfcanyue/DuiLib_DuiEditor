@@ -13,7 +13,7 @@ public:
 
 // 对话框数据
 	enum { IDD = IDD_DLG_CREATE_STYLE_STRING };
-	xml_node m_node;
+	CDuiXmlNode m_node;
 
 	void BuildString();
 protected:

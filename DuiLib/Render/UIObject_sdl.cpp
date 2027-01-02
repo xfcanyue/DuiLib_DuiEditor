@@ -83,7 +83,7 @@ uiBool UIFont_sdl::CreateFont(const TFontInfo &info)
 	if (!mainTtf)
 		return uiFalse;
 	CDuiStringUtf8 utf8Path(mainTtf->sPathName);
-	m_pTTF = TTF_OpenFont(utf8Path.toString(), ptsize);
+	m_pTTF = TTF_OpenFont(utf8Path, ptsize);
 	if (!m_pTTF) return uiFalse;   // 主字体创建失败则整体失败
 	TTF_SetFontSizeDPI(m_pTTF, ptsize, dpi, dpi);
 
@@ -94,7 +94,7 @@ uiBool UIFont_sdl::CreateFont(const TFontInfo &info)
 		if (!spareTtf) continue;
 
 		CDuiStringUtf8 utf8SparePath(spareTtf->sPathName);
-		TTF_Font* pSpareFont = TTF_OpenFont(utf8SparePath.toString(), ptsize);
+		TTF_Font* pSpareFont = TTF_OpenFont(utf8SparePath, ptsize);
 		if (pSpareFont) 
 		{
 			TTF_SetFontSizeDPI(pSpareFont, ptsize, dpi, dpi);

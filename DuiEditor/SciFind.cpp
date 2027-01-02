@@ -106,8 +106,8 @@ HBRUSH CSciFind::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 
 BOOL CSciFind::sciFind(CSciWnd *pSciWnd)
 {
-	CStringA strFindTextA = LST2UTF8(s_strFindText);
-	CStringA strReplaceTextA = LST2UTF8(s_strReplaceText);
+	CDuiStringUtf8 strFindTextA = CDuiString((LPCTSTR)(s_strFindText)).convert_to_utf8();
+	CDuiStringUtf8 strReplaceTextA = CDuiString((LPCTSTR)(s_strReplaceText)).convert_to_utf8();
 
 	Sci_TextToFind ttf;
 	ttf.lpstrText = (char *)(const char *)strFindTextA;
@@ -165,7 +165,7 @@ BOOL CSciFind::sciFind(CSciWnd *pSciWnd)
 
 BOOL CSciFind::sciReplaceCurrent(CSciWnd *pSciWnd)
 {
-	CStringA strReplaceTextA = LST2UTF8(s_strReplaceText);
+	CDuiStringUtf8 strReplaceTextA = CDuiString((LPCTSTR)(s_strReplaceText)).convert_to_utf8();
 
 	int start = pSciWnd->sci_GetSelectionStart();
 	int end = pSciWnd->sci_GetSelectionEnd();
@@ -181,7 +181,7 @@ int CSciFind::sciReplaceAll(CSciWnd *pSciWnd)
 {
 	CSciUndoBlock undoblock(pSciWnd);
 	int nTimes = 0;
-	CStringA strReplaceTextA = LST2UTF8(s_strReplaceText);
+	CDuiStringUtf8 strReplaceTextA = CDuiString((LPCTSTR)(s_strReplaceText)).convert_to_utf8();
 	for (;;)
 	{
 		if(!sciFind(pSciWnd))
@@ -361,10 +361,10 @@ void CSciFind::SaveText()
 		BOOL bSave = TRUE;
 		int countText = 0;
 
-		xml_node nodeFind = g_cfg.xml.child_auto(XTEXT("DuiEditor")).child_auto(XTEXT("FindText"));
-		for (xml_node node=nodeFind.first_child(); node; node=node.next_sibling())
+		CDuiXmlNode nodeFind = g_cfg.xml.child_auto("DuiEditor").child_auto("FindText");
+		for (CDuiXmlNode node=nodeFind.first_child(); node; node=node.next_sibling())
 		{
-			if(CompareString(s_strFindText,  XML2T(node.text().get())))
+			if(CompareString(s_strFindText,  node.text().get()))
 			{
 				bSave = FALSE;
 				break;
@@ -375,7 +375,7 @@ void CSciFind::SaveText()
 		if(bSave)
 		{
 			if(countText >= 10) nodeFind.remove_child(nodeFind.last_child());
-			nodeFind.prepend_child(XTEXT("Text")).text().set(T2XML(s_strFindText));
+			nodeFind.prepend_child("Text").text().set(s_strFindText);
 		}
 	}
 
@@ -385,10 +385,10 @@ void CSciFind::SaveText()
 		BOOL bSave = TRUE;
 		int countText = 0;
 
-		xml_node nodeReplace = g_cfg.xml.child_auto(XTEXT("DuiEditor")).child_auto(XTEXT("ReplaceText"));
-		for (xml_node node=nodeReplace.first_child(); node; node=node.next_sibling())
+		CDuiXmlNode nodeReplace = g_cfg.xml.child_auto("DuiEditor").child_auto("ReplaceText");
+		for (CDuiXmlNode node=nodeReplace.first_child(); node; node=node.next_sibling())
 		{
-			if(CompareString(s_strReplaceText,  XML2T(node.text().get())))
+			if(CompareString(s_strReplaceText,  node.text().get()))
 			{
 				bSave = FALSE;
 				break;
@@ -399,7 +399,7 @@ void CSciFind::SaveText()
 		if(bSave)
 		{
 			if(countText >= 10) nodeReplace.remove_child(nodeReplace.last_child());	
-			nodeReplace.prepend_child(XTEXT("Text")).text().set(T2XML(s_strReplaceText));
+			nodeReplace.prepend_child("Text").text().set(s_strReplaceText);
 		}
 	}
 
@@ -411,15 +411,15 @@ void CSciFind::LoadText()
 	CComboBox *pComboFind = (CComboBox *)GetDlgItem(IDC_COMBO1);
 	CComboBox *pComboReplace = (CComboBox *)GetDlgItem(IDC_COMBO2);
 
-	xml_node nodeFind = g_cfg.xml.child(XTEXT("DuiEditor")).child(XTEXT("FindText"));
-	for (xml_node node=nodeFind.first_child(); node; node=node.next_sibling())
+	CDuiXmlNode nodeFind = g_cfg.xml.child("DuiEditor").child("FindText");
+	for (CDuiXmlNode node=nodeFind.first_child(); node; node=node.next_sibling())
 	{
-		pComboFind->AddString(XML2T(node.text().get()));
+		pComboFind->AddString(node.text().get());
 	}
 
-	xml_node nodeReplace = g_cfg.xml.child(XTEXT("DuiEditor")).child(XTEXT("ReplaceText"));
-	for (xml_node node=nodeReplace.first_child(); node; node=node.next_sibling())
+	CDuiXmlNode nodeReplace = g_cfg.xml.child("DuiEditor").child("ReplaceText");
+	for (CDuiXmlNode node=nodeReplace.first_child(); node; node=node.next_sibling())
 	{
-		pComboReplace->AddString(XML2T(node.text().get()));
+		pComboReplace->AddString(node.text().get());
 	}
 }

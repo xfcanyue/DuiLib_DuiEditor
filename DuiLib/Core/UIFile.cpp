@@ -150,7 +150,7 @@ uiBool CUIFile::__LoadFromDiskPath(LPCTSTR sFilePathName)
 {
 #ifdef DUILIB_SDL
 	CDuiStringUtf8 utf8Path(sFilePathName);
-	SDL_IOStream* io = SDL_IOFromFile(utf8Path.GetData(), "rb");
+	SDL_IOStream* io = SDL_IOFromFile(utf8Path, "rb");
 	if (!io) return uiFalse;
 
 	Sint64 size = SDL_GetIOSize(io);
@@ -443,11 +443,11 @@ uiBool CUIFile::CopyFile(LPCTSTR sSourceFilePathName, LPCTSTR sDestFilePathName,
 #elif defined __linux__
 	CDuiString s;
 	s.Format(_T("cp \"%s\" \"%s\""), sSourceFilePathName, sDestFilePathName);
-	return system(s.GetData()) == 0;
+	return system(s) == 0;
 #elif defined __APPLE__
 	CDuiString s;
 	s.Format(_T("cp \"%s\" \"%s\""), sSourceFilePathName, sDestFilePathName);
-	return system(s.GetData()) == 0;
+	return system(s) == 0;
 #endif
 	return uiFalse;
 }
@@ -459,12 +459,12 @@ uiBool CUIFile::DeleteFile(LPCTSTR sFilePathName)
 #elif defined __linux__
 	//CDuiString s;
 	//s.Format(_T("rm \"%s\""), sFilePathName);
-	//system(s.GetData());
+	//system(s);
 	return remove(sFilePathName) == 0;
 #elif defined __APPLE__
     //CDuiString s;
     //s.Format(_T("rm \"%s\""), sFilePathName);
-	//system(s.GetData());
+	//system(s);
 	return remove(sFilePathName) == 0;
 #endif
 }
@@ -502,7 +502,7 @@ uiBool CUIFile::CreateDirectory(LPCTSTR sPathName, uiBool bCreateMultiLevelDirec
 			{
 				if (!temp.IsEmpty() && !IsDirectoryExist(temp))
 				{
-					if (!CreateDirectory(temp.GetData(), uiFalse))
+					if (!CreateDirectory(temp, uiFalse))
 						return uiFalse;
 				}
 			}
@@ -684,7 +684,7 @@ uiBool CUIFileFind::FindFile(LPCTSTR lpFileName)
 	// ------------------------------------------------------------------
 	CDuiString sPattern = lpFileName;
 	{
-		LPCTSTR pData = sPattern.GetData();
+		LPCTSTR pData = sPattern;
 		LPCTSTR pName = pData;
 		for (LPCTSTR p = pData; *p != _T('\0'); ++p)
 		{
@@ -705,7 +705,7 @@ uiBool CUIFileFind::FindFile(LPCTSTR lpFileName)
 	}
 
 	// 是否相对路径
-	uiBool bRelativePath = PathIsRelative(sPattern.GetData());
+	uiBool bRelativePath = PathIsRelative(sPattern);
 	if (bRelativePath)
 	{
 		// 在程序目录下搜索
@@ -714,12 +714,12 @@ uiBool CUIFileFind::FindFile(LPCTSTR lpFileName)
 		// 提取目录部分作为 m_strRoot，便于 GetFilePath 拼接
 		TCHAR strDrive[_MAX_DRIVE], strDir[_MAX_DIR];
 		TCHAR strPath[_MAX_PATH + 1];
-		::_tsplitpath_s(sFull.GetData(), strDrive, _MAX_DRIVE, strDir, _MAX_DIR, NULL, 0, NULL, 0);
+		::_tsplitpath_s(sFull, strDrive, _MAX_DRIVE, strDir, _MAX_DIR, NULL, 0, NULL, 0);
 		::_tmakepath_s(strPath, _MAX_PATH, strDrive, strDir, NULL, NULL);
 		m_strRoot = strPath;
 
 		m_pNextInfo = new WIN32_FIND_DATA;
-		m_hFind = ::FindFirstFile(sFull.GetData(), (LPWIN32_FIND_DATA)m_pNextInfo);
+		m_hFind = ::FindFirstFile(sFull, (LPWIN32_FIND_DATA)m_pNextInfo);
 		if (m_hFind != INVALID_HANDLE_VALUE)
 			return uiTrue;
 
@@ -728,17 +728,17 @@ uiBool CUIFileFind::FindFile(LPCTSTR lpFileName)
 	}
 	else
 	{
-		LPCTSTR pstr = _tfullpath(m_strRoot.GetBuffer(_MAX_PATH), sPattern.GetData(), _MAX_PATH);
+		LPCTSTR pstr = _tfullpath(m_strRoot.GetBuffer(_MAX_PATH), sPattern, _MAX_PATH);
 		if (pstr != NULL)
 		{
 			TCHAR strDrive[_MAX_DRIVE], strDir[_MAX_DIR];
 			TCHAR strPath[_MAX_PATH + 1];
-			::_tsplitpath_s(m_strRoot.toString(), strDrive, _MAX_DRIVE, strDir, _MAX_DIR, NULL, 0, NULL, 0);
+			::_tsplitpath_s(m_strRoot, strDrive, _MAX_DRIVE, strDir, _MAX_DIR, NULL, 0, NULL, 0);
 			::_tmakepath_s(strPath, _MAX_PATH, strDrive, strDir, NULL, NULL);
 			m_strRoot = strPath;
 
 			m_pNextInfo = new WIN32_FIND_DATA;
-			m_hFind = ::FindFirstFile(sPattern.GetData(), (LPWIN32_FIND_DATA)m_pNextInfo);
+			m_hFind = ::FindFirstFile(sPattern, (LPWIN32_FIND_DATA)m_pNextInfo);
 			if (m_hFind != INVALID_HANDLE_VALUE)
 				return uiTrue;
 
@@ -994,7 +994,7 @@ uiBool CUIFileFind::IsDirectory()
 			if (!sPath.IsEmpty())
 			{
 				struct stat st;
-				if (stat(sPath.GetData(), &st) == 0)
+				if (stat(sPath, &st) == 0)
 					bResult = S_ISDIR(st.st_mode);
 			}
 		}

@@ -35,12 +35,12 @@ inline BOOL CompareString(const char *str1, const char *str2)
 
 inline BOOL CompareString(const wchar_t *str1, const char *str2)
 {
-	return strcmp(LSW2A(str1), str2) == 0;
+	return strcmp(CDuiStringA(str1), str2) == 0;
 }
 
 inline BOOL CompareString(const char *str1, const wchar_t *str2)
 {
-	return strcmp(str1, LSW2A(str2)) == 0;
+	return strcmp(str1, CDuiStringA(str2)) == 0;
 }
 
 

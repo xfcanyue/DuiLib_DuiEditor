@@ -3,7 +3,7 @@
 #include <string.h>
 
 #define NANOSVG_IMPLEMENTATION
-#include "DuiLib/Utils/nanosvg.h"
+#include "3rd/nanosvg/nanosvg.h"
 
 START_TEST(test_gradient_stops_buffer_overflow)
 {

@@ -51,8 +51,8 @@ BOOL CDlgCreateStyleString::OnInitDialog()
 {
 	CDialogEx::OnInitDialog();
 
-	m_strStyleName.Format(_T("style_%s"), XML2T(m_node.name()));
-	m_strClassName = XML2T(m_node.name());
+	m_strStyleName.Format(_T("style_%s"), m_node.name().GetData());
+	m_strClassName = m_node.name().GetData();
 	m_bShared = TRUE;
 	UpdateData(FALSE);
 
@@ -65,25 +65,23 @@ void CDlgCreateStyleString::BuildString()
 {
 	if(!UpdateData(TRUE))	return;
 
-	xml_document doc;
-	xml_node node = doc.append_child("Style");
-	node.attribute_auto("name").set_value(T2XML(m_strStyleName));
-	node.attribute_auto("class").set_value(T2XML(m_strClassName));
+	CDuiXmlDocument doc;
+	CDuiXmlNode node = doc.append_child("Style");
+	node.attribute_auto("name").set_value(m_strStyleName);
+	node.attribute_auto("class").set_value(m_strClassName);
 	node.attribute_auto("shared").set_value(m_bShared == TRUE);
 	
-	CStringA strValue;
-	for (xml_attribute a=m_node.first_attribute(); a; a=a.next_attribute())
+	CString strValue;
+	for (CDuiXmlAttribute a=m_node.first_attribute(); a; a=a.next_attribute())
 	{
-		strValue += a.name();
-		strValue += "=\"";
-		strValue += a.value();
-		strValue += "\" ";
+		strValue += a.name().GetData();
+		strValue += _T("=\"");
+		strValue += a.value().GetData();
+		strValue += _T("\" ");
 	}
 	node.attribute_auto("value").set_value(strValue);
 	
-	xml_writer_string writer;
-	node.print(writer);
-	m_strStyleString = XML2T(writer.strText.c_str());
+	m_strStyleString = CDuiString(node.ToStringUtf8()).GetData();
 	UpdateData(FALSE);
 }
 

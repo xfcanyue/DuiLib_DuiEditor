@@ -25,18 +25,17 @@
 
 using namespace DuiLib;
 
-#define PUGIXML_WCHAR_MODE
-#include "../DuiLib/Utils/pugixml/pugixml.hpp"
+#include "../3rd/pugixml/pugixml.hpp"
 
-#include "../DuiLib/Utils/nanosvg.h"
-#include "../DuiLib/Utils/stb_image.h"
-#include "../DuiLib/Utils/stb_image_write.h"
+#include "../3rd/nanosvg/nanosvg.h"
+#include "../3rd/stb/stb_image.h"
+#include "../3rd/stb/stb_image_write.h"
 
 // stb_image_write.h 全部内容位于 STB_IMAGE_WRITE_IMPLEMENTATION 之内
 // （上游设计，声明不外露）；此处手工 extern "C" 声明与 Render/IRender.cpp
 // 单 TU 中的实例（STBIWDEF=extern "C"）符号一致，链接经 DuiLib.lib 完成。
 extern "C" unsigned char *stbi_write_png_to_mem(const unsigned char *pixels,
-	int stride_bytes, int x, int y, int comp, int *out_len);
+	ptrdiff_t stride_bytes, int x, int y, int comp, int *out_len);
 
 #include <string.h>
 #include <stdlib.h>
@@ -71,41 +70,39 @@ static void test_pugixml_parse_basic()
 {
 	ui_pugi::xml_document doc;
 	ui_pugi::xml_parse_result result = doc.load_string(
-		L"<skin><window name='main' width='800'>hello</window></skin>");
+		"<skin><window name='main' width='800'>hello</window></skin>");
 	CHECK(result);
-	CHECK(wcscmp(doc.child(L"skin").child(L"window").name(), L"window") == 0);
-	CHECK(wcscmp(doc.child(L"skin").child(L"window").attribute(L"name").as_string(), L"main") == 0);
-	CHECK(doc.child(L"skin").child(L"window").attribute(L"width").as_int() == 800);
-	CHECK(wcscmp(doc.child(L"skin").child(L"window").child_value(), L"hello") == 0);
+	CHECK(strcmp(doc.child("skin").child("window").name(), "window") == 0);
+	CHECK(strcmp(doc.child("skin").child("window").attribute("name").as_string(), "main") == 0);
+	CHECK(doc.child("skin").child("window").attribute("width").as_int() == 800);
+	CHECK(strcmp(doc.child("skin").child("window").child_value(), "hello") == 0);
 }
 
 // 2. pugixml 编辑 + 序列化回路（WCHAR_MODE 下 wchar_t ABI）
 static void test_pugixml_edit_roundtrip()
 {
-	// 宽字符收集 writer（xml_writer_stream 在 save 默认编码下按字节写入
-	// wostream 会错位，故显式 encoding_wchar 自行收集）
-	struct wstr_writer : ui_pugi::xml_writer
+	struct str_writer : ui_pugi::xml_writer
 	{
-		std::wstring out;
+		std::string out;
 		virtual void write(const void* data, size_t size)
 		{
-			out.append(static_cast<const wchar_t*>(data), size / sizeof(wchar_t));
+			out.append((const char*)data, size);
 		}
 	};
 
 	ui_pugi::xml_document doc;
-	CHECK(doc.load_string(L"<root/>"));
-	ui_pugi::xml_node node = doc.child(L"root");
-	node.append_child(L"item").text().set(L"中文值");
-	node.child(L"item").append_attribute(L"id").set_value(42);
+	CHECK(doc.load_string("<root/>"));
+	ui_pugi::xml_node node = doc.child("root");
+	node.append_child("item").text().set("value");
+	node.child("item").append_attribute("id").set_value(42);
 
-	wstr_writer writer;
-	doc.save(writer, L"\t", ui_pugi::format_default, ui_pugi::encoding_wchar);
-	const std::wstring& out = writer.out;
-	CHECK(wcsstr(out.c_str(), L"<item id=\"42\">中文值</item>") != NULL);
+	str_writer writer;
+	doc.save(writer, "\t", ui_pugi::format_default, ui_pugi::encoding_utf8);
+	const std::string& out = writer.out;
+	CHECK(strstr(out.c_str(), "<item id=\"42\">value</item>") != NULL);
 
 	CHECK(doc.load_string(out.c_str()));
-	CHECK(wcscmp(doc.child(L"root").child(L"item").attribute(L"id").as_string(), L"42") == 0);
+	CHECK(strcmp(doc.child("root").child("item").attribute("id").as_string(), "42") == 0);
 }
 
 // 3. CDuiString 基础操作

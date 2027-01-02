@@ -60,48 +60,48 @@ public:
 	virtual ~CDuiPropertyFile(void);
 
 	BOOL LoadPropertyFile();
-	xml_node GetRoot();
+	CDuiXmlNode GetRoot();
 	/*
 	BOOL IsControlUI(LPCTSTR className);
 	BOOL IsContainerUI(LPCTSTR className);
 	BOOL IsWindowForm(LPCTSTR className);
 	*/
-	BOOL IsControlUI(xml_node nodeNode);
-	BOOL IsContainerUI(xml_node nodeNode);
-	BOOL IsWindowForm(xml_node nodeNode);
-	BOOL IsFontNode(xml_node nodeNode);
-	BOOL IsDefaultNode(xml_node node);
-	BOOL IsStyleNode(xml_node node);
+	BOOL IsControlUI(CDuiXmlNode nodeNode);
+	BOOL IsContainerUI(CDuiXmlNode nodeNode);
+	BOOL IsWindowForm(CDuiXmlNode nodeNode);
+	BOOL IsFontNode(CDuiXmlNode nodeNode);
+	BOOL IsDefaultNode(CDuiXmlNode node);
+	BOOL IsStyleNode(CDuiXmlNode node);
 
 	//是否有定义text字段
-	BOOL IsNeedInputText(xml_node node);
+	BOOL IsNeedInputText(CDuiXmlNode node);
 
-	xml_node FindControl(LPCTSTR className); //查找控件的定义
-	xml_node FindAttribute(LPCTSTR className, LPCTSTR attrName); //查找控件定义的属性
-	xml_node FindAttribute(xml_node node, LPCTSTR attrName); //查找控件定义的属性
+	CDuiXmlNode FindControl(LPCTSTR className); //查找控件的定义
+	CDuiXmlNode FindAttribute(LPCTSTR className, LPCTSTR attrName); //查找控件定义的属性
+	CDuiXmlNode FindAttribute(CDuiXmlNode node, LPCTSTR attrName); //查找控件定义的属性
 
 	//获得控件的图标序号
-	static UINT GetControlIconIndex(xml_node nodeDoc);
+	static UINT GetControlIconIndex(CDuiXmlNode nodeDoc);
 
 	//为了防止属性冗余, 过滤默认属性
-	void FilterDefaultValue(xml_node nodeDoc, CUIManager *pUIManager);
+	void FilterDefaultValue(CDuiXmlNode nodeDoc, CUIManager *pUIManager);
 
 	//过滤多余的pos属性
-	void FilterPosWidthHeight(xml_node nodeDoc, CUIManager *pUIManager);
+	void FilterPosWidthHeight(CDuiXmlNode nodeDoc, CUIManager *pUIManager);
 
 	//插入属性到布局文件中, 遵循属性文件中属性定义的顺序
-	xml_attribute AddAttribute(xml_node nodeControl, LPCTSTR attrName, RECT rc, CUIManager *pUIManager);
-	xml_attribute AddAttribute(xml_node nodeControl, LPCTSTR attrName, int attrValue, CUIManager *pUIManager);
-	xml_attribute AddAttribute(xml_node nodeControl, LPCTSTR attrName, bool attrValue, CUIManager *pUIManager);
-	xml_attribute AddAttribute(xml_node nodeControl, LPCTSTR attrName, LPCTSTR attrValue, CUIManager *pUIManager);
+	CDuiXmlAttribute AddAttribute(CDuiXmlNode nodeControl, LPCTSTR attrName, RECT rc, CUIManager *pUIManager);
+	CDuiXmlAttribute AddAttribute(CDuiXmlNode nodeControl, LPCTSTR attrName, int attrValue, CUIManager *pUIManager);
+	CDuiXmlAttribute AddAttribute(CDuiXmlNode nodeControl, LPCTSTR attrName, bool attrValue, CUIManager *pUIManager);
+	CDuiXmlAttribute AddAttribute(CDuiXmlNode nodeControl, LPCTSTR attrName, LPCTSTR attrValue, CUIManager *pUIManager);
 
 protected:
 	void InitToolBoxIcon();
-	xml_attribute _addAttribute(xml_node nodeControl, LPCTSTR attrName, LPCTSTR attrValue);
+	CDuiXmlAttribute _addAttribute(CDuiXmlNode nodeControl, LPCTSTR attrName, LPCTSTR attrValue);
 	BOOL IsCorrectOrder(LPCTSTR controlName, LPCTSTR attrNameAppend, LPCTSTR attrName);
-	void _FilterDefaultValue(xml_node nodeDoc, xml_attribute attr, xml_node nodeDuiProp, CUIManager *pUIManager);
+	void _FilterDefaultValue(CDuiXmlNode nodeDoc, CDuiXmlAttribute attr, CDuiXmlNode nodeDuiProp, CUIManager *pUIManager);
 public:
-	xml_document xml;
+	CDuiXmlDocument xml;
 	CImageList m_ImageList;
 };
 

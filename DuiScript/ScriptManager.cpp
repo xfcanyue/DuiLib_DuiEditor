@@ -95,12 +95,11 @@ CDuiString CScriptManager::AddScriptCode(LPCTSTR pstrCode, LPCTSTR pstrModuleNam
 	asIScriptModule *mod = engine->GetModule(sModuleName, asGM_CREATE_IF_NOT_EXISTS);
 	if(mod == NULL) return _T("");
 	
-	LSSTRING_CONVERSION;
-	const char *pData = LST2UTF8(pstrCode);
-	mod->AddScriptSection(sModuleName, pData, strlen(pData)); assert(r>=0);
+	CDuiStringUtf8 pData = CDuiString(pstrCode);
+	mod->AddScriptSection(sModuleName, pData, pData.GetLength()); assert(r>=0);
 	if( r >= 0)
 	{
-		return sModuleName.convert_to_auto();
+		return sModuleName;
 	}
 
 	return _T("");

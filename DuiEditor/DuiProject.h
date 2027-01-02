@@ -18,7 +18,7 @@ public:
 	BOOL IsLoadedConfig();
 
 private:
-	xml_document m_projFile;
+	CDuiXmlDocument m_projFile;
 	BOOL m_bHasLoadConfig;
 };
 

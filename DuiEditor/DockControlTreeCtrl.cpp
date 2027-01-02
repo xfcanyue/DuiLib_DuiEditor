@@ -71,9 +71,9 @@ void CDockControlTreeCtrl::InitTreeContent()
 
 	DeleteAllItems();
 
-	pugi::xml_node root = GetUIManager()->GetDocument()->m_doc.root().child(XTEXT("Window"));
+	CDuiXmlNode root = GetUIManager()->GetDocument()->m_doc.root().child("Window");
 
-	HTREEITEM hRootItem = InsertItem(XML2T(root.name()), 0, 0, TVI_ROOT, TVI_LAST);
+	HTREEITEM hRootItem = InsertItem(root.name(), 0, 0, TVI_ROOT, TVI_LAST);
 	SetItemData(hRootItem, (DWORD_PTR)root.internal_object());
 
 	int type = CDuiPropertyFile::GetControlIconIndex(root);
@@ -87,16 +87,16 @@ void CDockControlTreeCtrl::InitTreeContent()
 	GetUIManager()->GetPropList()->InitProp(root);
 }
 
-void CDockControlTreeCtrl::OpenXmlDocument(pugi::xml_node elem, HTREEITEM hTreeParent)
+void CDockControlTreeCtrl::OpenXmlDocument(CDuiXmlNode elem, HTREEITEM hTreeParent)
 {
 	if(elem.first_child())
 	{
 		m_nCurrentDeep++;
 	}
 
-	for (pugi::xml_node node = elem.first_child(); node; node = node.next_sibling())
+	for (CDuiXmlNode node = elem.first_child(); node; node = node.next_sibling())
 	{
-		if(node.type() != node_element)
+		if(node.type() != ui_node_element)
 			continue;
 
 		if(!node.first_child())
@@ -123,23 +123,23 @@ void CDockControlTreeCtrl::OpenXmlDocument(pugi::xml_node elem, HTREEITEM hTreeP
 		Expand(hTreeParent, TVE_COLLAPSE);
 }
 
-HTREEITEM CDockControlTreeCtrl::AddNewControl(xml_node node, HTREEITEM hParent, HTREEITEM hInertAfter)
+HTREEITEM CDockControlTreeCtrl::AddNewControl(CDuiXmlNode node, HTREEITEM hParent, HTREEITEM hInertAfter)
 {
-	CString text = XML2T(node.name());
+	CString text = node.name().GetData();
 
-	xml_attribute attr = node.attribute(XTEXT("sname"));
-	if(!attr || !attr.as_string()[0])
-		attr = node.attribute(XTEXT("name"));
+	CDuiXmlAttribute attr = node.attribute("sname");
+	if(!attr || attr.as_string().IsEmpty())
+		attr = node.attribute("name");
 	if(attr)
 	{
-		CString strControlName = XML2T(attr.as_string());
+		CString strControlName = attr.as_string().GetData();
 		if(!strControlName.IsEmpty())
-			text.Format(_T("%s %s=\"%s\""), XML2T(node.name()), XML2T(attr.name()), XML2T(attr.as_string()));
+			text.Format(_T("%s %s=\"%s\""), node.name().GetData(), attr.name().GetData(), attr.as_string().GetData());
 	}
 
-	if(node.type() == node_comment)
+	if(node.type() == ui_node_comment)
 	{
-		text.Format(_T("<!-- %s -->"), XML2T(node.value()));
+		text.Format(_T("<!-- %s -->"), node.value().GetData());
 	}
 
 	HTREEITEM hItem = InsertItem(text, 0, 0, hParent, hInertAfter);
@@ -152,7 +152,7 @@ HTREEITEM CDockControlTreeCtrl::AddNewControl(xml_node node, HTREEITEM hParent, 
 	return hItem;
 }
 
-HTREEITEM CDockControlTreeCtrl::AddNewControl(xml_node node, HTREEITEM hInertAfter)
+HTREEITEM CDockControlTreeCtrl::AddNewControl(CDuiXmlNode node, HTREEITEM hInertAfter)
 {
 	HTREEITEM hItemParent = FindXmlNode(node.parent());
 	if(hItemParent == NULL)	return NULL;
@@ -160,7 +160,7 @@ HTREEITEM CDockControlTreeCtrl::AddNewControl(xml_node node, HTREEITEM hInertAft
 	return AddNewControl(node, hItemParent, hInertAfter);
 }
 
-HTREEITEM CDockControlTreeCtrl::AddNewControl(xml_node nodeNewContrl, xml_node nodeCurrentControl, HTREEITEM htiAfter)
+HTREEITEM CDockControlTreeCtrl::AddNewControl(CDuiXmlNode nodeNewContrl, CDuiXmlNode nodeCurrentControl, HTREEITEM htiAfter)
 {
 	HTREEITEM hItemNew = NULL;
 
@@ -201,7 +201,7 @@ HTREEITEM CDockControlTreeCtrl::AddNewControl(xml_node nodeNewContrl, xml_node n
 	return AddNewControl(nodeNewContrl, hItemCurrent, TVI_LAST);
 }
 
-void CDockControlTreeCtrl::UpdateXmlNode(xml_node node)
+void CDockControlTreeCtrl::UpdateXmlNode(CDuiXmlNode node)
 {
 	if(!node)
 		return;
@@ -210,15 +210,15 @@ void CDockControlTreeCtrl::UpdateXmlNode(xml_node node)
 	if(hItem == NULL || hItem == GetRootItem())
 		return;
 
-	CString text = XML2T(node.name());
+	CString text = node.name().GetData();
 
-	xml_attribute attr = node.attribute(XTEXT("sname"));
-	if(!attr || !attr.as_string()[0])
-		attr = node.attribute(XTEXT("name"));
-	if(attr && attr.as_string()[0])
+	CDuiXmlAttribute attr = node.attribute("sname");
+	if(!attr || attr.as_string().IsEmpty())
+		attr = node.attribute("name");
+	if(attr && !attr.as_string().IsEmpty())
 	{
 		CString temp;
-		temp.Format(_T(" %s=\"%s\""), XML2T(attr.name()), XML2T(attr.as_string()));
+		temp.Format(_T(" %s=\"%s\""), attr.name().GetData(), attr.as_string().GetData());
 		text += temp;
 	}
 
@@ -238,7 +238,7 @@ void CDockControlTreeCtrl::OnNMClick(NMHDR *pNMHDR, LRESULT *pResult)
 	{
 		SelectItem(hItem);
 
-		xml_node node((xml_node_struct *)GetItemData(hItem));
+		CDuiXmlNode node(GetItemData(hItem));
 		GetUIManager()->GetPropList()->InitProp(node);
 
 		GetUIManager()->SelectItem(node);
@@ -258,7 +258,7 @@ void CDockControlTreeCtrl::OnNMRClick(NMHDR *pNMHDR, LRESULT *pResult)
 	{
 		SelectItem(hItem);
 
-		xml_node node((xml_node_struct *)GetItemData(hItem));
+		CDuiXmlNode node(GetItemData(hItem));
 		GetUIManager()->GetPropList()->InitProp(node);
 
 		GetUIManager()->SelectItem(node);
@@ -277,7 +277,7 @@ void CDockControlTreeCtrl::OnNMRClick(NMHDR *pNMHDR, LRESULT *pResult)
 	hItem = GetSelectedItem();
 	if(hItem)
 	{
-		xml_node node((xml_node_struct *)GetItemData(hItem));
+		CDuiXmlNode node(GetItemData(hItem));
 		if(node)
 		{
 			CControlUI *pControl = (CControlUI *)node.get_tag();
@@ -289,10 +289,10 @@ void CDockControlTreeCtrl::OnNMRClick(NMHDR *pNMHDR, LRESULT *pResult)
 					::DeleteMenu(menutab.GetSubMenu(0)->GetSubMenu(0)->m_hMenu, 0, MF_BYPOSITION);
 
 					UINT nCmd = ID_TABLAYOUT_SETSEL_00;
-					for (xml_node nd = node.first_child(); nd; nd=nd.next_sibling())
+					for (CDuiXmlNode nd = node.first_child(); nd; nd=nd.next_sibling())
 					{
 						CString temp;
-						temp.Format(_T("Ò³Ãæ%d %s name=%s"), nCmd-ID_TABLAYOUT_SETSEL_00+1, XML2T(nd.name()), XML2T(nd.attribute(XTEXT("name")).value()));
+						temp.Format(_T("Ò³Ãæ%d %s name=%s"), nCmd-ID_TABLAYOUT_SETSEL_00+1, nd.name().GetData(), nd.attribute("name").value().GetData());
 						::InsertMenu(menutab.GetSubMenu(0)->GetSubMenu(0)->m_hMenu, -1, MF_BYPOSITION, nCmd, temp);
 						nCmd++;
 					}
@@ -322,7 +322,7 @@ void CDockControlTreeCtrl::OnNMRClick(NMHDR *pNMHDR, LRESULT *pResult)
 	*pResult = 0;
 }
 
-HTREEITEM CDockControlTreeCtrl::FindXmlNode(xml_node node)
+HTREEITEM CDockControlTreeCtrl::FindXmlNode(CDuiXmlNode node)
 {
 	HTREEITEM ht = GetRootItem();
 	while (ht!=NULL)
@@ -334,7 +334,7 @@ HTREEITEM CDockControlTreeCtrl::FindXmlNode(xml_node node)
 	return NULL;
 }
 
-HTREEITEM CDockControlTreeCtrl::SelectXmlNode(xml_node node)
+HTREEITEM CDockControlTreeCtrl::SelectXmlNode(CDuiXmlNode node)
 {
 	CLockWindowUpdate lockUpdate(this);
 
@@ -356,20 +356,20 @@ HTREEITEM CDockControlTreeCtrl::SelectXmlNode(xml_node node)
 	return NULL;
 }
 
-xml_node CDockControlTreeCtrl::GetSelectXmlNode()
+CDuiXmlNode CDockControlTreeCtrl::GetSelectXmlNode()
 {
 	HTREEITEM hItem = GetSelectedItem();
 	if(hItem != NULL)
 	{
-		xml_node node((xml_node_struct *)GetItemData(hItem));
+		CDuiXmlNode node(GetItemData(hItem));
 		return node;
 	}
 	
-	xml_node node;
+	CDuiXmlNode node;
 	return node;
 }
 
-BOOL CDockControlTreeCtrl::DeleteXmlNode(xml_node node)
+BOOL CDockControlTreeCtrl::DeleteXmlNode(CDuiXmlNode node)
 {
 	HTREEITEM hItem = FindXmlNode(node);
 	if(hItem)
@@ -382,8 +382,8 @@ BOOL CDockControlTreeCtrl::DeleteXmlNode(xml_node node)
 BOOL CDockControlTreeCtrl::OnDragXmlNode(HTREEITEM src, HTREEITEM dest)
 {
 	
-	xml_node nodesrc = xml_node((xml_node_struct *)GetItemData(src));
-	xml_node nodedest = xml_node((xml_node_struct *)GetItemData(dest));
+	CDuiXmlNode nodesrc = CDuiXmlNode(GetItemData(src));
+	CDuiXmlNode nodedest = CDuiXmlNode(GetItemData(dest));
 
 	//
 
@@ -391,7 +391,7 @@ BOOL CDockControlTreeCtrl::OnDragXmlNode(HTREEITEM src, HTREEITEM dest)
 	if(!g_duiProp.IsContainerUI(nodedest))
 		return FALSE;
 
-	xml_node nodeNew;
+	CDuiXmlNode nodeNew;
 	if(nodedest.first_child())
 		nodeNew = nodedest.prepend_move(nodesrc);
 	else
@@ -600,7 +600,7 @@ BOOL CDockControlTreeCtrl::OnDraging()
 		hParent = GetParentItem(hParent);
 	}
 
-	xml_node nodedest = xml_node((xml_node_struct *)GetItemData(hTreeItem));
+	CDuiXmlNode nodedest = CDuiXmlNode(GetItemData(hTreeItem));
 	if(!g_duiProp.IsContainerUI(nodedest))
 		return FALSE;
 
@@ -712,20 +712,20 @@ BOOL CDockControlTreeCtrl::OnToolTipText( UINT id, NMHDR * pNMHDR, LRESULT * pRe
  	UINT nFlags;
  	HTREEITEM hitem = HitTest( pt, &nFlags ); //Get item pointed by mouse
 
-	xml_node node((xml_node_struct *)GetItemData(hitem));;
+	CDuiXmlNode node(GetItemData(hitem));;
 
 	CString temp;
-	temp.Format(_T("<%s "), XML2T(node.name()));
+	temp.Format(_T("<%s "), node.name().GetData());
 	strTipText += temp;
-	for (xml_attribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
+	for (CDuiXmlAttribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
 	{
-		temp.Format(_T("%s=\"%s\""), XML2T(attr.name()), XML2T(attr.value()));
+		temp.Format(_T("%s=\"%s\""), attr.name().GetData(), attr.value().GetData());
 		strTipText += temp;
 		strTipText += _T(" ");
 	}
 	strTipText += _T(">");
 
-	CDuiStringW s = strTipText;
+	CDuiStringW s(CDuiString((LPCTSTR)strTipText));
 	wcscpy_s(pToolTipText->szText, 80, s.Left(79));
 	*pResult = 0;
 	return TRUE;    // message was handled

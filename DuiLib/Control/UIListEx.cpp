@@ -1096,7 +1096,7 @@ void CListTextExtElementUI::DrawItemText(UIRender *pRender, const CDuiRect& rcIt
 		
 		RefUIFont pFont;
 		if(pInfo->pFont) pFont = pInfo->pFont->GetFont(GetManager());
-		pRender->DrawText(rcItem, pInfo->rcTextPadding, strText.GetData(), iTextColor, \
+		pRender->DrawText(rcItem, pInfo->rcTextPadding, strText, iTextColor, \
 		pFont, DT_SINGLELINE | pInfo->uTextStyle);
 
 		m_nLinks += nLinks;

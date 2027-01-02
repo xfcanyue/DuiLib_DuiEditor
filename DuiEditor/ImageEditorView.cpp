@@ -101,11 +101,11 @@ BOOL CImageEditorView::OnEraseBkgnd(CDC* pDC)
 
 void CImageEditorView::InitData()
 {
-	xml_node node = g_pEditorImage->m_nodedata;
+	CDuiXmlNode node = g_pEditorImage->m_nodedata;
 	CString strImageInfo, temp;
-	for (xml_attribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
+	for (CDuiXmlAttribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
 	{
-		temp.Format(_T("%s='%s' "), XML2T(attr.name()), XML2T(attr.value()));
+		temp.Format(_T("%s='%s' "), attr.name().GetData(), attr.value().GetData());
 		strImageInfo += temp;
 	}
 
@@ -148,10 +148,10 @@ void CImageEditorView::RecalcImageRect()
 	m_rcControl = rcControl;
 
 	//选取dest框
-	xml_attribute attrDest = g_pEditorImage->m_nodeImage.child(XTEXT("IMAGE")).attribute(XTEXT("dest"));
+	CDuiXmlAttribute attrDest = g_pEditorImage->m_nodeImage.child("IMAGE").attribute("dest");
 	if(attrDest)
 	{
-		CDuiRect rc(XML2T(attrDest.as_string(XTEXT("0,0,0,0"))));
+		CDuiRect rc(attrDest.as_string("0,0,0,0"));
 		m_tracker.m_rect = rc;
 		m_tracker.m_rect.OffsetRect(m_rcControl.left, m_rcControl.top);
 		CPoint pt = GetScrollPosition();

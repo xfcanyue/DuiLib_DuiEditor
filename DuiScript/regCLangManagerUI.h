@@ -9,7 +9,7 @@ protected:
 	DECL_FACTORY(CLangManagerUI);
 	static void regCLangManagerUI::SetLanguage(CDuiString lpstrPath, CDuiString lpstrname)
 	{
-		CLangManagerUI::SetLanguage(lpstrPath.GetData(), lpstrname.GetData());
+		CLangManagerUI::SetLanguage(lpstrPath, lpstrname);
 	}
 
 	static CDuiString regCLangManagerUI::GetString(int id, CDuiString defaultstring)

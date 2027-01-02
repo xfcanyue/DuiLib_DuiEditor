@@ -26,7 +26,7 @@ public:
 	void InitWriter(int beginPos, int beginDepth = 0, BOOL bRootBeginNeedEndLine = FALSE, BOOL bRootEndNeedEndLine = TRUE);
 	const char *GetOutputBuffer();
 	int GetOutputLength();
-	void print(xml_node node);
+	void print(CDuiXmlNode node);
 	int GetStartPos() { return m_nBeginPos; }
 	int GetCurPos() { return m_nBeginPos + m_strTempBuffer.GetLength(); }
 	int GetOffset() { return m_strTempBuffer.GetLength(); }
@@ -36,10 +36,10 @@ protected:
 	void write(char text);
 	void writeEndLine();
 	void flush();
-	void node_output(xml_node root, xml_node node, int &pos, int &depth);
-	void node_output_attribute(xml_attribute attr);
-	void node_output_all_attributes(xml_node node);
-	void node_output_close(xml_node node);
+	void node_output(CDuiXmlNode root, CDuiXmlNode node, int &pos, int &depth);
+	void node_output_attribute(CDuiXmlAttribute attr);
+	void node_output_all_attributes(CDuiXmlNode node);
+	void node_output_close(CDuiXmlNode node);
 	void text_output(const char * text);
 	void text_output(CStringA &strRet, const char * text);
 	void text_output_indent(int depth);
@@ -59,20 +59,20 @@ protected:
 	bool IsEndDoc(char ch);
 public:
 	//设计界面中增加属性，即时更新XML
-	void AddAttribute(xml_node node, xml_attribute attr);
+	void AddAttribute(CDuiXmlNode node, CDuiXmlAttribute attr);
 	//设计界面中修改属性，即时更新XML
-	void ModifyAttribute(xml_node node, xml_attribute attr);
+	void ModifyAttribute(CDuiXmlNode node, CDuiXmlAttribute attr);
 	//设计界面中删除属性，即时更新XML
-	void DeleteAttribute(xml_node node, xml_attribute attr);
+	void DeleteAttribute(CDuiXmlNode node, CDuiXmlAttribute attr);
 
 	//设计界面中增加控件，即时更新XML
-	void AddNode(xml_node node);
+	void AddNode(CDuiXmlNode node);
 	//设计界面中删除控件，即时更新XML
-	void DeleteNode(xml_node node);
+	void DeleteNode(CDuiXmlNode node);
 
 	//使node以下的pos递增或递减
-	void AdjustElseNodePos(xml_node node, int pos, int offset);
+	void AdjustElseNodePos(CDuiXmlNode node, int pos, int offset);
 	//使node的attr以下的pos递增或递减
-	void AdjustElseAttributesPos(xml_node node, xml_attribute attr, int pos, int offset);
+	void AdjustElseAttributesPos(CDuiXmlNode node, CDuiXmlAttribute attr, int pos, int offset);
 };
 

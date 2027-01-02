@@ -5,7 +5,7 @@ namespace DuiLib {
 
 CThemeBlue::CThemeBlue()
 {
-	CXmlNodeUI node;
+	CDuiXmlNode node;
 
 	SetName(_T("blue"));
 

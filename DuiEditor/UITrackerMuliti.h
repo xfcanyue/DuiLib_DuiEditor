@@ -25,7 +25,7 @@ public:
 			return m_rect;
 		}
 		CRect m_rect;
-		xml_node m_node;
+		CDuiXmlNode m_node;
 		CControlUI *m_pControl;
 	};
 
@@ -49,12 +49,12 @@ public:
 	BOOL Track(CWnd* pWnd, CPoint point, BOOL bAllowInvert = FALSE, CDC* pDCClipTo = NULL);
 	BOOL SetCursor(CWnd *pWnd, UINT nHitTest, const CPoint &ptDPtoLP, const CSize &szOffset);
 
-	BOOL Add(xml_node node, CRect rect);
+	BOOL Add(CDuiXmlNode node, CRect rect);
 	BOOL Add(CTrackerElement * pTracker);
-	BOOL Remove(xml_node node);
-	void RemoveSubtree(xml_node node);
+	BOOL Remove(CDuiXmlNode node);
+	void RemoveSubtree(CDuiXmlNode node);
 	void RemoveAll();
-	BOOL IsSelected(xml_node node);
+	BOOL IsSelected(CDuiXmlNode node);
 	BOOL IsSelected(CControlUI *pControl);
 
 	BOOL IsEmpty() const { return m_arrTracker.IsEmpty(); }
@@ -63,8 +63,8 @@ public:
 	virtual void OnChangedRect();
 	virtual void OnChangedRect(const CRect& rectOld);
 
-	virtual void UpdateRect(xml_node node);
-	virtual void SetFocus(xml_node node);
+	virtual void UpdateRect(CDuiXmlNode node);
+	virtual void SetFocus(CDuiXmlNode node);
 
 	void OnkeyUp();
 	void OnkeyDown();

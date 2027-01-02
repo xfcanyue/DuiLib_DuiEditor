@@ -44,12 +44,6 @@
 using namespace DuiLib;
 #include "Include/DuiPlugins.h"
 
-#ifdef _UNICODE
-#define PUGIXML_WCHAR_MODE
-#endif
-#define PUGIXML_HEADER_ONLY
-#include "pugixml/pugixml.hpp"
-using namespace pugi;
-
+#include <string>
 extern DuiLib::CDuiString g_strDuiPluginsPath;
 

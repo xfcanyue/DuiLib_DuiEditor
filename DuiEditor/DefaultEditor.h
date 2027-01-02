@@ -18,7 +18,7 @@ public:
 	CDuiEditorDoc *m_pDoc;
 	CDefaultEditorFrame *m_pFrame;
 
-	xml_document m_nodeControl;
+	CDuiXmlDocument m_nodeControl;
 	CString m_strClassName;
 public:
 	void SetAttributeValue(LPCTSTR szControlName, LPCTSTR szAttribute);

@@ -68,7 +68,7 @@ void CDateTimeUI::SetText(LPCTSTR lpszDate)
 	DATE dt = 0;
 	LCID lcid = LOCALE_USER_DEFAULT;
 	DWORD dwFlags = 0;
-	HRESULT hr = VarDateFromStr(sUnicode.toString(), lcid, dwFlags, &dt);
+	HRESULT hr = VarDateFromStr(sUnicode, lcid, dwFlags, &dt);
 	if(FAILED(hr)) return;
 	::VariantTimeToSystemTime(dt, &m_sysTime);
 #else

@@ -501,3 +501,14 @@ CXmlNodeUI child(LPCWSTR name) const;
 10, 增加主题方案。内置三种主题：dark,gray,blue。库外定义的主题放入skin目录的theme中，发布时记得打包。
 11，修改字体缓存逻辑，类似UIImageAttr懒加载模式，适配多屏不同分辨率。
 
+
+2027-01-01
+1，新增 3rd/pugixml（pugixml 1.16），统一 XML 库到 3rd/pugixml，删除 DuiLib/Utils、DuiEditor、DuiPlugins、DuiPreviewer 中的旧 pugixml 副本。
+2，重写 DuiLib XML 封装：
+   (1) 使用 pugixml char/UTF-8 模式。
+   (2) 类名统一为 CDuiXmlDocument、CDuiXmlNode、CDuiXmlAttribute、CDuiXmlText、CDuiXmlParseResult；保留 CXmlDocumentUI、CXmlNodeUI、CXmlAttributeUI 兼容 typedef。
+   (3) pugixml 增加 PUGI_XML_EDITOR_MEDIA 扩展，尽可能不动原始代码。
+2，删除 DuiEditor、DuiPreviewer、DuiScript 的 LsStringConverter.h 及旧转换宏，统一使用 CDuiString内部转换。
+3，新增 3rd/nanosvg 和 3rd/stb，统一使用 3rd 中的 NanoSVG/STB；更新库到最新版。
+
+

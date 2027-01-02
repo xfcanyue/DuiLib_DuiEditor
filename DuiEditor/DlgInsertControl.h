@@ -18,7 +18,7 @@ public:
 	enum { IDD = IDD_DLG_INSERT_CONTROL };
 
 	int m_nPosition;
-	xml_node nodeControl;		//当前选中的控件
+	CDuiXmlNode nodeControl;		//当前选中的控件
 protected:
 	virtual void DoDataExchange(CDataExchange* pDX);    // DDX/DDV 支持
 

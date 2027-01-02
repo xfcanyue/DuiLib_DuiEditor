@@ -91,24 +91,24 @@ BOOL CUIWindowDesignView::OnDragingFromToolBox(CPoint point)
 void CUIWindowDesignView::OnDragEndFromToolBox()
 {
 	if(m_pDragToControl == NULL) return;
-	xml_node nodeToolBox((xml_node_struct *)g_pToolBox->GetCurSelTag());
+	CDuiXmlNode nodeToolBox(g_pToolBox->GetCurSelTag());
 	if(!nodeToolBox) return;
 	
 	AddNewControlFromToolBox(m_pDragToControl, nodeToolBox, CRect(0,0,0,0));
 }
 
-void CUIWindowDesignView::AddNewControlFromToolBox(CControlUI *pCurControl, xml_node nodeToolBox, CRect rc)
+void CUIWindowDesignView::AddNewControlFromToolBox(CControlUI *pCurControl, CDuiXmlNode nodeToolBox, CRect rc)
 {
 	CUIManager *pManager = GetUIManager();
-	xml_node nodeCurrent = xml_node((xml_node_struct *)pCurControl->GetTag());
-	CString strNewControlClass = XML2T(nodeToolBox.name()); //准备插入控件的类名
+	CDuiXmlNode nodeCurrent = CDuiXmlNode(pCurControl->GetTag());
+	CString strNewControlClass = nodeToolBox.name().GetData(); //准备插入控件的类名
 
 	//插入位置, 知道了插入位置，才能确定container
 	CDlgInsertControl dlg;
 	dlg.nodeControl = nodeCurrent;
 	if(dlg.DoModal() != IDOK)	return;
 
-	xml_node nodeContainer;
+	CDuiXmlNode nodeContainer;
 	CContainerUI *pParentContainer = NULL;
 	switch(dlg.m_nPosition)
 	{
@@ -130,7 +130,7 @@ void CUIWindowDesignView::AddNewControlFromToolBox(CControlUI *pCurControl, xml_
 					{
 						//不允许在Window下面插入第2个容器, 强制放到第一个容器里
 						pParentContainer = (CContainerUI *)pManager->GetUiFrom()->GetItemAt(0);
-						nodeCurrent = xml_node((xml_node_struct *)pParentContainer->GetTag());
+						nodeCurrent = CDuiXmlNode(pParentContainer->GetTag());
 						pCurControl = pParentContainer;
 					}
 				}				
@@ -140,7 +140,7 @@ void CUIWindowDesignView::AddNewControlFromToolBox(CControlUI *pCurControl, xml_
 				}
 			}
 
-			nodeContainer = xml_node((xml_node_struct *)pParentContainer->GetTag());
+			nodeContainer = CDuiXmlNode(pParentContainer->GetTag());
 		}
 		break;
 	case INSERT_NEXT:	//当前控件下方插入兄弟控件
@@ -210,13 +210,13 @@ void CUIWindowDesignView::AddNewControlFromToolBox(CControlUI *pCurControl, xml_
 	}
 
 
-	xml_node nodeNewControl;
+	CDuiXmlNode nodeNewControl;
 	switch (dlg.m_nPosition)
 	{
 	case INSERT_CHILD: //当前容器下方插入控件
 		{
 			if(!pParentContainer->Add(pNewControl)) { CUIBuilder::DeleteControl(pNewControl); return; }		
-			nodeNewControl = nodeContainer.append_child(T2XML(strNewControlClass));	//写入文档
+			nodeNewControl = nodeContainer.append_child(strNewControlClass);	//写入文档
 		}
 		break;
 	case INSERT_NEXT:	//当前控件下方插入兄弟控件
@@ -225,7 +225,7 @@ void CUIWindowDesignView::AddNewControlFromToolBox(CControlUI *pCurControl, xml_
 			{ 
 				CUIBuilder::DeleteControl(pNewControl); return; 
 			}
-			nodeNewControl = nodeContainer.insert_child_after(T2XML(strNewControlClass), nodeCurrent);	//写入文档
+			nodeNewControl = nodeContainer.insert_child_after(strNewControlClass, nodeCurrent);	//写入文档
 		}
 		break;
 	case INSERT_BEFORE:	//当前控件上方插入兄弟控件
@@ -234,7 +234,7 @@ void CUIWindowDesignView::AddNewControlFromToolBox(CControlUI *pCurControl, xml_
 			{ 
 				CUIBuilder::DeleteControl(pNewControl); return; 
 			}
-			nodeNewControl = nodeContainer.insert_child_before(T2XML(strNewControlClass), nodeCurrent);	//写入文档
+			nodeNewControl = nodeContainer.insert_child_before(strNewControlClass, nodeCurrent);	//写入文档
 		}
 		break;
 	}
@@ -247,7 +247,7 @@ void CUIWindowDesignView::AddNewControlFromToolBox(CControlUI *pCurControl, xml_
 
 	if(bCustomControl)
 	{
-		nodeNewControl.attribute_auto(XTEXT("custombasedfrom")).set_value(T2XML(strCuscomControlParent));
+		nodeNewControl.attribute_auto("custombasedfrom").set_value(strCuscomControlParent);
 	}
 
 	if(pManager->GetDesignView()->m_nFormatInsert == 0)	//自动定位
@@ -331,10 +331,10 @@ void CUIWindowDesignView::AddNewControlFromToolBox(CControlUI *pCurControl, xml_
 
 void CUIWindowDesignView::OnSelectingControl(CControlUI *pControl, const CRect &rcTracker)
 {
-	xml_node nodeControl((xml_node_struct *)pControl->GetTag());
+	CDuiXmlNode nodeControl(pControl->GetTag());
 	if(!nodeControl)
 		return;
-	for (xml_node node=nodeControl.first_child(); node; node=node.next_sibling())
+	for (CDuiXmlNode node=nodeControl.first_child(); node; node=node.next_sibling())
 	{
 		CControlUI *p = (CControlUI *)node.get_tag();
 		if(!p)	return;
@@ -494,7 +494,7 @@ LRESULT CUIWindowDesignView::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, B
 // 	}
 
 	
-// 	xml_node nodeWindow = pDoc->m_doc.child(XTEXT("Window"));
+// 	CDuiXmlNode nodeWindow = pDoc->m_doc.child("Window");
 // 	p->SetTag((UINT_PTR)nodeWindow.internal_object());
 // 	nodeWindow.set_tag((UINT_PTR)p);
 // 	p->Add(pRoot);
@@ -557,12 +557,12 @@ LRESULT CUIWindowDesignView::OnChar(UINT uMsg, WPARAM wParam, LPARAM lParam, BOO
 
 	UINT nChar = (UINT)wParam;
 
-	xml_node node = m_tracker.m_pFocused->m_node;
+	CDuiXmlNode node = m_tracker.m_pFocused->m_node;
 	if(!g_duiProp.IsNeedInputText(node))
 		return 0;
 
 
-	CString strText = XML2T(node.attribute(XTEXT("text")).value());
+	CString strText = node.attribute("text").value().GetData();
 
 	if(nChar == 0x08) //Backspace, 退格键
 	{
@@ -681,13 +681,13 @@ LRESULT CUIWindowDesignView::OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lPar
 	::GetCursorPos(&pt);
 	::ScreenToClient(m_hWnd, &pt);
 
-	xml_node nodeToolBox((xml_node_struct *)g_pToolBox->GetCurSelTag());
+	CDuiXmlNode nodeToolBox(g_pToolBox->GetCurSelTag());
 	if(nodeToolBox) //添加控件
 	{ 
 		m_tracker.RemoveAll();
 
 		//当前节点，从控件树获取
-		xml_node nodeCurrent = pManager->GetTreeView()->GetSelectXmlNode();					//树选中的控件
+		CDuiXmlNode nodeCurrent = pManager->GetTreeView()->GetSelectXmlNode();					//树选中的控件
 		CControlUI   *pCurControl = (CControlUI *)nodeCurrent.get_tag();
 		if(!pCurControl)
 		{
@@ -723,12 +723,12 @@ LRESULT CUIWindowDesignView::OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lPar
 		return 0;
 	}
 
-	xml_node nodeClick;
+	CDuiXmlNode nodeClick;
 	while (TRUE)
 	{
 		if(!pControl)	break;
 
-		nodeClick = xml_node((xml_node_struct *)pControl->GetTag());
+		nodeClick = CDuiXmlNode(pControl->GetTag());
 		if(nodeClick)	break;
 		pControl = pControl->GetParent();
 	}
@@ -804,7 +804,7 @@ LRESULT CUIWindowDesignView::OnLButtonDown(UINT uMsg, WPARAM wParam, LPARAM lPar
 				for (it=m_listTrackerSeleted.begin(); it!=m_listTrackerSeleted.end(); it++)
 				{
 					CControlUI *p = (CControlUI *)(*it);
-					xml_node n((xml_node_struct *)p->GetTag());
+					CDuiXmlNode n(p->GetTag());
 					m_tracker.Add(n, p->GetPos());
 				}
 			}
@@ -844,12 +844,12 @@ LRESULT CUIWindowDesignView::OnRButtonDown(UINT uMsg, WPARAM wParam, LPARAM lPar
 		return 0;
 	}
 
-	xml_node nodeClick;
+	CDuiXmlNode nodeClick;
 	while (TRUE)
 	{
 		if(!pControl)	break;
 
-		nodeClick = xml_node((xml_node_struct *)pControl->GetTag());
+		nodeClick = CDuiXmlNode(pControl->GetTag());
 		if(nodeClick)	break;
 		pControl = pControl->GetParent();
 	}
@@ -895,10 +895,10 @@ LRESULT CUIWindowDesignView::OnMouseMove(UINT uMsg, WPARAM wParam, LPARAM lParam
 		return 0;
 	}
 
-	xml_node nodeToolBox((xml_node_struct *)g_pToolBox->GetCurSelTag());
+	CDuiXmlNode nodeToolBox(g_pToolBox->GetCurSelTag());
 	if(nodeToolBox) //添加控件
 	{ 
-		xml_node nodeCurrent = GetUIManager()->GetTreeView()->GetSelectXmlNode();					//树选中的控件
+		CDuiXmlNode nodeCurrent = GetUIManager()->GetTreeView()->GetSelectXmlNode();					//树选中的控件
 		CControlUI   *pCurControl = (CControlUI *)nodeCurrent.get_tag();
 		if(!pCurControl)
 		{
@@ -946,7 +946,7 @@ LRESULT CUIWindowDesignView::OnSetCursor(UINT uMsg, WPARAM wParam, LPARAM lParam
 	if(pDesignView->m_bShowUiPreview)
 		return 0;
 
-	xml_node nodeToolBox((xml_node_struct *)g_pToolBox->GetCurSelTag());
+	CDuiXmlNode nodeToolBox(g_pToolBox->GetCurSelTag());
 	if(nodeToolBox)
 	{
 		::SetCursor(LoadCursor(NULL, IDC_CROSS));

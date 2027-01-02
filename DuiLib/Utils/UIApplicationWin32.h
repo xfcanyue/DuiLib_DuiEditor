@@ -82,32 +82,32 @@ public:
 	CUIAppConfig();
 	virtual ~CUIAppConfig();
 
-	CXmlNodeUI GetRoot();
+	CDuiXmlNode GetRoot();
 
 	//默认载入程序目录下的AppName.xml
 	void LoadConfig(LPCTSTR szPathName = NULL);
 	void SaveConfig();
 
-	uiBool SaveControl(CXmlNodeUI nodeParent, CEditUI *pControl);
-	uiBool LoadControl(CXmlNodeUI nodeParent, CEditUI *pControl, LPCTSTR szDefault = _T(""));
+	uiBool SaveControl(CDuiXmlNode nodeParent, CEditUI *pControl);
+	uiBool LoadControl(CDuiXmlNode nodeParent, CEditUI *pControl, LPCTSTR szDefault = _T(""));
 
-	uiBool SaveControl(CXmlNodeUI nodeParent, CRichEditUI *pControl);
-	uiBool LoadControl(CXmlNodeUI nodeParent, CRichEditUI *pControl, LPCTSTR szDefault = _T(""));
+	uiBool SaveControl(CDuiXmlNode nodeParent, CRichEditUI *pControl);
+	uiBool LoadControl(CDuiXmlNode nodeParent, CRichEditUI *pControl, LPCTSTR szDefault = _T(""));
 
-	uiBool SaveControl(CXmlNodeUI nodeParent, CComboUI *pControl, uiBool bSaveItems = uiFalse);
-	uiBool LoadControl(CXmlNodeUI nodeParent, CComboUI *pControl, LPCTSTR szDefault = _T(""), uiBool bLoadItems = uiFalse);
+	uiBool SaveControl(CDuiXmlNode nodeParent, CComboUI *pControl, uiBool bSaveItems = uiFalse);
+	uiBool LoadControl(CDuiXmlNode nodeParent, CComboUI *pControl, LPCTSTR szDefault = _T(""), uiBool bLoadItems = uiFalse);
 
-	uiBool SaveControl(CXmlNodeUI nodeParent, CComboExUI *pControl, uiBool bSaveItems = uiFalse);
-	uiBool LoadControl(CXmlNodeUI nodeParent, CComboExUI *pControl, LPCTSTR szDefault = _T(""), uiBool bLoadItems = uiFalse);
+	uiBool SaveControl(CDuiXmlNode nodeParent, CComboExUI *pControl, uiBool bSaveItems = uiFalse);
+	uiBool LoadControl(CDuiXmlNode nodeParent, CComboExUI *pControl, LPCTSTR szDefault = _T(""), uiBool bLoadItems = uiFalse);
 
-	uiBool SaveControl(CXmlNodeUI nodeParent, COptionUI *pControl);
-	uiBool LoadControl(CXmlNodeUI nodeParent, COptionUI *pControl, uiBool bDefault = uiFalse);
+	uiBool SaveControl(CDuiXmlNode nodeParent, COptionUI *pControl);
+	uiBool LoadControl(CDuiXmlNode nodeParent, COptionUI *pControl, uiBool bDefault = uiFalse);
 
-	uiBool SaveControl(CXmlNodeUI nodeParent, CTabLayoutUI *pControl);
-	uiBool LoadControl(CXmlNodeUI nodeParent, CTabLayoutUI *pControl, int nDefault = 0);
+	uiBool SaveControl(CDuiXmlNode nodeParent, CTabLayoutUI *pControl);
+	uiBool LoadControl(CDuiXmlNode nodeParent, CTabLayoutUI *pControl, int nDefault = 0);
 
 private:
-	CXmlDocumentUI m_xml;
+	CDuiXmlDocument m_xml;
 };
 
 class UILIB_API CUIApplicationWin32 : public CUIApplicationBase

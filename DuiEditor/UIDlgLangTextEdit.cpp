@@ -27,8 +27,8 @@ LRESULT CDlgLangTextEditUI::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, BO
 	m_pm.AddPreMessageFilter(this);
 
 	//从资源中读取xml布局文件
-	xml_document xml;
-	xml_parse_result ret;
+	CDuiXmlDocument xml;
+	CDuiXmlParseResult ret;
 	HRSRC hResource = ::FindResource(AfxGetResourceHandle(), MAKEINTRESOURCE(IDR_XML_DLG_LANG_TEXT_EDIT), _T("xml"));
 	if( hResource != NULL ) {
 		DWORD dwSize = 0;
@@ -37,8 +37,7 @@ LRESULT CDlgLangTextEditUI::OnCreate(UINT uMsg, WPARAM wParam, LPARAM lParam, BO
 			dwSize = ::SizeofResource(AfxGetResourceHandle(), hResource);
 			if( dwSize > 0 ) 
 			{
-				CStringA strXml = CStringA((const char *)::LockResource(hGlobal), dwSize);
-				ret = xml.load_string(strXml);
+				ret = xml.load_buffer(::LockResource(hGlobal), dwSize);
 			}
 		}
 		::FreeResource(hResource);
@@ -88,7 +87,7 @@ void CDlgLangTextEditUI::OnNotifyClick(TNotifyUI& msg)
 		BOOL bDirty = FALSE;
 		for (int row=1; row<m_pGrid->GetRowCount(); row++)
 		{
-			xml_node node((xml_node_struct *)m_pGrid->GetRowTag(row));
+			CDuiXmlNode node(m_pGrid->GetRowTag(row));
 
 			if(node.attribute("id").as_int() != m_currentid)
 			{
@@ -96,27 +95,27 @@ void CDlgLangTextEditUI::OnNotifyClick(TNotifyUI& msg)
 				bDirty = TRUE;
 			}
 
-			s1 = XML2T(node.attribute("text").value());
+			s1 = node.attribute("text").value().GetData();
 			s2 = m_pGrid->Cell(row,3).GetText();
 			if(s1 != s2 )
 			{
-				node.attribute_auto("text").set_value(T2XML(s2));
+				node.attribute_auto("text").set_value(s2);
 				bDirty = TRUE;
 			}
 
-			s1 = XML2T(node.attribute("tooltip").value());
+			s1 = node.attribute("tooltip").value().GetData();
 			s2 = m_pGrid->Cell(row,4).GetText();
 			if(s1 != s2 )
 			{
-				node.attribute_auto("tooltip").set_value(T2XML(s2));
+				node.attribute_auto("tooltip").set_value(s2);
 				bDirty = TRUE;
 			}
 
-			s1 = XML2T(node.attribute("tipvalue").value());
+			s1 = node.attribute("tipvalue").value().GetData();
 			s2 = m_pGrid->Cell(row,5).GetText();
 			if(s1 != s2 )
 			{
-				node.attribute_auto("tipvalue").set_value(T2XML(s2));
+				node.attribute_auto("tipvalue").set_value(s2);
 				bDirty = TRUE;
 			}
 		}
@@ -136,33 +135,33 @@ void CDlgLangTextEditUI::OnNotifyClick(TNotifyUI& msg)
 
 void CDlgLangTextEditUI::LoadText(int row, LPCTSTR langtype)
 {
-	xml_document *xml = (xml_document *)GetUIManager()->GetDocument()->m_mLangPackage.Find(langtype);
+	CDuiXmlDocument *xml = (CDuiXmlDocument *)GetUIManager()->GetDocument()->m_mLangPackage.Find(langtype);
 	if(!xml) return;
-	xml_node root = xml->child("Language");
+	CDuiXmlNode root = xml->child("Language");
 	if(!root) return;
 
 	CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_pFocused;
 	if(!pTrackElem) return;	 
 	CControlUI *pFocus = pTrackElem->m_pControl;
 	if(!pFocus) return;
-	xml_node nodeFocus = xml_node((xml_node_struct *)pFocus->GetTag());
+	CDuiXmlNode nodeFocus = CDuiXmlNode(pFocus->GetTag());
 
-	CString text = XML2T(pTrackElem->m_node.attribute(XTEXT("text")).as_string());
-	CString tooltip = XML2T(pTrackElem->m_node.attribute(XTEXT("tooltip")).as_string());
-	CString tipvalue = XML2T(pTrackElem->m_node.attribute(XTEXT("tipvalue")).as_string());
+	CString text = pTrackElem->m_node.attribute("text").as_string().GetData();
+	CString tooltip = pTrackElem->m_node.attribute("tooltip").as_string().GetData();
+	CString tipvalue = pTrackElem->m_node.attribute("tipvalue").as_string().GetData();
 
 	BOOL bFind = FALSE;
 	m_currentid = pFocus->GetResourceID();
-	for (xml_node node=root.first_child(); node; node=node.next_sibling())
+	for (CDuiXmlNode node=root.first_child(); node; node=node.next_sibling())
 	{
 		if(node.attribute("id").as_int() != m_currentid)
 			continue;
 
 		m_pGrid->SetRowTag(row, (UINT_PTR)node.internal_object());
 
-		xml_attribute attrText		= node.attribute("text");
-		xml_attribute attrToolTip	= node.attribute("tooltip");
-		xml_attribute attrTipValue	= node.attribute("tipvalue");
+		CDuiXmlAttribute attrText		= node.attribute("text");
+		CDuiXmlAttribute attrToolTip	= node.attribute("tooltip");
+		CDuiXmlAttribute attrTipValue	= node.attribute("tipvalue");
 
 		m_pGrid->Cell(row,2).SetTextN(m_currentid);
 
@@ -171,19 +170,19 @@ void CDlgLangTextEditUI::LoadText(int row, LPCTSTR langtype)
 		m_pGrid->SetCellType(row, 5, celltypeEdit);
 
 		if(attrText)
-			m_pGrid->Cell(row,3).SetText(XML2T(attrText.value()));
+			m_pGrid->Cell(row,3).SetText(attrText.value());
 		else
-			m_pGrid->Cell(row,3).SetText(XML2T(nodeFocus.attribute("text").value()));
+			m_pGrid->Cell(row,3).SetText(nodeFocus.attribute("text").value());
 
 		if(attrToolTip)
-			m_pGrid->Cell(row,4).SetText(XML2T(attrToolTip.value()));
+			m_pGrid->Cell(row,4).SetText(attrToolTip.value());
 		else
-			m_pGrid->Cell(row,4).SetText(XML2T(nodeFocus.attribute("tooltip").value()));
+			m_pGrid->Cell(row,4).SetText(nodeFocus.attribute("tooltip").value());
 
 		if(attrTipValue)
-			m_pGrid->Cell(row,5).SetText(XML2T(attrTipValue.value()));
+			m_pGrid->Cell(row,5).SetText(attrTipValue.value());
 		else
-			m_pGrid->Cell(row,5).SetText(XML2T(nodeFocus.attribute("tipvalue").value()));
+			m_pGrid->Cell(row,5).SetText(nodeFocus.attribute("tipvalue").value());
 
 		bFind = TRUE;
 		break;

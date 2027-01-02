@@ -29,6 +29,6 @@ protected:
 public:
 	virtual BOOL OnInitDialog();
 	afx_msg void OnBnClickedOk();
-	void _buildLangPackage(xml_node rootLang, xml_node nodeSkin);
+	void _buildLangPackage(CDuiXmlNode rootLang, CDuiXmlNode nodeSkin);
 	CComboBox m_cbLang;
 };

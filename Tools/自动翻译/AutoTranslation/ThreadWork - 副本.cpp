@@ -37,7 +37,7 @@ BOOL CThreadWork::InitInstance()
 	{
 		for (int i=0; i<m_arrFileList.GetSize(); i++)
 		{
-			CXmlDocumentUI xml;
+			CDuiXmlDocument xml;
 			AutoSelectDestLanguage(m_arrFileList[i]);
 			if(!xml.load_file(m_arrFileList[i]))
 			{
@@ -90,21 +90,21 @@ void CThreadWork::AutoSelectDestLanguage(LPCTSTR lpszFileName)
 
 }
 
-void CThreadWork::Trans(CXmlDocumentUI &xml)
+void CThreadWork::Trans(CDuiXmlDocument &xml)
 {
 	if(::GetMainWnd()->m_b_res_xml_file)
 	{
-		CXmlNodeUI nodeRoot = xml.child(_T("Language"));
+		CDuiXmlNode nodeRoot = xml.child(_T("Language"));
 		if(nodeRoot)
 		{
 			nodeRoot.attribute_auto(_T("isocode")).set_value(m_langCode.sISOcode);
 		}
 
-		for (CXmlNodeUI node=nodeRoot.first_child(); node; node=node.next_sibling())
+		for (CDuiXmlNode node=nodeRoot.first_child(); node; node=node.next_sibling())
 		{
-			CXmlAttributeUI attrText = node.attribute(_T("text"));
-			CXmlAttributeUI attrTooltip = node.attribute(_T("tooltip"));
-			CXmlAttributeUI attrTipValue = node.attribute(_T("tipvalue"));
+			CDuiXmlAttribute attrText = node.attribute(_T("text"));
+			CDuiXmlAttribute attrTooltip = node.attribute(_T("tooltip"));
+			CDuiXmlAttribute attrTipValue = node.attribute(_T("tipvalue"));
 
 			if(attrText)
 			{

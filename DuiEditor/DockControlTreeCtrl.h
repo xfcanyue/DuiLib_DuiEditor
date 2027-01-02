@@ -11,35 +11,27 @@ class CDockControlTreeCtrl : public CTreeCtrl
 {
 	DECLARE_DYNAMIC(CDockControlTreeCtrl)
 
-	struct xml_string_writer : pugi::xml_writer
-	{
-		virtual void write(const void* data, size_t size)
-		{
-			m_str += CStringA((const char *)data, size);
-		}
-		CStringA m_str;
-	};
 
 public:
 	CDockControlTreeCtrl();
 	virtual ~CDockControlTreeCtrl();
 
 	void InitTreeContent();
-	void OpenXmlDocument(pugi::xml_node elem, HTREEITEM hTreeParent);
+	void OpenXmlDocument(CDuiXmlNode elem, HTREEITEM hTreeParent);
 
-	HTREEITEM AddNewControl(xml_node node, HTREEITEM hParent, HTREEITEM hInertAfter);
-	HTREEITEM AddNewControl(xml_node node, HTREEITEM hInertAfter=TVI_LAST);
-	HTREEITEM AddNewControl(xml_node nodeNewContrl, xml_node nodeCurrentControl, HTREEITEM htiAfter);
+	HTREEITEM AddNewControl(CDuiXmlNode node, HTREEITEM hParent, HTREEITEM hInertAfter);
+	HTREEITEM AddNewControl(CDuiXmlNode node, HTREEITEM hInertAfter=TVI_LAST);
+	HTREEITEM AddNewControl(CDuiXmlNode nodeNewContrl, CDuiXmlNode nodeCurrentControl, HTREEITEM htiAfter);
 
 
-	void UpdateXmlNode(xml_node node);
+	void UpdateXmlNode(CDuiXmlNode node);
 
-	HTREEITEM FindXmlNode(xml_node node);
+	HTREEITEM FindXmlNode(CDuiXmlNode node);
 
-	HTREEITEM SelectXmlNode(xml_node node);
-	xml_node GetSelectXmlNode();
+	HTREEITEM SelectXmlNode(CDuiXmlNode node);
+	CDuiXmlNode GetSelectXmlNode();
 
-	BOOL DeleteXmlNode(xml_node node);
+	BOOL DeleteXmlNode(CDuiXmlNode node);
 
 public:
 	CUIManager *GetUIManager() const { return m_pUIManager; }

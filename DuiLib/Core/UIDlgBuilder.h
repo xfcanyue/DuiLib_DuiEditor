@@ -11,19 +11,19 @@ public:
 	CDialogBuilder();
 	CControlUI* Create(const CUIFile &f,CPaintManagerUI* pManager = NULL, CControlUI* pParent = NULL);
 
-	void ApplyWindowAttribute(CXmlAttributeUI attr, CPaintManagerUI* pManager);
+	void ApplyWindowAttribute(CDuiXmlAttribute attr, CPaintManagerUI* pManager);
 private:
 	CControlUI* Build(CPaintManagerUI* pManager = NULL,
 		CControlUI* pParent = NULL, CLangPackageUI* pkg = NULL);
 
-	void ParseFont(CXmlNodeUI root, CPaintManagerUI* pManager);
-	void ParseDefault(CXmlNodeUI root, CPaintManagerUI* pManager);
-	void ParseStyle(CXmlNodeUI root, CPaintManagerUI* pManager);
-	void ParseWindow(CXmlNodeUI root, CPaintManagerUI* pManager);
+	void ParseFont(CDuiXmlNode root, CPaintManagerUI* pManager);
+	void ParseDefault(CDuiXmlNode root, CPaintManagerUI* pManager);
+	void ParseStyle(CDuiXmlNode root, CPaintManagerUI* pManager);
+	void ParseWindow(CDuiXmlNode root, CPaintManagerUI* pManager);
 
-	CControlUI* ParseControls(CXmlNodeUI root, CControlUI* pParent = NULL, CPaintManagerUI* pManager = NULL, CLangPackageUI *pkg = NULL);
+	CControlUI* ParseControls(CDuiXmlNode root, CControlUI* pParent = NULL, CPaintManagerUI* pManager = NULL, CLangPackageUI *pkg = NULL);
 
-	CXmlDocumentUI m_xml;
+	CDuiXmlDocument m_xml;
 };
 
 } // namespace DuiLib

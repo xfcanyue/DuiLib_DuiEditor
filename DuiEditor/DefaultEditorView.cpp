@@ -51,11 +51,11 @@ int CDefaultEditorView::OnCreate(LPCREATESTRUCT lpCreateStruct)
 	CString strRc;
 	strRc.Format(_T("%d,%d"), rcClient.Width(), rcClient.Height());
 
-	xml_document doc;
-	xml_node nodeWindow = doc.root().append_child(XTEXT("Window"));
-	nodeWindow.attribute_auto(XTEXT("size")).set_value(T2XML(strRc));
-	xml_node nodeVert = nodeWindow.append_child(XTEXT("VerticalLayout"));
-	nodeVert.attribute_auto(XTEXT("bkcolor")).set_value(XTEXT("#FF696969"));
+	CDuiXmlDocument doc;
+	CDuiXmlNode nodeWindow = doc.root().append_child("Window");
+	nodeWindow.attribute_auto("size").set_value(strRc);
+	CDuiXmlNode nodeVert = nodeWindow.append_child("VerticalLayout");
+	nodeVert.attribute_auto("bkcolor").set_value("#FF696969");
 
 	GetManager()->Init(m_hWnd);
 
@@ -78,13 +78,13 @@ BOOL CDefaultEditorView::CreateControl(LPCTSTR pstrClassName)
 	CVerticalLayoutUI *pRoot = (CVerticalLayoutUI *)GetManager()->GetRoot();
 
 	CRect rcControl(0,0,150,150);
-	if(CompareString(pstrClassName, _T("VScrollBar")))
+	if(CompareString(pstrClassName, "VScrollBar"))
 	{
 		m_pControl = CUIBuilder::CreateControl(_T("ScrollBar"));
 
 		rcControl.SetRect(0, 0, 10, 200);
 	}
-	else if(CompareString(pstrClassName, _T("HScrollBar")))
+	else if(CompareString(pstrClassName, "HScrollBar"))
 	{
 		m_pControl = CUIBuilder::CreateControl(_T("ScrollBar"));
 
@@ -148,10 +148,10 @@ void CDefaultEditorView::SetControlAttribute()
 	CDefaultEditor *pDlgMain = (CDefaultEditor *)GetParent()->GetParent();
 	if(m_pControl)
 	{
-		xml_node root = pDlgMain->m_nodeControl.root().first_child(); //.child(pDlgMain->m_strClassName);
-		for (xml_attribute attr=root.first_attribute(); attr; attr=attr.next_attribute())
+		CDuiXmlNode root = pDlgMain->m_nodeControl.root().first_child(); //.child(pDlgMain->m_strClassName);
+		for (CDuiXmlAttribute attr=root.first_attribute(); attr; attr=attr.next_attribute())
 		{
-			m_pControl->SetAttribute(XML2T(attr.name()), XML2T(attr.value()));
+			m_pControl->SetAttribute(attr.name(), attr.value());
 		}
 	}
 }

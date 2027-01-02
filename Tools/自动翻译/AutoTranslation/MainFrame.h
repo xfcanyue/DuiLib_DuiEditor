@@ -58,7 +58,7 @@ public:
 	CDuiString m_sPath;
 	CStringArray m_arrFilePaths;//将文件路径保存到CStringArray对象中
 
-	CXmlDocumentUI m_xmlSource;
+	CDuiXmlDocument m_xmlSource;
 
 
 	BOOL m_b_res_text;

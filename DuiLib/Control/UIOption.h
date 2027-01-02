@@ -102,7 +102,7 @@ public:
 		if(this->m_sSwitchControlVisible.IsEmpty())
 			return this->IsSelectedState();
 
-		CControlUI* pControl = static_cast<CControlUI*>(this->GetManager()->FindControl(this->m_sSwitchControlVisible.GetData()));
+		CControlUI* pControl = static_cast<CControlUI*>(this->GetManager()->FindControl(this->m_sSwitchControlVisible));
 		if(!pControl) return this->IsSelectedState();
 		return pControl->IsVisible();
 	}

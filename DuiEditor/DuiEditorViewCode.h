@@ -17,24 +17,24 @@ public:
 	BOOL IsModify() { return sci.sci_GetModify(); }
 
 	void SelectXmlNode(CControlUI *pControl);
-	void SelectXmlNode(xml_node node);
+	void SelectXmlNode(CDuiXmlNode node);
 
 	//设计界面中增加控件，即时更新XML
-	void AddNode(xml_node node);
+	void AddNode(CDuiXmlNode node);
 	//设计界面中删除控件，即时更新XML
-	void DeleteNode(xml_node node);
+	void DeleteNode(CDuiXmlNode node);
 
 	//设计界面中增加属性，即时更新XML
-	void AddAttribute(xml_node node, xml_attribute attr);
+	void AddAttribute(CDuiXmlNode node, CDuiXmlAttribute attr);
 	//设计界面中修改属性，即时更新XML
-	void ModifyAttribute(xml_node node, xml_attribute attr);
+	void ModifyAttribute(CDuiXmlNode node, CDuiXmlAttribute attr);
 	//设计界面中删除属性，即时更新XML
-	void DeleteAttribute(xml_node node, xml_attribute attr);
+	void DeleteAttribute(CDuiXmlNode node, CDuiXmlAttribute attr);
 
 public:
 	CSciWnd *GetSciWnd() { return &sci; }
 	BOOL m_bFirstLoading;
-	xml_parse_result *GetParseResult() { return &m_xmlParseResult; }
+	CDuiXmlParseResult *GetParseResult() { return &m_xmlParseResult; }
 	CUIManager *GetUIManager() const { return m_pUIManager; }
 	void SetUIManager(CUIManager *pManager) { m_pUIManager = pManager; }
 private:
@@ -46,9 +46,9 @@ protected:
 	BOOL m_bAutoUpdateDesign;			//是否需要更新到视图
 	BOOL m_bNeedUpdate;					//是否允许更新视图
 	BOOL m_bUpdateDesignWhileModified; //当修改文档时，是否立即增量更新视图
-	xml_parse_result m_xmlParseResult;
+	CDuiXmlParseResult m_xmlParseResult;
 protected:
-	BOOL SelectControlUI(int pos, xml_node node);
+	BOOL SelectControlUI(int pos, CDuiXmlNode node);
 	void UpdateFrameStatus();
 
 	CString GetNodeName();

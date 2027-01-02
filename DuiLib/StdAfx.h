@@ -79,14 +79,12 @@
 
 //////////////////////////////////////////////////////////////////////////
 
-// xmake links a separate ui_pugi target. Existing IDE projects remain header-only.
+// xmake links a separate pugixml target. Existing IDE projects remain header-only.
+// DuiLib uses pugixml in char/UTF-8 mode; conversions happen in the XML wrapper.
 #ifndef DUILIB_EXTERNAL_PUGIXML
 #define PUGIXML_HEADER_ONLY
 #endif
-#ifdef _UNICODE
-#define PUGIXML_WCHAR_MODE
-#endif
-#include "Utils/pugixml/pugixml.hpp"
+#include "../3rd/pugixml/pugixml.hpp"
 
 
 

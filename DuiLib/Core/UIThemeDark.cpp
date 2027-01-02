@@ -5,7 +5,7 @@ namespace DuiLib {
 
 CThemeDark::CThemeDark()
 {
-	CXmlNodeUI node;
+	CDuiXmlNode node;
 
 	SetName(_T("dark"));
 

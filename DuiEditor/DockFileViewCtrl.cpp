@@ -95,10 +95,9 @@ BOOL CDockFileViewCtrl::InitFolder()
 		return FALSE;
 	}
 
-	LSSTRING_CONVERSION;
 	LPSHELLFOLDER psfRootFolder = NULL;
 	LPITEMIDLIST pidlRootFolder = NULL;
-	if (FAILED(pDesktop->ParseDisplayName(NULL, NULL, (LPWSTR)(const wchar_t *)LST2W(m_strCurrentPath), NULL, &pidlRootFolder, NULL)))
+	if (FAILED(pDesktop->ParseDisplayName(NULL, NULL, (LPWSTR)(LPCWSTR)CDuiStringW((LPCTSTR)(m_strCurrentPath)), NULL, &pidlRootFolder, NULL)))
 	{
 		return FALSE;
 	}

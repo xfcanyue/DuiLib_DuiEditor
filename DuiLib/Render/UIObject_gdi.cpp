@@ -63,7 +63,7 @@ uiBool UIFont_gdi::CreateFont(const TFontInfo &info)
 	::GetObject(::GetStockObject(DEFAULT_GUI_FONT), sizeof(LOGFONT), &lf);
 	if(m_info.sFontName.GetLength() > 0) 
 	{
-		_tcsncpy(lf.lfFaceName, m_info.sFontName.GetData(), LF_FACESIZE - 1);
+		_tcsncpy(lf.lfFaceName, m_info.sFontName, LF_FACESIZE - 1);
 		lf.lfFaceName[LF_FACESIZE - 1] = _T('\0');
 	}
 	lf.lfCharSet = DEFAULT_CHARSET;

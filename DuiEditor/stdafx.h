@@ -49,19 +49,6 @@
 #endif
 
 //////////////////////////////////////////////////////////////////////////
-//#ifdef _UNICODE
-//#define PUGIXML_WCHAR_MODE
-//#endif
- 
-#ifdef PUGIXML_WCHAR_MODE
-	#define XTEXT(x) L ## x
-	#define XString	CString
-#else
-	#define XTEXT(x) x
-	#define XString CStringA
-#endif
-
-//////////////////////////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////
 #define DUILIB_VERSION_ORIGINAL
 
@@ -75,15 +62,12 @@ using namespace DuiLib;
 #include "../3rd/scintilla/include/Scintilla.h"
 #include "../3rd/scintilla/SciWnd.h"
 
-#include "pugixml/pugixml.hpp"
-using namespace pugi;
-#define XML_PARSER_OPTIONS pugi::parse_full//parse_default|parse_declaration|parse_comments
+#include <string>
 
 #include "../DuiScript/Include/DuiScriptInterface.h"
 #include "../DuiScript/ScriptHelper.h"
 //////////////////////////////////////////////////////////////////////////
 #include "MemDCEx.h"
-#include "LsStringConverter.h"
 
 #if __cplusplus >= 201103L
 #	ifndef USE_CPP_VER_11

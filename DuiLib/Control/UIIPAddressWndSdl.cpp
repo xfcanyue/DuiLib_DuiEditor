@@ -195,7 +195,7 @@ LRESULT CIPAddressWndSdl::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBoo
 					pRender->DrawColor(rcSel, CDuiSize(0, 0), selColor);
 
 					//居中显示,先计算出绘制文本的区域
-					CDuiSize szTotalString = GetManager()->Render()->GetTextSize(m_vSegments[i].sValue.toString(),
+					CDuiSize szTotalString = GetManager()->Render()->GetTextSize(m_vSegments[i].sValue,
 						m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 					int curX = m_vSegments[i].rc.left + (m_vSegments[i].rc.GetWidth() - szTotalString.cx) / 2;
 
@@ -204,7 +204,7 @@ LRESULT CIPAddressWndSdl::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBoo
 					for (int i = 0; i < displayText.GetLength(); ++i)
 					{
 						CDuiString ch = displayText.Mid(i, 1);
-						CDuiSize sz = pRender->GetTextSize(ch.toString(), m_pOwner->GetRuntimeFont(), DT_LEFT | DT_VCENTER);
+						CDuiSize sz = pRender->GetTextSize(ch, m_pOwner->GetRuntimeFont(), DT_LEFT | DT_VCENTER);
 						if (sz.cy == 0) continue;
 
 						// 判断当前字符是否在选中范围内
@@ -610,7 +610,7 @@ void CIPAddressWndSdl::MoveEnd()
 int CIPAddressWndSdl::GetCharPosFromPoint(const CDuiPoint& pt)
 {
 	CDuiRect rcClient = m_vSegments[m_nIndex].rc;
-	CDuiSize szTotalString = GetManager()->Render()->GetTextSize(m_vSegments[m_nIndex].sValue.toString(), 
+	CDuiSize szTotalString = GetManager()->Render()->GetTextSize(m_vSegments[m_nIndex].sValue, 
 		m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 	CDuiRect rcTotalText = rcClient;
 	rcTotalText.left = m_vSegments[m_nIndex].rc.left + (rcClient.GetWidth() - szTotalString.cx) / 2;
@@ -625,7 +625,7 @@ int CIPAddressWndSdl::GetCharPosFromPoint(const CDuiPoint& pt)
 	for (int i = 0; i < displayText.GetLength(); ++i)
 	{
 		CDuiString ch = displayText.Mid(i, 1);
-		CDuiSize sz = GetManager()->Render()->GetTextSize(ch.toString(), m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+		CDuiSize sz = GetManager()->Render()->GetTextSize(ch, m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		CDuiRect rcText;
 		if (x < curX + sz.cx / 2) // 中点判断
 			return i;
@@ -637,7 +637,7 @@ int CIPAddressWndSdl::GetCharPosFromPoint(const CDuiPoint& pt)
 int CIPAddressWndSdl::GetCharXPos(int charIndex)
 {
 	CDuiRect rcClient = m_vSegments[m_nIndex].rc;
-	CDuiSize szTotalString = GetManager()->Render()->GetTextSize(m_vSegments[m_nIndex].sValue.toString(),
+	CDuiSize szTotalString = GetManager()->Render()->GetTextSize(m_vSegments[m_nIndex].sValue,
 		m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 	CDuiRect rcTotalText = rcClient;
 	rcTotalText.left = m_vSegments[m_nIndex].rc.left + (rcClient.GetWidth() - szTotalString.cx) / 2;
@@ -646,7 +646,7 @@ int CIPAddressWndSdl::GetCharXPos(int charIndex)
 	if (charIndex <= 0) return rcTotalText.left;
 
 	CDuiString textBefore = m_vSegments[m_nIndex].sValue.Left(charIndex);
-	CDuiSize sz = GetManager()->Render()->GetTextSize(textBefore.toString(), m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+	CDuiSize sz = GetManager()->Render()->GetTextSize(textBefore, m_pOwner->GetRuntimeFont(), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 	return sz.cx + rcTotalText.left;
 }
 

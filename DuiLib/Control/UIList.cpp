@@ -2241,7 +2241,7 @@ void CListTextElementUI::DrawItemText(UIRender *pRender, const CDuiRect& rcItem)
 
 		RefUIFont pFont;
 		if(pInfo->pFont) pFont = pInfo->pFont->GetFont(GetManager());
-		pRender->DrawText(rcItem, pInfo->rcTextPadding, strText.GetData(), iTextColor, \
+		pRender->DrawText(rcItem, pInfo->rcTextPadding, strText, iTextColor, \
 		pFont, pInfo->uTextStyle);
 
 		m_nLinks += nLinks;

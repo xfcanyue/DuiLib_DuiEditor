@@ -278,22 +278,22 @@ CDuiString regCDuiString::opAddString(float val, const CDuiString &str)
 
 LPCTSTR regCDuiString::StringToLPCTSTR1(const CDuiString &b)
 {
-	return b.GetData();
+	return b;
 }
 
 LPCTSTR regCDuiString::StringToLPCTSTR2(const CDuiString &b)
 {
-	return b.GetData();
+	return b;
 }
 
 LPCTSTR regCDuiString::StringToLPCTSTR3(const CDuiString &b)
 {
-	return b.GetData();
+	return b;
 }
 
 LPCTSTR regCDuiString::StringToLPCTSTR4(const CDuiString &b)
 {
-	return b.GetData();
+	return b;
 }
 
 bool regCDuiString::Register(asIScriptEngine *engine)

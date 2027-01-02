@@ -44,12 +44,12 @@ BOOL CDlgCustomControl::OnInitDialog()
 	CDialogEx::OnInitDialog();
 
 	// TODO:  在此添加额外的初始化
-	xml_node root = g_duiProp.GetRoot();
-	for (xml_node node=root.first_child(); node; node=node.next_sibling())
+	CDuiXmlNode root = g_duiProp.GetRoot();
+	for (CDuiXmlNode node=root.first_child(); node; node=node.next_sibling())
 	{
 		if(g_duiProp.IsControlUI(node))
 		{
-			m_cbParentControl.AddString(XML2T(node.name()));
+			m_cbParentControl.AddString(node.name());
 		}
 	}
 	m_cbParentControl.SelectString(-1, _T("Container"));

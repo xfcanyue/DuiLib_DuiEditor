@@ -62,7 +62,7 @@ class regPOINT
 
 	static void CDuiPoint_Construct5(const CDuiString &other, CDuiPoint *obj)
 	{
-		new (obj) CDuiPoint(other.GetData());
+		new (obj) CDuiPoint(other);
 	}
 
 

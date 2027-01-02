@@ -1,20 +1,18 @@
-#pragma once
-
 #ifndef __DUIPLUGINS_H__
 #define __DUIPLUGINS_H__
 
 #ifdef UILIB_STATIC
 #define UILIB_EXP_API 
 #else
-#if defined(UILIB_EXPORTS)
+#if defined(UILIB_EXP_EXPORTS)
 #	if defined(_MSC_VER)
-#		define UILIB_EXP_API extern "C" __declspec(dllexport)
+#		define UILIB_EXP_API __declspec(dllexport)
 #	else
 #		define UILIB_EXP_API 
 #	endif
 #else
 #	if defined(_MSC_VER)
-#		define UILIB_EXP_API extern "C" __declspec(dllimport)
+#		define UILIB_EXP_API __declspec(dllimport)
 #	else
 #		define UILIB_EXP_API 
 #	endif
@@ -67,7 +65,7 @@ UILIB_EXP_API DuiLib::CControlUI *CreateControl(LPCTSTR pstrClass);
 #endif
 
 
-#ifndef UILIB_EXPORTS
+#ifndef UILIB_EXP_EXPORTS
 
 #ifndef _LIBPATH_
 #define _LIBPATH_(p,f)   p##f
@@ -172,7 +170,7 @@ UILIB_EXP_API DuiLib::CControlUI *CreateControl(LPCTSTR pstrClass);
 
 #endif //#ifdef UILIB_STATIC
 
-#endif //#ifndef UILIB_EXPORTS
+#endif //#ifndef UILIB_EXP_EXPORTS
 
 
 #endif //#ifndef __DUIPLUGINS_H__

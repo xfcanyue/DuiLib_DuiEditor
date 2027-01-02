@@ -13,7 +13,7 @@ protected: // 仅从序列化创建
 
 // 特性
 public:
-	pugi::xml_document m_doc;		 //布局文件
+	CDuiXmlDocument m_doc;		 //布局文件
 	CStdStringPtrMap m_mLangPackage; //相关语言包
 	BOOL m_bMenuWnd;
 
@@ -27,8 +27,8 @@ private:
 
 // 操作
 public:
-	void FilterDefaultValue(xml_node nodeDoc);	//过滤文档默认属性
-	void FilterPosWidthHeight(xml_node nodeDoc);
+	void FilterDefaultValue(CDuiXmlNode nodeDoc);	//过滤文档默认属性
+	void FilterPosWidthHeight(CDuiXmlNode nodeDoc);
 
 	CString GetSkinPath();
 	CString GetSkinFileName();

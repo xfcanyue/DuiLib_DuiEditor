@@ -278,7 +278,7 @@ BOOL CUITrackerMuliti::SetCursor(CWnd *pWnd, UINT nHitTest, const CPoint &ptDPto
 	return FALSE;
 }
 
-BOOL CUITrackerMuliti::Add(xml_node node, CRect rect)
+BOOL CUITrackerMuliti::Add(CDuiXmlNode node, CRect rect)
 {
 	if(!node) return FALSE;
 
@@ -325,7 +325,7 @@ BOOL CUITrackerMuliti::Add(CTrackerElement * pTracker)
 	return TRUE;
 }
 
-BOOL CUITrackerMuliti::Remove(xml_node node)
+BOOL CUITrackerMuliti::Remove(CDuiXmlNode node)
 {
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
@@ -342,7 +342,7 @@ BOOL CUITrackerMuliti::Remove(xml_node node)
 			}
 			if (m_node == node)
 			{
-				m_node = xml_node();
+				m_node = CDuiXmlNode();
 				m_rect.SetRectEmpty();
 			}
 			return TRUE;
@@ -352,15 +352,15 @@ BOOL CUITrackerMuliti::Remove(xml_node node)
 	return FALSE;
 }
 
-void CUITrackerMuliti::RemoveSubtree(xml_node node)
+void CUITrackerMuliti::RemoveSubtree(CDuiXmlNode node)
 {
 	if(!node) return;
 
 	for (int i=m_arrTracker.GetSize()-1; i>=0; --i)
 	{
-		xml_node tracked = m_arrTracker.GetAt(i)->m_node;
+		CDuiXmlNode tracked = m_arrTracker.GetAt(i)->m_node;
 		BOOL bInside = FALSE;
-		for (xml_node n=tracked; n; n=n.parent())
+		for (CDuiXmlNode n=tracked; n; n=n.parent())
 		{
 			if (n == node)
 			{
@@ -385,11 +385,11 @@ void CUITrackerMuliti::RemoveAll()
 	// Never leave a dangling focused element / xml node behind. The XML
 	// document may have been rebuilt or a control deleted before this call.
 	m_pFocused = NULL;
-	m_node = xml_node();
+	m_node = CDuiXmlNode();
 	m_rect.SetRectEmpty();
 }
 
-BOOL CUITrackerMuliti::IsSelected(xml_node node)
+BOOL CUITrackerMuliti::IsSelected(CDuiXmlNode node)
 {
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
@@ -430,7 +430,7 @@ void CUITrackerMuliti::ClearCopy()
 	m_arrCloneRect.RemoveAll();
 }
 
-void CUITrackerMuliti::UpdateRect(xml_node node)
+void CUITrackerMuliti::UpdateRect(CDuiXmlNode node)
 {
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
@@ -452,7 +452,7 @@ void CUITrackerMuliti::UpdateRect(xml_node node)
 	}
 }
 
-void CUITrackerMuliti::SetFocus(xml_node node)
+void CUITrackerMuliti::SetFocus(CDuiXmlNode node)
 {
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
@@ -486,7 +486,7 @@ void CUITrackerMuliti::OnChangedRect()
 		//没有按住Ctrl键, 移动控件
 		if(::GetKeyState(VK_CONTROL) >= 0)
 		{
-			xml_node nodeCurrentControl = pArrTracker->m_node;
+			CDuiXmlNode nodeCurrentControl = pArrTracker->m_node;
 			CControlUI *pCurrentControl = (CControlUI *)nodeCurrentControl.get_tag();
 			if(pCurrentControl->IsFloat())
 			{
@@ -506,14 +506,14 @@ void CUITrackerMuliti::OnChangedRect()
 		//按住Ctrl键, 开始复制控件
 		bCopyControls = TRUE;
 
-		xml_node nodeCurrentControl = pArrTracker->m_node;
+		CDuiXmlNode nodeCurrentControl = pArrTracker->m_node;
 		CControlUI *pCurrentControl = (CControlUI *)nodeCurrentControl.get_tag();
 		CContainerUI *pParent = (CContainerUI *)pCurrentControl->GetParent();
-		xml_node nodeParent =  nodeCurrentControl.parent();
+		CDuiXmlNode nodeParent =  nodeCurrentControl.parent();
 		CControlUI *pNewControl = NULL;
 
 		//创建控件
-		CString pstrClass = XML2T(nodeCurrentControl.name());
+		CString pstrClass = nodeCurrentControl.name().GetData();
 		pNewControl = CUIBuilder::CreateControl(pstrClass);
 		if(!pNewControl) continue;
 
@@ -521,7 +521,7 @@ void CUITrackerMuliti::OnChangedRect()
 		if(!pParent->Add(pNewControl)) { CUIBuilder::DeleteControl(pNewControl); continue; }	
 
 		//写入文档
-		xml_node nodeNewControl = nodeParent.append_child(nodeCurrentControl.name());
+		CDuiXmlNode nodeNewControl = nodeParent.append_child(nodeCurrentControl.name());
 
 		//保存文档和控件的双向指针
 		pNewControl->SetTag((UINT_PTR)nodeNewControl.internal_object());
@@ -530,12 +530,12 @@ void CUITrackerMuliti::OnChangedRect()
 		GetUIManager()->GetCodeView()->AddNode(nodeNewControl);
 
 		//复制属性
-		for (xml_attribute attr=nodeCurrentControl.first_attribute(); attr; attr=attr.next_attribute())
+		for (CDuiXmlAttribute attr=nodeCurrentControl.first_attribute(); attr; attr=attr.next_attribute())
 		{
-			if(CompareString(attr.name(), XTEXT("name"))) //不能复制控件的name
+			if(CompareString(attr.name(), "name")) //不能复制控件的name
 				continue;
 
-			g_duiProp.AddAttribute(nodeNewControl, XML2T(attr.name()), XML2T(attr.value()), GetUIManager());
+			g_duiProp.AddAttribute(nodeNewControl, attr.name(), attr.value(), GetUIManager());
 		}
 
 		if(pCurrentControl->IsFloat()) //绝对定位
@@ -567,9 +567,9 @@ void CUITrackerMuliti::OnChangedRect()
 		}
 
 		//载入控件当前属性
-		for (xml_attribute attr = nodeNewControl.first_attribute(); attr; attr=attr.next_attribute())
+		for (CDuiXmlAttribute attr = nodeNewControl.first_attribute(); attr; attr=attr.next_attribute())
 		{
-			pNewControl->SetAttribute(XML2T(attr.name()), XML2T(attr.value()));
+			pNewControl->SetAttribute(attr.name(), attr.value());
 		}
 
 		//插入左边控件树
@@ -599,7 +599,7 @@ void CUITrackerMuliti::OnChangedRect()
 		RemoveAll();
 		for (int i=0; i<arrNewControl.GetSize(); i++)
 		{
-			xml_node node((xml_node_struct *)arrNewControl[i]->GetTag());
+			CDuiXmlNode node(arrNewControl[i]->GetTag());
 			Add(node, arrNewControl[i]->GetPos());
 		}
 	}
@@ -682,7 +682,7 @@ void CUITrackerMuliti::OnkeyUp()
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
-		xml_node nodeCurrentControl = pArrTracker->m_node;
+		CDuiXmlNode nodeCurrentControl = pArrTracker->m_node;
 		CControlUI *pCurrentControl = (CControlUI *)nodeCurrentControl.get_tag();
 		if(pCurrentControl && pCurrentControl->IsFloat())
 		{
@@ -699,7 +699,7 @@ void CUITrackerMuliti::OnkeyDown()
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
-		xml_node nodeCurrentControl = pArrTracker->m_node;
+		CDuiXmlNode nodeCurrentControl = pArrTracker->m_node;
 		CControlUI *pCurrentControl = (CControlUI *)nodeCurrentControl.get_tag();
 		if(pCurrentControl && pCurrentControl->IsFloat())
 		{
@@ -716,7 +716,7 @@ void CUITrackerMuliti::OnkeyLeft()
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
-		xml_node nodeCurrentControl = pArrTracker->m_node;
+		CDuiXmlNode nodeCurrentControl = pArrTracker->m_node;
 		CControlUI *pCurrentControl = (CControlUI *)nodeCurrentControl.get_tag();
 		if(pCurrentControl && pCurrentControl->IsFloat())
 		{
@@ -733,7 +733,7 @@ void CUITrackerMuliti::OnkeyRight()
 	for (int i=0;i<m_arrTracker.GetSize();i++)
 	{
 		CTrackerElement* pArrTracker = m_arrTracker.GetAt(i);
-		xml_node nodeCurrentControl = pArrTracker->m_node;
+		CDuiXmlNode nodeCurrentControl = pArrTracker->m_node;
 		CControlUI *pCurrentControl = (CControlUI *)nodeCurrentControl.get_tag();
 		if(pCurrentControl && pCurrentControl->IsFloat())
 		{

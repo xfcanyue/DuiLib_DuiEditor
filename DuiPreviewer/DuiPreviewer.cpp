@@ -10,7 +10,6 @@
 //这时需要寻找project.dui的配置信息
 void InitResourcePath()
 {
-	LSSTRING_CONVERSION;
 	
 
 	CString strPath = g_strSkinPath;
@@ -27,9 +26,9 @@ void InitResourcePath()
 
 	if(times < maxLevel) //如果找到了配置文件
 	{
-		xml_document projFile;
-		xml_parse_result ret = projFile.load_file(strPath + _T("project.dui"));
-		CString projPath = projFile.child(_T("Project")).child(_T("ProjectPath")).text().get();
+		CDuiXmlDocument projFile;
+		CDuiXmlParseResult ret = projFile.load_file(strPath + _T("project.dui"));
+		CString projPath = projFile.child(_T("Project")).child(_T("ProjectPath")).text().get().GetData();
 		if(projPath.IsEmpty())
 		{
 			CResourceManager::Instance().SetResourcePath(g_strSkinPath);
@@ -72,13 +71,12 @@ int APIENTRY _tWinMain(HINSTANCE hInstance,
 	HANDLE  m_hOutput = NULL;
 
 	int argc = 0;
-	LSSTRING_CONVERSION;
-	LPWSTR *argv = CommandLineToArgvW(LST2W(lpCmdLine), &argc);
+	LPWSTR *argv = CommandLineToArgvW(CDuiStringW((LPCTSTR)(lpCmdLine)), &argc);
 
 	//解析命令行参数
 	for (int i=0; i<argc; i++)
 	{
-		CString cmdline = LSW2T(argv[i]);
+		CString cmdline = CDuiString(argv[i]).GetData();
 		if(cmdline.Find(_T("-f")) >= 0)
 		{
 			cmdline.Delete(0,2);

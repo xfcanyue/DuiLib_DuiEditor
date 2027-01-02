@@ -753,7 +753,7 @@ void CRichEditUI::DoInit()
 	cs.y = 0;
 	cs.cy = 0;
 	cs.cx = 0;
-	cs.lpszName = m_sText.GetData();
+	cs.lpszName = m_sText;
 	CreateHost(this, &cs, &m_pTwh);
 	if( m_pTwh ) {
 		if( m_bTransparent ) m_pTwh->SetTransparent(uiTrue);

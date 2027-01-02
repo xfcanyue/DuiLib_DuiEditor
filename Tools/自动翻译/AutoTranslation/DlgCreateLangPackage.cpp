@@ -19,7 +19,7 @@ void CDlgCreateLangPackage::InitWindow()
 	UI_BINDCONTROL(CEditUI, m_edit_file, _T("edit_file"));
 
 	//从配置文件初始化控件内容
-	CXmlNodeUI node = uiApp.Config.GetRoot().child_auto(_T("Config")).child_auto(_T("DlgCreateLangPackage"));
+	CDuiXmlNode node = uiApp.Config.GetRoot().child_auto(_T("Config")).child_auto(_T("DlgCreateLangPackage"));
 	uiApp.Config.LoadControl(node, m_edit_path, _T("E:\\MyLibrary\\DuiLib\\bin\\skin\\lang\\ChineseSimplified"));
 	uiApp.Config.LoadControl(node, m_opt_folder, TRUE);
 	uiApp.Config.LoadControl(node, m_edit_file);
@@ -99,7 +99,7 @@ void CDlgCreateLangPackage::OnClickOK()
 	UpdateDataUI(true);
 
 	//保存控件内容到配置文件
-	CXmlNodeUI node = uiApp.Config.GetRoot().child_auto(_T("Config")).child_auto(_T("DlgCreateLangPackage"));
+	CDuiXmlNode node = uiApp.Config.GetRoot().child_auto(_T("Config")).child_auto(_T("DlgCreateLangPackage"));
 	uiApp.Config.SaveControl(node, m_edit_path);
 	uiApp.Config.SaveControl(node, m_opt_folder);
 	uiApp.Config.SaveControl(node, m_edit_file);
@@ -231,17 +231,17 @@ void CDlgCreateLangPackage::CopyFromPath(LPCTSTR sBaseFolder, LPCTSTR newFolder,
 
 void CDlgCreateLangPackage::UpdateXmlFile(LPCTSTR sBaseFile, LPCTSTR sNewFile)
 {
-	CXmlDocumentUI xmlBase;
+	CDuiXmlDocument xmlBase;
 	xmlBase.load_file(sBaseFile);
 
-	CXmlDocumentUI xmlNew;
+	CDuiXmlDocument xmlNew;
 	xmlNew.load_file(sNewFile);
-	for (CXmlNodeUI nodeBase=xmlBase.child(_T("Language")).first_child(); nodeBase; nodeBase=nodeBase.next_sibling())
+	for (CDuiXmlNode nodeBase=xmlBase.child(_T("Language")).first_child(); nodeBase; nodeBase=nodeBase.next_sibling())
 	{
 		CDuiString name = nodeBase.name();
 		CDuiString id = nodeBase.attribute(_T("id")).as_string();
 
-		CXmlNodeUI nodeNew = xmlNew.child_auto(_T("Language")).find_child_by_attribute(name, _T("id"), id);
+		CDuiXmlNode nodeNew = xmlNew.child_auto(_T("Language")).find_child_by_attribute(name, _T("id"), id);
 		if(!nodeNew)
 		{
 			nodeNew = xmlNew.child_auto(_T("Language")).append_copy(nodeBase);

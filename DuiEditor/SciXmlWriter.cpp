@@ -34,7 +34,7 @@ int CSciXmlWriter::GetOutputLength()
 	return m_strTempBuffer.GetLength();
 }
 
-void CSciXmlWriter::print(xml_node node)
+void CSciXmlWriter::print(CDuiXmlNode node)
 {
 	if(node)
 	{
@@ -51,15 +51,13 @@ void CSciXmlWriter::print(xml_node node)
 
 void CSciXmlWriter::write(const char *text)
 {
-	//LSSTRING_CONVERSION;
-	//m_strTempBuffer += LST2UTF8(text);
+	//m_strTempBuffer += CDuiString((LPCTSTR)(text)).convert_to_utf8();
 	m_strTempBuffer += text;
 }
 
 void CSciXmlWriter::write(char text)
 {
-	//LSSTRING_CONVERSION;
-	//m_strTempBuffer += LST2UTF8(&text);
+	//m_strTempBuffer += CDuiString((LPCTSTR)(&text)).convert_to_utf8();
 	m_strTempBuffer += text;
 }
 
@@ -72,75 +70,74 @@ void CSciXmlWriter::flush()
 {
 	if(m_pSciWnd && !m_strTempBuffer.IsEmpty())
 	{
-		//LSSTRING_CONVERSION;
-		//InsertMsg(LSUTF82T(m_strTempBuffer));
+		//InsertMsg(CDuiString(CDuiStringUtf8((LPCSTR)(m_strTempBuffer))));
 		m_pSciWnd->sci_InsertText(m_nBeginPos, (const char *)m_strTempBuffer);
 		//m_pSciWnd->SendEditor(SCI_APPENDTEXT, m_strTempBuffer.GetLength(), (LPARAM)(const char *)m_strTempBuffer);
 		//m_strTempBuffer.Empty();
 	}
 }
 
-void CSciXmlWriter::node_output(xml_node root, xml_node node, int &pos, int &depth)
+void CSciXmlWriter::node_output(CDuiXmlNode root, CDuiXmlNode node, int &pos, int &depth)
 {	
 	//递归打印xml其实效率很渣，但是，好在我们不需要这个类打印整个文档。
-	xml_node nodeParent = node.parent();
+	CDuiXmlNode nodeParent = node.parent();
 
-	xml_node_type ndtype = node.type();
+	xml_node_type_ui ndtype = node.type();
 	switch (ndtype)
 	{
-	case node_document:
-		for(xml_node nodeChild=node.first_child(); nodeChild; nodeChild=nodeChild.next_sibling())
+	case ui_node_document:
+		for(CDuiXmlNode nodeChild=node.first_child(); nodeChild; nodeChild=nodeChild.next_sibling())
 		{
 			node_output(root, nodeChild, pos, depth);
 		}
 		break;
 
-	case node_pcdata:
+	case ui_node_pcdata:
 		break;
 
-	case node_cdata:
+	case ui_node_cdata:
 		break;
 
-	case node_comment:
+	case ui_node_comment:
 		text_output_indent(depth);
 		node.set_open_start_pos(GetCurPos());
 
 		write("<!--");
-		write(XML2UTF8(node.value()));
+		write(CDuiStringUtf8((node.value())));
 		write("-->");
 
 		node.set_open_end_pos(GetCurPos());
 		writeEndLine();
 		break;
 
-	case node_pi:
+	case ui_node_pi:
 		break;
 
-	case node_declaration:
+	case ui_node_declaration:
 		write("<?");
-		write(XML2UTF8(node.name()));
+		write(CDuiStringUtf8((node.name())));
 		node_output_all_attributes(node);
 		write("?>");
 		writeEndLine();
 		break;
 
-	case node_doctype:
+	case ui_node_doctype:
 		write("<!DOCTYPE");
-		if (node.value())
+		if (!node.value().IsEmpty())
 		{
 			write(' ');
-			write(XML2UTF8(node.value()));
+			write(CDuiStringUtf8((node.value())));
 		}
 		write('>');
 		break;
 
-	case node_element:
+	case ui_node_element:
 		text_output_indent(depth);
 		node.set_open_start_pos(GetCurPos());
 
 		//打印<NodeName 
 		write("<");
-		write(XML2UTF8(node.name()));
+		write(CDuiStringUtf8((node.name())));
 
 		//打印属性
 		node_output_all_attributes(node);
@@ -166,7 +163,7 @@ void CSciXmlWriter::node_output(xml_node root, xml_node node, int &pos, int &dep
 
 
 		depth++;
-		for(xml_node nodeChild=node.first_child(); nodeChild; nodeChild=nodeChild.next_sibling())
+		for(CDuiXmlNode nodeChild=node.first_child(); nodeChild; nodeChild=nodeChild.next_sibling())
 		{
 			node_output(root, nodeChild, pos, depth);
 		}
@@ -193,44 +190,36 @@ void CSciXmlWriter::node_output(xml_node root, xml_node node, int &pos, int &dep
 
 }
 
-void CSciXmlWriter::node_output_attribute(xml_attribute attr)
+void CSciXmlWriter::node_output_attribute(CDuiXmlAttribute attr)
 {
 	attr.set_name_start_pos(GetCurPos());
-	write(XML2UTF8(attr.name()));
+	write(CDuiStringUtf8((attr.name())));
 	attr.set_name_end_pos(GetCurPos());
 
 	write("=\"");
 
 	attr.set_value_start_pos(GetCurPos());
-	text_output(XML2UTF8(attr.value())); 
+	text_output(CDuiStringUtf8((attr.value()))); 
 	attr.set_value_end_pos(GetCurPos());
 
 	write("\"");
 }
 
-void CSciXmlWriter::node_output_all_attributes(xml_node node)
+void CSciXmlWriter::node_output_all_attributes(CDuiXmlNode node)
 {
-	const char_t* default_name = PUGIXML_TEXT(":anonymous");
-
-	for (xml_attribute a = node.first_attribute(); a; a = a.next_attribute())
+	for (CDuiXmlAttribute a = node.first_attribute(); a; a = a.next_attribute())
 	{
 		write(' ');
-
-		write(XML2UTF8(a.name()));
-		write("=\"");
-
-		text_output(XML2UTF8(a.value()));
-
-		write('"');
+		node_output_attribute(a);
 	}
 }
 
-void CSciXmlWriter::node_output_close(xml_node node)
+void CSciXmlWriter::node_output_close(CDuiXmlNode node)
 {
 	node.set_close_start_pos(GetCurPos());
 
 	write("</");
-	write(XML2UTF8(node.name()));
+	write(CDuiStringUtf8((node.name())));
 	write(">");
 
 	node.set_close_end_pos(GetCurPos());
@@ -405,13 +394,13 @@ bool CSciXmlWriter::IsEndDoc(char ch)
 	return ch == 0;
 }
 //////////////////////////////////////////////////////////////////////////
-void CSciXmlWriter::AddNode(xml_node node)
+void CSciXmlWriter::AddNode(CDuiXmlNode node)
 {
 	CSciWnd &sci = *m_pSciWnd;
 
 	int pos = -1;
 	int depth = 0;
-	xml_node nodeParent = node.parent();
+	CDuiXmlNode nodeParent = node.parent();
 	if(nodeParent)
 	{
 		//找到父亲的depth
@@ -450,7 +439,7 @@ void CSciXmlWriter::AddNode(xml_node node)
 		}
 		else if(node.previous_sibling())
 		{
-			xml_node nodeprev = node.previous_sibling();
+			CDuiXmlNode nodeprev = node.previous_sibling();
 			if(nodeprev.get_close_end_pos() >= 0)
 				pos = nodeprev.get_close_end_pos();
 			else
@@ -475,13 +464,13 @@ void CSciXmlWriter::AddNode(xml_node node)
 	AdjustElseNodePos(node, GetStartPos(), GetOffset());
 }
 
-void CSciXmlWriter::DeleteNode(xml_node node)
+void CSciXmlWriter::DeleteNode(CDuiXmlNode node)
 {
 	//删除上一行的换行符号，保留删除行的换行符号
 	CSciWnd &sci = *m_pSciWnd;
 
 	//父节点只有这么一个子节点，删除之后，父节点需要改成这个模式 <NodeName />
-	xml_node nodeParent = node.parent();
+	CDuiXmlNode nodeParent = node.parent();
 	if(nodeParent && nodeParent.first_child() == nodeParent.last_child())
 	{
 		int start = nodeParent.get_open_end_pos() -1;
@@ -507,7 +496,7 @@ void CSciXmlWriter::DeleteNode(xml_node node)
 		int end = 0;
 		if(node.previous_sibling())
 		{
-			xml_node nodeprev = node.previous_sibling();
+			CDuiXmlNode nodeprev = node.previous_sibling();
 			start = nodeprev.get_open_end_pos();
 			if(nodeprev.get_close_end_pos() >= 0)
 			{
@@ -546,14 +535,14 @@ void CSciXmlWriter::DeleteNode(xml_node node)
 	}
 }
 
-void CSciXmlWriter::AdjustElseNodePos(xml_node node1, int pos, int offset)
+void CSciXmlWriter::AdjustElseNodePos(CDuiXmlNode node1, int pos, int offset)
 {
 	//简单粗暴，遍历整个文档去更新POS, 以后得优化
-	xml_node root = node1.root();
-	xml_node node = root;
+	CDuiXmlNode root = node1.root();
+	CDuiXmlNode node = root;
 	do 
 	{
-		if(node.type() == node_document)
+		if(node.type() == ui_node_document)
 		{
 			node = node.first_child();
 			continue;
@@ -572,7 +561,7 @@ void CSciXmlWriter::AdjustElseNodePos(xml_node node1, int pos, int offset)
 				if(pos < node.get_close_end_pos())
 					node.set_close_end_pos(node.get_close_end_pos() + offset);
 
-				for (xml_attribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
+				for (CDuiXmlAttribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
 				{
 					if(pos < attr.get_name_start_pos())
 						attr.set_name_start_pos(attr.get_name_start_pos() + offset);
@@ -605,7 +594,7 @@ void CSciXmlWriter::AdjustElseNodePos(xml_node node1, int pos, int offset)
 	} while (node != root);
 }
 
-void CSciXmlWriter::AdjustElseAttributesPos(xml_node node, xml_attribute attr1, int pos, int offset)
+void CSciXmlWriter::AdjustElseAttributesPos(CDuiXmlNode node, CDuiXmlAttribute attr1, int pos, int offset)
 {
 	node.set_open_end_pos(node.get_open_end_pos() + offset);
 	if(pos < node.get_close_start_pos())
@@ -613,7 +602,7 @@ void CSciXmlWriter::AdjustElseAttributesPos(xml_node node, xml_attribute attr1, 
 	if(pos < node.get_close_end_pos())
 		node.set_close_end_pos(node.get_close_end_pos() + offset);
 
-	for (xml_attribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
+	for (CDuiXmlAttribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
 	{
 		if(attr == attr1)
 			continue;
@@ -630,7 +619,7 @@ void CSciXmlWriter::AdjustElseAttributesPos(xml_node node, xml_attribute attr1, 
 	}
 }
 
-void CSciXmlWriter::AddAttribute(xml_node node, xml_attribute attr)
+void CSciXmlWriter::AddAttribute(CDuiXmlNode node, CDuiXmlAttribute attr)
 {
 	//已经存在的attr，修改
 	if(attr.get_name_start_pos() >= 0) 
@@ -639,7 +628,7 @@ void CSciXmlWriter::AddAttribute(xml_node node, xml_attribute attr)
 	CSciWnd &sci = *m_pSciWnd;
 
 	//如果有前一个，attr，在它后面插入
-	xml_attribute attrprev = attr.previous_attribute();
+	CDuiXmlAttribute attrprev = attr.previous_attribute();
 	if(attrprev)
 	{
 		InitWriter(attrprev.get_value_end_pos() + 1);
@@ -655,7 +644,7 @@ void CSciXmlWriter::AddAttribute(xml_node node, xml_attribute attr)
 	else //没有前一个attr，在node后面直接插入
 	{
 		int pos = node.get_open_start_pos();
-		pos += strlen(node.name()) +1;
+		pos += CDuiStringUtf8((node.name())).GetLength() + 1;
 
 		//格式化属性
 		InitWriter(pos);
@@ -667,7 +656,7 @@ void CSciXmlWriter::AddAttribute(xml_node node, xml_attribute attr)
 	}	
 }
 
-void CSciXmlWriter::ModifyAttribute(xml_node node, xml_attribute attr)
+void CSciXmlWriter::ModifyAttribute(CDuiXmlNode node, CDuiXmlAttribute attr)
 {
 	CSciWnd &sci = *m_pSciWnd;
 	
@@ -677,7 +666,7 @@ void CSciXmlWriter::ModifyAttribute(xml_node node, xml_attribute attr)
 // 	sci.sci_DeleteRange(start, end-start);
 // 
 // 	InitWriter(start);
-// 	text_output(XML2UTF8(attr.value()));
+// 	text_output(CDuiStringUtf8((attr.value())));
 // 
 // 	attr.set_value_end_pos(GetCurPos());
 // 	int offset = GetOffset() - (end - start);
@@ -696,7 +685,7 @@ void CSciXmlWriter::ModifyAttribute(xml_node node, xml_attribute attr)
 	int end = attr.get_value_end_pos();
 
 	CStringA strRet;
-	text_output(strRet, XML2UTF8(attr.value()));
+	text_output(strRet, CDuiStringUtf8((attr.value())));
 
 	sci.sci_SetTargetStart(start);
 	sci.sci_SetTargetEnd(end);
@@ -712,7 +701,7 @@ void CSciXmlWriter::ModifyAttribute(xml_node node, xml_attribute attr)
 	}
 }
 
-void CSciXmlWriter::DeleteAttribute(xml_node node, xml_attribute attr)
+void CSciXmlWriter::DeleteAttribute(CDuiXmlNode node, CDuiXmlAttribute attr)
 {
 	CSciWnd &sci = *m_pSciWnd;
 

@@ -46,7 +46,7 @@ DuiLib/UIlib.cpp
 //
 // Beware of bugs.
 
-DuiLib/Utils/pugixml/pugixml.hpp
+3rd/pugixml/pugixml.hpp
 -----------------------
 /**
  * Copyright (c) 2006-2020 Arseny Kapoulkine
@@ -73,7 +73,7 @@ DuiLib/Utils/pugixml/pugixml.hpp
  * OTHER DEALINGS IN THE SOFTWARE.
  */
 
-DuiLib/Utils/nanosvg.h
+3rd/nanosvg/nanosvg.h
 ---------------------
 /*
  * Copyright (c) 2013-14 Mikko Mononen memon@inside.org
@@ -103,7 +103,7 @@ DuiLib/Utils/nanosvg.h
  *
  */
 
-DuiLib/Utils/nanosvgrast.h
+3rd/nanosvg/nanosvgrast.h
 -------------------------
 /*
  * Copyright (c) 2013-14 Mikko Mononen memon@inside.org
@@ -129,7 +129,7 @@ DuiLib/Utils/nanosvgrast.h
  *
  */
 
-DuiLib/Utils/stb_image.h and DuiLib/Utils/stb_image_write.h
+3rd/stb/stb_image.h and 3rd/stb/stb_image_write.h
 -------------------------------------------------
 /*
 ------------------------------------------------------------------------------

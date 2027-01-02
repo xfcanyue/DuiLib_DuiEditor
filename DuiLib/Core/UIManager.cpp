@@ -55,7 +55,6 @@ CPaintManagerUI::CPaintManagerUI() :
 	m_trh(0),
 	m_pDPI(CDPI::CreateDpiObject()),
 	m_iTooltipHoverTime(400UL),
-	m_bLockUpdate(false),
 	m_bNoActivate(false),
 	m_bIsPainting(false),
 	m_bOffscreenPaint(false)
@@ -616,15 +615,6 @@ void CPaintManagerUI::NeedUpdate()
 	m_bUpdateNeeded = true;
 }
 
-void CPaintManagerUI::LockUpdate(bool bLock)
-{
-	m_bLockUpdate = bLock;
-}
-
-bool CPaintManagerUI::IsLockUpdate()
-{
-	return m_bLockUpdate;
-}
 void CPaintManagerUI::Invalidate()
 {
 	CDuiRect rcClient;

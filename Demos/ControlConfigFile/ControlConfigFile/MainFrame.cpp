@@ -21,7 +21,7 @@ void CMainFrame::InitWindow()
 	UI_BINDCONTROL(CComboExUI, m_cb_recv_type, _T("cb_recv_type"));
 
 	//指定配置文件中，对应的父节点。
-	CXmlNodeUI root = uiApp.Config.GetRoot().child_auto(_T("MainFrame"));
+	CDuiXmlNode root = uiApp.Config.GetRoot().child_auto(_T("MainFrame"));
 
 	//载入控件内容。 可以从设计器中生成这段代码。
 	UIGetApp()->Config.LoadControl(root, m_edit_text, _T("default_text_1"));
@@ -44,7 +44,7 @@ bool CMainFrame::OnCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 	if(uMsg == WM_CLOSE)
 	{
 		//指定配置文件中，对应的父节点。
-		CXmlNodeUI root = uiApp.Config.GetRoot().child_auto(_T("MainFrame"));
+		CDuiXmlNode root = uiApp.Config.GetRoot().child_auto(_T("MainFrame"));
 
 		//保存控件内容。 可以从设计器中生成这段代码。
 		UIGetApp()->Config.SaveControl(root, m_edit_text);

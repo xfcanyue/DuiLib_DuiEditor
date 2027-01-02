@@ -7,36 +7,36 @@ public:
 	CSciXmlParse(void);
 	~CSciXmlParse(void);
 
-	void Parse(xml_node doc, xml_node xml);
+	void Parse(CDuiXmlNode doc, CDuiXmlNode xml);
 	
 protected:
-	void ParseNode(xml_node node1, xml_node node2);
-	void ParseChildren(xml_node nodeParent1, xml_node nodeParent2);
-	void ParseAttributes(xml_node node1, xml_node node2, xml_attribute attr1, xml_attribute attr2);
-	BOOL CompareNodeName(xml_node node1, xml_node node2);
-	BOOL CompareAttrName(xml_attribute attr1, xml_attribute attr2);
-	BOOL CompareAttrValue(xml_attribute attr1, xml_attribute attr2);
-	BOOL CompareNodeAttributes(xml_node node1, xml_node node2);
+	void ParseNode(CDuiXmlNode node1, CDuiXmlNode node2);
+	void ParseChildren(CDuiXmlNode nodeParent1, CDuiXmlNode nodeParent2);
+	void ParseAttributes(CDuiXmlNode node1, CDuiXmlNode node2, CDuiXmlAttribute attr1, CDuiXmlAttribute attr2);
+	BOOL CompareNodeName(CDuiXmlNode node1, CDuiXmlNode node2);
+	BOOL CompareAttrName(CDuiXmlAttribute attr1, CDuiXmlAttribute attr2);
+	BOOL CompareAttrValue(CDuiXmlAttribute attr1, CDuiXmlAttribute attr2);
+	BOOL CompareNodeAttributes(CDuiXmlNode node1, CDuiXmlNode node2);
 
-	void AddControl(xml_node node, xml_node nodeSample);
-	void DeleteControl(xml_node node);
-	void AddControlAttribute(xml_node node, xml_attribute attr);
-	void DeleteControlAttribute(xml_node node, xml_attribute attr);
+	void AddControl(CDuiXmlNode node, CDuiXmlNode nodeSample);
+	void DeleteControl(CDuiXmlNode node);
+	void AddControlAttribute(CDuiXmlNode node, CDuiXmlAttribute attr);
+	void DeleteControlAttribute(CDuiXmlNode node, CDuiXmlAttribute attr);
 
-	void AddUIFont(xml_node node, xml_node nodeSample);
-	void DeleteUIFont(xml_node node);
-	void ParseUIFontAttribute(xml_node node, xml_node nodeSample);
+	void AddUIFont(CDuiXmlNode node, CDuiXmlNode nodeSample);
+	void DeleteUIFont(CDuiXmlNode node);
+	void ParseUIFontAttribute(CDuiXmlNode node, CDuiXmlNode nodeSample);
 	
-	void AddUIDefault(xml_node node, xml_node nodeSample);
-	void DeleteUIDefault(xml_node node);
-	void ParseUIDefaultAttribute(xml_node node, xml_node nodeSample);
+	void AddUIDefault(CDuiXmlNode node, CDuiXmlNode nodeSample);
+	void DeleteUIDefault(CDuiXmlNode node);
+	void ParseUIDefaultAttribute(CDuiXmlNode node, CDuiXmlNode nodeSample);
 
-	void AddUIStyle(xml_node node, xml_node nodeSample);
-	void DeleteUIStyle(xml_node node);
-	void ParseUIStyleAttribute(xml_node node, xml_node nodeSample);
+	void AddUIStyle(CDuiXmlNode node, CDuiXmlNode nodeSample);
+	void DeleteUIStyle(CDuiXmlNode node);
+	void ParseUIStyleAttribute(CDuiXmlNode node, CDuiXmlNode nodeSample);
 private:
-	xml_node src;
-	xml_node dest;
+	CDuiXmlNode src;
+	CDuiXmlNode dest;
 
 public:
 	CUIManager *GetUIManager() const { return m_pUIManager; }

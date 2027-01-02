@@ -245,11 +245,10 @@ void CScriptEngine::MessageCallback(const asSMessageInfo &msg)
 {
 	if( msg.type == asMSGTYPE_ERROR )
 	{
-		LSSTRING_CONVERSION;
 		ATL::CStringA temp;
 		temp.Format("row = %d\r\ncol = %d\r\nsection=%s \r\nmessage = %s\r\n", 
 			msg.row, msg.col, msg.section, msg.message);
-		MessageBoxA(NULL, LSUTF82A(temp), "Duilib script error", MB_OK);
+		MessageBoxA(NULL, temp, "Duilib script error", MB_OK);
 	}
 }
 */
@@ -735,8 +734,7 @@ void CScriptEngine::reg_GlobalFunction()
 
 void ScriptOutputDebugString(CDuiString &str)
 {
-	LSSTRING_CONVERSION;
-	const char *pstr = LST2UTF8(str.GetData());
+	CDuiStringUtf8 pstr(str);
 	g_ScriptEngine.GetEngine()->WriteMessage("", 0, 0, asMSGTYPE_INFORMATION, pstr);
 }
 

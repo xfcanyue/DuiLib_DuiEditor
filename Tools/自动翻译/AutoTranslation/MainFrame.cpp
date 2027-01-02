@@ -103,7 +103,7 @@ bool CMainFrame::OnCustomMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 
 		if(flag == 0)
 		{
-			CXmlDocumentUI *xml = (CXmlDocumentUI *)wParam;
+			CDuiXmlDocument *xml = (CDuiXmlDocument *)wParam;
 			if(m_sFileName.IsEmpty())
 			{
 				if(m_b_auto_translate_and_save_file && m_b_res_xml_file)
@@ -352,7 +352,7 @@ void CMainFrame::on_btn_start_translate()
 
 void CMainFrame::on_btn_save_file()
 {
-	CXmlDocumentUI xml;
+	CDuiXmlDocument xml;
 	if(xml.load_string(m_edit_dest_text->GetText()))
 	{
 		static TCHAR BASED_CODE szFilter[] = _T("所有文件(*.*)|*.*|语言包文件(*.lng)|*.lng|StringRes(*.xml)|*.xml||");

@@ -91,8 +91,8 @@ LRESULT CMainFrame::HandleMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 void CMainFrame::Notify(TNotifyUI& msg)
 {
 	CString className = msg.pSender->GetClass();
-	CString ControlName = msg.pSender->GetName();
-	CString EventName = msg.sType;
+	CString ControlName = msg.pSender->GetName().GetData();
+	CString EventName = msg.sType.GetData();
 
 	if(EventName != _T("timer"))
 	{
@@ -107,32 +107,32 @@ void CMainFrame::LoadConfigXml()
 {
 	return; //不要默认载入了。
 	//load config.xml
-	CString sConfigFile = CResourceManager::Instance().GetResourcePath() + _T("config.xml");
-	xml_document xml;
+	CString sConfigFile = (CResourceManager::Instance().GetResourcePath() + _T("config.xml")).GetData();
+	CDuiXmlDocument xml;
 	CPaintManagerUI *pManager = &m_pm;
 	if(xml.load_file(sConfigFile))
 	{
-		xml_node root = xml.child(_T("Window"));
-		LPCTSTR pstrClass = NULL;
+		CDuiXmlNode root = xml.child(_T("Window"));
+		CString pstrClass;
 		int nAttributes = 0;
-		LPCTSTR pstrName = NULL;
-		LPCTSTR pstrValue = NULL;
+		CString pstrName;
+		CString pstrValue;
 		LPTSTR pstr = NULL;
-		for( xml_node node = root.first_child() ; node; node = node.next_sibling() ) {
-			if(node.type() != node_element)	continue;
-			pstrClass = node.name();
+		for( CDuiXmlNode node = root.first_child() ; node; node = node.next_sibling() ) {
+			if(node.type() != ui_node_element)	continue;
+			pstrClass = node.name().GetData();
 			if( _tcsicmp(pstrClass, _T("Font")) == 0 ) {
 				CDuiString id;
-				LPCTSTR pFontName = NULL;
+				CString pFontName;
 				int size = 12;
 				bool bold = false;
 				bool underline = false;
 				bool italic = false;
 				bool defaultfont = false;
 				bool shared = false;
-				for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-					pstrName = attr.name();
-					pstrValue = attr.value();
+				for( CDuiXmlAttribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
+					pstrName = attr.name().GetData();
+					pstrValue = attr.value().GetData();
 					if( _tcsicmp(pstrName, _T("id")) == 0 ) {
 						id = pstrValue;
 					}
@@ -160,8 +160,8 @@ void CMainFrame::LoadConfigXml()
 				}
 				if( !id.IsEmpty() && id != _T("-1") ) {
 					TFontInfo info;
-					info.id = id.GetData();
-					if( pFontName != NULL ) info.sFontName = pFontName;
+					info.id = id;
+					if( !pFontName.IsEmpty() ) info.sFontName = pFontName;
 					info.iSize = size;
 					info.bBold = bold;
 					info.bUnderline = underline;
@@ -170,12 +170,12 @@ void CMainFrame::LoadConfigXml()
 				}
 			}
 			else if( _tcsicmp(pstrClass, _T("Default")) == 0 ) {
-				LPCTSTR pControlName = NULL;
-				LPCTSTR pControlValue = NULL;
+				CString pControlName;
+				CString pControlValue;
 				bool shared = false;
-				for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-					pstrName = attr.name();
-					pstrValue = attr.value();
+				for( CDuiXmlAttribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
+					pstrName = attr.name().GetData();
+					pstrValue = attr.value().GetData();
 					if( _tcsicmp(pstrName, _T("name")) == 0 ) {
 						pControlName = pstrValue;
 					}
@@ -186,17 +186,17 @@ void CMainFrame::LoadConfigXml()
 						shared = (_tcsicmp(pstrValue, _T("true")) == 0);
 					}
 				}
-				if( pControlName ) {
+				if( !pControlName.IsEmpty() ) {
 					pManager->AddDefaultAttributeList(pControlName, pControlValue, shared);
 				}
 			}
 			else if( _tcsicmp(pstrClass, _T("Style")) == 0 ) {
-				LPCTSTR pName = NULL;
-				LPCTSTR pStyle = NULL;
+				CString pName;
+				CString pStyle;
 				bool shared = false;
-				for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-					pstrName = attr.name();
-					pstrValue = attr.value();
+				for( CDuiXmlAttribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
+					pstrName = attr.name().GetData();
+					pstrValue = attr.value().GetData();
 					if( _tcsicmp(pstrName, _T("name")) == 0 ) {
 						pName = pstrValue;
 					}
@@ -207,20 +207,20 @@ void CMainFrame::LoadConfigXml()
 						shared = (_tcsicmp(pstrValue, _T("true")) == 0);
 					}
 				}
-				if( pName ) {
+				if( !pName.IsEmpty() ) {
 					pManager->AddStyle(pName, pStyle, shared);
 				}
 			}
 			else if (_tcsicmp(pstrClass, _T("Import")) == 0) {
-				LPCTSTR pstrPath = NULL;
-				for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-					pstrName = attr.name();
-					pstrValue = attr.value();
+				CString pstrPath;
+				for( CDuiXmlAttribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
+					pstrName = attr.name().GetData();
+					pstrValue = attr.value().GetData();
 					if (_tcsicmp(pstrName, _T("fontfile")) == 0) {
 						pstrPath = pstrValue;
 					}
 				}
-				if (pstrPath) {
+				if (!pstrPath.IsEmpty()) {
 					CPaintManagerUI::ImportFont(pstrPath, _T("")); 
 				}
 			}

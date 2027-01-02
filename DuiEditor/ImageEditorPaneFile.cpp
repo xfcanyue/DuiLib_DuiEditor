@@ -435,7 +435,7 @@ int CImageEditorPaneFile::OnCreate(LPCREATESTRUCT lpCreateStruct)
 
 
 	CString strSkinDir = g_proj.GetProjectPath();//g_pEditorImage->GetUIManager()->GetDocument()->GetSkinPath();
-	CString strPathName = strSkinDir + XML2T(g_pEditorImage->m_nodedata.attribute(XTEXT("file")).value());
+	CString strPathName = strSkinDir + g_pEditorImage->m_nodedata.attribute("file").value().GetData();
 
 	BOOL bGoToPath = FALSE;
 	TCHAR szPath[256];

@@ -96,7 +96,7 @@ CDuiEditorDoc::~CDuiEditorDoc()
 	for (int i=0; i<m_mLangPackage.GetSize(); i++)
 	{
 		LPCTSTR key = m_mLangPackage.GetAt(i);
-		xml_document *xml = (xml_document *)m_mLangPackage.Find(key);
+		CDuiXmlDocument *xml = (CDuiXmlDocument *)m_mLangPackage.Find(key);
 		delete xml; xml = NULL;
 	}
 }
@@ -107,7 +107,7 @@ BOOL CDuiEditorDoc::OnNewDocument()
 		return FALSE;
 
 	// TODO: 在此添加重新初始化代码
-	m_doc.load_string(T2XML(s_defdocument));
+	m_doc.load_string(s_defdocument);
 	m_strDefaultTitle = m_strTitle;
 	return TRUE;
 }
@@ -121,7 +121,7 @@ BOOL CDuiEditorDoc::OnNewDocumentFromUiTemplate()
 	if(!m_doc.load_file(strFile))
 	{
 		AfxMessageBox(_T("载入模板页失败!"));
-		m_doc.load_string(T2XML(s_defdocument));
+		m_doc.load_string(s_defdocument);
 	}	
 
 	m_strDefaultTitle = m_strTitle;
@@ -146,25 +146,24 @@ BOOL CDuiEditorDoc::OnOpenDocument(LPCTSTR lpszPathName)
 	// TODO:  在此添加您专用的创建代码
 	m_strSessionFile = g_session.GetSessionFile(lpszPathName);
 
-	xml_parse_result ret = m_doc.load_file(m_strSessionFile, XML_PARSER_OPTIONS);
-	if(ret.status == pugi::status_file_not_found)
+	CDuiXmlParseResult ret = m_doc.load_file(m_strSessionFile);
+	if(ret.status == CDuiXmlParseResult::status_file_not_found)
 	{
 		AfxMessageBox(_T("File no found !"));
 		return FALSE;
 	}
-	if(ret.status != pugi::status_ok)
+	if(ret.status != CDuiXmlParseResult::status_ok)
 	{
-		LSSTRING_CONVERSION;
 		CString temp;
 		temp.Format(_T("解析错误: \r\n位置: %d \r\n错误信息: %s"), 
-			ret.offset, LSA2T(ret.description()));
+			ret.offset, CDuiString(ret.description()).GetData());
 		AfxMessageBox(temp);
 	}
 
-	xml_node root = m_doc.child(XTEXT("Window"));
+	CDuiXmlNode root = m_doc.child("Window");
 	if(root)
 	{
-		xml_node node = root.child(XTEXT("Menu"));
+		CDuiXmlNode node = root.child("Menu");
 		if(node)
 		{
 			m_bMenuWnd = TRUE;
@@ -185,11 +184,11 @@ BOOL CDuiEditorDoc::OnSaveDocument(LPCTSTR lpszPathName)
 	GetUIManager()->GetCodeView()->UpdateDocument();
 
 	//过滤默认属性
-	xml_node root = m_doc.root().child(XTEXT("Window"));
+	CDuiXmlNode root = m_doc.root().child("Window");
 	FilterDefaultValue(root);
 	FilterPosWidthHeight(root);
 
-	bool bSave = m_doc.save_file(lpszPathName, PUGIXML_TEXT("\t"), format_default, encoding_utf8);
+	bool bSave = m_doc.save_file(lpszPathName);
 	if(!bSave)	return FALSE;
 
 	SaveLangPackage(lpszPathName);
@@ -239,9 +238,9 @@ void CDuiEditorDoc::LoadLangPackage(LPCTSTR lpszPathName)
 				continue;
 			}
 
-			xml_document *xml = new xml_document;
-			xml_parse_result ret = xml->load_file(langPathName);	
-			if(ret.status != pugi::status_ok) //解析失败
+			CDuiXmlDocument *xml = new CDuiXmlDocument;
+			CDuiXmlParseResult ret = xml->load_file(langPathName);	
+			if(ret.status != CDuiXmlParseResult::status_ok) //解析失败
 			{
 				AfxMessageBox(_T("Parse language xml file failed"));
 				delete xml;
@@ -289,7 +288,7 @@ void CDuiEditorDoc::SaveLangPackage(LPCTSTR lpszPathName)
 	for (int i=0; i<m_mLangPackage.GetSize(); i++)
 	{
 		LPCTSTR key = m_mLangPackage.GetAt(i);
-		xml_document *xml = (xml_document *)m_mLangPackage.Find(key);
+		CDuiXmlDocument *xml = (CDuiXmlDocument *)m_mLangPackage.Find(key);
 		CString langFullPath = langPath + key + _T("\\") + t2;
 		CMyFilePath::CreateMuiltDirectory(langFullPath);
 		xml->save_file(langFullPath + langFile);
@@ -348,48 +347,49 @@ CString CDuiEditorDoc::GetSkinFileName()
 	return _T("");
 }
 
-void CDuiEditorDoc::FilterDefaultValue(xml_node nodeDoc)
+void CDuiEditorDoc::FilterDefaultValue(CDuiXmlNode nodeDoc)
 {
-	xml_node nodeDuiProp = g_duiProp.FindControl(XML2T(nodeDoc.name()));
-	for (xml_node nodeAttr=nodeDuiProp.first_child(); nodeAttr; nodeAttr=nodeAttr.next_sibling())
+	CDuiXmlNode nodeDuiProp = g_duiProp.FindControl(nodeDoc.name());
+	for (CDuiXmlNode nodeAttr=nodeDuiProp.first_child(); nodeAttr; nodeAttr=nodeAttr.next_sibling())
 	{
-		xml_attribute attr = nodeDoc.attribute(nodeAttr.attribute(XTEXT("name")).value());
+		CDuiXmlAttribute attr = nodeDoc.attribute(nodeAttr.attribute("name").value());
 		if(attr)
 		{
-			if(attr.value() == NULL || *attr.value() == '\0')
+			CDuiString strValue = attr.value();
+			if(strValue.IsEmpty())
 			{
 				nodeDoc.remove_attribute(attr);
 			}
-			else if(CompareString(attr.value(), nodeAttr.attribute(XTEXT("default")).value()))
+			else if(CompareString(strValue, nodeAttr.attribute("default").value()))
 			{
 				nodeDoc.remove_attribute(attr);
 			}
 		}
 	}
 
-	for (pugi::xml_node node = nodeDoc.first_child(); node; node = node.next_sibling())
+	for (CDuiXmlNode node = nodeDoc.first_child(); node; node = node.next_sibling())
 	{
 		FilterDefaultValue(node);
 	}
 }
 
-void CDuiEditorDoc::FilterPosWidthHeight(xml_node nodeDoc)
+void CDuiEditorDoc::FilterPosWidthHeight(CDuiXmlNode nodeDoc)
 {
 	if(!g_cfg.bFilterPosWidthHeight) return;
 
 	//float控件不处理
-	if(!nodeDoc.attribute(XTEXT("float")).as_bool())
+	if(!nodeDoc.attribute("float").as_bool())
 	{
 		//如果没有pos属性，不处理。
-		xml_attribute attrPos = nodeDoc.attribute(XTEXT("pos"));
+		CDuiXmlAttribute attrPos = nodeDoc.attribute("pos");
 		if(attrPos) 
 		{
-			xml_attribute attrWidth = nodeDoc.attribute(XTEXT("width"));
-			xml_attribute attrHeight = nodeDoc.attribute(XTEXT("height"));
+			CDuiXmlAttribute attrWidth = nodeDoc.attribute("width");
+			CDuiXmlAttribute attrHeight = nodeDoc.attribute("height");
 
 			//pos属性无法转换成rect，不处理
 			CDuiRect rc;
-			if(rc.FromString(XML2T(attrPos.as_string())))
+			if(rc.FromString(attrPos.as_string()))
 			{
 				//pos属性的大小 不等于 width或height属性，不处理。 因为手写的同学可能写错了，不要擅自处理。
 				if(rc.GetWidth() == attrWidth.as_int() && rc.GetHeight() == attrHeight.as_int())
@@ -401,7 +401,7 @@ void CDuiEditorDoc::FilterPosWidthHeight(xml_node nodeDoc)
 		}
 	}
 
-	for (pugi::xml_node node = nodeDoc.first_child(); node; node = node.next_sibling())
+	for (CDuiXmlNode node = nodeDoc.first_child(); node; node = node.next_sibling())
 	{
 		FilterPosWidthHeight(node);
 	}
@@ -426,14 +426,14 @@ void CDuiEditorDoc::OnFileReopen()
 
 void CDuiEditorDoc::OnEditInsertFont()
 {
-	xml_node nodeWinodw = m_doc.child(XTEXT("Window"));
-	xml_node nodeFont;
+	CDuiXmlNode nodeWinodw = m_doc.child("Window");
+	CDuiXmlNode nodeFont;
 	BOOL bAdd = FALSE;
-	for (xml_node node=nodeWinodw.last_child(); node; node=node.previous_sibling())
+	for (CDuiXmlNode node=nodeWinodw.last_child(); node; node=node.previous_sibling())
 	{
-		if(CompareString(XTEXT("Font"), node.name()))
+		if(CompareString("Font", node.name()))
 		{
-			nodeFont = nodeWinodw.insert_child_after(XTEXT("Font"), node);
+			nodeFont = nodeWinodw.insert_child_after("Font", node);
 			GetUIManager()->GetTreeView()->AddNewControl(nodeFont, node, TVI_NEXT);
 			bAdd = TRUE;
 			break;
@@ -441,7 +441,7 @@ void CDuiEditorDoc::OnEditInsertFont()
 	}
 	if(!bAdd)
 	{
-		nodeFont = nodeWinodw.prepend_child(XTEXT("Font"));
+		nodeFont = nodeWinodw.prepend_child("Font");
 		GetUIManager()->GetTreeView()->AddNewControl(nodeFont, TVI_FIRST);
 	}
 
@@ -456,14 +456,14 @@ void CDuiEditorDoc::OnEditInsertFont()
 
 void  CDuiEditorDoc::OnEditInsertDefault()
 {
-	xml_node nodeWinodw = m_doc.child(XTEXT("Window"));
-	xml_node nodeDefault;
+	CDuiXmlNode nodeWinodw = m_doc.child("Window");
+	CDuiXmlNode nodeDefault;
 	BOOL bAdd = FALSE;
-	for (xml_node node=nodeWinodw.last_child(); node; node=node.previous_sibling())
+	for (CDuiXmlNode node=nodeWinodw.last_child(); node; node=node.previous_sibling())
 	{
-		if(CompareString(XTEXT("Default"), node.name()))
+		if(CompareString("Default", node.name()))
 		{
-			nodeDefault = nodeWinodw.insert_child_after(XTEXT("Default"), node);
+			nodeDefault = nodeWinodw.insert_child_after("Default", node);
 			GetUIManager()->GetTreeView()->AddNewControl(nodeDefault, node, TVI_NEXT);
 			bAdd = TRUE;
 			break;
@@ -471,7 +471,7 @@ void  CDuiEditorDoc::OnEditInsertDefault()
 	}
 	if(!bAdd)
 	{
-		nodeDefault = nodeWinodw.prepend_child(XTEXT("Default"));
+		nodeDefault = nodeWinodw.prepend_child("Default");
 		GetUIManager()->GetTreeView()->AddNewControl(nodeDefault, TVI_FIRST);
 	}
 
@@ -482,14 +482,14 @@ void  CDuiEditorDoc::OnEditInsertDefault()
 
 void  CDuiEditorDoc::OnEditInsertStyleNode()
 {
-	xml_node nodeWinodw = m_doc.child(XTEXT("Window"));
-	xml_node nodeStyle;
+	CDuiXmlNode nodeWinodw = m_doc.child("Window");
+	CDuiXmlNode nodeStyle;
 	BOOL bAdd = FALSE;
-	for (xml_node node=nodeWinodw.last_child(); node; node=node.previous_sibling())
+	for (CDuiXmlNode node=nodeWinodw.last_child(); node; node=node.previous_sibling())
 	{
-		if(CompareString(XTEXT("Style"), node.name()))
+		if(CompareString("Style", node.name()))
 		{
-			nodeStyle = nodeWinodw.insert_child_after(XTEXT("Style"), node);
+			nodeStyle = nodeWinodw.insert_child_after("Style", node);
 			GetUIManager()->GetTreeView()->AddNewControl(nodeStyle, node, TVI_NEXT);
 			bAdd = TRUE;
 			break;
@@ -497,7 +497,7 @@ void  CDuiEditorDoc::OnEditInsertStyleNode()
 	}
 	if(!bAdd)
 	{
-		nodeStyle = nodeWinodw.prepend_child(XTEXT("Style"));
+		nodeStyle = nodeWinodw.prepend_child("Style");
 		GetUIManager()->GetTreeView()->AddNewControl(nodeStyle, TVI_FIRST);
 	}
 
@@ -604,13 +604,13 @@ void CDuiEditorDoc::OnBuildLangStringTable()
 	fileDlg.m_ofn.lStructSize = 88;
 	if(fileDlg.DoModal() != IDOK)	return;
 
-	xml_document xml;
-	xml_parse_result ret = xml.load_file(fileDlg.GetPathName());
+	CDuiXmlDocument xml;
+	CDuiXmlParseResult ret = xml.load_file(fileDlg.GetPathName());
 
-	xml_node rootLang = xml.child_auto("Language");
+	CDuiXmlNode rootLang = xml.child_auto("Language");
 	if(!rootLang.first_child())
 	{
-		xml_node node1 = rootLang.append_child("String");
+		CDuiXmlNode node1 = rootLang.append_child("String");
 		node1.append_attribute("id").set_value("1");
 		node1.append_attribute("text1").set_value("");
 		node1.append_attribute("text2").set_value("");

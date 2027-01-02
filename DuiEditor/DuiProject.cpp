@@ -37,11 +37,11 @@ void CDuiProject::InitProject(LPCTSTR lpszPathName)
 	}
 
 	m_projFile.load_file(strPath + _T("project.dui"));
-	xml_node node = m_projFile.child_auto(XTEXT("Project")).child_auto(XTEXT("ProjectPath"));
-	CString projPath = XML2T(node.text().get());
+	CDuiXmlNode node = m_projFile.child_auto("Project").child_auto("ProjectPath");
+	CString projPath = node.text().get().GetData();
 	if(projPath.IsEmpty() || strPath.CompareNoCase(projPath) != 0)
 	{
-		node.text().set(T2XML(strPath));
+		node.text().set(strPath);
 		Save();
 	}
 		
@@ -53,23 +53,23 @@ void CDuiProject::InitProject(LPCTSTR lpszPathName)
 
 void CDuiProject::Save()
 {
-	m_projFile.save_to_default_file(PUGIXML_TEXT("\t"), format_default, encoding_utf8);
+	m_projFile.save_to_default_file();
 }
 
 CString CDuiProject::GetProjectPath()
 {
-	return XML2T(m_projFile.child(XTEXT("Project")).child(XTEXT("ProjectPath")).text().get());
+	return m_projFile.child("Project").child("ProjectPath").text().get().GetData();
 }
 
 CString CDuiProject::GetStartupFile()
 {
-	return XML2T(m_projFile.child(XTEXT("Project")).child(XTEXT("Startup")).child(XTEXT("File")).text().get());
+	return m_projFile.child("Project").child("Startup").child("File").text().get().GetData();
 }
 
 void CDuiProject::SetStartupFile(LPCTSTR fileName)
 {
-	xml_node node = m_projFile.child_auto(XTEXT("Project")).child_auto(XTEXT("Startup")).child_auto(XTEXT("File"));
-	node.text().set(T2XML(fileName));
+	CDuiXmlNode node = m_projFile.child_auto("Project").child_auto("Startup").child_auto("File");
+	node.text().set(fileName);
 	Save();
 }
 
@@ -79,14 +79,14 @@ void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 	return; //不要默认载入了。
 	if(!pManager)	return;
 
-	xml_document xml;
+	CDuiXmlDocument xml;
 	if(!xml.load_file(GetProjectPath() + _T("config.xml")))
 		return;
 
-	pugi::xml_node root;
-	for (xml_node node=xml.first_child(); node; node=node.next_sibling())
+	CDuiXmlNode root;
+	for (CDuiXmlNode node=xml.first_child(); node; node=node.next_sibling())
 	{
-		if(node.type() == node_element)
+		if(node.type() == ui_node_element)
 		{
 			root = node;
 			break;
@@ -99,10 +99,10 @@ void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 	CString pstrName = NULL;
 	CString pstrValue = NULL;
 	LPTSTR pstr = NULL;
-	for( xml_node node = root.first_child() ; node; node = node.next_sibling() ) 
+	for( CDuiXmlNode node = root.first_child() ; node; node = node.next_sibling() ) 
 	{
-		if(node.type() != node_element)	continue;
-		pstrClass = XML2T(node.name());
+		if(node.type() != ui_node_element)	continue;
+		pstrClass = node.name().GetData();
 		if( _tcsicmp(pstrClass, _T("Font")) == 0 ) {
 			CString id;
 			CString pFontName;
@@ -112,9 +112,9 @@ void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 			bool italic = false;
 			bool defaultfont = false;
 			bool shared = false;
-			for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-				pstrName = XML2T(attr.name());
-				pstrValue = XML2T(attr.value());
+			for( CDuiXmlAttribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
+				pstrName = attr.name().GetData();
+				pstrValue = attr.value().GetData();
 				if( _tcsicmp(pstrName, _T("id")) == 0 ) {
 					id = pstrValue;
 				}
@@ -156,9 +156,9 @@ void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 			CString pControlName = NULL;
 			CString pControlValue = NULL;
 			bool shared = false;
-			for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-				pstrName = XML2T(attr.name());
-				pstrValue = XML2T(attr.value());
+			for( CDuiXmlAttribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
+				pstrName = attr.name().GetData();
+				pstrValue = attr.value().GetData();
 				if( _tcsicmp(pstrName, _T("name")) == 0 ) {
 					pControlName = pstrValue;
 				}
@@ -177,9 +177,9 @@ void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 			CString pName = NULL;
 			CString pStyle = NULL;
 			bool shared = false;
-			for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-				pstrName = XML2T(attr.name());
-				pstrValue = XML2T(attr.value());
+			for( CDuiXmlAttribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
+				pstrName = attr.name().GetData();
+				pstrValue = attr.value().GetData();
 				if( _tcsicmp(pstrName, _T("name")) == 0 ) {
 					pName = pstrValue;
 				}
@@ -197,9 +197,9 @@ void CDuiProject::LoadConfig(CPaintManagerUI* pManager)
 		}
 		else if (_tcsicmp(pstrClass, _T("Import")) == 0) {
 			CString pstrPath = NULL;
-			for( xml_attribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
-				pstrName = XML2T(attr.name());
-				pstrValue = XML2T(attr.value());
+			for( CDuiXmlAttribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
+				pstrName = attr.name().GetData();
+				pstrValue = attr.value().GetData();
 				if (_tcsicmp(pstrName, _T("fontfile")) == 0) {
 					pstrPath = pstrValue;
 				}

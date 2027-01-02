@@ -26,7 +26,7 @@ public:
 public:
 	BOOL OnDragingFromToolBox(CPoint point);
 	void OnDragEndFromToolBox();
-	void AddNewControlFromToolBox(CControlUI *pCurControl, xml_node nodeToolBox, CRect rc);
+	void AddNewControlFromToolBox(CControlUI *pCurControl, CDuiXmlNode nodeToolBox, CRect rc);
 	std::list<CControlUI *>	m_listTrackerSeleted;
 	void OnSelectingControl(CControlUI *pControl, const CRect &rcTracker);
 	void ResizeWindow();

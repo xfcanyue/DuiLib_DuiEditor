@@ -11,7 +11,7 @@ public:
 	BOOL Save();
 
 	//获取File节点
-	xml_node GetSession(LPCTSTR lpszPathName);
+	CDuiXmlNode GetSession(LPCTSTR lpszPathName);
 
 	//返回真正需要打开文件的路径
 	CString GetSessionFile(LPCTSTR lpszPathName);
@@ -30,7 +30,7 @@ public:
 
 	void ProcessSessionFileList();
 private:
-	xml_document xml;
+	CDuiXmlDocument xml;
 };
 
 extern CSessionList g_session;

@@ -88,13 +88,13 @@ void CDlgTemplateSave::OnBnClickedOk()
 	}
 
 	//过滤默认属性
-	xml_node root = m_pDoc->m_doc.root().child(XTEXT("Window"));
+	CDuiXmlNode root = m_pDoc->m_doc.root().child("Window");
 	m_pDoc->FilterDefaultValue(root);
 
 	//创建一个拷贝, 然后保存拷贝
-	xml_document doc;
+	CDuiXmlDocument doc;
 	doc.root().append_copy(root);
-	bool bSave = doc.save_file(strPath+_T("\\skin.xml"), PUGIXML_TEXT("\t"), format_default, encoding_utf8);
+	bool bSave = doc.save_file(strPath+_T("\\skin.xml"));
 	if(!bSave)	return;
 
 

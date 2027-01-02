@@ -5,7 +5,7 @@ namespace DuiLib {
 
 CThemeGray::CThemeGray()
 {
-	CXmlNodeUI node;
+	CDuiXmlNode node;
 
 	SetName(_T("gray"));
 

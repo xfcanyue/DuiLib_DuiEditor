@@ -346,7 +346,7 @@ void CEditWndSdl::BuildLineLayout()
 		}
 		CDuiStringUtf8 utf8(chStr);
 		int w = 0, h = 0;
-		TTF_GetStringSize(ttfFont, utf8.toString(), utf8.GetLength(), &w, &h);
+		TTF_GetStringSize(ttfFont, utf8, utf8.GetLength(), &w, &h);
 
 		if (maxWidth > 0 && curX + w > maxWidth && curX > 0)
 		{
@@ -389,7 +389,7 @@ int CEditWndSdl::GetLineXPos(const TextLine& line, int charIndex)
 
 	CDuiStringUtf8 utf8(sub);
 	int w = 0, h = 0;
-	TTF_GetStringSize(ttfFont, utf8.toString(), utf8.GetLength(), &w, &h);
+	TTF_GetStringSize(ttfFont, utf8, utf8.GetLength(), &w, &h);
 	return w;
 }
 
@@ -413,7 +413,7 @@ int CEditWndSdl::CalcPosInLine(int targetLine, int srcCharIndex)
 		if (IsPasswordMode()) ch = CDuiString(GetPasswordChar());
 		CDuiStringUtf8 utf8(ch);
 		int w = 0, h = 0;
-		TTF_GetStringSize(ttfFont, utf8.toString(), utf8.GetLength(), &w, &h);
+		TTF_GetStringSize(ttfFont, utf8, utf8.GetLength(), &w, &h);
 		if (srcX < curX + w / 2) return i;
 		curX += w;
 	}
@@ -538,7 +538,7 @@ LRESULT CEditWndSdl::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bH
 					if (IsPasswordMode()) ch = CDuiString(GetPasswordChar());
 					CDuiStringUtf8 utf8(ch);
 					int w = 0, h = 0;
-					TTF_GetStringSize(ttfFont, utf8.toString(), utf8.GetLength(), &w, &h);
+					TTF_GetStringSize(ttfFont, utf8, utf8.GetLength(), &w, &h);
 
 					bool sel = (selStart != selEnd && i >= selStart && i < selEnd);
 					CDuiColor color = sel ? selectedColor : textColor;
@@ -576,7 +576,7 @@ LRESULT CEditWndSdl::OnPaint(UINT uMsg, WPARAM wParam, LPARAM lParam, uiBool& bH
 		{
 			CDuiString ch = displayText.Mid(i, 1);
 			CDuiStringUtf8 utf8(ch);
-			CDuiSize sz = pRender->GetTextSize(ch.toString(), GetOwner()->GetRuntimeFont(), DT_LEFT | DT_VCENTER);
+			CDuiSize sz = pRender->GetTextSize(ch, GetOwner()->GetRuntimeFont(), DT_LEFT | DT_VCENTER);
 			if (sz.cy == 0) continue;
 
 			bool selected = (selStart != selEnd && i >= selStart && i < selEnd);
@@ -1017,7 +1017,7 @@ void CEditWndSdl::CopyToClipboard()
 		int end = MAX(m_selStart, m_selEnd);
 		CDuiString selected = m_sText.Mid(start, end - start);
 		CDuiStringUtf8 utf8(selected);
-		SDL_SetClipboardText(utf8.toString());
+		SDL_SetClipboardText(utf8);
 	}
 }
 
@@ -1072,7 +1072,7 @@ int CEditWndSdl::GetCharPosFromPoint(const CDuiPoint& pt)
 			CDuiString ch = displayText.Mid(i, 1);
 			CDuiStringUtf8 utf8(ch);
 			int w, h;
-			TTF_GetStringSize(ttfFont, utf8.toString(), utf8.GetLength(), &w, &h);
+			TTF_GetStringSize(ttfFont, utf8, utf8.GetLength(), &w, &h);
 			if (x < curX + w / 2) return i;
 			curX += w;
 		}
@@ -1109,7 +1109,7 @@ int CEditWndSdl::GetCharPosFromPoint(const CDuiPoint& pt)
 		if (IsPasswordMode()) ch = CDuiString(GetPasswordChar());
 		CDuiStringUtf8 utf8(ch);
 		int w, h;
-		TTF_GetStringSize(ttfFont, utf8.toString(), utf8.GetLength(), &w, &h);
+		TTF_GetStringSize(ttfFont, utf8, utf8.GetLength(), &w, &h);
 		if (x < curX + w / 2) return i;
 		curX += w;
 	}
@@ -1136,7 +1136,7 @@ int CEditWndSdl::GetCharXPos(int charIndex)
 
 	CDuiStringUtf8 utf8(textBefore);
 	int w, h;
-	TTF_GetStringSize(ttfFont, utf8.toString(), utf8.GetLength(), &w, &h);
+	TTF_GetStringSize(ttfFont, utf8, utf8.GetLength(), &w, &h);
 	return w;
 }
 

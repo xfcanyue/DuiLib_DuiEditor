@@ -23,8 +23,8 @@ CControlUI* CDialogBuilder::Create(const CUIFile &f, CPaintManagerUI* pManager, 
 
 CControlUI* CDialogBuilder::Build(CPaintManagerUI* pManager, CControlUI* pParent, CLangPackageUI *pkg)
 {
-	CXmlNodeUI root;
-	for (CXmlNodeUI node= m_xml.first_child(); node; node=node.next_sibling())
+	CDuiXmlNode root;
+	for (CDuiXmlNode node= m_xml.first_child(); node; node=node.next_sibling())
 	{
 		if(node.type() == ui_node_element)
 		{
@@ -44,9 +44,9 @@ CControlUI* CDialogBuilder::Build(CPaintManagerUI* pManager, CControlUI* pParent
 	return ParseControls(root, pParent, pManager, pkg);
 }
 
-void CDialogBuilder::ParseFont(CXmlNodeUI root, CPaintManagerUI* pManager)
+void CDialogBuilder::ParseFont(CDuiXmlNode root, CPaintManagerUI* pManager)
 {
-	for (CXmlNodeUI node = root.child(_T("Font")); node; node = node.next_sibling(_T("Font")))
+	for (CDuiXmlNode node = root.child(_T("Font")); node; node = node.next_sibling(_T("Font")))
 	{
 		CDuiString id = node.attribute(_T("id")).as_string();
 		CDuiString pFontName = node.attribute(_T("name")).as_string();
@@ -72,35 +72,35 @@ void CDialogBuilder::ParseFont(CXmlNodeUI root, CPaintManagerUI* pManager)
 	CThemeManager::Instance().ApplyFont(pManager);
 }
 
-void CDialogBuilder::ParseDefault(CXmlNodeUI root, CPaintManagerUI* pManager)
+void CDialogBuilder::ParseDefault(CDuiXmlNode root, CPaintManagerUI* pManager)
 {
-	for (CXmlNodeUI node = root.child(_T("Default")); node; node = node.next_sibling(_T("Default")))
+	for (CDuiXmlNode node = root.child(_T("Default")); node; node = node.next_sibling(_T("Default")))
 	{
 		CDuiString pControlName = node.attribute(_T("name")).as_string();
 		CDuiString pControlValue = node.attribute(_T("value")).as_string();
 		bool shared = node.attribute(_T("shared")).as_bool();
 
 		if (!pControlName.IsEmpty()) {
-			pManager->AddDefaultAttributeList(pControlName.GetData(), pControlValue, shared);
+			pManager->AddDefaultAttributeList(pControlName, pControlValue, shared);
 		}
 	}
 }
 
-void CDialogBuilder::ParseStyle(CXmlNodeUI root, CPaintManagerUI* pManager)
+void CDialogBuilder::ParseStyle(CDuiXmlNode root, CPaintManagerUI* pManager)
 {
-	for (CXmlNodeUI node = root.child(_T("Style")); node; node = node.next_sibling(_T("Style")))
+	for (CDuiXmlNode node = root.child(_T("Style")); node; node = node.next_sibling(_T("Style")))
 	{
 		CDuiString pName = node.attribute(_T("name")).as_string();
 		CDuiString pStyle = node.attribute(_T("value")).as_string();
 		bool shared = node.attribute(_T("shared")).as_bool();
 
 		if (!pName.IsEmpty()) {
-			pManager->AddStyle(pName.GetData(), pStyle, shared);
+			pManager->AddStyle(pName, pStyle, shared);
 		}
 	}
 }
 
-void CDialogBuilder::ParseWindow(CXmlNodeUI root, CPaintManagerUI* pManager)
+void CDialogBuilder::ParseWindow(CDuiXmlNode root, CPaintManagerUI* pManager)
 {
 	if (_tcsicmp(root.name(), _T("Window")) != 0)
 		return;
@@ -109,7 +109,7 @@ void CDialogBuilder::ParseWindow(CXmlNodeUI root, CPaintManagerUI* pManager)
 	if (pManager->IsInitWindowParameter())
 		return;
 
-	CXmlAttributeUI attrTheme = root.attribute(_T("theme"));
+	CDuiXmlAttribute attrTheme = root.attribute(_T("theme"));
 	if (attrTheme)
 	{
 		CDuiString strValue = attrTheme.value();
@@ -120,7 +120,7 @@ void CDialogBuilder::ParseWindow(CXmlNodeUI root, CPaintManagerUI* pManager)
 	}
 	CThemeManager::Instance().ApplyWindow(pManager);
 
-	for (CXmlAttributeUI attr = root.first_attribute(); attr; attr = attr.next_attribute())
+	for (CDuiXmlAttribute attr = root.first_attribute(); attr; attr = attr.next_attribute())
 	{
 		ApplyWindowAttribute(attr, pManager);
 	}
@@ -128,7 +128,7 @@ void CDialogBuilder::ParseWindow(CXmlNodeUI root, CPaintManagerUI* pManager)
 	pManager->SetInitWindowParameter(true);
 }
 
-void CDialogBuilder::ApplyWindowAttribute(CXmlAttributeUI attr, CPaintManagerUI* pManager)
+void CDialogBuilder::ApplyWindowAttribute(CDuiXmlAttribute attr, CPaintManagerUI* pManager)
 {
 	CDuiString strName = attr.name();
 	CDuiString strValue = attr.value();
@@ -282,11 +282,11 @@ void CDialogBuilder::ApplyWindowAttribute(CXmlAttributeUI attr, CPaintManagerUI*
 	}
 }
 
-CControlUI* CDialogBuilder::ParseControls(CXmlNodeUI root, CControlUI* pParent, CPaintManagerUI* pManager, CLangPackageUI *pkg)
+CControlUI* CDialogBuilder::ParseControls(CDuiXmlNode root, CControlUI* pParent, CPaintManagerUI* pManager, CLangPackageUI *pkg)
 {
 	IContainerUI* pContainer = NULL;
 	CControlUI* pReturn = NULL;
-	for( CXmlNodeUI node = root.first_child(); node; node = node.next_sibling() ) 
+	for( CDuiXmlNode node = root.first_child(); node; node = node.next_sibling() ) 
 	{
 		if(node.type() != ui_node_element) continue;
 
@@ -299,10 +299,10 @@ CControlUI* CDialogBuilder::ParseControls(CXmlNodeUI root, CControlUI* pParent, 
 		if (_tcsicmp(pstrClass, _T("Import")) == 0) continue;
 		if( _tcsicmp(pstrClass, _T("Include")) == 0 ) 
 		{
-			CXmlAttributeUI attrSource = node.attribute(_T("source"));
+			CDuiXmlAttribute attrSource = node.attribute(_T("source"));
 			if(!attrSource) continue;
 
-			CXmlAttributeUI attrCount = node.attribute(_T("count"));
+			CDuiXmlAttribute attrCount = node.attribute(_T("count"));
 			int count = attrCount.as_int(1);
 
 			for ( int i = 0; i < count; i++ ) 
@@ -343,7 +343,7 @@ CControlUI* CDialogBuilder::ParseControls(CXmlNodeUI root, CControlUI* pParent, 
 		//设计器模式创建自定义控件
 		if(pControl == NULL && (CPaintManagerUI::UIDESIGNMODE || CPaintManagerUI::UIDESIGNPREVIEW))
 		{
-			CXmlAttributeUI attr = node.attribute(_T("custombasedfrom"));
+			CDuiXmlAttribute attr = node.attribute(_T("custombasedfrom"));
 			if(attr)
 			{
 				CDuiString strClass;
@@ -398,7 +398,7 @@ CControlUI* CDialogBuilder::ParseControls(CXmlNodeUI root, CControlUI* pParent, 
 			// 注意：必须在 ApplyControls 之前从 XML 节点读取 theme 属性，
 			// 因为普通属性解析在后面，届时控件的 SetTheme 才会被调用。
 			{
-				CXmlAttributeUI themeAttr = node.attribute(_T("theme"));
+				CDuiXmlAttribute themeAttr = node.attribute(_T("theme"));
 				if( themeAttr ) {
 					pControl->SetTheme(themeAttr.as_string());
 				}
@@ -416,14 +416,14 @@ CControlUI* CDialogBuilder::ParseControls(CXmlNodeUI root, CControlUI* pParent, 
 		if( node.first_attribute() ) 
 		{
 			//first find style attribute  先设置style属性
-			CXmlAttributeUI attr = node.attribute(_T("style"));
+			CDuiXmlAttribute attr = node.attribute(_T("style"));
 			if(attr)
 			{
 				pControl->SetAttribute(attr.name(), attr.value());
 			}
 
 			// Set ordinary attributes， 设置除了style之外的属性
-			for( CXmlAttributeUI attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
+			for( CDuiXmlAttribute attr = node.first_attribute(); attr; attr=attr.next_attribute() ) {
 				if(_tcsicmp(attr.name(), _T("style")) != 0 && _tcsicmp(attr.name(), _T("theme")) != 0)
 					pControl->SetAttribute(attr.name(), attr.value());
 			}

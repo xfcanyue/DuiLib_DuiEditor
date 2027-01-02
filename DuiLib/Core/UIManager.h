@@ -252,8 +252,6 @@ public:
 	virtual void ReleaseRender();
 	bool IsNeedUpdate() const;
 	void NeedUpdate();
-	void LockUpdate(bool bLock);
-	bool IsLockUpdate();
 	void Invalidate();
 	void Invalidate(CDuiRect& rcItem);
 	virtual uiBool InvalidateRect(UIWND hWnd, const CDuiRect*lpRect, uiBool bErase) = 0;
@@ -578,7 +576,6 @@ protected:
 	CDuiRect m_rcCaption;
 	bool m_bFirstLayout;
 	bool m_bUpdateNeeded;
-	bool m_bLockUpdate;
 	bool m_bFocusNeeded;
 	bool m_bOffscreenPaint;
 	

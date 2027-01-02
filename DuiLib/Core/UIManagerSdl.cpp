@@ -379,7 +379,7 @@ bool CPaintManagerSdlUI::OnPaint(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 	bool bNeedSizeMsg = false;
 
 	SetPainting(true);
-	if (m_bUpdateNeeded && !m_bLockUpdate)
+	if (m_bUpdateNeeded)
 	{
 		m_bUpdateNeeded = false;
 		if (m_pRoot->IsUpdateNeeded())

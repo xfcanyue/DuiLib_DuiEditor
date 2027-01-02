@@ -22,8 +22,8 @@ public:
 	CMFCPropertyGridCtrl *m_pParentGrid;
 	CMFCPropertyGridProperty *m_pParentProp;
 
-	xml_document m_nodeImage;
-	xml_node	 m_nodedata;
+	CDuiXmlDocument m_nodeImage;
+	CDuiXmlNode	 m_nodedata;
 
 	CString m_strSelectedFile;
 	CStdPtrArray m_imageFrames;

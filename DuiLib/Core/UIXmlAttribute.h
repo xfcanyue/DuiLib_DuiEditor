@@ -3,20 +3,31 @@
 
 #pragma once
 
+namespace ui_pugi {
+	struct xml_attribute_struct;
+}
+
 namespace DuiLib {
 
-class UILIB_API CXmlAttributeUI
+class UILIB_API CDuiXmlAttribute
 {
 	
 public:
-	CXmlAttributeUI();
-	explicit CXmlAttributeUI(PVOID attr_struct);
+	CDuiXmlAttribute();
+	explicit CDuiXmlAttribute(ui_pugi::xml_attribute_struct* attr_struct);
 
-	typedef void (*unspecified_bool_type)(CXmlAttributeUI***);
+	typedef void (*unspecified_bool_type)(CDuiXmlAttribute***);
 	// Safe bool conversion operator
 	operator unspecified_bool_type() const;
 
 	bool operator!() const;
+
+	bool operator==(const CDuiXmlAttribute& r) const;
+	bool operator!=(const CDuiXmlAttribute& r) const;
+	bool operator<(const CDuiXmlAttribute& r) const;
+	bool operator>(const CDuiXmlAttribute& r) const;
+	bool operator<=(const CDuiXmlAttribute& r) const;
+	bool operator>=(const CDuiXmlAttribute& r) const;
 
 	bool empty() const;
 
@@ -24,6 +35,9 @@ public:
 	CDuiString value() const;
 
 	CDuiString	as_string(LPCTSTR def = _T("")) const;
+#ifdef _UNICODE
+	CDuiString	as_string(LPCSTR def) const;
+#endif
 	int			as_int(int def = 0) const;
 	unsigned int as_uint(unsigned int def = 0) const;
 	double		as_double(double def = 0) const;
@@ -39,6 +53,9 @@ public:
 	bool set_name(LPCWSTR rhs);
 
 	bool set_value(LPCTSTR rhs);
+#ifdef _UNICODE
+	bool set_value(LPCSTR rhs);
+#endif
 	bool set_value(int rhs);
 	bool set_value(unsigned int rhs);
 	bool set_value(long rhs);
@@ -49,20 +66,34 @@ public:
 	bool set_value(float rhs, int precision);
 	bool set_value(bool rhs);
 
+	// Editor metadata (DuiEditor extension)
+	bool set_tag(UINT_PTR uptr);
+	UINT_PTR get_tag();
+	bool set_pos(const CDuiXmlAttribute& attr);
+	bool set_name_start_pos(int pos);
+	int get_name_start_pos();
+	bool set_name_end_pos(int pos);
+	int get_name_end_pos();
+	bool set_value_start_pos(int pos);
+	int get_value_start_pos();
+	bool set_value_end_pos(int pos);
+	int get_value_end_pos();
 	bool set_value(CDuiPoint rhs);
 	bool set_value(CDuiSize rhs);
 	bool set_value(CDuiRect rhs);
 	bool set_uicolor(CDuiColor rhs);
 
 	// Get next/previous attribute in the attribute list of the parent node
-	CXmlAttributeUI next_attribute() const;
-	CXmlAttributeUI previous_attribute() const;
+	CDuiXmlAttribute next_attribute() const;
+	CDuiXmlAttribute previous_attribute() const;
 
 	// Get internal pointer
-	PVOID internal_object() const;
+	ui_pugi::xml_attribute_struct* internal_object() const;
 protected:
-	PVOID _attr; //xml_attribute_struct*
+	ui_pugi::xml_attribute_struct* _attr;
 };
+
+typedef CDuiXmlAttribute CXmlAttributeUI;
 
 } // namespace DuiLib
 

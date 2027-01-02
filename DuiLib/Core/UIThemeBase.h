@@ -39,12 +39,12 @@ public:
 	CDuiString GetName() const;
 
 	//获取唯一节点，若是不存在，创建新的
-	CXmlNodeUI GetNode(LPCTSTR sNodeName);
+	CDuiXmlNode GetNode(LPCTSTR sNodeName);
 	//增加新的节点
-	CXmlNodeUI AddNode(LPCTSTR sNodeName);
+	CDuiXmlNode AddNode(LPCTSTR sNodeName);
 
 	//设置节点的属性
-	void SetAttr(CXmlNodeUI node, LPCTSTR sName, LPCTSTR sValue);
+	void SetAttr(CDuiXmlNode node, LPCTSTR sName, LPCTSTR sValue);
 
 	//应用主题
 	void ApplyFont(CPaintManagerUI* pManager);
@@ -56,7 +56,7 @@ protected:
 
 private:
 	CDuiString m_sName;
-	CXmlDocumentUI m_xml;
+	CDuiXmlDocument m_xml;
 	bool m_bImageMapBuilt;
 	bool m_bColorMapBuilt;
 

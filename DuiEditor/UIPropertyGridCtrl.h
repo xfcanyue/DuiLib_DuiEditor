@@ -94,21 +94,21 @@ public:
 	void SetPropListFont();
 
 	CString m_strFilter;
-	void InitProp(xml_node TreeNode);
+	void InitProp(CDuiXmlNode TreeNode);
 
-	void InsertDuiLibProperty(xml_node TreeNode, xml_node node, CMFCPropertyGridProperty* pGroupParent);
+	void InsertDuiLibProperty(CDuiXmlNode TreeNode, CDuiXmlNode node, CMFCPropertyGridProperty* pGroupParent);
 	void OnOpenFontDialog(CUIPropertyGridFontProperty *pfntProp);
 
 	virtual void OnPropertyChanged(CMFCPropertyGridProperty* pProp) const;
 	void OnPropertyFontChangedFromFontDialog(CUIPropertyGridFontProperty* pProp) const;
 
-	BOOL IsRepeatName(xml_node nodeDoc, LPCTSTR lpszName) const;
-	BOOL IsRepeatResourceID(xml_node nodeDoc, int resID) const;
+	BOOL IsRepeatName(CDuiXmlNode nodeDoc, LPCTSTR lpszName) const;
+	BOOL IsRepeatResourceID(CDuiXmlNode nodeDoc, int resID) const;
 	//获取相关属性的那个格子
 	CMFCPropertyGridProperty *GetAttributeCell(LPCTSTR attrName);
 
-	xml_node GetXmlNode() const { return m_TreeNode; }
-	xml_node m_TreeNode;
+	CDuiXmlNode GetXmlNode() const { return m_TreeNode; }
+	CDuiXmlNode m_TreeNode;
 
 	void SetModifyPropertyFlag(CMFCPropertyGridProperty *pProp);
 	BOOL IsSetModifyPropertyFlag() { return m_bSetModifyPropertyFlag; }
@@ -123,7 +123,7 @@ private:
 	CUIManager *m_pUIManager;
 	BOOL m_bSetModifyPropertyFlag;
 protected:
-	void _initProp(xml_node nodeProperty);
+	void _initProp(CDuiXmlNode nodeProperty);
 	BOOL _isRepeatProperty(LPCTSTR propName);
 private:
 	CMFCPropertyGridProperty *m_pPropFocused;

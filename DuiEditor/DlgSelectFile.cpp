@@ -174,8 +174,8 @@ void CDlgSelectFile::OnExportRes()
 	fileDlg.m_ofn.lStructSize = 88;
 	if(fileDlg.DoModal() != IDOK)	return;
 
-	xml_document xmlRes;
-	xml_node rootRes = xmlRes.child_auto("Res");
+	CDuiXmlDocument xmlRes;
+	CDuiXmlNode rootRes = xmlRes.child_auto("Res");
 
 	//第一次写入Xml文件名，这其实是给所有Xml文件定义别名
 	int rows = m_fileList.GetCount();
@@ -202,9 +202,9 @@ void CDlgSelectFile::OnExportRes()
 			CString idName = fileName;
 			CString pathName = fileName;
 
-			xml_node nodeXml = rootRes.append_child("Xml");
-			nodeXml.attribute_auto("id").set_value(T2XML(idName));
-			nodeXml.attribute_auto("path").set_value(T2XML(pathName));
+			CDuiXmlNode nodeXml = rootRes.append_child("Xml");
+			nodeXml.attribute_auto("id").set_value(idName);
+			nodeXml.attribute_auto("path").set_value(pathName);
 		}	
 	}
 
@@ -238,9 +238,9 @@ void CDlgSelectFile::OnExportRes()
 			CString idName = fileName;
 			CString pathName = fileName;
 
-			xml_node nodeXml = rootRes.append_child("Image");
-			nodeXml.attribute_auto("id").set_value(T2XML(idName));
-			nodeXml.attribute_auto("value").set_value(T2XML(pathName));
+			CDuiXmlNode nodeXml = rootRes.append_child("Image");
+			nodeXml.attribute_auto("id").set_value(idName);
+			nodeXml.attribute_auto("value").set_value(pathName);
 		}	
 	}
 
@@ -254,8 +254,8 @@ void CDlgSelectFile::OnExportLang()
 	fileDlg.m_ofn.lStructSize = 88;
 	if(fileDlg.DoModal() != IDOK)	return;
 
-	xml_document xmlLang;
-	xml_node rootLang = xmlLang.child_auto("Res");
+	CDuiXmlDocument xmlLang;
+	CDuiXmlNode rootLang = xmlLang.child_auto("Res");
 
 	int rows = m_fileList.GetCount();
 	for (int i=0; i<rows; i++)
@@ -263,9 +263,9 @@ void CDlgSelectFile::OnExportLang()
 		CString fileName;
 		m_fileList.GetText(i, fileName);
 
-		xml_document xml;
-		xml_parse_result ret = xml.load_file(fileName);
-		if(ret.status != pugi::status_ok)
+		CDuiXmlDocument xml;
+		CDuiXmlParseResult ret = xml.load_file(fileName);
+		if(ret.status != CDuiXmlParseResult::status_ok)
 		{
 			AfxMessageBox(fileName + _T(" 读取文件失败"));
 			continue;
@@ -276,52 +276,52 @@ void CDlgSelectFile::OnExportLang()
 	xmlLang.save_file(fileDlg.GetPathName());
 }
 
-void CDlgSelectFile::_buildLangPackage(xml_node rootLang, xml_node nodeSkin)
+void CDlgSelectFile::_buildLangPackage(CDuiXmlNode rootLang, CDuiXmlNode nodeSkin)
 {
-	CString text = XML2T(nodeSkin.attribute(XTEXT("text")).as_string());
-	CString tooltip = XML2T(nodeSkin.attribute(XTEXT("tooltip")).as_string());
-	CString tipvalue = XML2T(nodeSkin.attribute(XTEXT("tipvalue")).as_string());
-	BOOL bResourceText = nodeSkin.attribute(XTEXT("resourcetext")).as_bool();
+	CString text = nodeSkin.attribute("text").as_string().GetData();
+	CString tooltip = nodeSkin.attribute("tooltip").as_string().GetData();
+	CString tipvalue = nodeSkin.attribute("tipvalue").as_string().GetData();
+	BOOL bResourceText = nodeSkin.attribute("resourcetext").as_bool();
 	if(bResourceText)
 	{
 		if(!text.IsEmpty())
 		{
 			//已经存在的文本不要重复写入
-			xml_node nodeFind = rootLang.find_child_by_attribute("Text", "id", T2XML(text));
+			CDuiXmlNode nodeFind = rootLang.find_child_by_attribute("Text", "id", text);
 			if(!nodeFind)
 			{
-				xml_node nodeLang = rootLang.append_child("Text");
-				nodeLang.attribute_auto("id").set_value(T2XML(text));
-				nodeLang.attribute_auto("value").set_value(T2XML(text));
+				CDuiXmlNode nodeLang = rootLang.append_child("Text");
+				nodeLang.attribute_auto("id").set_value(text);
+				nodeLang.attribute_auto("value").set_value(text);
 			}		
 		}
 
 		if(!tooltip.IsEmpty())
 		{
 			//已经存在的文本不要重复写入
-			xml_node nodeFind = rootLang.find_child_by_attribute("Text", "id", T2XML(tooltip));
+			CDuiXmlNode nodeFind = rootLang.find_child_by_attribute("Text", "id", tooltip);
 			if(!nodeFind)
 			{
-				xml_node nodeLang = rootLang.append_child("Text");
-				nodeLang.attribute_auto("id").set_value(T2XML(tooltip));
-				nodeLang.attribute_auto("value").set_value(T2XML(tooltip));
+				CDuiXmlNode nodeLang = rootLang.append_child("Text");
+				nodeLang.attribute_auto("id").set_value(tooltip);
+				nodeLang.attribute_auto("value").set_value(tooltip);
 			}		
 		}
 
 		if(!tipvalue.IsEmpty())
 		{
 			//已经存在的文本不要重复写入
-			xml_node nodeFind = rootLang.find_child_by_attribute("Text", "id", T2XML(tipvalue));
+			CDuiXmlNode nodeFind = rootLang.find_child_by_attribute("Text", "id", tipvalue);
 			if(!nodeFind)
 			{
-				xml_node nodeLang = rootLang.append_child("Text");
-				nodeLang.attribute_auto("id").set_value(T2XML(tipvalue));
-				nodeLang.attribute_auto("value").set_value(T2XML(tipvalue));
+				CDuiXmlNode nodeLang = rootLang.append_child("Text");
+				nodeLang.attribute_auto("id").set_value(tipvalue);
+				nodeLang.attribute_auto("value").set_value(tipvalue);
 			}		
 		}
 	}
 
-	for (xml_node node = nodeSkin.first_child(); node; node=node.next_sibling())
+	for (CDuiXmlNode node = nodeSkin.first_child(); node; node=node.next_sibling())
 	{
 		_buildLangPackage(rootLang, node);
 	}	
@@ -351,9 +351,9 @@ void CDlgSelectFile::OnExportName()
 		CString fileName;
 		m_fileList.GetText(i, fileName);
 
-		xml_document xml;
-		xml_parse_result ret = xml.load_file(fileName);
-		if(ret.status != pugi::status_ok)
+		CDuiXmlDocument xml;
+		CDuiXmlParseResult ret = xml.load_file(fileName);
+		if(ret.status != CDuiXmlParseResult::status_ok)
 		{
 			AfxMessageBox(fileName + _T(" 读取文件失败"));
 			continue;
@@ -396,7 +396,7 @@ void CDlgSelectFile::OnExportName()
 	f.Close();
 }
 
-void CDlgSelectFile::_buildNameMacroFile(CFile &f, xml_node nodeSkin)
+void CDlgSelectFile::_buildNameMacroFile(CFile &f, CDuiXmlNode nodeSkin)
 {
 	//Font不要导出
 	if(CompareString(nodeSkin.name(), "Font"))
@@ -406,10 +406,10 @@ void CDlgSelectFile::_buildNameMacroFile(CFile &f, xml_node nodeSkin)
 	if(CompareString(nodeSkin.name(), "Default"))
 		return;
 
-	xml_attribute attr = nodeSkin.attribute(XTEXT("name"));
+	CDuiXmlAttribute attr = nodeSkin.attribute("name");
 	if(attr)
 	{
-		CString sName = XML2T(attr.as_string());
+		CString sName = attr.as_string().GetData();
 		if(!sName.IsEmpty())
 		{
 			CString sMacroName = sName;
@@ -422,7 +422,7 @@ void CDlgSelectFile::_buildNameMacroFile(CFile &f, xml_node nodeSkin)
 		}
 	}
 
-	for (xml_node node = nodeSkin.first_child(); node; node=node.next_sibling())
+	for (CDuiXmlNode node = nodeSkin.first_child(); node; node=node.next_sibling())
 	{
 		_buildNameMacroFile(f, node);
 	}	
@@ -437,7 +437,7 @@ void CDlgSelectFile::_WriteNameMacroFile(CFile &f, CString &sMacroName, CString 
 	m_arrMacroName.Add(sMacroName, true);
 
 	CStringA sWrite;
-	sWrite.Format("#define %s", LST2A(sMacroName));
+	sWrite.Format("#define %s", CDuiStringA((LPCTSTR)(sMacroName)).GetData());
 
 	//加入一些制表符，让文件好看点
 	int tTimes = 12 - sWrite.GetLength()/4;
@@ -449,7 +449,7 @@ void CDlgSelectFile::_WriteNameMacroFile(CFile &f, CString &sMacroName, CString 
 			sWrite += "\t";
 	}
 	sWrite += "_T(\"";
-	sWrite += LST2A(sName);
+	sWrite += CDuiStringA((LPCTSTR)(sName)).GetData();
 	sWrite += "\")";
 	sWrite += "\r\n";
 	f.Write(sWrite, sWrite.GetLength());

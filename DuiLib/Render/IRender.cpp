@@ -11,15 +11,18 @@
 #	if _MSC_VER <= 1600
 static double roundf(double r){ return (r > 0.0) ? floor(r + 0.5) : ceil(r - 0.5);}
 #	endif
+#	if _MSC_VER < 1800
+static int isnan(float a){ return a != a; }
+#	endif
 #endif
 #define STB_IMAGE_IMPLEMENTATION
-#include "../Utils/stb_image.h"
+#include "../../3rd/stb/stb_image.h"
 #define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "../Utils/stb_image_write.h"
+#include "../../3rd/stb/stb_image_write.h"
 #define NANOSVG_IMPLEMENTATION
-#include "../Utils/nanosvg.h"
+#include "../../3rd/nanosvg/nanosvg.h"
 #define NANOSVGRAST_IMPLEMENTATION
-#include "../Utils/nanosvgrast.h"
+#include "../../3rd/nanosvg/nanosvgrast.h"
 #include <string>
 #include <vector>
 #include <math.h>
@@ -1104,8 +1107,8 @@ void UIImageAttr::EnsureParsed(CPaintManagerUI* pManager)
 	const int nDpi = pManager->GetDPIObj()->GetDPI();
 	if (m_dpi == nDpi) return;
 
-	Parse(m_sAttrString.GetData(), pManager);
-	Parse(m_sAttrModify.GetData(), pManager);
+	Parse(m_sAttrString, pManager);
+	Parse(m_sAttrModify, pManager);
 	m_dpi = nDpi;
 }
 
@@ -1165,7 +1168,7 @@ UIImage* UIImageAttr::GetImage(CPaintManagerUI* pManager, const CDuiRect *rcTarg
 	// 内置主题资源：inner:: 前缀走内置 SVG 表，不读磁盘
 	const TThemeFile* pSvg = NULL;
 	if (m_sFileName.Find(_T("inner::")) == 0)
-		pSvg = CThemeManager::Instance().FindThemeFile(m_sFileName.GetData());
+		pSvg = CThemeManager::Instance().FindThemeFile(m_sFileName);
 	if (pSvg)
 	{
 		CDuiStringUtf8 utf8 = pSvg->sContent;
@@ -1237,24 +1240,24 @@ void UIImageAttr::Parse(LPCTSTR pStrImage, CPaintManagerUI* pManager)
 	{
 		const TThemeIcon* pThemeIcon = CThemeManager::Instance().FindThemeIcon(pResolved);
 		if (pThemeIcon != NULL && !pThemeIcon->sImage.IsEmpty())
-			pResolved = pThemeIcon->sImage.GetData();
+			pResolved = pThemeIcon->sImage;
 	}
 
 	CDuiString sFileName;
 
-	CXmlDocumentUI xml;
+	CDuiXmlDocument xml;
 	CDuiString sxml = _T("<Item ");
 	sxml += pResolved;
 	sxml += _T("/>");
-	bool ret = xml.load_string(sxml.toString());
+	bool ret = xml.load_string(sxml);
 	if (!ret)
 	{
 		sFileName = pResolved;
 	}
 	else
 	{
-		CXmlNodeUI node = xml.child(_T("Item"));
-		CXmlAttributeUI attr;
+		CDuiXmlNode node = xml.child(_T("Item"));
+		CDuiXmlAttribute attr;
 
 		//文件名：显式 file= 或 res= 才覆盖；修正串不含 file= 时，保持 m_sFileName 不变
 		if (attr = node.attribute(_T("file")))
@@ -1359,13 +1362,13 @@ void UIImageAttr::Parse(LPCTSTR pStrImage, CPaintManagerUI* pManager)
 		if (attr = node.attribute(_T("align"))) 
 		{
 			CDuiString sAlign = attr.as_string();
-			if (_tcsicmp(sAlign.GetData(), _T("left")) == 0) 
+			if (_tcsicmp(sAlign, _T("left")) == 0) 
 			{
 				m_uAlign &= ~(DT_CENTER | DT_RIGHT); m_uAlign |= DT_LEFT;
-			} else if (_tcsicmp(sAlign.GetData(), _T("right")) == 0) 
+			} else if (_tcsicmp(sAlign, _T("right")) == 0) 
 			{
 				m_uAlign &= ~(DT_LEFT | DT_CENTER); m_uAlign |= DT_RIGHT;
-			} else if (_tcsicmp(sAlign.GetData(), _T("center")) == 0) 
+			} else if (_tcsicmp(sAlign, _T("center")) == 0) 
 			{
 				m_uAlign &= ~(DT_LEFT | DT_RIGHT); m_uAlign |= DT_CENTER;
 			}
@@ -1373,15 +1376,15 @@ void UIImageAttr::Parse(LPCTSTR pStrImage, CPaintManagerUI* pManager)
 		if (attr = node.attribute(_T("valign"))) 
 		{
 			CDuiString sValign = attr.as_string();
-			if (_tcsicmp(sValign.GetData(), _T("top")) == 0) 
+			if (_tcsicmp(sValign, _T("top")) == 0) 
 			{
 				m_uAlign &= ~(DT_BOTTOM | DT_VCENTER); m_uAlign |= DT_TOP;
 			} 
-			else if (_tcsicmp(sValign.GetData(), _T("bottom")) == 0) 
+			else if (_tcsicmp(sValign, _T("bottom")) == 0) 
 			{
 				m_uAlign &= ~(DT_TOP | DT_VCENTER); m_uAlign |= DT_BOTTOM;
 			} 
-			else if (_tcsicmp(sValign.GetData(), _T("vcenter")) == 0) 
+			else if (_tcsicmp(sValign, _T("vcenter")) == 0) 
 			{
 				m_uAlign &= ~(DT_TOP | DT_BOTTOM); m_uAlign |= DT_VCENTER;
 			}
@@ -1412,7 +1415,7 @@ void UIImageAttr::Parse(LPCTSTR pStrImage, CPaintManagerUI* pManager)
 
 uiBool UIImageAttr::IsSvgImg() const
 {
-	LPCTSTR pstrFile = m_sFileName.GetData();
+	LPCTSTR pstrFile = m_sFileName;
 	const int nLen = (int)_tcslen(pstrFile);
 	return nLen > 4 && _tcsicmp(pstrFile + nLen - 4, _T(".svg")) == 0;
 }

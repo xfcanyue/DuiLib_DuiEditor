@@ -31,7 +31,7 @@ static void CALLBACK ScriptMessageCallback(TScriptMessage *msg, UINT_PTR userdat
 	}
 	else if(msg->type == usMsg_Message)
 	{
-		InsertMsg(LSA2T(msg->message));
+		InsertMsg(CDuiString(msg->message));
 	}
 	else if(msg->type == usMsg_RunEnd)
 	{	
@@ -334,7 +334,7 @@ void CScriptEditorView::AutoIndentation(char ch)
 
 void CScriptEditorView::AutoCompletion(int ich)
 {
-	CStringA str = LSUTF82A(&ich);
+	CDuiStringA str = CDuiStringUtf8((LPCSTR)(&ich)).convert_to_ansi();
 	char ch = str.GetAt(0);
 	if((BYTE)ch > 127) return;
 
@@ -388,7 +388,7 @@ void CScriptEditorView::AutoCompletionShow2()
 	int startPos = sci.sci_WordStartPosition(pos, TRUE);
 	int endPos = sci.sci_WordEndPosition(pos, TRUE);
 	sci.sci_GetTextRange(startPos, endPos, strWord);
-	strWord = LSUTF82A(strWord);
+	strWord = CDuiStringUtf8((LPCSTR)(strWord)).convert_to_ansi().GetData();
 
 	CStringA strShow;
 	strShow = m_lexer.GetLexerText(m_strTextCode, pos, strWord).c_str();
@@ -405,7 +405,7 @@ void CScriptEditorView::CallTips(int pos)
 	int startPos = sci.sci_WordStartPosition(pos, TRUE);
 	int endPos = sci.sci_WordEndPosition(pos, TRUE);
 	sci.sci_GetTextRange(startPos, endPos, strWord);
-	strWord = LSUTF82A(strWord);
+	strWord = CDuiStringUtf8((LPCSTR)(strWord)).convert_to_ansi().GetData();
 
 	char ch = sci.sci_GetCharAt(startPos-1);
 	if(ch == '.')
@@ -414,7 +414,7 @@ void CScriptEditorView::CallTips(int pos)
 		int startPos2 = sci.sci_WordStartPosition(startPos-2, TRUE);
 		int endPos2 = sci.sci_WordEndPosition(startPos-2, TRUE);
 		sci.sci_GetTextRange(startPos2, endPos2, strClass);
-		strClass = LSUTF82A(strClass);
+		strClass = CDuiStringUtf8((LPCSTR)(strClass)).convert_to_ansi().GetData();
 		strTips = m_lexer.GetMethodTips(strClass, strWord).c_str();
 	}
 	else
@@ -836,18 +836,18 @@ LRESULT CScriptEditorView::OnRefreshStack(WPARAM wparam, LPARAM lparam)
 		asIScriptFunction *fun = ctx->GetFunction(n);
 
 		CString strTitle;
-		strTitle.Format(_T("ջ %s"), LSUTF82T(fun->GetDeclaration(true)));
+		strTitle.Format(_T("ջ %s"), CDuiString(CDuiStringUtf8((LPCSTR)(fun->GetDeclaration(true)))).GetData());
 		CMFCPropertyGridProperty* pGroup = new CMFCPropertyGridProperty(strTitle);
 
 		for (asUINT i=0; i<fun->GetVarCount(); i++)
 		{
 			if(ctx->IsVarInScope(i)) 
 			{	
-				CString name = LSUTF82T(fun->GetVarDecl(i));
-				//CString val = LSUTF82T(VariantToString(ctx->GetAddressOfVar(i), ctx->GetVarTypeId(i), false, ctx->GetEngine()));
+				CString name = CDuiString(CDuiStringUtf8((LPCSTR)(fun->GetVarDecl(i)))).GetData();
+				//CString val = CDuiString(CDuiStringUtf8((LPCSTR)(VariantToString(ctx->GetAddressOfVar(i), ctx->GetVarTypeId(i), false, ctx->GetEngine()))));
 				int nVarTypeId = 0;
 				ctx->GetVar(i,n,NULL, &nVarTypeId);
-				CString val = LSUTF82T(VariantToString(ctx->GetAddressOfVar(i), nVarTypeId, false, ctx->GetEngine()));
+				CString val = CDuiString(CDuiStringUtf8((LPCSTR)(VariantToString(ctx->GetAddressOfVar(i), nVarTypeId, false, ctx->GetEngine())))).GetData();
 
 				CMFCPropertyGridProperty* pProp = new CMFCPropertyGridProperty(_T(""),  _T(""), _T(""));
 				pProp->AllowEdit(FALSE);
@@ -868,8 +868,8 @@ LRESULT CScriptEditorView::OnRefreshStack(WPARAM wparam, LPARAM lparam)
 		const char *vname;
 		int typeId;
 		mod->GetGlobalVar(n, &vname, 0, &typeId);
-		CString name = LSUTF82T(mod->GetGlobalVarDeclaration(n));
-		CString val = LSUTF82T(VariantToString(mod->GetAddressOfGlobalVar(n), typeId, false, (asIScriptEngine *)m_pHelper->GetEngine()));
+		CString name = CDuiString(CDuiStringUtf8((LPCSTR)(mod->GetGlobalVarDeclaration(n)))).GetData();
+		CString val = CDuiString(CDuiStringUtf8((LPCSTR)(VariantToString(mod->GetAddressOfGlobalVar(n), typeId, false, (asIScriptEngine *)m_pHelper->GetEngine())))).GetData();
 		CMFCPropertyGridProperty* pProp = new CMFCPropertyGridProperty(_T(""),  _T(""), _T(""));
 		pProp->AllowEdit(FALSE);
 		pProp->SetName(name);
@@ -987,7 +987,7 @@ CStringA CScriptEditorView::VariantToString(void *value, asUINT typeId, int expa
 			if(strcmp(type->GetName(), "string") == 0)
 			{
 				CDuiString *sValue = (CDuiString *)value;
-				CStringA ss = LST2A(sValue->GetData());
+				CDuiStringA ss = sValue->convert_to_ansi();
 				s << ss;
 			}
 			else if( type->GetFlags() & asOBJ_REF )

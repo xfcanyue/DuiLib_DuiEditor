@@ -164,11 +164,11 @@ void CMyStatusBar::OnDrawXmlUpdateStatus(CDC* pDC, CMFCStatusBarPaneInfo* pPane)
 	CUIManager *pManager = pMain->GetActiveUIManager();
 	if(!pManager) return;
 	if(!pManager->GetCodeView()) return;
-	xml_parse_result *pret = pManager->GetCodeView()->GetParseResult();
+	CDuiXmlParseResult *pret = pManager->GetCodeView()->GetParseResult();
 
 	CRect rect = pPane->rect;
 	rect.OffsetRect(2, 2);
-	if(pret->status == pugi::status_ok)
+	if(pret->status == CDuiXmlParseResult::status_ok)
 		DrawIconEx(pDC->GetSafeHdc(),rect.left,rect.top,m_hIconXmlOk,16,16,0,NULL,DI_NORMAL);
 	else
 		DrawIconEx(pDC->GetSafeHdc(),rect.left,rect.top,m_hIconXmlErr,16,16,0,NULL,DI_NORMAL);
@@ -195,14 +195,14 @@ INT_PTR CMyStatusBar::OnToolHitTest(CPoint point, TOOLINFO* pTI) const
 	CMainFrame *pMain = (CMainFrame *)AfxGetMainWnd();
 	CUIManager *pManager = pMain->GetActiveUIManager();
 	if(!pManager) return nHit;
-	xml_parse_result *pret = pManager->GetCodeView()->GetParseResult();
+	CDuiXmlParseResult *pret = pManager->GetCodeView()->GetParseResult();
 
 	int row = pManager->GetCodeView()->GetSciWnd()->sci_LineFromPosition(pret->offset);
 	int col = pret->offset - pManager->GetCodeView()->GetSciWnd()->sci_PositionFromLine(row);
-	if(pret->status != pugi::status_ok)
-		strTipText.Format(_T("行: %d, 列: %d, 位置: %d, 错误信息: %s"), row+1, col+1, pret->offset, LSA2T(pret->description()));
+	if(pret->status != CDuiXmlParseResult::status_ok)
+		strTipText.Format(_T("行: %d, 列: %d, 位置: %d, 错误信息: %s"), row+1, col+1, pret->offset, CDuiString(pret->description()).GetData());
 	else
-		strTipText = LSA2T(pret->description());
+		strTipText = CDuiString(pret->description()).GetData();
 
 	if (pTI != NULL)
 	{

@@ -363,14 +363,14 @@ void CScriptLexer::ParseToken(const char *szCode, int nCodeLen)
 		{
 		case asTC_UNKNOWN:
 			{
-				//InsertMsg(LSUTF82T(tcName) + _T(" asTC_UNKNOWN"));
+				//InsertMsg(CDuiString(CDuiStringUtf8((LPCSTR)(tcName))) + _T(" asTC_UNKNOWN"));
 				lastTC = asTC_UNKNOWN;
 				lastTcName.Empty();
 			}
 			break;
 		case asTC_KEYWORD:
 			{
-				//InsertMsg(LSUTF82T(tcName) + _T(" asTC_KEYWORD"));
+				//InsertMsg(CDuiString(CDuiStringUtf8((LPCSTR)(tcName))) + _T(" asTC_KEYWORD"));
 				
 				if(IsDataTypeIdentifier(tcName))
 				{
@@ -394,18 +394,18 @@ void CScriptLexer::ParseToken(const char *szCode, int nCodeLen)
 			break;
 		case asTC_VALUE:
 			{
-				//InsertMsg(LSUTF82T(tcName) + _T(" asTC_VALUE"));
+				//InsertMsg(CDuiString(CDuiStringUtf8((LPCSTR)(tcName))) + _T(" asTC_VALUE"));
 				lastTC = asTC_UNKNOWN;
 				lastTcName.Empty();
 			}
 			break;
 		case asTC_IDENTIFIER:
 			{
-				//InsertMsg(LSUTF82T(tcName) + _T(" asTC_IDENTIFIER"));
+				//InsertMsg(CDuiString(CDuiStringUtf8((LPCSTR)(tcName))) + _T(" asTC_IDENTIFIER"));
 
 				if(IsDataTypeIdentifier(lastTcName))
 				{
-					//InsertMsgV(_T("定义变量 %s"), LSUTF82T(tcName));
+					//InsertMsgV(_T("定义变量 %s"), CDuiString(CDuiStringUtf8((LPCSTR)(tcName))));
 					tagMyIdentifier *p = new tagMyIdentifier;
 					p->Type = 3;
 					p->strName = tcName;
@@ -415,7 +415,7 @@ void CScriptLexer::ParseToken(const char *szCode, int nCodeLen)
 				}
 				else if(IsClass(lastTcName))
 				{
-					//InsertMsgV(_T("定义变量 %s"), LSUTF82T(tcName));
+					//InsertMsgV(_T("定义变量 %s"), CDuiString(CDuiStringUtf8((LPCSTR)(tcName))));
 					tagMyIdentifier *p = new tagMyIdentifier;
 					p->Type = 5;
 					p->strName = tcName;
@@ -432,14 +432,14 @@ void CScriptLexer::ParseToken(const char *szCode, int nCodeLen)
 			break;
 		case asTC_COMMENT:
 			{
-				//InsertMsg(LSUTF82T(tcName) + _T(" asTC_COMMENT"));
+				//InsertMsg(CDuiString(CDuiStringUtf8((LPCSTR)(tcName))) + _T(" asTC_COMMENT"));
 				lastTC = asTC_UNKNOWN;
 				lastTcName.Empty();
 			}
 			break;
 		case asTC_WHITESPACE:
 			{
-				//InsertMsg(LSUTF82T(tcName) + _T(" asTC_WHITESPACE"));
+				//InsertMsg(CDuiString(CDuiStringUtf8((LPCSTR)(tcName))) + _T(" asTC_WHITESPACE"));
 			}
 			break;
 		}

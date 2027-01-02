@@ -540,7 +540,7 @@ CUIAppConfig::~CUIAppConfig()
 
 }
 
-CXmlNodeUI CUIAppConfig::GetRoot()
+CDuiXmlNode CUIAppConfig::GetRoot()
 {
 	return m_xml.root().child_auto(UIGetApp()->GetAppName());
 }
@@ -558,111 +558,111 @@ void CUIAppConfig::SaveConfig()
 	m_xml.save_to_default_file();
 }
 
-uiBool CUIAppConfig::SaveControl(CXmlNodeUI nodeParent, CEditUI *pControl)
+uiBool CUIAppConfig::SaveControl(CDuiXmlNode nodeParent, CEditUI *pControl)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI node = nodeParent.child_auto(pControl->GetName());
+	CDuiXmlNode node = nodeParent.child_auto(pControl->GetName());
 	node.attribute_auto(_T("text")).set_value(pControl->GetText());
 	return uiTrue;
 }
 
-uiBool CUIAppConfig::LoadControl(CXmlNodeUI nodeParent, CEditUI *pControl, LPCTSTR szDefault)
+uiBool CUIAppConfig::LoadControl(CDuiXmlNode nodeParent, CEditUI *pControl, LPCTSTR szDefault)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI node = nodeParent.child(pControl->GetName());
+	CDuiXmlNode node = nodeParent.child(pControl->GetName());
 	pControl->SetText(node.attribute(_T("text")).as_string(szDefault));
 	return uiTrue;
 }
 
-uiBool CUIAppConfig::SaveControl(CXmlNodeUI nodeParent, CRichEditUI *pControl)
+uiBool CUIAppConfig::SaveControl(CDuiXmlNode nodeParent, CRichEditUI *pControl)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI node = nodeParent.child_auto(pControl->GetName());
+	CDuiXmlNode node = nodeParent.child_auto(pControl->GetName());
 	node.attribute_auto(_T("text")).set_value(pControl->GetText());
 	return uiTrue;
 }
 
-uiBool CUIAppConfig::LoadControl(CXmlNodeUI nodeParent, CRichEditUI *pControl, LPCTSTR szDefault)
+uiBool CUIAppConfig::LoadControl(CDuiXmlNode nodeParent, CRichEditUI *pControl, LPCTSTR szDefault)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI node = nodeParent.child(pControl->GetName());
+	CDuiXmlNode node = nodeParent.child(pControl->GetName());
 	pControl->SetText(node.attribute(_T("text")).as_string(szDefault));
 	return uiTrue;
 }
 
-uiBool CUIAppConfig::SaveControl(CXmlNodeUI nodeParent, CComboUI *pControl, uiBool bSaveItems)
+uiBool CUIAppConfig::SaveControl(CDuiXmlNode nodeParent, CComboUI *pControl, uiBool bSaveItems)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI nodeCombo = nodeParent.child_auto(pControl->GetName());
+	CDuiXmlNode nodeCombo = nodeParent.child_auto(pControl->GetName());
 	nodeCombo.attribute_auto(_T("text")).set_value(pControl->GetText());
 
-	CXmlNodeUI nodeItem = nodeCombo.child_auto(_T("Item"));
+	CDuiXmlNode nodeItem = nodeCombo.child_auto(_T("Item"));
 	while(nodeItem.first_child()) { nodeItem.remove_child(nodeItem.first_child()); }
 
 	for (int i=0; i<pControl->GetCount(); i++)
 	{
 		CControlUI *pItem = pControl->GetItemAt(i);
-		CXmlNodeUI node = nodeItem.append_child(_T("Item"));
+		CDuiXmlNode node = nodeItem.append_child(_T("Item"));
 		node.attribute_auto(_T("text")).set_value(pItem->GetText());
 	}
 	return uiTrue;
 }
 
-uiBool CUIAppConfig::LoadControl(CXmlNodeUI nodeParent, CComboUI *pControl, LPCTSTR szDefault, uiBool bLoadItems)
+uiBool CUIAppConfig::LoadControl(CDuiXmlNode nodeParent, CComboUI *pControl, LPCTSTR szDefault, uiBool bLoadItems)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI nodeCombo = nodeParent.child_auto(pControl->GetName());
+	CDuiXmlNode nodeCombo = nodeParent.child_auto(pControl->GetName());
 	pControl->SetText(nodeCombo.attribute_auto(_T("text")).as_string(szDefault));
 
 	CComboExUI *pCombo = (CComboExUI *)pControl;
-	CXmlNodeUI nodeItem = nodeCombo.child(_T("Item"));
-	for (CXmlNodeUI node=nodeItem.child(_T("Item")); node; node=node.next_sibling(_T("Item")))
+	CDuiXmlNode nodeItem = nodeCombo.child(_T("Item"));
+	for (CDuiXmlNode node=nodeItem.child(_T("Item")); node; node=node.next_sibling(_T("Item")))
 	{
 		pCombo->AddString(node.attribute_auto(_T("text")).as_string());
 	}
 	return uiTrue;
 }
 
-uiBool CUIAppConfig::SaveControl(CXmlNodeUI nodeParent, CComboExUI *pControl, uiBool bSaveItems)
+uiBool CUIAppConfig::SaveControl(CDuiXmlNode nodeParent, CComboExUI *pControl, uiBool bSaveItems)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI nodeCombo = nodeParent.child_auto(pControl->GetName());
+	CDuiXmlNode nodeCombo = nodeParent.child_auto(pControl->GetName());
 	nodeCombo.attribute_auto(_T("text")).set_value(pControl->GetText());
 
 	if(bSaveItems)
 	{
-		CXmlNodeUI nodeItem = nodeCombo.child_auto(_T("Item"));
+		CDuiXmlNode nodeItem = nodeCombo.child_auto(_T("Item"));
 		while(nodeItem.first_child()) { nodeItem.remove_child(nodeItem.first_child()); }
 
 		for (int i=0; i<pControl->GetCount(); i++)
 		{
 			CControlUI *pItem = pControl->GetItemAt(i);
-			CXmlNodeUI node = nodeItem.append_child(_T("Item"));
+			CDuiXmlNode node = nodeItem.append_child(_T("Item"));
 			node.attribute_auto(_T("text")).set_value(pItem->GetText());
 		}
 	}
 	return uiTrue;
 }
 
-uiBool CUIAppConfig::LoadControl(CXmlNodeUI nodeParent, CComboExUI *pControl, LPCTSTR szDefault, uiBool bLoadItems)
+uiBool CUIAppConfig::LoadControl(CDuiXmlNode nodeParent, CComboExUI *pControl, LPCTSTR szDefault, uiBool bLoadItems)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI nodeCombo = nodeParent.child_auto(pControl->GetName());
+	CDuiXmlNode nodeCombo = nodeParent.child_auto(pControl->GetName());
 	pControl->SetText(nodeCombo.attribute_auto(_T("text")).as_string(szDefault));
 
 	if(bLoadItems)
 	{
 		CComboExUI *pCombo = (CComboExUI *)pControl;
-		CXmlNodeUI nodeItem = nodeCombo.child(_T("Item"));
-		for (CXmlNodeUI node=nodeItem.child(_T("Item")); node; node=node.next_sibling(_T("Item")))
+		CDuiXmlNode nodeItem = nodeCombo.child(_T("Item"));
+		for (CDuiXmlNode node=nodeItem.child(_T("Item")); node; node=node.next_sibling(_T("Item")))
 		{
 			pCombo->AddString(node.attribute_auto(_T("text")).as_string());
 		}
@@ -670,39 +670,39 @@ uiBool CUIAppConfig::LoadControl(CXmlNodeUI nodeParent, CComboExUI *pControl, LP
 	return uiTrue;
 }
 
-uiBool CUIAppConfig::SaveControl(CXmlNodeUI nodeParent, COptionUI *pControl)
+uiBool CUIAppConfig::SaveControl(CDuiXmlNode nodeParent, COptionUI *pControl)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI node = nodeParent.child_auto(pControl->GetName());
+	CDuiXmlNode node = nodeParent.child_auto(pControl->GetName());
 	node.attribute_auto(_T("select")).set_value(pControl->IsSelected());
 	return uiTrue;
 }
 
-uiBool CUIAppConfig::LoadControl(CXmlNodeUI nodeParent, COptionUI *pControl, uiBool bDefault)
+uiBool CUIAppConfig::LoadControl(CDuiXmlNode nodeParent, COptionUI *pControl, uiBool bDefault)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI node = nodeParent.child(pControl->GetName());
+	CDuiXmlNode node = nodeParent.child(pControl->GetName());
 	pControl->Selected(node.attribute(_T("select")).as_bool(bDefault == uiTrue), false);
 	return uiTrue;
 }
 
 
-uiBool CUIAppConfig::SaveControl(CXmlNodeUI nodeParent, CTabLayoutUI *pControl)
+uiBool CUIAppConfig::SaveControl(CDuiXmlNode nodeParent, CTabLayoutUI *pControl)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI node = nodeParent.child_auto(pControl->GetName());
+	CDuiXmlNode node = nodeParent.child_auto(pControl->GetName());
 	node.attribute_auto(_T("sel")).set_value(pControl->GetCurSel());
 	return uiTrue;
 }
 
-uiBool CUIAppConfig::LoadControl(CXmlNodeUI nodeParent, CTabLayoutUI *pControl, int nDefault)
+uiBool CUIAppConfig::LoadControl(CDuiXmlNode nodeParent, CTabLayoutUI *pControl, int nDefault)
 {
 	if(pControl->GetName().IsEmpty())
 		return uiFalse;
-	CXmlNodeUI node = nodeParent.child(pControl->GetName());
+	CDuiXmlNode node = nodeParent.child(pControl->GetName());
 	pControl->SelectItem(node.attribute(_T("sel")).as_int(nDefault));
 	return uiTrue;
 }

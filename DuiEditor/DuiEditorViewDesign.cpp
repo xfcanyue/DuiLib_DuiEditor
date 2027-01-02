@@ -280,7 +280,7 @@ void CDuiEditorViewDesign::InitView()
 		//return 0;
 	}
 
-	xml_node nodeWindow = pDoc->m_doc.child(XTEXT("Window"));
+	CDuiXmlNode nodeWindow = pDoc->m_doc.child("Window");
 	GetUIManager()->GetUiFrom()->SetTag((UINT_PTR)nodeWindow.internal_object());
 	nodeWindow.set_tag((UINT_PTR)GetUIManager()->GetUiFrom());
 	GetUIManager()->GetUiFrom()->Add(pRoot);
@@ -328,7 +328,7 @@ void CDuiEditorViewDesign::OnContextMenu(CWnd* /* pWnd */, CPoint point)
 	}
 
 	CPaintManagerUI *ppm = GetUIManager()->GetManager();
-	xml_node root = GetUIManager()->GetDocument()->m_doc.child(XTEXT("Window"));
+	CDuiXmlNode root = GetUIManager()->GetDocument()->m_doc.child("Window");
 	if(!root) return;
 	
 	_nMaxResourceID = 0;
@@ -472,7 +472,7 @@ void CDuiEditorViewDesign::OnActivateView(BOOL bActivate, CView* pActivateView, 
 
 void CDuiEditorViewDesign::OnLButtonDown(UINT nFlags, CPoint pt)
 {
-	xml_node node((xml_node_struct *)GetUIManager()->GetUiFrom()->GetTag());
+	CDuiXmlNode node(GetUIManager()->GetUiFrom()->GetTag());
 
 	GetUIManager()->GetPropList()->InitProp(node);
 	GetUIManager()->SelectItem(node);
@@ -526,14 +526,14 @@ void CDuiEditorViewDesign::OnEditClear()
 	// Only delete top-most selected nodes. Deleting a container also
 	// destroys its child controls, so deleting a selected descendant later
 	// would touch a dangling control / xml node.
-	CArray<xml_node, xml_node> arrDeleteNodes;
+	CArray<CDuiXmlNode, CDuiXmlNode> arrDeleteNodes;
 	for (int i=0; i<pTracker->m_arrTracker.GetSize(); i++)
 	{
 		CUITrackerMuliti::CTrackerElement *pTrackElem = pTracker->m_arrTracker[i];
 		if(!pTrackElem || !pTrackElem->m_node) continue;
 
 		BOOL bHasSelectedParent = FALSE;
-		for (xml_node parent=pTrackElem->m_node.parent(); parent; parent=parent.parent())
+		for (CDuiXmlNode parent=pTrackElem->m_node.parent(); parent; parent=parent.parent())
 		{
 			if(pTracker->IsSelected(parent))
 			{
@@ -549,7 +549,7 @@ void CDuiEditorViewDesign::OnEditClear()
 
 	for (int i=0; i<arrDeleteNodes.GetSize(); i++)
 	{
-		xml_node node = arrDeleteNodes[i];
+		CDuiXmlNode node = arrDeleteNodes[i];
 		if(node && node.parent())
 			GetUIManager()->DeleteControl(node);
 	}
@@ -585,7 +585,7 @@ void CDuiEditorViewDesign::OnEditCopyName()
 	for (int i=0; i<GetUIManager()->GetUiTracker()->m_arrTracker.GetSize(); i++)
 	{
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
-		CString strText = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString strText = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CopyToClipboard(strText);
 		break;	//ֻ���Ƶ�һ��control
@@ -603,7 +603,7 @@ void CDuiEditorViewDesign::OnEditCopyNameEx()
 	{
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 		CString strText = _T("_T(\"");
-		strText += pTrackElem->m_node.attribute(XTEXT("name")).as_string();
+		strText += pTrackElem->m_node.attribute("name").as_string().GetData();
 		strText += _T("\")");
 
 		CopyToClipboard(strText);
@@ -629,13 +629,13 @@ void CDuiEditorViewDesign::OnEditGenerateCode_FindControl()
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
 		CString sClassName = _T("C");
-		sClassName += XML2T(pTrackElem->m_node.name());
+		sClassName += pTrackElem->m_node.name().GetData();
 		sClassName += _T("UI");
 
 		CString sVarName = _T("*p_");
-		sVarName += XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		sVarName += pTrackElem->m_node.attribute("name").as_string().GetData();
 
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("%s %s = static_cast<%s *>(GetManager()->FindControl(_T(\"%s\")));"), sClassName, sVarName, sClassName, sControlName);
@@ -664,13 +664,13 @@ void CDuiEditorViewDesign::OnEditGenerateCode_Members()
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
 		CString sClassName = _T("C");
-		sClassName += XML2T(pTrackElem->m_node.name());
+		sClassName += pTrackElem->m_node.name().GetData();
 		sClassName += _T("UI");
 
 		CString sVarName = _T("*m_");
-		sVarName += XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		sVarName += pTrackElem->m_node.attribute("name").as_string().GetData();
 
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("%s %s;"), sClassName, sVarName);
@@ -699,13 +699,13 @@ void CDuiEditorViewDesign::OnEditGenerateCode_BindControl()
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
 		CString sClassName = _T("C");
-		sClassName += XML2T(pTrackElem->m_node.name());
+		sClassName += pTrackElem->m_node.name().GetData();
 		sClassName += _T("UI");
 
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString sVarName = _T("m_");
-		sVarName += XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		sVarName += pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("UI_BINDCONTROL(%s, %s, _T(\"%s\"));"), sClassName, sVarName, sControlName);
@@ -734,13 +734,13 @@ void CDuiEditorViewDesign::OnEditGenerateCode_BindSubControl()
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
 		CString sClassName = _T("C");
-		sClassName += XML2T(pTrackElem->m_node.name());
+		sClassName += pTrackElem->m_node.name().GetData();
 		sClassName += _T("UI");
 
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString sVarName = _T("m_");
-		sVarName += XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		sVarName += pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("UI_BINDSUBCONTROL(GetRoot(), %s, %s, _T(\"%s\"));"), sClassName, sVarName, sControlName);
@@ -769,7 +769,7 @@ void CDuiEditorViewDesign::OnEditGenerateCode_DeclareCommand()
 	{
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("void on_%s();"), sControlName, sControlName);
@@ -798,7 +798,7 @@ void CDuiEditorViewDesign::OnEditGenerateCode_UiCommand()
 	{
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("UI_COMMAND(_T(\"%s\"), on_%s);"), sControlName, sControlName);
@@ -826,7 +826,7 @@ void CDuiEditorViewDesign::OnEditGenerateCode_ddxText()
 	{
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("ddxText(_T(\"%s\"), m_);"), sControlName);
@@ -854,7 +854,7 @@ void CDuiEditorViewDesign::OnEditGenerateCode_ddxCheckBox()
 	{
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("ddxCheckBox(_T(\"%s\"), m_);"), sControlName);
@@ -882,7 +882,7 @@ void CDuiEditorViewDesign::OnEditGenerateCode_ddxCombo()
 	{
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("ddxCombo(_T(\"%s\"), m_);"), sControlName);
@@ -910,7 +910,7 @@ void CDuiEditorViewDesign::OnEditGenerateCode_ddxComboItemData()
 	{
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("ddxComboItemData(_T(\"%s\"), m_);"), sControlName);
@@ -939,7 +939,7 @@ void CDuiEditorViewDesign::OnEditGenerateCode_IsControl()
 		if(i > 0) strMuiltiText += _T("\r\n\r\n");
 
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("if(IsControl(msg, _T(\"%s\")))\r\n{\r\n\treturn;\r\n}"), sControlName);
@@ -968,7 +968,7 @@ void CDuiEditorViewDesign::OnEditGenerateCode_IsMenuCommand()
 		if(i > 0) strMuiltiText += _T("\r\n\r\n");
 
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
-		CString sControlName = XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		CString sControlName = pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("if(IsMenuCommand(cmd, _T(\"%s\")))\r\n{\r\n\treturn true;\r\n}"), sControlName);
@@ -996,7 +996,7 @@ void CDuiEditorViewDesign::OnEditGenerateCode_SaveControl()
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
 		CString sVarName = _T("m_");
-		sVarName += XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		sVarName += pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("UIGetApp()->Config.SaveControl(root, %s);"), sVarName);
@@ -1025,7 +1025,7 @@ void CDuiEditorViewDesign::OnEditGenerateCode_LoadControl()
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[i];
 
 		CString sVarName = _T("m_");
-		sVarName += XML2T(pTrackElem->m_node.attribute(XTEXT("name")).as_string());
+		sVarName += pTrackElem->m_node.attribute("name").as_string().GetData();
 
 		CString strText;
 		strText.Format(_T("UIGetApp()->Config.LoadControl(root, %s);"), sVarName);
@@ -1064,14 +1064,14 @@ void CDuiEditorViewDesign::OnCommandTabLayoutSetSel(UINT nID)
 	HTREEITEM hItem = GetUIManager()->GetTreeView()->GetSelectedItem();
 	if(hItem)
 	{
-		xml_node node((xml_node_struct *)GetUIManager()->GetTreeView()->GetItemData(hItem));
+		CDuiXmlNode node(GetUIManager()->GetTreeView()->GetItemData(hItem));
 		if(node)
 		{
 			CTabLayoutUI *pTab = (CTabLayoutUI *)node.get_tag();
 			if(pTab->GetInterface(DUI_CTR_TABLAYOUT))
 			{
 				g_duiProp.AddAttribute(node,  _T("selectedid"), nSel,	GetUIManager());
-				GetUIManager()->UpdateControlUI(node, node.attribute(XTEXT("selectedid")));
+				GetUIManager()->UpdateControlUI(node, node.attribute("selectedid"));
 			}
 		}
 	}
@@ -1098,7 +1098,7 @@ void CDuiEditorViewDesign::OnFormatAlignLeft()
 			rc.top		= rcElem.top;
 			rc.bottom	= rcElem.bottom;
 			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+			CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
 	}
@@ -1146,7 +1146,7 @@ void CDuiEditorViewDesign::OnFormatAlignRight()
 			rc.top		= rcElem.top;
 			rc.bottom	= rcElem.bottom;
 			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+			CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
 	}
@@ -1194,7 +1194,7 @@ void CDuiEditorViewDesign::OnFormatAlignTop()
 			rc.top		= rcFocus.top;
 			rc.bottom	= rcFocus.top + rcElem.Height();
 			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+			CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
 	}
@@ -1242,7 +1242,7 @@ void CDuiEditorViewDesign::OnFormatAlignBottom()
 			rc.top		= rcFocus.bottom - rcElem.Height();
 			rc.bottom	= rcFocus.bottom;
 			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+			CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
 	}
@@ -1311,7 +1311,7 @@ void CDuiEditorViewDesign::OnFormatAlignCenterVert()
 		rc.top		= rcElem.top + offset;
 		rc.bottom	= rc.top + rcElem.Height();
 		elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-		xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+		CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 		GetUIManager()->UpdateControlUI(elem->m_node, attr);
 	}
 	GetUIManager()->GetUiTracker()->RefreshRect();
@@ -1384,7 +1384,7 @@ void CDuiEditorViewDesign::OnFormatAlignCenterHori()
 		rc.top		= rcElem.top;
 		rc.bottom	= rcElem.bottom;
 		elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-		xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+		CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 		GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 	}
 	GetUIManager()->GetUiTracker()->RefreshRect();
@@ -1468,7 +1468,7 @@ void CDuiEditorViewDesign::OnFormatAlignSameSpaceVert()
 		rc.top	 = rcPre.bottom + nSpace;
 		rc.bottom = rc.top + rcElem.Height();
 		elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-		xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+		CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 		GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 	}
 	GetUIManager()->GetUiTracker()->RefreshRect();
@@ -1538,7 +1538,7 @@ void CDuiEditorViewDesign::OnFormatAlignSameSpaceHori()
 		rc.top	 = rcElem.top;
 		rc.bottom = rcElem.bottom;
 		elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-		xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+		CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 		GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 	}
 	GetUIManager()->GetUiTracker()->RefreshRect();
@@ -1570,7 +1570,7 @@ void CDuiEditorViewDesign::OnFormatSameWidth()
 			rc.top		= rcElem.top;
 			rc.bottom	= rcElem.bottom;
 			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+			CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
 	}
@@ -1604,7 +1604,7 @@ void CDuiEditorViewDesign::OnFormatSameHeight()
 			rc.top		= rcElem.top;
 			rc.bottom	= rc.top + rcFocus.Height();
 			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+			CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
 	}
@@ -1638,7 +1638,7 @@ void CDuiEditorViewDesign::OnFormatSameSize()
 			rc.top		= rcElem.top;
 			rc.bottom	= rc.top + rcFocus.Height();
 			elem->m_pControl->GetManager()->GetDPIObj()->ScaleRectBack(rc);
-			xml_attribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
+			CDuiXmlAttribute attr = g_duiProp.AddAttribute(elem->m_node, _T("pos"), RectToString(&rc),	GetUIManager());
 			GetUIManager()->UpdateControlUI(elem->m_node,  attr);
 		}
 	}
@@ -1712,7 +1712,7 @@ void CDuiEditorViewDesign::OnSize(UINT nType, int cx, int cy)
 	if(cx == 0 || cy == 0) 
 		return;
 
-	CString strSize = XML2T(GetUIManager()->GetDocument()->m_doc.child(XTEXT("Window")).attribute(XTEXT("size")).value());
+	CString strSize = GetUIManager()->GetDocument()->m_doc.child("Window").attribute("size").value().GetData();
 	CDuiSize szForm(strSize);
 	if(szForm.cx <= 0 || szForm.cy <= 0)
 	{
@@ -2040,15 +2040,15 @@ void CDuiEditorViewDesign::OnSetFocus(CWnd* pOldWnd)
 }
 
 
-BOOL CDuiEditorViewDesign::GetMaxResourceID(xml_node root, int &nMaxResourceID)
+BOOL CDuiEditorViewDesign::GetMaxResourceID(CDuiXmlNode root, int &nMaxResourceID)
 {
-	int resourceid = root.attribute(XTEXT("resourceid")).as_int();
+	int resourceid = root.attribute("resourceid").as_int();
 	if(resourceid > nMaxResourceID)
 	{
 		nMaxResourceID = resourceid;
 	}
 
-	for (xml_node node=root.first_child(); node; node=node.next_sibling())
+	for (CDuiXmlNode node=root.first_child(); node; node=node.next_sibling())
 	{
 		GetMaxResourceID(node, nMaxResourceID);
 	}
@@ -2080,7 +2080,7 @@ void CDuiEditorViewDesign::OnUpdateEditCreateResourceId(CCmdUI *pCmdUI)
 		}
 		
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker[0];
-		int resourceid = pTrackElem->m_node.attribute(XTEXT("resourceid")).as_int();
+		int resourceid = pTrackElem->m_node.attribute("resourceid").as_int();
 		if(resourceid > 0)
 		{
 			CString temp;
@@ -2101,10 +2101,10 @@ void CDuiEditorViewDesign::OnUpdateEditCreateResourceId(CCmdUI *pCmdUI)
 
 void CDuiEditorViewDesign::OnEditClearResourceId()
 {
-	xml_node root = GetUIManager()->GetDocument()->m_doc.child(XTEXT("Window"));
+	CDuiXmlNode root = GetUIManager()->GetDocument()->m_doc.child("Window");
 	if(!root)
 	{
-		root = GetUIManager()->GetDocument()->m_doc.child(XTEXT("Menu"));
+		root = GetUIManager()->GetDocument()->m_doc.child("Menu");
 		if(!root)
 		{
 			AfxMessageBox(_T("ֻ�и��ڵ�ΪWindow��Menu�����������԰���"));
@@ -2116,9 +2116,9 @@ void CDuiEditorViewDesign::OnEditClearResourceId()
 	_ClearResourceIDAuto(root);
 }
 
-void CDuiEditorViewDesign::_ClearResourceIDAuto(xml_node root)
+void CDuiEditorViewDesign::_ClearResourceIDAuto(CDuiXmlNode root)
 {
-	xml_attribute attr = root.attribute("resourceid");
+	CDuiXmlAttribute attr = root.attribute("resourceid");
 	if(attr)
 	{
 		//ʵʱ���µ�XMLҳ��
@@ -2127,7 +2127,7 @@ void CDuiEditorViewDesign::_ClearResourceIDAuto(xml_node root)
 		root.remove_attribute(attr);
 	}
 
-	for (xml_node node = root.first_child(); node; node=node.next_sibling())
+	for (CDuiXmlNode node = root.first_child(); node; node=node.next_sibling())
 	{
 		_ClearResourceIDAuto(node);
 	}	
@@ -2136,10 +2136,10 @@ void CDuiEditorViewDesign::_ClearResourceIDAuto(xml_node root)
 
 void CDuiEditorViewDesign::OnEditCreateResourceidAuto()
 {
-	xml_node root = GetUIManager()->GetDocument()->m_doc.child(XTEXT("Window"));
+	CDuiXmlNode root = GetUIManager()->GetDocument()->m_doc.child("Window");
 	if(!root)
 	{
-		root = GetUIManager()->GetDocument()->m_doc.child(XTEXT("Menu"));
+		root = GetUIManager()->GetDocument()->m_doc.child("Menu");
 		if(!root)
 		{
 			AfxMessageBox(_T("ֻ�и��ڵ�ΪWindow��Menu�����������԰���"));
@@ -2149,21 +2149,21 @@ void CDuiEditorViewDesign::OnEditCreateResourceidAuto()
 	_CreateResourceIDAuto(root);
 }
 
-void CDuiEditorViewDesign::_CreateResourceIDAuto(xml_node root)
+void CDuiEditorViewDesign::_CreateResourceIDAuto(CDuiXmlNode root)
 {
-	xml_attribute attrText = root.attribute(XTEXT("text"));
-	xml_attribute attrTooltip = root.attribute(XTEXT("tooltip"));
-	xml_attribute attrTipvalue = root.attribute(XTEXT("tipvalue"));
+	CDuiXmlAttribute attrText = root.attribute("text");
+	CDuiXmlAttribute attrTooltip = root.attribute("tooltip");
+	CDuiXmlAttribute attrTipvalue = root.attribute("tipvalue");
 
-	int resourceid = root.attribute(XTEXT("resourceid")).as_int();
+	int resourceid = root.attribute("resourceid").as_int();
 	//����3�����ԣ����һ�û�ж���resourceid��
 	if((attrText || attrTooltip || attrTipvalue) && resourceid==0)
 	{
-		const char *pvalue = attrText.value();
-		const char *ptoolvalue = attrTooltip.value();
-		const char *ptipvalue = attrTipvalue.value();
+		CDuiString value = attrText.value();
+		CDuiString toolvalue = attrTooltip.value();
+		CDuiString tipvalue = attrTipvalue.value();
 		//����Ϊ�յ�Ҳ������
-		if((pvalue && *pvalue!='\0') || (ptoolvalue && *ptoolvalue!='\0') || (ptipvalue && *ptipvalue!='\0') )
+		if(!value.IsEmpty() || !toolvalue.IsEmpty() || !tipvalue.IsEmpty())
 		{
 			_nMaxResourceID++;
 			CString strMaxID; 
@@ -2172,7 +2172,7 @@ void CDuiEditorViewDesign::_CreateResourceIDAuto(xml_node root)
 		}
 	}
 
-	for (xml_node node = root.first_child(); node; node=node.next_sibling())
+	for (CDuiXmlNode node = root.first_child(); node; node=node.next_sibling())
 	{
 		_CreateResourceIDAuto(node);
 	}	
@@ -2273,7 +2273,7 @@ void CDuiEditorViewDesign::OnUpdateStyleListRange(CCmdUI *pCmdUI)
 			CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker.GetAt(i);
 			if(pTrackElem)
 			{
-				if(CompareString(XML2T(pTrackElem->m_node.attribute(XTEXT("style")).as_string()), styleName))
+				if(CompareString(pTrackElem->m_node.attribute("style").as_string(), styleName))
 				{
 					pCmdUI->SetCheck(TRUE);
 				}
@@ -2359,7 +2359,7 @@ void CDuiEditorViewDesign::OnUpdateThemeListRange(CCmdUI *pCmdUI)
 		CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker.GetAt(i);
 		if(pTrackElem)
 		{
-			if(CompareString(XML2T(pTrackElem->m_node.attribute(XTEXT("theme")).as_string()), themeName))
+			if(CompareString(pTrackElem->m_node.attribute("theme").as_string(), themeName))
 			{
 				pCmdUI->SetCheck(TRUE);
 			}
@@ -2420,7 +2420,7 @@ void CDuiEditorViewDesign::UpdateFontPropertyMenu(CCmdUI *pCmdUI, UINT uFontType
 	CUITrackerMuliti::CTrackerElement *pTrackElem = GetUIManager()->GetUiTracker()->m_arrTracker.GetAt(0);
 	if(!pTrackElem)	return;
 	if(!pTrackElem->m_node) return;
-	xml_node nodeAttr = g_duiProp.FindAttribute(XML2T(pTrackElem->m_node.name()), attrName);
+	CDuiXmlNode nodeAttr = g_duiProp.FindAttribute(pTrackElem->m_node.name(), attrName);
 	if(!nodeAttr) return;
 
 	UINT nID = id_font_begin;
@@ -2572,10 +2572,10 @@ void CDuiEditorViewDesign::OnUpdateFontListRange(CCmdUI *pCmdUI)
 		if(pTrackElem)
 		{
 			CString sValue = _T("-1");
-			xml_attribute attr = pTrackElem->m_node.attribute(T2XML(pFontMenu->attrName));
+			CDuiXmlAttribute attr = pTrackElem->m_node.attribute(pFontMenu->attrName);
 			if(attr)
 			{
-				sValue = XML2T(attr.as_string());
+				sValue = attr.as_string().GetData();
 				if(sValue.IsEmpty())
 					sValue = _T("-1");
 			}

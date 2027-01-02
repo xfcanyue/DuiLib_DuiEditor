@@ -57,7 +57,7 @@ class regRECT
 
 	static void CDuiRect_Construct4(const CDuiString &other, CDuiRect *obj)
 	{
-		new (obj) CDuiRect(other.GetData());
+		new (obj) CDuiRect(other);
 	}
 
 

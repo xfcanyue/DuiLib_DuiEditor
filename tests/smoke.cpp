@@ -7,7 +7,7 @@
 
 int main()
 {
-    DuiLib::CXmlDocumentUI document;
+    DuiLib::CDuiXmlDocument document;
     if (!document.load_string(_T("<Window><Button/></Window>"))) {
         return 1;
     }

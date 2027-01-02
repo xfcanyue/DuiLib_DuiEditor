@@ -156,7 +156,7 @@
 			</VerticalLayout>
 			<VerticalLayout width="100" inset="1,1,1,1" bordercolor="0xFF969696" bordersize="1">
 				<VerticalLayout childalign="center" childvalign="vcenter" bkcolor="0xFFFFFFFF" bkimage="file='images\si-glyph-suitcase.svg' dest='0,0,64,64' align='center' valign='vcenter' width='64' height='64' fillcolor='0xFFFF0000' fillcolor2='0xFF000080' fillcolor3='0xFF00FF00' ">
-					<Picture fileimage="file='images\si-glyph-suitcase-person.svg' dest='0,0,64,64' width='64' height='64' fillcolor='0xFF000080' fillcolor2='0xFFFF00FF' fillgradient='ver' " autosize="true" width="64" height="64" />
+					<Picture />
 				</VerticalLayout>
 				<Text height="20" text="SVG" bkcolor="0xFFE1E1E1" />
 			</VerticalLayout>

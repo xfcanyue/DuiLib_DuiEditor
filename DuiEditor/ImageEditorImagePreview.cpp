@@ -111,8 +111,8 @@ void CImageEditorImagePreview::RecalcImageRect()
 		}
 		m_rcImage = rcControl;
 
-		xml_attribute attrSource = g_pEditorImage->m_nodedata.attribute(XTEXT("source"));
-		CDuiRect rc(XML2T(attrSource.as_string(XTEXT("0,0,0,0"))));
+		CDuiXmlAttribute attrSource = g_pEditorImage->m_nodedata.attribute("source");
+		CDuiRect rc(attrSource.as_string("0,0,0,0"));
 		if(rc.IsNull()) 
 			rc = m_rcImage;
 		else
@@ -124,8 +124,8 @@ void CImageEditorImagePreview::RecalcImageRect()
 	}
 	else //ѡȡconrner
 	{
-		xml_attribute attrDest = g_pEditorImage->m_nodedata.attribute(XTEXT("source"));
-		CDuiRect rcSource(XML2T(attrDest.as_string(XTEXT("0,0,0,0"))));
+		CDuiXmlAttribute attrDest = g_pEditorImage->m_nodedata.attribute("source");
+		CDuiRect rcSource(attrDest.as_string("0,0,0,0"));
 		if(rcSource.IsNull()) 
 		{
 			rcSource = g_pEditorImage->m_rcImage;
@@ -151,8 +151,8 @@ void CImageEditorImagePreview::RecalcImageRect()
 		m_rcImage = rcControl;
 
 
-		xml_attribute attrCorner = g_pEditorImage->m_nodedata.attribute(XTEXT("corner"));
-		CDuiRect rc(XML2T(attrCorner.as_string(XTEXT("0,0,0,0"))));
+		CDuiXmlAttribute attrCorner = g_pEditorImage->m_nodedata.attribute("corner");
+		CDuiRect rc(attrCorner.as_string("0,0,0,0"));
 
 		CRect rc1;
 		rc1.left = m_rcImage.left + rc.left;
@@ -178,8 +178,8 @@ void CImageEditorImagePreview::OnChangeRect()
 	}
 	else //ѡȡconrner
 	{
-		xml_attribute attrSource = g_pEditorImage->m_nodedata.attribute(XTEXT("source"));
-		CDuiRect rcSource(XML2T(attrSource.as_string(XTEXT("0,0,0,0"))));
+		CDuiXmlAttribute attrSource = g_pEditorImage->m_nodedata.attribute("source");
+		CDuiRect rcSource(attrSource.as_string("0,0,0,0"));
 		if(rcSource.IsNull()) 
 			rcSource = m_rcImage;
 		else

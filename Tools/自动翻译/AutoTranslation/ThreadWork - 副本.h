@@ -17,7 +17,7 @@ public:
 	virtual BOOL InitInstance();
 	virtual int ExitInstance();
 
-	void Trans(CXmlDocumentUI &xml);
+	void Trans(CDuiXmlDocument &xml);
 
 	void AutoSelectDestLanguage(LPCTSTR lpszFileName);
 

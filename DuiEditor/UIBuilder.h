@@ -14,19 +14,19 @@ public:
 	CUIBuilder();
 	virtual ~CUIBuilder(void);
 
-	CControlUI* Create(pugi::xml_node xmlnode, IUIBuilderCallback* pCallback, CPaintManagerUI* pManager = NULL, CControlUI* pParent = NULL);
+	CControlUI* Create(CDuiXmlNode xmlnode, IUIBuilderCallback* pCallback, CPaintManagerUI* pManager = NULL, CControlUI* pParent = NULL);
 
-	CControlUI* _Parse(pugi::xml_node root, CControlUI* pParent = NULL, CPaintManagerUI* pManager = NULL);
+	CControlUI* _Parse(CDuiXmlNode root, CControlUI* pParent = NULL, CPaintManagerUI* pManager = NULL);
 
 	static CControlUI* CreateControl(LPCTSTR pstrClass);
-	static CControlUI* CreateControl(xml_node node);
+	static CControlUI* CreateControl(CDuiXmlNode node);
 	static void DeleteControl(CControlUI *pControl);
 
 public:
-	void SetWindowAttribute(CPaintManagerUI *pManager, xml_node node);
+	void SetWindowAttribute(CPaintManagerUI *pManager, CDuiXmlNode node);
 
 public:
-	xml_document m_xml;
+	CDuiXmlDocument m_xml;
 	IUIBuilderCallback* m_pCallback;
 	LPCTSTR m_pstrtype;
 	HINSTANCE m_instance;

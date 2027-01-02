@@ -56,7 +56,7 @@ class regSIZE
 
 	static void CDuiSize_Construct4(const CDuiString &other, CDuiSize *obj)
 	{
-		new (obj) CDuiSize(other.GetData());
+		new (obj) CDuiSize(other);
 	}
 
 	static void CDuiSize_Construct5(const CDuiRect &other, CDuiSize *obj)

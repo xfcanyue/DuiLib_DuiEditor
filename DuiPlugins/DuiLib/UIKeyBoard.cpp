@@ -531,7 +531,7 @@ CControlUI* CKeyBoardUI::GetBindFocusControl()
 {
 	if(!m_sBindFocusControlName.IsEmpty())
 	{
-		CControlUI *pFocus = GetManager()->FindControl(m_sBindFocusControlName.GetData());
+		CControlUI *pFocus = GetManager()->FindControl(m_sBindFocusControlName);
 		if(pFocus)	return pFocus;
 		return NULL;
 	}
@@ -553,7 +553,7 @@ CControlUI* CKeyBoardUI::GetBindEnterControl()
 {
 	if(!m_sBindEnterControlName.IsEmpty())
 	{
-		CControlUI *pEnter = GetManager()->FindControl(m_sBindEnterControlName.GetData());
+		CControlUI *pEnter = GetManager()->FindControl(m_sBindEnterControlName);
 		if(pEnter)	return pEnter;
 		return NULL;
 	}

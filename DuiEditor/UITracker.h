@@ -17,7 +17,7 @@ public:
 
 	BOOL TrackHandle(int nHandle, CWnd* pWnd, CDC* pDCClipTo);
 public:
-	xml_node m_node;
+	CDuiXmlNode m_node;
 
 	HBITMAP  m_hMoveHandleBitmap;
 	int m_nMoveHandleSize;//size of move handle

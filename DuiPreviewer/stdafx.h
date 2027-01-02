@@ -39,15 +39,8 @@
 //#include "E:/MyLibrary/DuiLib/3rd/CxImage/Include/image.h"
 using namespace DuiLib;
 
-#define PUGIXML_HEADER_ONLY
-#ifdef _UNICODE
-#define PUGIXML_WCHAR_MODE
-#endif
-#include "pugixml/pugixml.hpp"
-using namespace pugi;
+#include <string>
 
-
-#include "LsStringConverter.h"
 
 extern CString g_strFullPath;
 extern CString g_strSkinPath;

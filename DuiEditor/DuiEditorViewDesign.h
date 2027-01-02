@@ -190,13 +190,13 @@ public:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 	afx_msg void OnMouseMove(UINT nFlags, CPoint point);
 	afx_msg void OnSetFocus(CWnd* pOldWnd);
-	BOOL GetMaxResourceID(xml_node root, int &nMaxResourceID);
+	BOOL GetMaxResourceID(CDuiXmlNode root, int &nMaxResourceID);
 	afx_msg void OnEditCreateResourceId();
 	afx_msg void OnUpdateEditCreateResourceId(CCmdUI *pCmdUI);
 	afx_msg void OnEditClearResourceId();
-	void _ClearResourceIDAuto(xml_node root);
+	void _ClearResourceIDAuto(CDuiXmlNode root);
 	afx_msg void OnEditCreateResourceidAuto();
-	void _CreateResourceIDAuto(xml_node root);
+	void _CreateResourceIDAuto(CDuiXmlNode root);
 	afx_msg void OnEditLangText();
 	afx_msg void OnUpdateEditLangText(CCmdUI *pCmdUI);
 

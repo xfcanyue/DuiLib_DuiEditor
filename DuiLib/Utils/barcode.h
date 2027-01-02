@@ -161,6 +161,7 @@ public:
     }
 
     virtual uiBool Encode(const char*pszCodeIn) override {
+        if (pszCodeIn == NULL) return 0;
         int iLen = strlen(pszCodeIn);
 
         char*pszCode = new char[iLen + 3];
@@ -168,17 +169,20 @@ public:
         mystrupr(pszCode);
 
         BYTE*pFst = ia_Buf;
-        BYTE*p0 = pFst, *p1;
+        BYTE*p0 = pFst, *p1 = 0;
 
         iLen += 2;
         int i;
         for (i = 0; i < iLen; i++) {
             p1 = P_GetNarrowWideBarSpace39(pszCode[i], p0);
-            if (p1 == 0)	return 0;
+            if (p1 == 0) {
+                delete[] pszCode;
+                return 0;
+            }
             p0 = p1;
         }
         i_LenBuf = p1 - pFst;
-        delete[]pszCode;
+        delete[] pszCode;
         return 1;
     }
 
@@ -1085,16 +1089,17 @@ public:
     uiBool EncodeEan13(const char*pszCodeIn) {
         Clear();
 
-        //only allow 12 characters as input
+        //use at most the first 12 digits; pad shorter input with zeros
+        if (pszCodeIn == NULL) return 0;
         char szCode[14];
-        const int iLen = strlen(pszCodeIn);
-        if (iLen > 12) {
-            strncpy(szCode, pszCodeIn, 12);
+        int iLen = static_cast<int>(strlen(pszCodeIn));
+        if (iLen > 12) iLen = 12;
+        for (int i = 0; i < iLen; ++i) {
+            if (pszCodeIn[i] < '0' || pszCodeIn[i] > '9') return 0;
         }
-        else {
-            strcpy(szCode, pszCodeIn);
-            while (strlen(szCode) < 12)	strcat(szCode, "0");
-        }
+        for (int i = 0; i < iLen; ++i) szCode[i] = pszCodeIn[i];
+        while (iLen < 12) szCode[iLen++] = '0';
+        szCode[12] = '\0';
 
         BYTE*pFst = ia_Buf;
         BYTE*pb = pFst;

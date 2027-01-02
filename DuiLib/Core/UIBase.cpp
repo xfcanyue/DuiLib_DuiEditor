@@ -133,7 +133,7 @@ bool CNotifyPump::AddVirtualWnd(CDuiString strName,CNotifyPump* pObject)
 {
 	if( m_VirtualWndMap.Find(strName) == NULL )
 	{
-		m_VirtualWndMap.Insert(strName.GetData(),(LPVOID)pObject);
+		m_VirtualWndMap.Insert(strName,(LPVOID)pObject);
 		return true;
 	}
 	return false;
@@ -203,7 +203,7 @@ void CNotifyPump::NotifyPump(TNotifyUI& msg)
 		for( int i = 0; i< m_VirtualWndMap.GetSize(); i++ ) {
 			CDuiString key = m_VirtualWndMap.GetAt(i);
 			if( !key.IsEmpty() ) {
-				if( _tcsicmp(key, msg.sVirtualWnd.GetData()) == 0 ){
+				if( _tcsicmp(key, msg.sVirtualWnd) == 0 ){
 					CNotifyPump* pObject = static_cast<CNotifyPump*>(m_VirtualWndMap.Find(key, false));
 					if( pObject && pObject->LoopDispatch(msg) )
 						return;

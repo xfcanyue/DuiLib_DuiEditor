@@ -390,10 +390,7 @@
     <ClInclude Include="DuiEditorDocTemplate.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="LsStringConverter.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
-    <ClInclude Include="DuiProject.h">
+        <ClInclude Include="DuiProject.h">
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="SciXmlWriter.h">

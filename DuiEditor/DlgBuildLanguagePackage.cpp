@@ -55,27 +55,25 @@ BOOL CDlgBuildLanguagePackage::OnInitDialog()
 	GetDlgItem(IDC_STATIC_WND)->GetWindowRect(rc);
 	sci.MoveWindow(0,0,rcClient.Width(), rc.Height());
 
-	xml_document xml;
-	xml.append_child(node_comment).set_value(T2XML(_T(" 这个接口生成的语言包的类型如下 ")));
-	xml.append_child(node_comment).set_value(T2XML(_T(" id属性对应于控件上的文本 ")));
-	xml.append_child(node_comment).set_value(T2XML(_T(" value属性对应语言相关的文本 ")));
-	xml.append_child(node_comment).set_value(T2XML(_T(" 简单的说，就是以控件text为关键字建立的一张表。 ")));
-	xml.append_child(node_comment).set_value(T2XML(_T(" 这个操作是打开语言包文件进行更新写入 ")));
-	xml.append_child(node_comment).set_value(T2XML(_T(" 多个语言包的同步维护建议使用NodePad++的Compare插件 ")));
-	xml.append_child(node_comment).set_value(T2XML(_T(" 请做好备份！ ")));
+	CDuiXmlDocument xml;
+	xml.append_child(ui_node_comment).set_value(" 这个接口生成的语言包的类型如下 ");
+	xml.append_child(ui_node_comment).set_value(" id属性对应于控件上的文本 ");
+	xml.append_child(ui_node_comment).set_value(" value属性对应语言相关的文本 ");
+	xml.append_child(ui_node_comment).set_value(" 简单的说，就是以控件text为关键字建立的一张表。 ");
+	xml.append_child(ui_node_comment).set_value(" 这个操作是打开语言包文件进行更新写入 ");
+	xml.append_child(ui_node_comment).set_value(" 多个语言包的同步维护建议使用NodePad++的Compare插件 ");
+	xml.append_child(ui_node_comment).set_value(" 请做好备份！ ");
 
-	xml_node nodeRes = xml.child_auto("Res");
-	xml_node nodeText = nodeRes.append_child("Text");
-	nodeText.attribute_auto("id").set_value(T2XML(_T("简体中文")));
-	nodeText.attribute_auto("value").set_value(T2XML(_T("繁體中文")));
+	CDuiXmlNode nodeRes = xml.child_auto("Res");
+	CDuiXmlNode nodeText = nodeRes.append_child("Text");
+	nodeText.attribute_auto("id").set_value("简体中文");
+	nodeText.attribute_auto("value").set_value("繁體中文");
 
 	nodeText = nodeRes.append_child("Text");
-	nodeText.attribute_auto("id").set_value(T2XML(_T("DuiEditor")));
-	nodeText.attribute_auto("value").set_value(T2XML(_T("DuiLib設計器")));
+	nodeText.attribute_auto("id").set_value("DuiEditor");
+	nodeText.attribute_auto("value").set_value("DuiLib設計器");
 
-	xml_writer_string w;
-	xml.print(w);
-	sci.sci_SetText(w.strText.c_str());
+	sci.sci_SetText(xml.ToStringUtf8());
 	sci.sci_SetReadOnly(TRUE);
 	return TRUE;  // return TRUE unless you set the focus to a control
 	// 异常: OCX 属性页应返回 FALSE
@@ -84,10 +82,10 @@ BOOL CDlgBuildLanguagePackage::OnInitDialog()
 
 void CDlgBuildLanguagePackage::OnBnClickedOk()
 {
-	xml_node root = GetUIManager()->GetDocument()->m_doc.child(XTEXT("Window"));
+	CDuiXmlNode root = GetUIManager()->GetDocument()->m_doc.child("Window");
 	if(!root)
 	{
-		root = GetUIManager()->GetDocument()->m_doc.child(XTEXT("Menu"));
+		root = GetUIManager()->GetDocument()->m_doc.child("Menu");
 		if(!root)
 		{
 			AfxMessageBox(_T("只有根节点为Window或Menu才能生成语言包！"));
@@ -101,32 +99,32 @@ void CDlgBuildLanguagePackage::OnBnClickedOk()
 	fileDlg.m_ofn.lStructSize = 88;
 	if(fileDlg.DoModal() != IDOK)	return;
 
-	xml_document xml;
-	xml_parse_result ret = xml.load_file(fileDlg.GetPathName());
+	CDuiXmlDocument xml;
+	CDuiXmlParseResult ret = xml.load_file(fileDlg.GetPathName());
 
-	xml_node rootLang = xml.child_auto("Res");
+	CDuiXmlNode rootLang = xml.child_auto("Res");
 	_buildLangPackage(rootLang, root);
 	xml.save_file(fileDlg.GetPathName());
 
 	CDialogEx::OnOK();
 }
 
-void CDlgBuildLanguagePackage::_buildLangPackage(xml_node rootLang, xml_node nodeSkin)
+void CDlgBuildLanguagePackage::_buildLangPackage(CDuiXmlNode rootLang, CDuiXmlNode nodeSkin)
 {
-	CString text = XML2T(nodeSkin.attribute(XTEXT("text")).as_string());
-	CString tooltip = XML2T(nodeSkin.attribute(XTEXT("tooltip")).as_string());
-	CString tipvalue = XML2T(nodeSkin.attribute(XTEXT("tipvalue")).as_string());
-	BOOL bResourceText = nodeSkin.attribute(XTEXT("resourcetext")).as_bool();
+	CString text = nodeSkin.attribute("text").as_string().GetData();
+	CString tooltip = nodeSkin.attribute("tooltip").as_string().GetData();
+	CString tipvalue = nodeSkin.attribute("tipvalue").as_string().GetData();
+	BOOL bResourceText = nodeSkin.attribute("resourcetext").as_bool();
 	if(bResourceText)
 	{
 		if(!text.IsEmpty())
 		{
 			//已经存在的文本不要重复写入
-			xml_node nodeFind = rootLang.find_child_by_attribute("Text", "id", T2XML(text));
+			CDuiXmlNode nodeFind = rootLang.find_child_by_attribute("Text", "id", text);
 			if(!nodeFind)
 			{
-				xml_node nodeLang = rootLang.append_child("Text");
-				nodeLang.attribute_auto("id").set_value(T2XML(text));
+				CDuiXmlNode nodeLang = rootLang.append_child("Text");
+				nodeLang.attribute_auto("id").set_value(text);
 				nodeLang.attribute_auto("value").set_value("");
 			}		
 		}
@@ -134,11 +132,11 @@ void CDlgBuildLanguagePackage::_buildLangPackage(xml_node rootLang, xml_node nod
 		if(!tooltip.IsEmpty())
 		{
 			//已经存在的文本不要重复写入
-			xml_node nodeFind = rootLang.find_child_by_attribute("Text", "id", T2XML(tooltip));
+			CDuiXmlNode nodeFind = rootLang.find_child_by_attribute("Text", "id", tooltip);
 			if(!nodeFind)
 			{
-				xml_node nodeLang = rootLang.append_child("Text");
-				nodeLang.attribute_auto("id").set_value(T2XML(tooltip));
+				CDuiXmlNode nodeLang = rootLang.append_child("Text");
+				nodeLang.attribute_auto("id").set_value(tooltip);
 				nodeLang.attribute_auto("value").set_value("");
 			}		
 		}
@@ -146,17 +144,17 @@ void CDlgBuildLanguagePackage::_buildLangPackage(xml_node rootLang, xml_node nod
 		if(!tipvalue.IsEmpty())
 		{
 			//已经存在的文本不要重复写入
-			xml_node nodeFind = rootLang.find_child_by_attribute("Text", "id", T2XML(tipvalue));
+			CDuiXmlNode nodeFind = rootLang.find_child_by_attribute("Text", "id", tipvalue);
 			if(!nodeFind)
 			{
-				xml_node nodeLang = rootLang.append_child("Text");
-				nodeLang.attribute_auto("id").set_value(T2XML(tipvalue));
+				CDuiXmlNode nodeLang = rootLang.append_child("Text");
+				nodeLang.attribute_auto("id").set_value(tipvalue);
 				nodeLang.attribute_auto("value").set_value("");
 			}		
 		}
 	}
 
-	for (xml_node node = nodeSkin.first_child(); node; node=node.next_sibling())
+	for (CDuiXmlNode node = nodeSkin.first_child(); node; node=node.next_sibling())
 	{
 		_buildLangPackage(rootLang, node);
 	}	

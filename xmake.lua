@@ -37,15 +37,13 @@ local function build_mode()
     end
 end
 
--- DuiLib uses ui_pugi, not the system pugixml ABI. Avoid host target collisions.
+-- DuiLib uses its private char/UTF-8 pugixml build from 3rd/pugixml.
 target(xml)
     set_kind("static")
     set_languages("cxx17")
     build_mode()
-    add_files("DuiLib/Utils/pugixml/pugixml.cpp")
-    if is_plat("windows") then
-        add_defines("PUGIXML_WCHAR_MODE")
-    else
+    add_files("3rd/pugixml/pugixml.cpp")
+    if not is_plat("windows") then
         add_cxflags("-fPIC")
     end
 target_end()
@@ -60,9 +58,7 @@ target("DuiLib")
     add_headerfiles("DuiLib/(**.h)", "DuiLib/(**.tlh)", "DuiLib/(**.hpp)")
     remove_headerfiles("DuiLib/StdAfx.h")
     add_installfiles("LICENSE", "THIRD-PARTY-NOTICES.txt", "xmake说明.txt", {prefixdir = "share/duilib"})
-    -- Private implementations are not public SDK headers.
-    remove_headerfiles("DuiLib/Utils/pugixml/**.hpp", "DuiLib/Utils/nanosvg*.h", "DuiLib/Utils/stb_image*.h")
-    -- NanoSVG/STB live in IRender.cpp only.
+    -- NanoSVG/STB are under 3rd/ and compiled into IRender.cpp only.
     add_files("DuiLib/*.cpp", "DuiLib/Control/*.cpp", "DuiLib/Core/*.cpp",
               "DuiLib/Layout/*.cpp", "DuiLib/Render/*.cpp", "DuiLib/Utils/*.cpp")
     remove_files("DuiLib/Utils/unzip.cpp", "DuiLib/Utils/UIDataExchange.cpp")

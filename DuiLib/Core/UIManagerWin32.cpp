@@ -409,7 +409,7 @@ bool CPaintManagerWin32UI::OnPaint(WPARAM wParam, LPARAM lParam, LRESULT& lRes)
 	DWORD dwHeight = rcClient.GetHeight();
 
 	SetPainting(true);
-	if( m_bUpdateNeeded && !m_bLockUpdate) 
+	if( m_bUpdateNeeded) 
 	{
 		m_bUpdateNeeded = false;
 		if( !rcClient.IsEmpty() && !::IsIconic(m_hWndPaint) ) 

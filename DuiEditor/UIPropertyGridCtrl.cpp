@@ -105,7 +105,7 @@ BOOL CUIPropertyGridColorProperty::OnUpdateValue()
 
 void CUIPropertyGridColorProperty::SetUIColor(LPCTSTR szrColor)
 {
-	if(CompareString(_T("0x00000000"), szrColor))
+	if(CompareString("0x00000000", szrColor))
 	{
 		m_Color = (COLORREF)-1;
 		return;
@@ -138,7 +138,7 @@ void CUIPropertyGridColorProperty::SetUIColor(LPCTSTR szrColor)
 
 void CUIPropertyGridColorProperty::SetUIColorOriginal(LPCTSTR szrColor)
 {
-	if(CompareString(_T("0x00000000"), szrColor))
+	if(CompareString("0x00000000", szrColor))
 	{
 		m_ColorOrig = (COLORREF)-1;
 		return;
@@ -202,7 +202,7 @@ void CUIPropertyGridImageProperty::OnClickButton(CPoint point)
 	dlg.SetAttributeValue(strOldValue);
 
 	//获取一张图片，作为图片编辑的背景层
-	xml_node node = ((CUIPropertyGridCtrl *)m_pWndList)->GetXmlNode();
+	CDuiXmlNode node = ((CUIPropertyGridCtrl *)m_pWndList)->GetXmlNode();
 	CControlUI *pControl = (CControlUI *)node.get_tag();
 	if(pControl)
 	{
@@ -296,53 +296,53 @@ void CUIPropertyGridAttributeListProperty::OnClickButton(CPoint point)
 	m_strClassName.Empty();
 	CUIPropertyGridCtrl *pGridCtrl = (CUIPropertyGridCtrl *)m_pWndList;
 	if(g_duiProp.IsDefaultNode(pGridCtrl->m_TreeNode))
-		m_strClassName = pGridCtrl->m_TreeNode.attribute(XTEXT("name")).value();
+		m_strClassName = pGridCtrl->m_TreeNode.attribute("name").value().GetData();
 	else if(g_duiProp.IsStyleNode(pGridCtrl->m_TreeNode))
-		m_strClassName = pGridCtrl->m_TreeNode.attribute(XTEXT("class")).value();
+		m_strClassName = pGridCtrl->m_TreeNode.attribute("class").value().GetData();
 	else
 	{
-		//xml_node nodeAttr = g_duiProp.FindAttribute(XML2T(pGridCtrl->m_TreeNode.name()), GetName());
-		xml_node nodeAttr = g_duiProp.FindAttribute(pGridCtrl->m_TreeNode, GetName());
+		//CDuiXmlNode nodeAttr = g_duiProp.FindAttribute(pGridCtrl->m_TreeNode.name(), GetName());
+		CDuiXmlNode nodeAttr = g_duiProp.FindAttribute(pGridCtrl->m_TreeNode, GetName());
 		if(nodeAttr)
 		{
-			m_strClassName = nodeAttr.attribute(XTEXT("value")).value();
+			m_strClassName = nodeAttr.attribute("value").value().GetData();
 		}
 	}
 	/*
 	//这里要进行单独判断, TreeViewUI的几个属性
-	else if(CompareString(GetName(), _T("checkboxattr")))
+	else if(CompareString(GetName(), "checkboxattr"))
 	{
 		m_strClassName = _T("Option");
 	}
-	else if(CompareString(GetName(), _T("folderattr")))
+	else if(CompareString(GetName(), "folderattr"))
 	{
 		m_strClassName = _T("Option");
 	}
-	else if(CompareString(GetName(), _T("dotlineattr")))
+	else if(CompareString(GetName(), "dotlineattr"))
 	{
 		m_strClassName = _T("Label");
 	}
-	else if(CompareString(GetName(), _T("horizattr")))
+	else if(CompareString(GetName(), "horizattr"))
 	{
 		m_strClassName = _T("HorizontalLayout");
 	}
-	else if(CompareString(GetName(), _T("dropbox"))) //combo的dropbox属性
+	else if(CompareString(GetName(), "dropbox")) //combo的dropbox属性
 	{
 		m_strClassName = _T("VerticalLayout");
 	}
-	else if(CompareString(GetName(), _T("vscrollbarstyle")))
+	else if(CompareString(GetName(), "vscrollbarstyle"))
 	{
 		m_strClassName = _T("VScrollBar");
 	}
-	else if(CompareString(GetName(), _T("hscrollbarstyle")))
+	else if(CompareString(GetName(), "hscrollbarstyle"))
 	{
 		m_strClassName = _T("HScrollBar");
 	}
-	else if(CompareString(GetName(), _T("datelabelstyle")))
+	else if(CompareString(GetName(), "datelabelstyle"))
 	{
 		m_strClassName = _T("Label");
 	}
-	else if(CompareString(GetName(), _T("timelabelstyle")))
+	else if(CompareString(GetName(), "timelabelstyle"))
 	{
 		m_strClassName = _T("Label");
 	}
@@ -563,20 +563,20 @@ void CUIPropertyGridCtrl::SetPropListFont()
 	SetFont(&m_fntPropList);
 }
 
-void CUIPropertyGridCtrl::InitProp(xml_node TreeNode)
+void CUIPropertyGridCtrl::InitProp(CDuiXmlNode TreeNode)
 {
-	//InsertMsg(_T("CUIPropertyGridCtrl::InitProp(xml_node TreeNode)"));
+	//InsertMsg(_T("CUIPropertyGridCtrl::InitProp(CDuiXmlNode TreeNode)"));
 	CLockWindowUpdate lockUpdate(this);
 	RemoveAll();
 
 	CString strText = _T("属性 -- ");
-	strText += XML2T(TreeNode.name());
+	strText += TreeNode.name().GetData();
 	m_pPropertyWnd->SetWindowText(strText);
 
 	m_pPropertyWnd->m_wndFindText.GetWindowText(m_strFilter);
 
 	m_TreeNode = TreeNode;
-	pugi::xml_node root = g_duiProp.GetRoot();
+	CDuiXmlNode root = g_duiProp.GetRoot();
 	if(!root)
 	{
 		AfxMessageBox(_T("读取属性列表失败"));
@@ -584,56 +584,56 @@ void CUIPropertyGridCtrl::InitProp(xml_node TreeNode)
 	}
 
 	//当前控件属性
-	xml_node nodePropertyControl = g_duiProp.FindControl(XML2T(m_TreeNode.name()));
+	CDuiXmlNode nodePropertyControl = g_duiProp.FindControl(m_TreeNode.name());
 	if(nodePropertyControl)
 	{
 		_initProp(nodePropertyControl);
 	}
 	else //在duiprop找不到, 是不是自定义控件?
 	{
-		xml_attribute attrCustom = m_TreeNode.attribute(XTEXT("custombasedfrom"));
+		CDuiXmlAttribute attrCustom = m_TreeNode.attribute("custombasedfrom");
 		if(attrCustom)
 		{
-			nodePropertyControl = g_duiProp.FindControl(XML2T(attrCustom.value()));
+			nodePropertyControl = g_duiProp.FindControl(attrCustom.value());
 			_initProp(nodePropertyControl);
 		}
 	}
 
 	//载入父控件属性
-	CString ParentClassName = XML2T(nodePropertyControl.attribute(XTEXT("parent")).value());
+	CString ParentClassName = nodePropertyControl.attribute("parent").value().GetData();
 	for(;;)
 	{
 		if(ParentClassName.IsEmpty())
 			break;
 
-		xml_node nodeParent = g_duiProp.FindControl(ParentClassName);
+		CDuiXmlNode nodeParent = g_duiProp.FindControl(ParentClassName);
 		if(!nodeParent)	break;
 
 		_initProp(nodeParent);
 
-		ParentClassName = XML2T(nodeParent.attribute(XTEXT("parent")).value());
+		ParentClassName = nodeParent.attribute("parent").value().GetData();
 	}
 		
 	return;
 }
 
-void CUIPropertyGridCtrl::_initProp(xml_node nodeProperty)
+void CUIPropertyGridCtrl::_initProp(CDuiXmlNode nodeProperty)
 {
-	CMFCPropertyGridProperty* pGroup1 = new CMFCPropertyGridProperty(XML2T(nodeProperty.name()));
+	CMFCPropertyGridProperty* pGroup1 = new CMFCPropertyGridProperty(CString((nodeProperty.name()).GetData()));
 	AddProperty(pGroup1);
 
-	for (pugi::xml_node nodeChild = nodeProperty.first_child(); nodeChild; nodeChild = nodeChild.next_sibling())
+	for (CDuiXmlNode nodeChild = nodeProperty.first_child(); nodeChild; nodeChild = nodeChild.next_sibling())
 	{
-		if(CompareString(nodeChild.name(), _T("Attribute")))
+		if(CompareString(nodeChild.name(), "Attribute"))
 		{
 			//过滤已经添加的属性
-			if(_isRepeatProperty(XML2T(nodeChild.attribute(XTEXT("name")).value())))
+			if(_isRepeatProperty(nodeChild.attribute("name").value()))
 				continue;
 
-			CString strAttr = XML2T(nodeChild.attribute(XTEXT("name")).value());
+			CString strAttr = nodeChild.attribute("name").value().GetData();
 			if(strAttr.Find(m_strFilter) >= 0)
 			{
-				//CString str = nodeChild.attribute(_T("name")).value();
+				//CString str = nodeChild.attribute("name").value();
 				//OutputDebugString(str);
 				InsertDuiLibProperty(m_TreeNode, nodeChild, pGroup1);
 			}
@@ -684,46 +684,46 @@ CMFCPropertyGridProperty *CUIPropertyGridCtrl::GetAttributeCell(LPCTSTR attrName
 	return NULL;
 }
 
-void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrNode, CMFCPropertyGridProperty* pGroupParent)
+void CUIPropertyGridCtrl::InsertDuiLibProperty(CDuiXmlNode TreeNode, CDuiXmlNode attrNode, CMFCPropertyGridProperty* pGroupParent)
 {
-	xml_attribute attrName = attrNode.attribute(XTEXT("name"));
-	xml_attribute attrDefValue = attrNode.attribute(XTEXT("default"));	
-	xml_attribute attrComment = attrNode.attribute(XTEXT("comment"));
-	xml_attribute attrType = attrNode.attribute(XTEXT("type"));
-	xml_attribute attrSpanValue = attrNode.attribute(XTEXT("value"));
+	CDuiXmlAttribute attrName = attrNode.attribute("name");
+	CDuiXmlAttribute attrDefValue = attrNode.attribute("default");	
+	CDuiXmlAttribute attrComment = attrNode.attribute("comment");
+	CDuiXmlAttribute attrType = attrNode.attribute("type");
+	CDuiXmlAttribute attrSpanValue = attrNode.attribute("value");
 
 	CMFCPropertyGridProperty *pProperty = NULL;
 
 	//Font定义的name字段, 特殊处理
-	if(g_duiProp.IsFontNode(TreeNode) && CompareString(attrName.value(), _T("name")) && CompareString(attrType.value(), _T("STRING")))
+	if(g_duiProp.IsFontNode(TreeNode) && CompareString(attrName.value(), "name") && CompareString(attrType.value(), "STRING"))
 	{
 		LOGFONT lf;
 		afxGlobalData.fontRegular.GetLogFont(&lf); 
 		CUIPropertyGridFontProperty *pfntProp;
-		pfntProp = new CUIPropertyGridFontProperty(XML2T(attrName.value()), lf, CF_EFFECTS | CF_SCREENFONTS, XML2T(attrComment.value()));
+		pfntProp = new CUIPropertyGridFontProperty(CString((attrName.value()).GetData()), lf, CF_EFFECTS | CF_SCREENFONTS, attrComment.value());
 		pfntProp->SetData((DWORD_PTR)attrNode.internal_object());
 		pfntProp->AllowEdit(TRUE);
 		pGroupParent->AddSubItem(pfntProp);	
 
-		xml_attribute attrName = TreeNode.attribute(XTEXT("name"));
+		CDuiXmlAttribute attrName = TreeNode.attribute("name");
 		if(!attrName)
 		{
 			attrName = g_duiProp.AddAttribute(TreeNode, _T("name"), _T("宋体"), GetUIManager());
 		}
-		pfntProp->SetFontName(XML2T(attrName.value()));
-		pfntProp->SetOriginalValue((_variant_t)XML2T(attrDefValue.value()));	
+		pfntProp->SetFontName(attrName.value());
+		pfntProp->SetOriginalValue((_variant_t)CString((attrDefValue.value()).GetData()));	
 		SetModifyPropertyFlag(pfntProp);
 		return;
 	}
 
-	if(CompareString(attrName.value(), _T("theme")) && CompareString(attrType.value(), _T("STRING")))
+	if(CompareString(attrName.value(), "theme") && CompareString(attrType.value(), "STRING"))
 	{
 		if(g_duiProp.IsWindowForm(TreeNode))
 		{
 			CDuiStringArray arr;
 			CThemeManager::Instance().GetThemesList(arr);
 
-			pProperty = new CMFCPropertyGridProperty(XML2T(attrName.value()), (_variant_t)XML2T(attrDefValue.value()),  XML2T(attrComment.value()));
+			pProperty = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), (_variant_t)CString((attrDefValue.value()).GetData()),  attrComment.value());
 			pProperty->SetData((DWORD_PTR)attrNode.internal_object());
 			pGroupParent->AddSubItem(pProperty);
 
@@ -734,12 +734,12 @@ void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrN
 			}
 			pProperty->AllowEdit(TRUE);
 
-			xml_attribute attr = TreeNode.attribute(attrName.value());
+			CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
 			if(attr)
-				pProperty->SetValue((_variant_t)XML2T(attr.value()));
+				pProperty->SetValue((_variant_t)CString((attr.value()).GetData()));
 			else
-				pProperty->SetValue((_variant_t)XML2T(attrDefValue.value()));
-			pProperty->SetOriginalValue((_variant_t)XML2T(attrDefValue.value()));
+				pProperty->SetValue((_variant_t)CString((attrDefValue.value()).GetData()));
+			pProperty->SetOriginalValue((_variant_t)CString((attrDefValue.value()).GetData()));
 			SetModifyPropertyFlag(pProperty);
 		}
 		else if(g_duiProp.IsControlUI(TreeNode))
@@ -748,7 +748,7 @@ void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrN
 			if(CThemeManager::Instance().GetCurrentTheme())
 				CThemeManager::Instance().GetCurrentTheme()->GetLocalThemeList(arr);
 
-			pProperty = new CMFCPropertyGridProperty(XML2T(attrName.value()), (_variant_t)XML2T(attrDefValue.value()),  XML2T(attrComment.value()));
+			pProperty = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), (_variant_t)CString((attrDefValue.value()).GetData()),  attrComment.value());
 			pProperty->SetData((DWORD_PTR)attrNode.internal_object());
 			pGroupParent->AddSubItem(pProperty);
 
@@ -761,21 +761,21 @@ void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrN
 			}
 			pProperty->AllowEdit(TRUE);
 
-			xml_attribute attr = TreeNode.attribute(attrName.value());
+			CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
 			if(attr)
-				pProperty->SetValue((_variant_t)XML2T(attr.value()));
+				pProperty->SetValue((_variant_t)CString((attr.value()).GetData()));
 			else
-				pProperty->SetValue((_variant_t)XML2T(attrDefValue.value()));
-			pProperty->SetOriginalValue((_variant_t)XML2T(attrDefValue.value()));
+				pProperty->SetValue((_variant_t)CString((attrDefValue.value()).GetData()));
+			pProperty->SetOriginalValue((_variant_t)CString((attrDefValue.value()).GetData()));
 			SetModifyPropertyFlag(pProperty);
 		}
 		return;
 	}
 
 	//style字段,列出CPaintManager里面有的 
-	if(CompareString(attrName.value(), _T("style")))
+	if(CompareString(attrName.value(), "style"))
 	{
-		pProperty = new CMFCPropertyGridProperty(XML2T(attrName.value()), (_variant_t)XML2T(attrDefValue.value()),  XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), (_variant_t)CString((attrDefValue.value()).GetData()),  attrComment.value());
 		pProperty->SetData((DWORD_PTR)attrNode.internal_object());
 		pGroupParent->AddSubItem(pProperty);
 
@@ -794,26 +794,26 @@ void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrN
 		
 		pProperty->AllowEdit(TRUE);
 
-		xml_attribute attr = TreeNode.attribute(attrName.value());
+		CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
 		if(attr)
-			pProperty->SetValue((_variant_t)XML2T(attr.value()));
+			pProperty->SetValue((_variant_t)CString((attr.value()).GetData()));
 		else
-			pProperty->SetValue((_variant_t)XML2T(attrDefValue.value()));
+			pProperty->SetValue((_variant_t)CString((attrDefValue.value()).GetData()));
 
-		pProperty->SetOriginalValue((_variant_t)XML2T(attrDefValue.value()));		
+		pProperty->SetOriginalValue((_variant_t)CString((attrDefValue.value()).GetData()));		
 		SetModifyPropertyFlag(pProperty);
 		return;
 	}
 
-	if(CompareString(attrType.value(), _T("INT")))
+	if(CompareString(attrType.value(), "INT"))
 	{
-		pProperty = new CMFCPropertyGridProperty(XML2T(attrName.value()), _variant_t((long)attrDefValue.as_int(), VT_I4),  XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), _variant_t((long)attrDefValue.as_int(), VT_I4),  attrComment.value());
 		pProperty->SetData((DWORD_PTR)attrNode.internal_object());
 		pProperty->AllowEdit(TRUE);
 		pProperty->EnableSpinControl(TRUE, 0, 9999);
 		pGroupParent->AddSubItem(pProperty);
 
-		xml_attribute attr = TreeNode.attribute(attrName.value());
+		CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
 		if(attr)
 		{
 			pProperty->SetValue(_variant_t((long)attr.as_int(), VT_I4));
@@ -821,36 +821,36 @@ void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrN
 		pProperty->SetOriginalValue(_variant_t((long)attrDefValue.as_int(), VT_I4));	
 		SetModifyPropertyFlag(pProperty);
 	}
-	else if(CompareString(attrType.value(), _T("DWORD")))
+	else if(CompareString(attrType.value(), "DWORD"))
 	{
-		CUIPropertyGridColorProperty* pColorProp = new CUIPropertyGridColorProperty(XML2T(attrName.value()), (_variant_t)0,  NULL, XML2T(attrComment.value()));
+		CUIPropertyGridColorProperty* pColorProp = new CUIPropertyGridColorProperty(CString((attrName.value()).GetData()), (_variant_t)0,  NULL, attrComment.value());
 		pColorProp->SetData((DWORD_PTR)attrNode.internal_object());
 		pColorProp->EnableOtherButton(_T("其他..."));
 		pColorProp->EnableAutomaticButton(_T("transparent"), RGB(255,255,255), TRUE);
-		pColorProp->SetUIColor(XML2T(attrDefValue.value()));
+		pColorProp->SetUIColor(attrDefValue.value());
 		pGroupParent->AddSubItem(pColorProp);
 
-		xml_attribute attr = TreeNode.attribute(attrName.value());
+		CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
 		if(attr)
 		{
-			pColorProp->SetUIColor(XML2T(attr.value()));
+			pColorProp->SetUIColor(attr.value());
 		}
-		pColorProp->SetUIColorOriginal(XML2T(attrDefValue.value()));
+		pColorProp->SetUIColorOriginal(attrDefValue.value());
 		SetModifyPropertyFlag(pColorProp);
 	}
-	else if(CompareString(attrType.value(), _T("STRING")))
+	else if(CompareString(attrType.value(), "STRING"))
 	{
 		if(attrSpanValue)	//STRING类型是否有value取值属性
-			pProperty = new CMFCPropertyGridProperty(XML2T(attrName.value()), (_variant_t)XML2T(attrDefValue.value()),  XML2T(attrComment.value()));
+			pProperty = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), (_variant_t)CString((attrDefValue.value()).GetData()),  attrComment.value());
 		else
-			pProperty = new CUIPropertyGridStringProperty(XML2T(attrName.value()), (_variant_t)XML2T(attrDefValue.value()),  XML2T(attrComment.value()));
+			pProperty = new CUIPropertyGridStringProperty(CString((attrName.value()).GetData()), (_variant_t)CString((attrDefValue.value()).GetData()),  attrComment.value());
 		pProperty->SetData((DWORD_PTR)attrNode.internal_object());
 		pGroupParent->AddSubItem(pProperty);
 
 		if(attrSpanValue)	//STRING类型是否有value取值属性
 		{
 			CStringArray arrString;
-			SplitCString(arrString, XML2T(attrSpanValue.value()));
+			SplitCString(arrString, attrSpanValue.value());
 			for (int i=0; i<arrString.GetSize(); i++)
 			{
 				pProperty->AddOption(arrString[i]);
@@ -862,22 +862,22 @@ void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrN
 			pProperty->AllowEdit(TRUE);
 		}
 
-		xml_attribute attr = TreeNode.attribute(attrName.value());
+		CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
 		if(attr)
-			pProperty->SetValue((_variant_t)XML2T(attr.value()));
+			pProperty->SetValue((_variant_t)CString((attr.value()).GetData()));
 		else
-			pProperty->SetValue((_variant_t)XML2T(attrDefValue.value()));
-		pProperty->SetOriginalValue((_variant_t)XML2T(attrDefValue.value()));
+			pProperty->SetValue((_variant_t)CString((attrDefValue.value()).GetData()));
+		pProperty->SetOriginalValue((_variant_t)CString((attrDefValue.value()).GetData()));
 		SetModifyPropertyFlag(pProperty);
 	}
-	else if(CompareString(attrType.value(), _T("BOOL")))
+	else if(CompareString(attrType.value(), "BOOL"))
 	{
 		bool bValue = attrDefValue.as_bool();
-		pProperty = new CMFCPropertyGridProperty(XML2T(attrName.value()), (_variant_t)bValue,  XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), (_variant_t)bValue,  attrComment.value());
 		pProperty->SetData((DWORD_PTR)attrNode.internal_object());
 		pGroupParent->AddSubItem(pProperty);
 
-		xml_attribute attr = TreeNode.attribute(attrName.value());
+		CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
 		if(attr)
 		{
 			pProperty->SetValue((_variant_t)attr.as_bool());
@@ -885,92 +885,92 @@ void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrN
 		pProperty->SetOriginalValue((_variant_t)attrDefValue.as_bool());
 		SetModifyPropertyFlag(pProperty);
 	}
-	else if(CompareString(attrType.value(), _T("SIZE")))
+	else if(CompareString(attrType.value(), "SIZE"))
 	{
-		CMFCPropertyGridProperty* pSize = new CMFCPropertyGridProperty(XML2T(attrName.value()), (DWORD_PTR)0, TRUE);
+		CMFCPropertyGridProperty* pSize = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), (DWORD_PTR)0, TRUE);
 		pSize->SetData((DWORD_PTR)attrNode.internal_object());
 		pGroupParent->AddSubItem(pSize);
 
 		//默认size
 		CDuiSize szDefault;
-		if(!szDefault.FromString(XML2T(attrDefValue.value())))
+		if(!szDefault.FromString(attrDefValue.value()))
 		{
 			szDefault.cx = szDefault.cy = 0;
 		}
 
 		//实际size
 		CDuiSize szReal;
-		if(!szReal.FromString(XML2T(TreeNode.attribute(attrName.value()).value())))
+		if(!szReal.FromString(TreeNode.attribute(attrName.value()).value()))
 		{
 			szReal = szDefault;
 		}
 
 		//数值范围
 		CDuiSize szRange;
-		if(!szRange.FromString(XML2T(attrSpanValue.value())))
+		if(!szRange.FromString(attrSpanValue.value()))
 		{
 			szRange.cx = szRange.cy = 9999;
 		}
 
-		pProperty = new CMFCPropertyGridProperty(_T("width"), _variant_t((long)szReal.cx, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty(_T("width"), _variant_t((long)szReal.cx, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, szRange.cx);
 		pProperty->SetOriginalValue(_variant_t((long)szDefault.cx, VT_I4));	
 		pSize->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
  
-		pProperty = new CMFCPropertyGridProperty( _T("height"), _variant_t((long)szReal.cy, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty( _T("height"), _variant_t((long)szReal.cy, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, szRange.cy);
 		pProperty->SetOriginalValue(_variant_t((long)szDefault.cy, VT_I4));	
 		pSize->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
 	}
-	else if(CompareString(attrType.value(), _T("POINT")))
+	else if(CompareString(attrType.value(), "POINT"))
 	{
-		CMFCPropertyGridProperty* pSize = new CMFCPropertyGridProperty(XML2T(attrName.value()), (DWORD_PTR)0, TRUE);
+		CMFCPropertyGridProperty* pSize = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), (DWORD_PTR)0, TRUE);
 		pSize->SetData((DWORD_PTR)attrNode.internal_object());
 		pGroupParent->AddSubItem(pSize);
 
 		//默认size
 		CDuiPoint ptDefault;
-		if(!ptDefault.FromString(XML2T(attrDefValue.value())))
+		if(!ptDefault.FromString(attrDefValue.value()))
 		{
 			ptDefault.x = ptDefault.y = 0;
 		}
 
 		//实际size
 		CDuiPoint ptReal;
-		if(!ptReal.FromString(XML2T(TreeNode.attribute(attrName.value()).value())))
+		if(!ptReal.FromString(TreeNode.attribute(attrName.value()).value()))
 		{
 			ptReal = ptDefault;
 		}
 
 		//数值范围
 		CDuiPoint ptRange;
-		if(!ptRange.FromString(XML2T(attrSpanValue.value())))
+		if(!ptRange.FromString(attrSpanValue.value()))
 		{
 			ptRange.x = ptRange.y = 9999;
 		}
 
-		pProperty = new CMFCPropertyGridProperty(_T("x"), _variant_t((long)ptReal.x, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty(_T("x"), _variant_t((long)ptReal.x, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, ptRange.x);
 		pProperty->SetOriginalValue(_variant_t((long)ptDefault.x, VT_I4));	
 		pSize->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
 
-		pProperty = new CMFCPropertyGridProperty( _T("y"), _variant_t((long)ptReal.y, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty( _T("y"), _variant_t((long)ptReal.y, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, ptRange.y);
 		pProperty->SetOriginalValue(_variant_t((long)ptDefault.y, VT_I4));	
 		pSize->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
 	}
-	else if(CompareString(attrType.value(), _T("RECT")))
+	else if(CompareString(attrType.value(), "RECT"))
 	{
-		CMFCPropertyGridProperty* pRect = new CMFCPropertyGridProperty(XML2T(attrName.value()), (DWORD_PTR)attrDefValue.as_int(), TRUE);
+		CMFCPropertyGridProperty* pRect = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), (DWORD_PTR)attrDefValue.as_int(), TRUE);
 		pRect->SetData((DWORD_PTR)attrNode.internal_object());
 		pGroupParent->AddSubItem(pRect);
 
 		CStringArray strArrDef;
-		SplitCString(strArrDef, XML2T(attrDefValue.value()));
+		SplitCString(strArrDef, attrDefValue.value());
 
 		int nDefLeft = 0;
 		int nDefTop = 0;
@@ -985,11 +985,11 @@ void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrN
 		int nTop = 0;
 		int nRight = 0;
 		int nBottom = 0;
-		xml_attribute attr = TreeNode.attribute(attrName.value());
+		CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
 		if(attr)
 		{
 			CStringArray strArray;
-			SplitCString(strArray, XML2T(attr.value()));
+			SplitCString(strArray, attr.value());
 			if(strArray.GetSize() > 0) nLeft = _tstoi(strArray[0]);
 			if(strArray.GetSize() > 1) nTop = _tstoi(strArray[1]);
 			if(strArray.GetSize() > 2) nRight = _tstoi(strArray[2]);
@@ -1003,39 +1003,39 @@ void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrN
 			nBottom = nDefBottom;
 		}
 
-		pProperty = new CMFCPropertyGridProperty(_T("left"), _variant_t((long)nLeft, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty(_T("left"), _variant_t((long)nLeft, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, 9999);
 		pProperty->SetOriginalValue(_variant_t((long)nDefLeft, VT_I4));	
 		pRect->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
 
-		pProperty = new CMFCPropertyGridProperty( _T("top"), _variant_t((long)nTop, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty( _T("top"), _variant_t((long)nTop, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, 9999);
 		pProperty->SetOriginalValue(_variant_t((long)nDefTop, VT_I4));	
 		pRect->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
 
-		pProperty = new CMFCPropertyGridProperty( _T("right"), _variant_t((long)nRight, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty( _T("right"), _variant_t((long)nRight, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, 9999);
 		pProperty->SetOriginalValue(_variant_t((long)nDefRight, VT_I4));	
 		pRect->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
 
-		pProperty = new CMFCPropertyGridProperty( _T("bottom"), _variant_t((long)nBottom, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty( _T("bottom"), _variant_t((long)nBottom, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, 9999);
 		pProperty->SetOriginalValue(_variant_t((long)nDefBottom, VT_I4));	
 		pRect->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
 
 	}
-	else if(CompareString(attrType.value(), _T("HSL")))
+	else if(CompareString(attrType.value(), "HSL"))
 	{
-		CMFCPropertyGridProperty* pHsl = new CMFCPropertyGridProperty(XML2T(attrName.value()), (DWORD_PTR)attrDefValue.as_int(), TRUE);
+		CMFCPropertyGridProperty* pHsl = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), (DWORD_PTR)attrDefValue.as_int(), TRUE);
 		pHsl->SetData((DWORD_PTR)attrNode.internal_object());
 		pGroupParent->AddSubItem(pHsl);
 
 		CStringArray strArrDef;
-		SplitCString(strArrDef, XML2T(attrDefValue.value()));
+		SplitCString(strArrDef, attrDefValue.value());
 
 		int nDefH = 0;
 		int nDefS = 0;
@@ -1047,75 +1047,75 @@ void CUIPropertyGridCtrl::InsertDuiLibProperty(xml_node TreeNode, xml_node attrN
 		int nH = 180;
 		int nS = 100;
 		int nL = 100;
-		xml_attribute attr = TreeNode.attribute(attrName.value());
+		CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
 		if(attr)
 		{
 			CStringArray strArray;
-			SplitCString(strArray, XML2T(attr.value()));
+			SplitCString(strArray, attr.value());
 			if(strArray.GetSize() > 0) nH = _tstoi(strArray[0]);
 			if(strArray.GetSize() > 1) nS = _tstoi(strArray[1]);
 			if(strArray.GetSize() > 2) nL = _tstoi(strArray[2]);
 		}
 
-		pProperty = new CMFCPropertyGridProperty(_T("h"), _variant_t((long)nH, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty(_T("h"), _variant_t((long)nH, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, 360);
 		pProperty->SetOriginalValue(_variant_t((long)nDefH, VT_I4));	
 		pHsl->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
 
-		pProperty = new CMFCPropertyGridProperty( _T("s"), _variant_t((long)nS, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty( _T("s"), _variant_t((long)nS, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, 200);
 		pProperty->SetOriginalValue(_variant_t((long)nDefS, VT_I4));	
 		pHsl->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
 
-		pProperty = new CMFCPropertyGridProperty( _T("l"), _variant_t((long)nL, VT_I4), XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty( _T("l"), _variant_t((long)nL, VT_I4), attrComment.value());
 		pProperty->EnableSpinControl(TRUE, 0, 200);
 		pProperty->SetOriginalValue(_variant_t((long)nDefL, VT_I4));	
 		pHsl->AddSubItem(pProperty);
 		SetModifyPropertyFlag(pProperty);
 	}
-	else if(CompareString(attrType.value(), _T("CHAR")))
+	else if(CompareString(attrType.value(), "CHAR"))
 	{
-		pProperty = new CMFCPropertyGridProperty(XML2T(attrName.value()), (_variant_t)XML2T(attrDefValue.value()),  XML2T(attrComment.value()));
+		pProperty = new CMFCPropertyGridProperty(CString((attrName.value()).GetData()), (_variant_t)CString((attrDefValue.value()).GetData()),  attrComment.value());
 		pProperty->SetData((DWORD_PTR)attrNode.internal_object());
 		pProperty->AllowEdit(TRUE);
 		pGroupParent->AddSubItem(pProperty);
 
-		xml_attribute attr = TreeNode.attribute(attrName.value());
+		CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
 		if(attr)
 		{
-			pProperty->SetValue((_variant_t)XML2T(attr.value()));
+			pProperty->SetValue((_variant_t)CString((attr.value()).GetData()));
 		}
-		pProperty->SetOriginalValue((_variant_t)XML2T(attrDefValue.value()));
+		pProperty->SetOriginalValue((_variant_t)CString((attrDefValue.value()).GetData()));
 		SetModifyPropertyFlag(pProperty);
 	}
-	else if(CompareString(attrType.value(), _T("IMAGE")))
+	else if(CompareString(attrType.value(), "IMAGE"))
 	{
-		xml_attribute attr = TreeNode.attribute(attrName.value());
-		CUIPropertyGridImageProperty* pImage = new CUIPropertyGridImageProperty(XML2T(attrName.value()), XML2T(attr.value()));
+		CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
+		CUIPropertyGridImageProperty* pImage = new CUIPropertyGridImageProperty(CString((attrName.value()).GetData()), CString((attr.value()).GetData()));
 		pImage->SetData((DWORD_PTR)attrNode.internal_object());
 		pGroupParent->AddSubItem(pImage);
-		pImage->SetOriginalValue((_variant_t)XML2T(attrDefValue.value()));
+		pImage->SetOriginalValue((_variant_t)CString((attrDefValue.value()).GetData()));
 		SetModifyPropertyFlag(pImage);
 	}
-	else if(CompareString(attrType.value(), _T("ATTRIBUTELIST")))
+	else if(CompareString(attrType.value(), "ATTRIBUTELIST"))
 	{
-		xml_attribute attr = TreeNode.attribute(attrName.value());
-		CUIPropertyGridAttributeListProperty* pAttrList = new CUIPropertyGridAttributeListProperty(XML2T(attrName.value()), XML2T(attr.value()));
-		pAttrList->SetDescription(XML2T(attrComment.value()));
+		CDuiXmlAttribute attr = TreeNode.attribute(attrName.value());
+		CUIPropertyGridAttributeListProperty* pAttrList = new CUIPropertyGridAttributeListProperty(CString((attrName.value()).GetData()), CString((attr.value()).GetData()));
+		pAttrList->SetDescription(CString((attrComment.value()).GetData()));
 		pAttrList->SetData((DWORD_PTR)attrNode.internal_object());
 
 		if(g_duiProp.IsDefaultNode(TreeNode))
-			pAttrList->m_strClassName = TreeNode.attribute(XTEXT("name")).value();
+			pAttrList->m_strClassName = TreeNode.attribute("name").value().GetData();
 		else if(g_duiProp.IsStyleNode(TreeNode))
-			pAttrList->m_strClassName = TreeNode.attribute(XTEXT("class")).value();
+			pAttrList->m_strClassName = TreeNode.attribute("class").value().GetData();
 		else if(attrSpanValue)
 		{
-			pAttrList->m_strClassName = attrSpanValue.value();
+			pAttrList->m_strClassName = attrSpanValue.value().GetData();
 		}
 
-		pAttrList->SetOriginalValue((_variant_t)XML2T(attrDefValue.value()));
+		pAttrList->SetOriginalValue((_variant_t)CString((attrDefValue.value()).GetData()));
 		pGroupParent->AddSubItem(pAttrList);
 		SetModifyPropertyFlag(pAttrList);
 	}		
@@ -1125,10 +1125,10 @@ void CUIPropertyGridCtrl::OnOpenFontDialog(CUIPropertyGridFontProperty *pfntProp
 {
 	ASSERT(g_duiProp.IsFontNode(m_TreeNode));
 
-	pfntProp->SetFontName(XML2T(m_TreeNode.attribute(XTEXT("name")).as_string(XTEXT("宋体"))));
-	pfntProp->SetBold(m_TreeNode.attribute(XTEXT("bold")).as_bool());
-	pfntProp->SetUnderline(m_TreeNode.attribute(XTEXT("underline")).as_bool());
-	pfntProp->SetItalic(m_TreeNode.attribute(XTEXT("italic")).as_bool());
+	pfntProp->SetFontName(m_TreeNode.attribute("name").as_string("宋体"));
+	pfntProp->SetBold(m_TreeNode.attribute("bold").as_bool());
+	pfntProp->SetUnderline(m_TreeNode.attribute("underline").as_bool());
+	pfntProp->SetItalic(m_TreeNode.attribute("italic").as_bool());
 }
 
 void CUIPropertyGridCtrl::OnPropertyChanged(CMFCPropertyGridProperty* pProp) const
@@ -1157,66 +1157,66 @@ void CUIPropertyGridCtrl::OnPropertyChanged(CMFCPropertyGridProperty* pProp) con
 		pProp->SetValue((_variant_t)str);
 	}
 
-	xml_node duiNode((xml_node_struct *)pProp->GetData()); //属性文件
-	xml_attribute attrName		= duiNode.attribute(XTEXT("name"));
-	xml_attribute attrDefValue	= duiNode.attribute(XTEXT("default"));	
-	xml_attribute attrComment	= duiNode.attribute(XTEXT("comment"));
-	xml_attribute attrType		= duiNode.attribute(XTEXT("type"));
-	xml_attribute attrSpanValue = duiNode.attribute(XTEXT("value"));
+	CDuiXmlNode duiNode(pProp->GetData()); //属性文件
+	CDuiXmlAttribute attrName		= duiNode.attribute("name");
+	CDuiXmlAttribute attrDefValue	= duiNode.attribute("default");	
+	CDuiXmlAttribute attrComment	= duiNode.attribute("comment");
+	CDuiXmlAttribute attrType		= duiNode.attribute("type");
+	CDuiXmlAttribute attrSpanValue = duiNode.attribute("value");
 
-	xml_attribute attrTree;
+	CDuiXmlAttribute attrTree;
 	
 	if(pProp->GetValue().vt == VT_EMPTY || pProp->GetValue().vt == VT_NULL)
 		return;
 
 	//特别处理Style的修改
-	if( CompareString(m_TreeNode.name(), _T("Style")) )
+	if( CompareString(m_TreeNode.name(), "Style") )
 	{
-		if( CompareString(attrName.value(), _T("shared")) )
+		if( CompareString(attrName.value(), "shared") )
 		{
 			//修改Style的shared属性, 应该把原来的remove掉
-			BOOL bShared = m_TreeNode.attribute(XTEXT("shared")).as_bool();
+			BOOL bShared = m_TreeNode.attribute("shared").as_bool();
 			BOOL bSharedNew = pProp->GetValue().boolVal != 0;
 			CDuiEditorViewDesign *pView = GetView();
 			if(pView)
 			{
-				CString strStyleName = XML2T(m_TreeNode.attribute(XTEXT("name")).as_string());
-				bool bShared = m_TreeNode.attribute(XTEXT("shared")).as_bool();
+				CString strStyleName = m_TreeNode.attribute("name").as_string().GetData();
+				bool bShared = m_TreeNode.attribute("shared").as_bool();
 				pView->GetUIManager()->GetManager()->RemoveStyle(strStyleName, bShared);
 			}
 		}
 	}
 
-	if(CompareString(attrType.value(), _T("INT")))
+	if(CompareString(attrType.value(), "INT"))
 	{
 		//是否设置resourceid
 		if(GetUIManager())
 		{
-			if(CompareString(attrName.value(), _T("resourceid")) && g_duiProp.IsControlUI(m_TreeNode))
+			if(CompareString(attrName.value(), "resourceid") && g_duiProp.IsControlUI(m_TreeNode))
 			{
-				xml_node nodeDoc = GetUIManager()->GetDocument()->m_doc.root().child(XTEXT("Window"));
+				CDuiXmlNode nodeDoc = GetUIManager()->GetDocument()->m_doc.root().child("Window");
 				if(IsRepeatResourceID(nodeDoc, pProp->GetValue().intVal))
 				{
 					AfxMessageBox(_T("已存在相同的resourceid!"));
 					//pProp->SetValue(pProp->GetOriginalValue());
-					xml_attribute attr = m_TreeNode.attribute(attrName.value());
+					CDuiXmlAttribute attr = m_TreeNode.attribute(attrName.value());
 					pProp->SetValue(_variant_t((long)attr.as_int(), VT_I4));
 					return;
 				}
 			}
 		}
 
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), pProp->GetValue().intVal, GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), pProp->GetValue().intVal, GetUIManager());
 	}
-	else if(CompareString(attrType.value(), _T("DWORD")))
+	else if(CompareString(attrType.value(), "DWORD"))
 	{
 		CUIPropertyGridColorProperty *pPropColor = (CUIPropertyGridColorProperty *)pProp;
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), pPropColor->GetUIColor(), GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), pPropColor->GetUIColor(), GetUIManager());
 	}
-	else if(CompareString(attrType.value(), _T("STRING")))
+	else if(CompareString(attrType.value(), "STRING"))
 	{
 		//Font定义的name字段, 特殊处理
-		if(g_duiProp.IsFontNode(m_TreeNode) && CompareString(attrName.value(), _T("name")))
+		if(g_duiProp.IsFontNode(m_TreeNode) && CompareString(attrName.value(), "name"))
 		{
 			CUIPropertyGridFontProperty *pFontProp = static_cast<CUIPropertyGridFontProperty *>(pProp);
 			ASSERT(pFontProp);
@@ -1227,56 +1227,56 @@ void CUIPropertyGridCtrl::OnPropertyChanged(CMFCPropertyGridProperty* pProp) con
 		//是否设置Control的name?
 		if(GetUIManager())
 		{
-			if(CompareString(attrName.value(), _T("name")) && g_duiProp.IsControlUI(m_TreeNode))
+			if(CompareString(attrName.value(), "name") && g_duiProp.IsControlUI(m_TreeNode))
 			{
 				CDuiEditorViewDesign *pView = GetUIManager()->GetDesignView();
-				xml_node nodeDoc = pView->GetDocument()->m_doc.root().child(XTEXT("Window"));
+				CDuiXmlNode nodeDoc = pView->GetDocument()->m_doc.root().child("Window");
 				if(IsRepeatName(nodeDoc, COLE2CT(pProp->GetValue().bstrVal)))
 				{
 					AfxMessageBox(_T("已存在相同的name属性控件!"));
 					//pProp->SetValue(pProp->GetOriginalValue());
 
-					xml_attribute attr = m_TreeNode.attribute(attrName.value());
+					CDuiXmlAttribute attr = m_TreeNode.attribute(attrName.value());
 					if(attr)
-						pProp->SetValue((_variant_t)XML2T(attr.value()));
+						pProp->SetValue((_variant_t)CString((attr.value()).GetData()));
 					return;
 				}
 			}
 		}
 		
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), (LPCTSTR)pProp->FormatProperty(), GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), (LPCTSTR)pProp->FormatProperty(), GetUIManager());
 	}
-	else if(CompareString(attrType.value(), _T("BOOL")))
+	else if(CompareString(attrType.value(), "BOOL"))
 	{
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), pProp->GetValue().boolVal != 0, GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), pProp->GetValue().boolVal != 0, GetUIManager());
 	}
-	else if(CompareString(attrType.value(), _T("SIZE")))
+	else if(CompareString(attrType.value(), "SIZE"))
 	{
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
 	}
-	else if(CompareString(attrType.value(), _T("POINT")))
+	else if(CompareString(attrType.value(), "POINT"))
 	{
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
 	}
-	else if(CompareString(attrType.value(), _T("RECT")))
+	else if(CompareString(attrType.value(), "RECT"))
 	{
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
 	}
-	else if(CompareString(attrType.value(), _T("HSL")))
+	else if(CompareString(attrType.value(), "HSL"))
 	{
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
 	}
-	else if(CompareString(attrType.value(), _T("CHAR")))
+	else if(CompareString(attrType.value(), "CHAR"))
 	{
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
 	}
-	else if(CompareString(attrType.value(), _T("IMAGE")))
+	else if(CompareString(attrType.value(), "IMAGE"))
 	{
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
 	}
-	else if(CompareString(attrType.value(), _T("ATTRIBUTELIST")))
+	else if(CompareString(attrType.value(), "ATTRIBUTELIST"))
 	{
-		attrTree = g_duiProp.AddAttribute(m_TreeNode, XML2T(attrName.value()), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
+		attrTree = g_duiProp.AddAttribute(m_TreeNode, attrName.value(), COLE2CT(pProp->GetValue().bstrVal), GetUIManager());
 	}
 
  	CDuiEditorViewDesign *pView = GetView();
@@ -1286,7 +1286,7 @@ void CUIPropertyGridCtrl::OnPropertyChanged(CMFCPropertyGridProperty* pProp) con
 		pView->Invalidate();
 	}
 
-	if(GetUIManager() && CompareString(_T("name"), attrTree.name()) )
+	if(GetUIManager() && CompareString("name", attrTree.name()) )
 	{
 		GetUIManager()->GetTreeView()->UpdateXmlNode(m_TreeNode);
 	}
@@ -1310,22 +1310,22 @@ void CUIPropertyGridCtrl::OnPropertyFontChangedFromFontDialog(CUIPropertyGridFon
 			CMFCPropertyGridProperty *pProp2 = pProp1->GetSubItem(j);
 			CString strName = pProp2->GetName();
 
-			if( CompareString(strName, _T("size")) ) 
+			if( CompareString(strName, "size") ) 
 			{
 				int size = pProp->GetFontSize();
 				pProp2->SetValue(_variant_t((long)size, VT_I4));
 			}
-			else if( CompareString(strName, _T("bold")) )
+			else if( CompareString(strName, "bold") )
 			{
 				bool bold = pProp->GetBold() == TRUE;
 				pProp2->SetValue((_variant_t)bold);
 			}
-			else if( CompareString(strName, _T("underline")) )
+			else if( CompareString(strName, "underline") )
 			{
 				bool underline = pProp->GetUnderline() == TRUE;
 				pProp2->SetValue((_variant_t)underline);
 			}
-			else if( CompareString(strName, _T("italic")) ) 
+			else if( CompareString(strName, "italic") ) 
 			{
 				bool italic = pProp->GetItalic() == TRUE;
 				pProp2->SetValue((_variant_t)italic);
@@ -1334,19 +1334,19 @@ void CUIPropertyGridCtrl::OnPropertyFontChangedFromFontDialog(CUIPropertyGridFon
 	}
 }
 
-BOOL CUIPropertyGridCtrl::IsRepeatName(xml_node nodeDoc, LPCTSTR lpszName) const
+BOOL CUIPropertyGridCtrl::IsRepeatName(CDuiXmlNode nodeDoc, LPCTSTR lpszName) const
 {
-	xml_attribute attr = nodeDoc.attribute(XTEXT("name"));
+	CDuiXmlAttribute attr = nodeDoc.attribute("name");
 	if(attr)
 	{
-		CString lpszName2 = XML2T(attr.value());
+		CString lpszName2 = attr.value().GetData();
 		if(lpszName == lpszName2)
 		{
 			return TRUE;
 		}
 	}
 
-	for (pugi::xml_node node = nodeDoc.first_child(); node; node = node.next_sibling())
+	for (CDuiXmlNode node = nodeDoc.first_child(); node; node = node.next_sibling())
 	{
 		if(IsRepeatName(node, lpszName))
 			return TRUE;
@@ -1355,9 +1355,9 @@ BOOL CUIPropertyGridCtrl::IsRepeatName(xml_node nodeDoc, LPCTSTR lpszName) const
 	return FALSE;
 }
 
-BOOL CUIPropertyGridCtrl::IsRepeatResourceID(xml_node nodeDoc, int resID) const
+BOOL CUIPropertyGridCtrl::IsRepeatResourceID(CDuiXmlNode nodeDoc, int resID) const
 {
-	xml_attribute attr = nodeDoc.attribute(XTEXT("resourceid"));
+	CDuiXmlAttribute attr = nodeDoc.attribute("resourceid");
 	if(attr)
 	{
 		if(resID == attr.as_int())
@@ -1366,7 +1366,7 @@ BOOL CUIPropertyGridCtrl::IsRepeatResourceID(xml_node nodeDoc, int resID) const
 		}
 	}
 
-	for (pugi::xml_node node = nodeDoc.first_child(); node; node = node.next_sibling())
+	for (CDuiXmlNode node = nodeDoc.first_child(); node; node = node.next_sibling())
 	{
 		if(IsRepeatResourceID(node, resID))
 			return TRUE;
@@ -1391,8 +1391,8 @@ void CUIPropertyGridCtrl::OnGridpropertyCopyValue()
 {
 	CMFCPropertyGridProperty *pProp = m_pPropFocused;
 
-	xml_node duiNode((xml_node_struct *)pProp->GetData()); //属性文件
-	xml_attribute attrType		= duiNode.attribute(XTEXT("type"));
+	CDuiXmlNode duiNode(pProp->GetData()); //属性文件
+	CDuiXmlAttribute attrType		= duiNode.attribute("type");
 
 
 	CString strText;
@@ -1408,44 +1408,44 @@ void CUIPropertyGridCtrl::OnGridpropertyCopyValue()
 		}
 		strText = str;
 	}
-	else if(CompareString(attrType.value(), _T("INT")))
+	else if(CompareString(attrType.value(), "INT"))
 	{
 		strText.Format(_T("%d"), pProp->GetValue().intVal);
 	}
-	else if(CompareString(attrType.value(), _T("DWORD")))
+	else if(CompareString(attrType.value(), "DWORD"))
 	{
 		CUIPropertyGridColorProperty *pPropColor = (CUIPropertyGridColorProperty *)pProp;
 		strText = pPropColor->GetUIColor();
 	}
-	else if(CompareString(attrType.value(), _T("STRING")))
+	else if(CompareString(attrType.value(), "STRING"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("BOOL")))
+	else if(CompareString(attrType.value(), "BOOL"))
 	{
 		strText = pProp->GetValue().boolVal ? _T("true") : _T("false");
 	}
-	else if(CompareString(attrType.value(), _T("SIZE")))
+	else if(CompareString(attrType.value(), "SIZE"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("POINT")))
+	else if(CompareString(attrType.value(), "POINT"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("RECT")))
+	else if(CompareString(attrType.value(), "RECT"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("CHAR")))
+	else if(CompareString(attrType.value(), "CHAR"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("IMAGE")))
+	else if(CompareString(attrType.value(), "IMAGE"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("ATTRIBUTELIST")))
+	else if(CompareString(attrType.value(), "ATTRIBUTELIST"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
@@ -1477,8 +1477,8 @@ void CUIPropertyGridCtrl::OnGridpropertyCopyValueEx()
 {
 	CMFCPropertyGridProperty *pProp = m_pPropFocused;
 
-	xml_node duiNode((xml_node_struct *)pProp->GetData()); //属性文件
-	xml_attribute attrType		= duiNode.attribute(XTEXT("type"));
+	CDuiXmlNode duiNode(pProp->GetData()); //属性文件
+	CDuiXmlAttribute attrType		= duiNode.attribute("type");
 
 
 	CString strText;
@@ -1499,44 +1499,44 @@ void CUIPropertyGridCtrl::OnGridpropertyCopyValueEx()
 		}
 		strText = str;
 	}
-	else if(CompareString(attrType.value(), _T("INT")))
+	else if(CompareString(attrType.value(), "INT"))
 	{
 		strText.Format(_T("%d"), pProp->GetValue().intVal);
 	}
-	else if(CompareString(attrType.value(), _T("DWORD")))
+	else if(CompareString(attrType.value(), "DWORD"))
 	{
 		CUIPropertyGridColorProperty *pPropColor = (CUIPropertyGridColorProperty *)pProp;
 		strText = pPropColor->GetUIColor();
 	}
-	else if(CompareString(attrType.value(), _T("STRING")))
+	else if(CompareString(attrType.value(), "STRING"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("BOOL")))
+	else if(CompareString(attrType.value(), "BOOL"))
 	{
 		strText = pProp->GetValue().boolVal ? _T("true") : _T("false");
 	}
-	else if(CompareString(attrType.value(), _T("SIZE")))
+	else if(CompareString(attrType.value(), "SIZE"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("POINT")))
+	else if(CompareString(attrType.value(), "POINT"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("RECT")))
+	else if(CompareString(attrType.value(), "RECT"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("CHAR")))
+	else if(CompareString(attrType.value(), "CHAR"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("IMAGE")))
+	else if(CompareString(attrType.value(), "IMAGE"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
-	else if(CompareString(attrType.value(), _T("ATTRIBUTELIST")))
+	else if(CompareString(attrType.value(), "ATTRIBUTELIST"))
 	{
 		strText = pProp->GetValue().bstrVal;
 	}
@@ -1574,117 +1574,117 @@ void CUIPropertyGridCtrl::OnGridpropertySetDefaultValue()
 {
 	CMFCPropertyGridProperty *pProp = m_pPropFocused;
 
-	xml_node duiNode((xml_node_struct *)pProp->GetData()); //属性文件
-	xml_attribute attrType		= duiNode.attribute(XTEXT("type"));
-	xml_attribute attrDefault	= duiNode.attribute(XTEXT("default"));
+	CDuiXmlNode duiNode(pProp->GetData()); //属性文件
+	CDuiXmlAttribute attrType		= duiNode.attribute("type");
+	CDuiXmlAttribute attrDefault	= duiNode.attribute("default");
 
 	int nLevel = pProp->GetHierarchyLevel();
 	if(nLevel > 1) //重置子项，比如 RECT SIZE
 	{
 		CMFCPropertyGridProperty *pPropParent = pProp->GetParent();
-		duiNode = xml_node((xml_node_struct *)pPropParent->GetData());
-		attrType = duiNode.attribute(XTEXT("type"));
-		attrDefault	= duiNode.attribute(XTEXT("default"));
+		duiNode = CDuiXmlNode(pPropParent->GetData());
+		attrType = duiNode.attribute("type");
+		attrDefault	= duiNode.attribute("default");
 
-		if(CompareString(attrType.value(), _T("SIZE")))
+		if(CompareString(attrType.value(), "SIZE"))
 		{
-			CDuiSize szDefault(XML2T(attrDefault.as_string(XTEXT("0,0"))));
+			CDuiSize szDefault(attrDefault.as_string("0,0"));
 
 			CString strName = pProp->GetName();
-			if(CompareString(strName, _T("width")))
+			if(CompareString(strName, "width"))
 			{
 				pProp->SetValue(_variant_t((long)szDefault.cx, VT_I4));
 			}
-			else if(CompareString(strName, _T("height")))
+			else if(CompareString(strName, "height"))
 			{
 				pProp->SetValue(_variant_t((long)szDefault.cy, VT_I4));
 			}
 		}
-		else if(CompareString(attrType.value(), _T("POINT")))
+		else if(CompareString(attrType.value(), "POINT"))
 		{
-			CDuiPoint ptDefault(XML2T(attrDefault.as_string(XTEXT("0,0"))));
+			CDuiPoint ptDefault(attrDefault.as_string("0,0"));
 
 			CString strName = pProp->GetName();
-			if(CompareString(strName, _T("x")))
+			if(CompareString(strName, "x"))
 			{
 				pProp->SetValue(_variant_t((long)ptDefault.x, VT_I4));
 			}
-			else if(CompareString(strName, _T("y")))
+			else if(CompareString(strName, "y"))
 			{
 				pProp->SetValue(_variant_t((long)ptDefault.y, VT_I4));
 			}
 		}
-		else if(CompareString(attrType.value(), _T("RECT")))
+		else if(CompareString(attrType.value(), "RECT"))
 		{
-			CDuiRect rcDefault(XML2T(attrDefault.as_string(XTEXT("0,0,0,0"))));
+			CDuiRect rcDefault(attrDefault.as_string("0,0,0,0"));
 			CString strName = pProp->GetName();
-			if(CompareString(strName, _T("left")))
+			if(CompareString(strName, "left"))
 			{
 				pProp->SetValue(_variant_t((long)rcDefault.left, VT_I4));
 			}
-			else if(CompareString(strName, _T("top")))
+			else if(CompareString(strName, "top"))
 			{
 				pProp->SetValue(_variant_t((long)rcDefault.top, VT_I4));
 			}
-			else if(CompareString(strName, _T("right")))
+			else if(CompareString(strName, "right"))
 			{
 				pProp->SetValue(_variant_t((long)rcDefault.right, VT_I4));
 			}
-			else if(CompareString(strName, _T("bottom")))
+			else if(CompareString(strName, "bottom"))
 			{
 				pProp->SetValue(_variant_t((long)rcDefault.bottom, VT_I4));
 			}
 		}
 	}
-	else if(CompareString(attrType.value(), _T("INT")))
+	else if(CompareString(attrType.value(), "INT"))
 	{
 		pProp->SetValue(_variant_t((long)attrDefault.as_int(), VT_I4));
 	}
-	else if(CompareString(attrType.value(), _T("DWORD")))
+	else if(CompareString(attrType.value(), "DWORD"))
 	{
 		CUIPropertyGridColorProperty *pPropColor = (CUIPropertyGridColorProperty *)pProp;
-		pPropColor->SetUIColor(XML2T(attrDefault.as_string()));
+		pPropColor->SetUIColor(attrDefault.as_string());
 	}
-	else if(CompareString(attrType.value(), _T("STRING")))
+	else if(CompareString(attrType.value(), "STRING"))
 	{
-		pProp->SetValue((_variant_t)XML2T(attrDefault.as_string()));
+		pProp->SetValue((_variant_t)CString((attrDefault.as_string()).GetData()));
 	}
-	else if(CompareString(attrType.value(), _T("BOOL")))
+	else if(CompareString(attrType.value(), "BOOL"))
 	{
 		pProp->SetValue((_variant_t)attrDefault.as_bool());
 	}
-	else if(CompareString(attrType.value(), _T("SIZE")))
+	else if(CompareString(attrType.value(), "SIZE"))
 	{
-		CDuiSize szDefault(XML2T(attrDefault.as_string(XTEXT("0,0"))));
+		CDuiSize szDefault(attrDefault.as_string("0,0"));
 		if(pProp->GetSubItem(0)) pProp->GetSubItem(0)->SetValue(_variant_t((long)szDefault.cx, VT_I4));
 		if(pProp->GetSubItem(1)) pProp->GetSubItem(1)->SetValue(_variant_t((long)szDefault.cy, VT_I4));
 	}
-	else if(CompareString(attrType.value(), _T("POINT")))
+	else if(CompareString(attrType.value(), "POINT"))
 	{
-		CDuiPoint ptDefault(XML2T(attrDefault.as_string(XTEXT("0,0"))));
+		CDuiPoint ptDefault(attrDefault.as_string("0,0"));
 		if(pProp->GetSubItem(0)) pProp->GetSubItem(0)->SetValue(_variant_t((long)ptDefault.x, VT_I4));
 		if(pProp->GetSubItem(1)) pProp->GetSubItem(1)->SetValue(_variant_t((long)ptDefault.y, VT_I4));
 	}
-	else if(CompareString(attrType.value(), _T("RECT")))
+	else if(CompareString(attrType.value(), "RECT"))
 	{
-		CDuiRect rcDefault(XML2T(attrDefault.as_string(XTEXT("0,0,0,0"))));	
+		CDuiRect rcDefault(attrDefault.as_string("0,0,0,0"));	
 		if(pProp->GetSubItem(0)) pProp->GetSubItem(0)->SetValue(_variant_t((long)rcDefault.left, VT_I4));
 		if(pProp->GetSubItem(1)) pProp->GetSubItem(1)->SetValue(_variant_t((long)rcDefault.top, VT_I4));
 		if(pProp->GetSubItem(2)) pProp->GetSubItem(2)->SetValue(_variant_t((long)rcDefault.right, VT_I4));
 		if(pProp->GetSubItem(3)) pProp->GetSubItem(3)->SetValue(_variant_t((long)rcDefault.bottom, VT_I4));
 
 	}
-	else if(CompareString(attrType.value(), _T("CHAR")))
+	else if(CompareString(attrType.value(), "CHAR"))
 	{
-		pProp->SetValue((_variant_t)XML2T(attrDefault.as_string()));
+		pProp->SetValue((_variant_t)CString((attrDefault.as_string()).GetData()));
 	}
-	else if(CompareString(attrType.value(), _T("IMAGE")))
+	else if(CompareString(attrType.value(), "IMAGE"))
 	{
-		pProp->SetValue((_variant_t)XML2T(attrDefault.as_string()));
+		pProp->SetValue((_variant_t)CString((attrDefault.as_string()).GetData()));
 	}
-	else if(CompareString(attrType.value(), _T("ATTRIBUTELIST")))
+	else if(CompareString(attrType.value(), "ATTRIBUTELIST"))
 	{
-		pProp->SetValue((_variant_t)XML2T(attrDefault.as_string()));
+		pProp->SetValue((_variant_t)CString((attrDefault.as_string()).GetData()));
 	}
 
 	OnPropertyChanged(pProp);

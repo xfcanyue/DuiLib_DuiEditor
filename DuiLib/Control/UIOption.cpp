@@ -115,7 +115,7 @@ bool COptionUI::IsSelected() const
 	if(m_sSwitchControlVisible.IsEmpty())
 		return IsSelectedState();
 
-	CControlUI* pControl = static_cast<CControlUI*>(GetManager()->FindControl(m_sSwitchControlVisible.GetData()));
+	CControlUI* pControl = static_cast<CControlUI*>(GetManager()->FindControl(m_sSwitchControlVisible));
 	if(!pControl) return IsSelectedState();
 	return pControl->IsVisible();
 }

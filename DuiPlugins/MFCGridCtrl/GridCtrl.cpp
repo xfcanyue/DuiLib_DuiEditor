@@ -7642,21 +7642,21 @@ BOOL CGridCtrl::SaveXml(CString &file, BOOL bMemory)
 	int rowCount = GetRowCount();
 	int colCount = GetColumnCount();
 
-	pugi::xml_document xml;
-	pugi::xml_node nodeGrid = xml.root().append_child(_T("MFCGridCtrl"));
+	CDuiXmlDocument xml;
+	CDuiXmlNode nodeGrid = xml.root().append_child(_T("MFCGridCtrl"));
 	nodeGrid.append_attribute(_T("RowCount")).set_value(rowCount);
 	nodeGrid.append_attribute(_T("ColCount")).set_value(colCount);
 
 	BOOL bSaveColWidth = TRUE;
 	for (int row=0; row<rowCount; row++)
 	{
-		pugi::xml_node nodeRow = nodeGrid.append_child(_T("Row"));
+		CDuiXmlNode nodeRow = nodeGrid.append_child(_T("Row"));
 		nodeRow.append_attribute(_T("No")).set_value(row);
 		nodeRow.append_attribute(_T("Height")).set_value(GetRowHeight(row));
 
 		for (int col=0; col<colCount; col++)
 		{
-			pugi::xml_node nodeCol = nodeRow.append_child(_T("Col"));
+			CDuiXmlNode nodeCol = nodeRow.append_child(_T("Col"));
 			nodeCol.append_attribute(_T("No")).set_value(col);
 
 			if(bSaveColWidth) nodeCol.append_attribute(_T("Width")).set_value(GetColumnWidth(col));
@@ -7690,9 +7690,8 @@ BOOL CGridCtrl::SaveXml(CString &file, BOOL bMemory)
 
 	if(bMemory)
 	{
-		pugi::xml_writer_string w;
-		xml.print(w);
-		file = w.strText.c_str();
+		CDuiStringUtf8 s = xml.ToStringUtf8();
+		file = s.GetData();
 		return TRUE;
 	}
 
@@ -7704,7 +7703,7 @@ BOOL CGridCtrl::LoadXml(LPCTSTR file, BOOL bMemory)
 {
 /*
 	CString temp;
-	pugi::xml_document xml;
+	CDuiXmlDocument xml;
 	if(bMemory)
 	{
 		if(!xml.load_string(file))	return FALSE;
@@ -7714,7 +7713,7 @@ BOOL CGridCtrl::LoadXml(LPCTSTR file, BOOL bMemory)
 		if(!xml.load_file(file))	return FALSE;
 	}
 
-	pugi::xml_node nodeGrid = xml.root().child(_T("MFCGridCtrl"));
+	CDuiXmlNode nodeGrid = xml.root().child(_T("MFCGridCtrl"));
 	if(!nodeGrid)	return FALSE;
 
 	int rowCount = nodeGrid.attribute("RowCount").as_int();
@@ -7723,13 +7722,13 @@ BOOL CGridCtrl::LoadXml(LPCTSTR file, BOOL bMemory)
 	SetRowCount(rowCount);
 	SetColumnCount(colCount);
 
-	for (pugi::xml_node nodeRow=nodeGrid.first_child(); nodeRow; nodeRow=nodeRow.next_sibling())
+	for (CDuiXmlNode nodeRow=nodeGrid.first_child(); nodeRow; nodeRow=nodeRow.next_sibling())
 	{
 		int row = nodeRow.attribute("No").as_int();
 		if(nodeRow.attribute("Height"))
 			SetRowHeight(row, nodeRow.attribute("Height").as_int());
 
-		for (pugi::xml_node nodeCol=nodeRow.first_child(); nodeCol; nodeCol=nodeCol.next_sibling())
+		for (CDuiXmlNode nodeCol=nodeRow.first_child(); nodeCol; nodeCol=nodeCol.next_sibling())
 		{
 			int col = nodeCol.attribute("No").as_int();
 			if(nodeCol.attribute("Width"))

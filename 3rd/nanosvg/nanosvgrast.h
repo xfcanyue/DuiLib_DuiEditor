@@ -958,8 +958,7 @@ static void nsvg__fillActiveEdges(unsigned char* scanline, int len, NSVGactiveEd
 }
 
 static float nsvg__clampf(float a, float mn, float mx) {
-	//if (isnan(a))
-	if(a != a) //Ìæ´ú if(isnan(a))
+	if (isnan(a))
 		return mn;
 	return a < mn ? mn : (a > mx ? mx : a);
 }

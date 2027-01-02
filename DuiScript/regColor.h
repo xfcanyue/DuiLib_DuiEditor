@@ -33,7 +33,7 @@ class regColor
 
 	static void CDuiColor_Construct4(const CDuiString &other, CDuiColor *obj)
 	{
-		new (obj) CDuiColor(other.GetData());
+		new (obj) CDuiColor(other);
 	}
 
 	static void CDuiColor_Construct5(BYTE r, BYTE g, BYTE b, CDuiColor *obj)

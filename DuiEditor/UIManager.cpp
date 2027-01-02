@@ -21,16 +21,16 @@ CUIManager::~CUIManager(void)
 	
 }
 
-BOOL CUIManager::IsUiWindow(xml_node node)
+BOOL CUIManager::IsUiWindow(CDuiXmlNode node)
 {
-	if(CompareString(node.name(), _T("Window")))
+	if(CompareString(node.name(), "Window"))
 		return TRUE;
 	return FALSE;
 }
 
-xml_node CUIManager::FindContainer(xml_node node) //获取控件对应的容器
+CDuiXmlNode CUIManager::FindContainer(CDuiXmlNode node) //获取控件对应的容器
 {
-	xml_node nodeContainner = node.parent();
+	CDuiXmlNode nodeContainner = node.parent();
 	while (nodeContainner)
 	{
 		if(g_duiProp.IsContainerUI(nodeContainner))
@@ -40,10 +40,10 @@ xml_node CUIManager::FindContainer(xml_node node) //获取控件对应的容器
 		nodeContainner = nodeContainner.parent();
 	}
 	
-	return xml_node((xml_node_struct *)GetUiFrom()->GetTag());
+	return CDuiXmlNode(GetUiFrom()->GetTag());
 }
 
-BOOL CUIManager::SelectItem(xml_node node)
+BOOL CUIManager::SelectItem(CDuiXmlNode node)
 {
 	CControlUI *pControlUI = (CControlUI *)node.get_tag();
 //	if(!pControlUI)	return FALSE;
@@ -77,7 +77,7 @@ BOOL CUIManager::SelectItem(CControlUI *pControl)
 	if(pControl->GetInterface(DUI_CTR_BUTTON))
 	{
 		CButtonUI *pButton = static_cast<CButtonUI*>(pControl->GetInterface(DUI_CTR_BUTTON));
-		CString strTabLayoutName = pButton->GetBindTabLayoutName();
+		CString strTabLayoutName = pButton->GetBindTabLayoutName().GetData();
 		if(!strTabLayoutName.IsEmpty())
 		{
 			pButton->BindTriggerTabSel();
@@ -101,13 +101,13 @@ BOOL CUIManager::SelectItem(CControlUI *pControl)
 			GetUiTracker()->RemoveAll();
 	}
 	
-	GetUiTracker()->Add(xml_node((xml_node_struct *)pControl->GetTag()), pControl->GetPos());
+	GetUiTracker()->Add(CDuiXmlNode(pControl->GetTag()), pControl->GetPos());
 	
 	GetUiWindow()->InvalidateEx();
 	return TRUE;
 }
 
-void CUIManager::EnsureVisible(xml_node node)
+void CUIManager::EnsureVisible(CDuiXmlNode node)
 {
 	CControlUI *pControlUI = (CControlUI *)node.get_tag();
 	return EnsureVisible(pControlUI);
@@ -172,9 +172,9 @@ void CUIManager::EnsureVisible(CControlUI *pControl)
 
 BOOL CUIManager::UpdateControlUI(CControlUI *pControl)
 {
-	xml_node nodeControl((xml_node_struct *)pControl->GetTag());
+	CDuiXmlNode nodeControl(pControl->GetTag());
 
-	xml_node nodeContainer = FindContainer(nodeControl);
+	CDuiXmlNode nodeContainer = FindContainer(nodeControl);
 	CContainerUI *pContainerUI = (CContainerUI *)nodeContainer.get_tag();
 	if(pContainerUI != NULL)
 	{
@@ -203,13 +203,13 @@ BOOL CUIManager::UpdateControlUI(CControlUI *pControl)
 
 //从xml中获取pos参数，由于dpi的原因，这类数值直接从xml中获得
 //按照CContolUI::SetAttribute()解析顺序, pos先解析, 然后width,height。也就是width,height会覆盖pos大小。
-CDuiRect CUIManager::GetRectFromXml(xml_node node)
+CDuiRect CUIManager::GetRectFromXml(CDuiXmlNode node)
 {
-	xml_attribute attrPos = node.attribute(XTEXT("pos"));
-	xml_attribute attrWidth = node.attribute(XTEXT("width"));
-	xml_attribute attrHeight = node.attribute(XTEXT("height"));
+	CDuiXmlAttribute attrPos = node.attribute("pos");
+	CDuiXmlAttribute attrWidth = node.attribute("width");
+	CDuiXmlAttribute attrHeight = node.attribute("height");
 
-	CDuiRect rc = CDuiRect(XML2T(attrPos.as_string(XTEXT("0,0,0,0"))));
+	CDuiRect rc = CDuiRect(attrPos.as_string("0,0,0,0"));
 	if(attrWidth)
 	{
 		rc.right = rc.left + attrWidth.as_int();
@@ -221,7 +221,7 @@ CDuiRect CUIManager::GetRectFromXml(xml_node node)
 	return rc;
 }
 
-BOOL CUIManager::UpdateControlPos(xml_node node, CRect rect, BOOL bUpdateWithHeight)
+BOOL CUIManager::UpdateControlPos(CDuiXmlNode node, CRect rect, BOOL bUpdateWithHeight)
 {
 	CControlUI *pControl = (CControlUI *)node.get_tag();
 	if(!pControl)	return FALSE;
@@ -287,7 +287,7 @@ BOOL CUIManager::UpdateControlPos(xml_node node, CRect rect, BOOL bUpdateWithHei
 	}
 
 	//非float控件比较特殊, UI库自动布局.
-	CDuiRect rcDoc(XML2T(node.attribute(XTEXT("pos")).as_string(XTEXT("0,0,0,0"))));
+	CDuiRect rcDoc(node.attribute("pos").as_string("0,0,0,0"));
 	rcDoc.left = 0;
 	rcDoc.right = rect.Width();
 	rcDoc.top = 0;
@@ -306,7 +306,7 @@ BOOL CUIManager::UpdateControlPos(xml_node node, CRect rect, BOOL bUpdateWithHei
 }
 
 
-BOOL CUIManager::UpdateControlWidth(xml_node node, int width)
+BOOL CUIManager::UpdateControlWidth(CDuiXmlNode node, int width)
 {
 	CControlUI *pControl = (CControlUI *)node.get_tag();
 	if(!pControl)	return FALSE;
@@ -337,12 +337,12 @@ BOOL CUIManager::UpdateControlWidth(xml_node node, int width)
 
 	//非float控件比较特殊, UI库自动布局.
 	CDuiRect rcDoc;
-	xml_attribute attrPos = node.attribute(XTEXT("pos"));
-	xml_attribute attrWidth = node.attribute(XTEXT("width"));
-	xml_attribute attrHeight = node.attribute(XTEXT("height"));
+	CDuiXmlAttribute attrPos = node.attribute("pos");
+	CDuiXmlAttribute attrWidth = node.attribute("width");
+	CDuiXmlAttribute attrHeight = node.attribute("height");
 	if(attrPos)
 	{
-		rcDoc = CDuiRect(XML2T(attrPos.as_string(XTEXT("0,0,0,0"))));
+		rcDoc = CDuiRect(attrPos.as_string("0,0,0,0"));
 		rcDoc.right = width;
 	}
 	else
@@ -361,7 +361,7 @@ BOOL CUIManager::UpdateControlWidth(xml_node node, int width)
 	return TRUE;
 }
 
-BOOL CUIManager::UpdateControlHeight(xml_node node, int height)
+BOOL CUIManager::UpdateControlHeight(CDuiXmlNode node, int height)
 {
 	CControlUI *pControl = (CControlUI *)node.get_tag();
 	if(!pControl)	return FALSE;
@@ -392,12 +392,12 @@ BOOL CUIManager::UpdateControlHeight(xml_node node, int height)
 
 	//非float控件比较特殊, UI库自动布局.
 	CDuiRect rcDoc;
-	xml_attribute attrPos = node.attribute(XTEXT("pos"));
-	xml_attribute attrWidth = node.attribute(XTEXT("width"));
-	xml_attribute attrHeight = node.attribute(XTEXT("height"));
+	CDuiXmlAttribute attrPos = node.attribute("pos");
+	CDuiXmlAttribute attrWidth = node.attribute("width");
+	CDuiXmlAttribute attrHeight = node.attribute("height");
 	if(attrPos)
 	{
-		rcDoc = CDuiRect(XML2T(attrPos.as_string(XTEXT("0,0,0,0"))));
+		rcDoc = CDuiRect(attrPos.as_string("0,0,0,0"));
 		rcDoc.bottom = height;
 	}
 	else
@@ -416,14 +416,14 @@ BOOL CUIManager::UpdateControlHeight(xml_node node, int height)
 	return TRUE;
 }
 
-BOOL CUIManager::UpdateControlUI(xml_node node)
+BOOL CUIManager::UpdateControlUI(CDuiXmlNode node)
 {
 	CControlUI *pControl = (CControlUI *)node.get_tag();
 	if(pControl)
 	{
-		for (xml_attribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
+		for (CDuiXmlAttribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
 		{
-			pControl->SetAttribute(XML2T(attr.name()), XML2T(attr.value()));
+			pControl->SetAttribute(attr.name(), attr.value());
 		}
 
 		return UpdateControlUI(pControl);
@@ -431,29 +431,29 @@ BOOL CUIManager::UpdateControlUI(xml_node node)
 	return FALSE;
 }
 
-BOOL CUIManager::UpdateControlUI(xml_node node, xml_attribute attr)
+BOOL CUIManager::UpdateControlUI(CDuiXmlNode node, CDuiXmlAttribute attr)
 {
 	//更新Style属性
-	if(CompareString(node.name(), _T("Style")))
+	if(CompareString(node.name(), "Style"))
 	{
-		CString strStyleName = XML2T(node.attribute(XTEXT("name")).as_string());
-		CString strStyleValue = XML2T(node.attribute(XTEXT("value")).as_string());
-		bool bShared = node.attribute(XTEXT("shared")).as_bool();
+		CString strStyleName = node.attribute("name").as_string().GetData();
+		CString strStyleValue = node.attribute("value").as_string().GetData();
+		bool bShared = node.attribute("shared").as_bool();
 		GetManager()->AddStyle(strStyleName, strStyleValue, bShared);
 		return TRUE;
 	}
 
 	//更新Font属性
-	if( CompareString(node.name(), _T("Font")) )
+	if( CompareString(node.name(), "Font") )
 	{
-		CString id			= XML2T(node.attribute(XTEXT("id")).as_string());
-		CString FontName = XML2T(node.attribute(XTEXT("name")).value());
-		int size		= node.attribute(XTEXT("size")).as_int(0);
-		bool bold		= node.attribute(XTEXT("bold")).as_bool();
-		bool underline	= node.attribute(XTEXT("underline")).as_bool();
-		bool italic		= node.attribute(XTEXT("italic")).as_bool();
-		bool defaultfont = node.attribute(XTEXT("default")).as_bool();
-		bool shared		= node.attribute(XTEXT("shared")).as_bool();
+		CString id			= node.attribute("id").as_string().GetData();
+		CString FontName = node.attribute("name").value().GetData();
+		int size		= node.attribute("size").as_int(0);
+		bool bold		= node.attribute("bold").as_bool();
+		bool underline	= node.attribute("underline").as_bool();
+		bool italic		= node.attribute("italic").as_bool();
+		bool defaultfont = node.attribute("default").as_bool();
+		bool shared		= node.attribute("shared").as_bool();
 
 		if( !id.IsEmpty() && id != _T("-1") ) {
 			TFontInfo info;
@@ -473,25 +473,25 @@ BOOL CUIManager::UpdateControlUI(xml_node node, xml_attribute attr)
 	{
 		if(pControl == GetUiFrom()) //改变窗口大小
 		{
-			if(CompareString(attr.name(), _T("size")))
+			if(CompareString(attr.name(), "size"))
 			{
-				CDuiSize sz(XML2T(attr.value()));
+				CDuiSize sz(attr.value());
 				SetUIFormWindowSize(sz.cx, sz.cy);
 			}
-			else if(CompareString(attr.name(), _T("renderengine")) ) 
+			else if(CompareString(attr.name(), "renderengine") ) 
 			{
-				if( CompareString(attr.as_string(), _T("gdi")) )
+				if( CompareString(attr.as_string(), "gdi") )
 					CPaintManagerUI::SetRenderEngineType(DuiLib_Render_Default);
-				else if( CompareString(attr.as_string(), _T("gdiplus")) )
+				else if( CompareString(attr.as_string(), "gdiplus") )
 					CPaintManagerUI::SetRenderEngineType(DuiLib_Render_GdiPlus);
 			} 
-			else if(CompareString(attr.name(), _T("forcehsl")))
+			else if(CompareString(attr.name(), "forcehsl"))
 			{
 				GetManager()->SetForceHSL(attr.as_bool());
 			}
-			else if(CompareString(attr.name(), _T("hsl")))
+			else if(CompareString(attr.name(), "hsl"))
 			{
-				CString strValue = XML2T(attr.value());
+				CString strValue = attr.value().GetData();
 				LPCTSTR pstrValue = (LPCTSTR)strValue;
 
 				int h = 180, s=100, l=100;
@@ -503,21 +503,21 @@ BOOL CUIManager::UpdateControlUI(xml_node node, xml_attribute attr)
 			}
 
 		}
-		else if(CompareString(attr.name(), _T("pos")))
+		else if(CompareString(attr.name(), "pos"))
 		{
-			CDuiRect rc(XML2T(attr.value()));
+			CDuiRect rc(attr.value());
 			return UpdateControlPos(node, rc, TRUE);
 		}
-		else if(CompareString(attr.name(), _T("width")))
+		else if(CompareString(attr.name(), "width"))
 		{
 			return UpdateControlWidth(node, attr.as_int());
 		}
-		else if(CompareString(attr.name(), _T("height")))
+		else if(CompareString(attr.name(), "height"))
 		{
 			return UpdateControlHeight(node, attr.as_int());
 		}
 		else
-			pControl->SetAttribute(XML2T(attr.name()), XML2T(attr.value()));
+			pControl->SetAttribute(attr.name(), attr.value());
 
 		return UpdateControlUI(pControl);
 	}
@@ -525,14 +525,14 @@ BOOL CUIManager::UpdateControlUI(xml_node node, xml_attribute attr)
 	return FALSE;
 }
 
-BOOL CUIManager::DeleteControl(xml_node node)
+BOOL CUIManager::DeleteControl(CDuiXmlNode node)
 {
 	if(!node) return FALSE;
 	if(g_duiProp.IsWindowForm(node))
 		return FALSE;
 
 	CControlUI *pControl = (CControlUI *)node.get_tag();
-	xml_node nodeContainer = node.parent();
+	CDuiXmlNode nodeContainer = node.parent();
 
 	// Drop this node (and any tracked descendants) from the selection
 	// tracker before its control is destroyed.
@@ -574,12 +574,12 @@ BOOL CUIManager::DeleteControl(xml_node node)
 	return TRUE;
 }
 
-BOOL CUIManager::IsNeedDeleteLangText(xml_node node)
+BOOL CUIManager::IsNeedDeleteLangText(CDuiXmlNode node)
 {
 	if(node.attribute("resourceid").as_int() > 0)
 		return TRUE;
 	
-	for (xml_node node1=node.first_child(); node1; node1=node1.next_sibling())
+	for (CDuiXmlNode node1=node.first_child(); node1; node1=node1.next_sibling())
 	{
 		if(IsNeedDeleteLangText(node1))
 			return TRUE;
@@ -587,9 +587,9 @@ BOOL CUIManager::IsNeedDeleteLangText(xml_node node)
 	return FALSE;
 }
 
-void CUIManager::DeleteLangText(xml_node node)
+void CUIManager::DeleteLangText(CDuiXmlNode node)
 {
-	for (xml_node node1=node.first_child(); node1; node1=node1.next_sibling())
+	for (CDuiXmlNode node1=node.first_child(); node1; node1=node1.next_sibling())
 	{
 		DeleteLangText(node1);
 	}
@@ -600,9 +600,9 @@ void CUIManager::DeleteLangText(xml_node node)
 		for (int i=0; i<GetDocument()->m_mLangPackage.GetSize(); i++)
 		{
 			LPCTSTR key = GetDocument()->m_mLangPackage.GetAt(i);
-			xml_document *xml = (xml_document *)GetDocument()->m_mLangPackage.Find(key);
+			CDuiXmlDocument *xml = (CDuiXmlDocument *)GetDocument()->m_mLangPackage.Find(key);
 			if(!xml) continue;
-			for (xml_node xmlText=xml->child("Language").first_child(); xmlText; xmlText=xmlText.next_sibling())
+			for (CDuiXmlNode xmlText=xml->child("Language").first_child(); xmlText; xmlText=xmlText.next_sibling())
 			{
 				if(xmlText.attribute("id").as_int() == resID)
 				{

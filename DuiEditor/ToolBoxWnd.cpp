@@ -79,14 +79,14 @@ void CDockToolBoxWnd::InitToolList()
 	m_ctlToolList.AddToolTab(pTooElemHeader);
 
 
-	pugi::xml_node root = g_duiProp.GetRoot();
-	for (pugi::xml_node node = root.first_child(); node; node = node.next_sibling())
+	CDuiXmlNode root = g_duiProp.GetRoot();
+	for (CDuiXmlNode node = root.first_child(); node; node = node.next_sibling())
 	{
 		if(g_duiProp.IsControlUI(node))
 		{
-			CString nodeName = XML2T(node.name());
+			CString nodeName = node.name().GetData();
 			UINT classID = CDuiPropertyFile::GetControlIconIndex(node);
-			CDockToolBoxElement *pTooElem = new CDockToolBoxElement(XML2T(node.name()), classID, 0);
+			CDockToolBoxElement *pTooElem = new CDockToolBoxElement(nodeName, classID, 0);
 
 			pTooElem->SetItemImage(classID);
 			pTooElem->SetTag((UINT_PTR)node.internal_object());

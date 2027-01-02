@@ -25,30 +25,30 @@ CDuiString CLangPackageUI::GetSkinFile()
 
 uiBool CLangPackageUI::LoadResource(CDuiString xml)
 {
-	CXmlDocumentUI xmlMarkup;
+	CDuiXmlDocument xmlMarkup;
 	if( !xmlMarkup.load_file(xml) ) 
 		return uiFalse;
 	return LoadResource(xmlMarkup.root());
 }
 
-uiBool CLangPackageUI::LoadResource(CXmlNodeUI root)
+uiBool CLangPackageUI::LoadResource(CDuiXmlNode root)
 {	
 	if( !root ) return uiFalse;
 
-	CXmlNodeUI nodeLanguage = root.child(_T("Language"));
+	CDuiXmlNode nodeLanguage = root.child(_T("Language"));
 	if(!nodeLanguage) return uiFalse;
 
 	//加载资源
-	for( CXmlNodeUI node = nodeLanguage.first_child(); node; node = node.next_sibling() ) 
+	for( CDuiXmlNode node = nodeLanguage.first_child(); node; node = node.next_sibling() ) 
 	{
 		CDuiString pstrClass = node.name();
 		if ((_tcsicmp(pstrClass,_T("Text")) == 0))
 		{
-			CXmlAttributeUI attrId = node.attribute(_T("id"));
+			CDuiXmlAttribute attrId = node.attribute(_T("id"));
 			if(!attrId) continue;
-			CXmlAttributeUI attrText = node.attribute(_T("text"));
-			CXmlAttributeUI attrToolTip = node.attribute(_T("tooltip"));
-			CXmlAttributeUI attrTipValue = node.attribute(_T("tipvalue"));
+			CDuiXmlAttribute attrText = node.attribute(_T("text"));
+			CDuiXmlAttribute attrToolTip = node.attribute(_T("tooltip"));
+			CDuiXmlAttribute attrTipValue = node.attribute(_T("tipvalue"));
 
 			int id = attrId.as_int();
 			if(attrText != NULL)
@@ -157,7 +157,7 @@ CDuiString CLangManagerUI::s_sLangName;
 std::map<int, CLangManagerUI::tagStringTable *> CLangManagerUI::m_mStringTable;
 
 std::map<CDuiString, CDuiString> CLangManagerUI::m_mStringResource;
-CXmlDocumentUI CLangManagerUI::m_xmlStringRecource;
+CDuiXmlDocument CLangManagerUI::m_xmlStringRecource;
 uiBool CLangManagerUI::m_bNeedSaveStringRecource = uiFalse;
 
 CLangManagerUI::CLangManagerUI(void)
@@ -263,7 +263,7 @@ void CLangManagerUI::SetLanguage(LPCTSTR lpstrPath, LPCTSTR lpstrname) //设置�
 
 CDuiString CLangManagerUI::GetLangPath()
 {
-	return s_sLangPath.GetData();
+	return s_sLangPath;
 }
 
 CDuiString CLangManagerUI::GetLangName()
@@ -283,27 +283,27 @@ uiBool CLangManagerUI::LoadStringTable()
 
 uiBool CLangManagerUI::LoadStringTableResource(CDuiString xml)
 {
-	CXmlDocumentUI xmlMarkup;
+	CDuiXmlDocument xmlMarkup;
 	if( !xmlMarkup.load_file(xml) ) return NULL;
 	return LoadStringTableResource(xmlMarkup.root());
 }
 
-uiBool CLangManagerUI::LoadStringTableResource(CXmlNodeUI root)
+uiBool CLangManagerUI::LoadStringTableResource(CDuiXmlNode root)
 {
 	if( !root ) return uiFalse;
 
-	CXmlNodeUI nodeLanguage = root.child(_T("Language"));
+	CDuiXmlNode nodeLanguage = root.child(_T("Language"));
 	if(!nodeLanguage) return uiFalse;
 
 	//加载StringTable
-	for( CXmlNodeUI node = nodeLanguage.first_child() ; node; node = node.next_sibling() ) 
+	for( CDuiXmlNode node = nodeLanguage.first_child() ; node; node = node.next_sibling() ) 
 	{
 		CDuiString pstrClass = node.name();
 		if ((_tcsicmp(pstrClass,_T("String")) == 0))
 		{
-			CXmlAttributeUI attrId = node.attribute(_T("id"));
-			CXmlAttributeUI attrText1 = node.attribute(_T("text1"));
-			CXmlAttributeUI attrText2 = node.attribute(_T("text2"));
+			CDuiXmlAttribute attrId = node.attribute(_T("id"));
+			CDuiXmlAttribute attrText1 = node.attribute(_T("text1"));
+			CDuiXmlAttribute attrText2 = node.attribute(_T("text2"));
 
 			if( !attrId ) continue;
 
@@ -360,8 +360,8 @@ void CLangManagerUI::InitStringReource()
 
 	m_xmlStringRecource.load_file(sPath);
 
-	CXmlNodeUI root = m_xmlStringRecource.child(_T("Language"));
-	for (CXmlNodeUI node = root.child(_T("String")); node; node = node.next_sibling(_T("String")))
+	CDuiXmlNode root = m_xmlStringRecource.child(_T("Language"));
+	for (CDuiXmlNode node = root.child(_T("String")); node; node = node.next_sibling(_T("String")))
 	{
 		CDuiString id = node.attribute(_T("id")).as_string();
 		CDuiString text = node.attribute(_T("text")).as_string();
@@ -381,7 +381,7 @@ CDuiString CLangManagerUI::LoadString(LPCTSTR defaultString)
 	CDuiString id = defaultString;
 	CDuiString text = defaultString;
 
-	CXmlNodeUI node = m_xmlStringRecource.child_auto(_T("Language")).append_child(_T("String"));
+	CDuiXmlNode node = m_xmlStringRecource.child_auto(_T("Language")).append_child(_T("String"));
 	node.attribute_auto(_T("id")).set_value(id);
 	node.attribute_auto(_T("text")).set_value(text);
 

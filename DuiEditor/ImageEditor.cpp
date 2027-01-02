@@ -109,23 +109,23 @@ void CImageEditor::SetAttributeValue(LPCTSTR szAttribute)
 	CString strXML = _T("<IMAGE ");
 	strXML += szAttribute;
 	strXML += _T(" />");
-	xml_parse_result ret = m_nodeImage.load(T2XML(strXML));
-	if(ret.status != pugi::status_ok)//如果匹配不成功, 就认为只有文件名, 无其他参数
+	CDuiXmlParseResult ret = m_nodeImage.load(strXML);
+	if(ret.status != CDuiXmlParseResult::status_ok)//如果匹配不成功, 就认为只有文件名, 无其他参数
 	{
 		strXML = _T("<IMAGE />");
-		ret = m_nodeImage.load(T2XML(strXML));
-		m_nodedata = m_nodeImage.child(XTEXT("IMAGE"));
+		ret = m_nodeImage.load(strXML);
+		m_nodedata = m_nodeImage.child("IMAGE");
 
 		g_duiProp.AddAttribute(m_nodedata, _T("file"), szAttribute, NULL);
 	}
 	else
 	{
-		m_nodedata = m_nodeImage.child(XTEXT("IMAGE"));
+		m_nodedata = m_nodeImage.child("IMAGE");
 	}
 
 	//载入图片
 	CString strSkinDir = g_proj.GetProjectPath(); //GetUIManager()->GetDocument()->GetSkinPath();
-	CString strPathName = strSkinDir + XML2T(m_nodedata.attribute(XTEXT("file")).value());
+	CString strPathName = strSkinDir + m_nodedata.attribute("file").value().GetData();
 	LoadImageFile(strPathName);
 
 	return;
@@ -210,26 +210,26 @@ void CImageEditor::ClearImage()
 
 CString CImageEditor::GetAttributeValue()
 {
-	xml_node node = m_nodeImage.child(XTEXT("IMAGE"));
+	CDuiXmlNode node = m_nodeImage.child("IMAGE");
 
 	//过滤默认属性
 	g_duiProp.FilterDefaultValue(node, NULL);
 	g_duiProp.FilterPosWidthHeight(node, NULL);
 
 	//判断dest是否等于图像原始大小, 等于则删除dest属性定义
-	xml_attribute attr = node.attribute(XTEXT("dest"));
+	CDuiXmlAttribute attr = node.attribute("dest");
 	if(attr)
 	{
-		CDuiRect rc(XML2T(attr.value()));
+		CDuiRect rc(attr.value());
 		if(m_rcControl == rc)
 			node.remove_attribute(attr);
 	}
 
 	//判断source是否等于图像原始大小, 等于则删除source属性定义
-	xml_attribute attr2 = node.attribute(XTEXT("source"));
+	CDuiXmlAttribute attr2 = node.attribute("source");
 	if(attr2)
 	{
-		CDuiRect rc(XML2T(attr2.value()));
+		CDuiRect rc(attr2.value());
 		if(m_rcImage == rc)
 			node.remove_attribute(attr2);
 	}
@@ -237,9 +237,9 @@ CString CImageEditor::GetAttributeValue()
 	CString strImage, temp;
 	//判断是否只有文件名属性
 	BOOL bCustomDefine = FALSE;
-	for (xml_attribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
+	for (CDuiXmlAttribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
 	{
-		if(CompareString(attr.name(), _T("file")))
+		if(CompareString(attr.name(), "file"))
 		{
 			continue;
 		}
@@ -248,15 +248,15 @@ CString CImageEditor::GetAttributeValue()
 
 	if(bCustomDefine)
 	{
-		for (xml_attribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
+		for (CDuiXmlAttribute attr=node.first_attribute(); attr; attr=attr.next_attribute())
 		{
-			temp.Format(_T("%s='%s' "), XML2T(attr.name()), XML2T(attr.value()));
+			temp.Format(_T("%s='%s' "), attr.name().GetData(), attr.value().GetData());
 			strImage += temp;
 		}
 	}
 	else
 	{
-		strImage = XML2T(node.attribute(XTEXT("file")).value());
+		strImage = node.attribute("file").value().GetData();
 	}
 
 	return strImage;
@@ -295,15 +295,15 @@ BOOL CImageEditor::PreTranslateMessage(MSG* pMsg)
 /*
 #define strtoll _strtoi64
 #define STB_IMAGE_WRITE_IMPLEMENTATION
-#include "nanosvg/src/stb_image_write.h"
+#include "../3rd/stb/stb_image_write.h"
 #define NANOSVG_IMPLEMENTATION
-#include "nanosvg/src/nanosvg.h"
+#include "../3rd/nanosvg/nanosvg.h"
 #define NANOSVGRAST_IMPLEMENTATION
-#include "nanosvg/src/nanosvgrast.h"
+#include "../3rd/nanosvg/nanosvgrast.h"
 
 BOOL CImageEditor::svg_2_cximage(CxImage &cximg, LPCTSTR strPathName)
 {
-	NSVGimage *image = nsvgParseFromFile(LST2A(strPathName), "px", 96.0f);
+	NSVGimage *image = nsvgParseFromFile(CDuiStringA((LPCTSTR)(strPathName)), "px", 96.0f);
 	if(image == NULL) return FALSE;
 
 	int w = (int)image->width;

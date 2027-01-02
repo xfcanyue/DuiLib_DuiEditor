@@ -63,38 +63,38 @@ UILIB_EXP_API void __stdcall InsertMsgUiV(LPCTSTR lpszFormat, ...)
 	CMsgWndUI::InsertMsg(strText, RGB(0,0,0));
 }
 
-static void grid_to_xml(xml_document &xml, CGridUI *pGrid)
+static void grid_to_xml(CDuiXmlDocument &xml, CGridUI *pGrid)
 {
-	xml_node root = xml.append_child(_T("Grid"));
+	CDuiXmlNode root = xml.append_child(_T("Grid"));
 
 	for (int i=pGrid->GetFixedRowCount(); i<pGrid->GetRowCount(); i++)
 	{
 		TRowData *pRowData = pGrid->GetRowData(i);
 		if(!pRowData) continue;
 
-		xml_node nodeRow = root.append_child(_T("Row"));;
+		CDuiXmlNode nodeRow = root.append_child(_T("Row"));;
 
 		for (int j=0; j<pGrid->GetColumnCount(); j++)
 		{
 			TCellData *pCellData = pGrid->GetCellData(i,j);
 			if(!pCellData) continue;
 
-			xml_node nodeCell = nodeRow.append_child(_T("Cell"));
+			CDuiXmlNode nodeCell = nodeRow.append_child(_T("Cell"));
 			nodeCell.text().set(pCellData->GetText());
 		}
 	}
 }
 
-static bool xml_to_grid(xml_document &xml, CGridUI *pGrid)
+static bool xml_to_grid(CDuiXmlDocument &xml, CGridUI *pGrid)
 {
-	xml_node root = xml.child(_T("Grid"));
+	CDuiXmlNode root = xml.child(_T("Grid"));
 	if(!root) return false;
 
-	for (xml_node nodeRow = root.child(_T("Row")); nodeRow; nodeRow=nodeRow.next_sibling(_T("Row")))
+	for (CDuiXmlNode nodeRow = root.child(_T("Row")); nodeRow; nodeRow=nodeRow.next_sibling(_T("Row")))
 	{
 		int row = pGrid->InsertRow();
 		int col = 0;
-		for (xml_node nodeCell = nodeRow.child(_T("Cell")); nodeCell; nodeCell=nodeCell.next_sibling(_T("Cell")))
+		for (CDuiXmlNode nodeCell = nodeRow.child(_T("Cell")); nodeCell; nodeCell=nodeCell.next_sibling(_T("Cell")))
 		{
 			pGrid->Cell(row,col).SetText(nodeCell.text().get());
 			col++;
@@ -141,9 +141,9 @@ UILIB_EXP_API bool __stdcall UIGrid_LoadXmlFile(CGridUI *pGrid, LPCTSTR filename
 		strFileName = filename;
 	}
 
-	xml_document xml;
-	xml_parse_result ret = xml.load_file(strFileName);
-	if(ret.status != pugi::status_ok) return false;
+	CDuiXmlDocument xml;
+	CDuiXmlParseResult ret = xml.load_file(strFileName);
+	if(ret.status != CDuiXmlParseResult::status_ok) return false;
 	return xml_to_grid(xml, pGrid);
 
 	return false;
@@ -170,7 +170,7 @@ UILIB_EXP_API bool __stdcall UIGrid_SaveXmlFile(CGridUI *pGrid, LPCTSTR filename
 		strFileName = filename;
 	}
 
-	xml_document xml;
+	CDuiXmlDocument xml;
 	grid_to_xml(xml, pGrid);
 	return xml.save_file(strFileName);
 	

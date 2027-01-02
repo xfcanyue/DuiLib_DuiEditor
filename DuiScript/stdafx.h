@@ -17,7 +17,6 @@
 #endif
 using namespace DuiLib;
 
-#include "LsStringConverter.h"
 
 
 #include "angelscript.h"

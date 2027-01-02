@@ -37,14 +37,14 @@ bool CThemeManager::GetThemesList(CDuiStringArray &arr)
 		return false;
 	}
 
-	CXmlDocumentUI xml;
+	CDuiXmlDocument xml;
 	if (!xml.load_buffer(file.GetData(), file.GetSize()))
 		return false;
 
-	CXmlNodeUI root = xml.child(_T("Themes"));
+	CDuiXmlNode root = xml.child(_T("Themes"));
 	if (!root) return false;
 
-	for (CXmlNodeUI node = root.child(_T("Theme")); node; node = node.next_sibling(_T("Theme")))
+	for (CDuiXmlNode node = root.child(_T("Theme")); node; node = node.next_sibling(_T("Theme")))
 	{
 		arr.Add(node.attribute(_T("name")).as_string(), true);
 	}

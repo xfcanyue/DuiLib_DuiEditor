@@ -5,88 +5,119 @@ namespace DuiLib {
 //
 //
 //
-#ifdef _UNICODE
-	//
-	#define XMLSTRA(x)	CDuiString(x)
-	//
-	#define XMLSTRW(x)	x
-#else
-	//
-	#define XMLSTRA(x)	x
-	//
-	#define XMLSTRW(x)	CDuiString(x)
-#endif
 
-inline ui_pugi::xml_attribute impxmlattr(PVOID attr) { return ui_pugi::xml_attribute((ui_pugi::xml_attribute_struct *)attr); }
+inline static ui_pugi::xml_attribute AsAttr(ui_pugi::xml_attribute_struct* attr_struct)
+{
+	return ui_pugi::xml_attribute(attr_struct);
+}
 
-CXmlAttributeUI::CXmlAttributeUI() : _attr(0)
+CDuiXmlAttribute::CDuiXmlAttribute() : _attr(0)
 {
 }
 
-CXmlAttributeUI::CXmlAttributeUI(PVOID attr_struct) : _attr(attr_struct)
+CDuiXmlAttribute::CDuiXmlAttribute(ui_pugi::xml_attribute_struct* attr_struct) : _attr(attr_struct)
 {
 }
 
-static void unspecified_bool_xml_attribute(CXmlAttributeUI***)
+static void unspecified_bool_xml_attribute(CDuiXmlAttribute***)
 {
 }
 
-CXmlAttributeUI::operator CXmlAttributeUI::unspecified_bool_type() const
+CDuiXmlAttribute::operator CDuiXmlAttribute::unspecified_bool_type() const
 {
 	return _attr ? unspecified_bool_xml_attribute : 0;
 }
 
-bool CXmlAttributeUI::operator!() const
+bool CDuiXmlAttribute::operator!() const
 {
 	return !_attr;
 }
 
-bool CXmlAttributeUI::empty() const
+bool CDuiXmlAttribute::operator==(const CDuiXmlAttribute& r) const
 {
-	return impxmlattr(_attr).empty();
+	return reinterpret_cast<UINT_PTR>(_attr) == reinterpret_cast<UINT_PTR>(r._attr);
 }
 
-CDuiString CXmlAttributeUI::name() const
+bool CDuiXmlAttribute::operator!=(const CDuiXmlAttribute& r) const
 {
-	return impxmlattr(_attr).name();
+	return reinterpret_cast<UINT_PTR>(_attr) != reinterpret_cast<UINT_PTR>(r._attr);
 }
 
-CDuiString CXmlAttributeUI::value() const
+bool CDuiXmlAttribute::operator<(const CDuiXmlAttribute& r) const
 {
-	return impxmlattr(_attr).value();
+	return reinterpret_cast<UINT_PTR>(_attr) < reinterpret_cast<UINT_PTR>(r._attr);
 }
 
-CDuiString CXmlAttributeUI::as_string(LPCTSTR def) const
+bool CDuiXmlAttribute::operator>(const CDuiXmlAttribute& r) const
 {
-	return impxmlattr(_attr).as_string(def);
+	return reinterpret_cast<UINT_PTR>(_attr) > reinterpret_cast<UINT_PTR>(r._attr);
 }
 
-int CXmlAttributeUI::as_int(int def) const
+bool CDuiXmlAttribute::operator<=(const CDuiXmlAttribute& r) const
 {
-	return impxmlattr(_attr).as_int(def);
+	return reinterpret_cast<UINT_PTR>(_attr) <= reinterpret_cast<UINT_PTR>(r._attr);
 }
 
-unsigned int CXmlAttributeUI::as_uint(unsigned int def) const
+bool CDuiXmlAttribute::operator>=(const CDuiXmlAttribute& r) const
 {
-	return impxmlattr(_attr).as_uint(def);
+	return reinterpret_cast<UINT_PTR>(_attr) >= reinterpret_cast<UINT_PTR>(r._attr);
 }
 
-double CXmlAttributeUI::as_double(double def) const
+bool CDuiXmlAttribute::empty() const
 {
-	return impxmlattr(_attr).as_double(def);
+	return AsAttr(_attr).empty();
 }
 
-float CXmlAttributeUI::as_float(float def) const
+CDuiString CDuiXmlAttribute::name() const
 {
-	return impxmlattr(_attr).as_float(def);
+	return CDuiString(CDuiStringUtf8(AsAttr(_attr).name()));
 }
 
-bool CXmlAttributeUI::as_bool(bool def) const
+CDuiString CDuiXmlAttribute::value() const
 {
-	return impxmlattr(_attr).as_bool(def);
+	return CDuiString(CDuiStringUtf8(AsAttr(_attr).value()));
 }
 
-CDuiPoint CXmlAttributeUI::as_point(int def_x, int def_y) const
+CDuiString CDuiXmlAttribute::as_string(LPCTSTR def) const
+{
+	CDuiStringUtf8 u = CDuiString(def).convert_to_utf8();
+	return CDuiString(CDuiStringUtf8(AsAttr(_attr).as_string(u)));
+}
+
+#ifdef _UNICODE
+CDuiString CDuiXmlAttribute::as_string(LPCSTR def) const
+{
+	CDuiStringUtf8 u = CDuiString(def).convert_to_utf8();
+	return CDuiString(CDuiStringUtf8(AsAttr(_attr).as_string(u)));
+}
+#endif
+
+int CDuiXmlAttribute::as_int(int def) const
+{
+	return AsAttr(_attr).as_int(def);
+}
+
+unsigned int CDuiXmlAttribute::as_uint(unsigned int def) const
+{
+	return AsAttr(_attr).as_uint(def);
+}
+
+double CDuiXmlAttribute::as_double(double def) const
+{
+	return AsAttr(_attr).as_double(def);
+}
+
+float CDuiXmlAttribute::as_float(float def) const
+{
+	return AsAttr(_attr).as_float(def);
+}
+
+bool CDuiXmlAttribute::as_bool(bool def) const
+{
+	return AsAttr(_attr).as_bool(def);
+}
+
+CDuiPoint CDuiXmlAttribute::as_point(int def_x, int def_y) const
 {
 	CDuiPoint pt;
 	if(!pt.FromString(as_string()))
@@ -96,7 +127,7 @@ CDuiPoint CXmlAttributeUI::as_point(int def_x, int def_y) const
 	return pt;
 }
 
-CDuiSize CXmlAttributeUI::as_size(int def_cx, int def_cy) const
+CDuiSize CDuiXmlAttribute::as_size(int def_cx, int def_cy) const
 {
 	CDuiSize sz;
 	if(!sz.FromString(as_string()))
@@ -106,7 +137,7 @@ CDuiSize CXmlAttributeUI::as_size(int def_cx, int def_cy) const
 	return sz;
 }
 
-CDuiRect CXmlAttributeUI::as_rect(int def_left, int def_top, int def_right, int def_bottom) const
+CDuiRect CDuiXmlAttribute::as_rect(int def_left, int def_top, int def_right, int def_bottom) const
 {
 	CDuiRect rc;
 	if(!rc.FromString(as_string()))
@@ -116,7 +147,7 @@ CDuiRect CXmlAttributeUI::as_rect(int def_left, int def_top, int def_right, int 
 	return rc;
 }
 
-CDuiColor CXmlAttributeUI::as_uicolor(CDuiColor def_color) const
+CDuiColor CDuiXmlAttribute::as_uicolor(CDuiColor def_color) const
 {
 	CDuiColor clr;
 	if (!clr.FromString(as_string()))
@@ -124,106 +155,169 @@ CDuiColor CXmlAttributeUI::as_uicolor(CDuiColor def_color) const
 	return clr;
 }
 
-bool CXmlAttributeUI::set_name(LPCSTR rhs)
+bool CDuiXmlAttribute::set_name(LPCSTR rhs)
 {
-	return impxmlattr(_attr).set_name(XMLSTRA(rhs));
+	return AsAttr(_attr).set_name(CDuiString(rhs).convert_to_utf8());
 }
 
-bool CXmlAttributeUI::set_name(LPCWSTR rhs)
+bool CDuiXmlAttribute::set_name(LPCWSTR rhs)
 {
-	return impxmlattr(_attr).set_name(XMLSTRW(rhs));
+	CDuiStringUtf8 u(rhs);
+	return AsAttr(_attr).set_name(u);
 }
 
-bool CXmlAttributeUI::set_value(LPCTSTR rhs)
+bool CDuiXmlAttribute::set_value(LPCTSTR rhs)
 {
-	return impxmlattr(_attr).set_value(rhs);
+	CDuiStringUtf8 u = CDuiString(rhs).convert_to_utf8();
+	return AsAttr(_attr).set_value(u);
 }
 
-bool CXmlAttributeUI::set_value(int rhs)
+#ifdef _UNICODE
+bool CDuiXmlAttribute::set_value(LPCSTR rhs)
 {
-	return impxmlattr(_attr).set_value(rhs);
+	CDuiStringUtf8 u = CDuiString(rhs).convert_to_utf8();
+	return AsAttr(_attr).set_value(u);
+}
+#endif
+
+bool CDuiXmlAttribute::set_value(int rhs)
+{
+	return AsAttr(_attr).set_value(rhs);
 }
 
-bool CXmlAttributeUI::set_value(unsigned int rhs)
+bool CDuiXmlAttribute::set_value(unsigned int rhs)
 {
-	return impxmlattr(_attr).set_value(rhs);
+	return AsAttr(_attr).set_value(rhs);
 }
 
-bool CXmlAttributeUI::set_value(long rhs)
+bool CDuiXmlAttribute::set_value(long rhs)
 {
-	return impxmlattr(_attr).set_value(rhs);
+	return AsAttr(_attr).set_value(rhs);
 }
 
-bool CXmlAttributeUI::set_value(unsigned long rhs)
+bool CDuiXmlAttribute::set_value(unsigned long rhs)
 {
-	return impxmlattr(_attr).set_value(rhs);
+	return AsAttr(_attr).set_value(rhs);
 }
 
-bool CXmlAttributeUI::set_value(double rhs)
+bool CDuiXmlAttribute::set_value(double rhs)
 {
-	return impxmlattr(_attr).set_value(rhs);
+	return AsAttr(_attr).set_value(rhs);
 }
 
-bool CXmlAttributeUI::set_value(double rhs, int precision)
+bool CDuiXmlAttribute::set_value(double rhs, int precision)
 {
-	return impxmlattr(_attr).set_value(rhs);
+	return AsAttr(_attr).set_value(rhs, precision);
 }
 
-bool CXmlAttributeUI::set_value(float rhs)
+bool CDuiXmlAttribute::set_value(float rhs)
 {
-	return impxmlattr(_attr).set_value(rhs);
+	return AsAttr(_attr).set_value(rhs);
 }
 
-bool CXmlAttributeUI::set_value(float rhs, int precision)
+bool CDuiXmlAttribute::set_value(float rhs, int precision)
 {
-	return impxmlattr(_attr).set_value(rhs);
+	return AsAttr(_attr).set_value(rhs, precision);
 }
 
-bool CXmlAttributeUI::set_value(bool rhs)
+bool CDuiXmlAttribute::set_value(bool rhs)
 {
-	return impxmlattr(_attr).set_value(rhs);
+	return AsAttr(_attr).set_value(rhs);
 }
 
-bool CXmlAttributeUI::set_value(CDuiPoint rhs)
+bool CDuiXmlAttribute::set_value(CDuiPoint rhs)
 {
 	CDuiPoint pt(rhs);
-	return set_value(pt.ToString().GetData());
+	return set_value(pt.ToString());
 }
 
-bool CXmlAttributeUI::set_value(CDuiSize rhs)
+bool CDuiXmlAttribute::set_value(CDuiSize rhs)
 {
 	CDuiSize sz(rhs);
-	return set_value(sz.ToString().GetData());
+	return set_value(sz.ToString());
 }
 
-bool CXmlAttributeUI::set_value(CDuiRect rhs)
+bool CDuiXmlAttribute::set_value(CDuiRect rhs)
 {
 	CDuiRect rc(rhs);
-	return set_value(rc.ToString().GetData());
+	return set_value(rc.ToString());
 }
 
-bool CXmlAttributeUI::set_uicolor(CDuiColor rhs)
+bool CDuiXmlAttribute::set_uicolor(CDuiColor rhs)
 {
 	CDuiString s;
 	s.Format(_T("0x%08X"), rhs);
-	return set_value(s.GetData());
+	return set_value(s);
 }
 
-CXmlAttributeUI CXmlAttributeUI::next_attribute() const
+bool CDuiXmlAttribute::set_tag(UINT_PTR uptr)
 {
-	return CXmlAttributeUI(impxmlattr(_attr).next_attribute().internal_object());
+	return AsAttr(_attr).set_tag((uintptr_t)uptr);
 }
 
-CXmlAttributeUI CXmlAttributeUI::previous_attribute() const
+UINT_PTR CDuiXmlAttribute::get_tag()
 {
-	return CXmlAttributeUI(impxmlattr(_attr).previous_attribute().internal_object());
+	return (UINT_PTR)AsAttr(_attr).get_tag();
 }
 
-PVOID CXmlAttributeUI::internal_object() const
+bool CDuiXmlAttribute::set_pos(const CDuiXmlAttribute& attr)
+{
+	return AsAttr(_attr).set_pos(AsAttr(attr.internal_object()));
+}
+
+bool CDuiXmlAttribute::set_name_start_pos(int pos)
+{
+	return AsAttr(_attr).set_name_start_pos(pos);
+}
+
+int CDuiXmlAttribute::get_name_start_pos()
+{
+	return AsAttr(_attr).get_name_start_pos();
+}
+
+bool CDuiXmlAttribute::set_name_end_pos(int pos)
+{
+	return AsAttr(_attr).set_name_end_pos(pos);
+}
+
+int CDuiXmlAttribute::get_name_end_pos()
+{
+	return AsAttr(_attr).get_name_end_pos();
+}
+
+bool CDuiXmlAttribute::set_value_start_pos(int pos)
+{
+	return AsAttr(_attr).set_value_start_pos(pos);
+}
+
+int CDuiXmlAttribute::get_value_start_pos()
+{
+	return AsAttr(_attr).get_value_start_pos();
+}
+
+bool CDuiXmlAttribute::set_value_end_pos(int pos)
+{
+	return AsAttr(_attr).set_value_end_pos(pos);
+}
+
+int CDuiXmlAttribute::get_value_end_pos()
+{
+	return AsAttr(_attr).get_value_end_pos();
+}
+
+CDuiXmlAttribute CDuiXmlAttribute::next_attribute() const
+{
+	return CDuiXmlAttribute(AsAttr(_attr).next_attribute().internal_object());
+}
+
+CDuiXmlAttribute CDuiXmlAttribute::previous_attribute() const
+{
+	return CDuiXmlAttribute(AsAttr(_attr).previous_attribute().internal_object());
+}
+
+ui_pugi::xml_attribute_struct* CDuiXmlAttribute::internal_object() const
 {
 	return _attr;
 }
 
 } // namespace DuiLib
-
-

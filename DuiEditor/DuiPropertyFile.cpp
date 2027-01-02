@@ -83,14 +83,13 @@ CDuiPropertyFile::~CDuiPropertyFile(void)
 
 BOOL CDuiPropertyFile::LoadPropertyFile()
 {
-	xml_parse_result ret = xml.load_file(g_strAppPath + _T("DuiLib.xml"), XML_PARSER_OPTIONS);
-	if(ret.status != pugi::status_ok)
+	CDuiXmlParseResult ret = xml.load_file(g_strAppPath + _T("DuiLib.xml"));
+	if(ret.status != CDuiXmlParseResult::status_ok)
 	{
-		LSSTRING_CONVERSION;
 		CString temp;
 		temp.Format(_T("载入DuiLib属性文件失败!\r\n\r\n解析错误: \r\n位置: %d \r\n错误信息: %s"), 
 			ret.offset, 
-			LSA2T(ret.description()));
+			CDuiString(ret.description()).GetData());
 		AfxMessageBox(temp);
 		return FALSE;
 	}
@@ -99,24 +98,24 @@ BOOL CDuiPropertyFile::LoadPropertyFile()
 	return TRUE;
 }
 
-xml_node CDuiPropertyFile::GetRoot()
+CDuiXmlNode CDuiPropertyFile::GetRoot()
 {
-	return xml.child(XTEXT("Controls"));
+	return xml.child("Controls");
 }
 /*
 BOOL CDuiPropertyFile::IsControlUI(LPCTSTR className)
 {
-	if(CompareString(className, _T("Control")))
+	if(CompareString(className, "Control"))
 		return TRUE;
 
-	xml_node nodeFind = FindControl(className);
-	xml_attribute attr = nodeFind.attribute(XTEXT("parent"));
+	CDuiXmlNode nodeFind = FindControl(className);
+	CDuiXmlAttribute attr = nodeFind.attribute("parent");
 	if(attr)
 	{
-		xml_node nodeFind = FindControl(XML2T(attr.value()));
+		CDuiXmlNode nodeFind = FindControl(attr.value());
 		if(nodeFind)
 		{
-			return IsControlUI(XML2T(nodeFind.name()));
+			return IsControlUI(nodeFind.name());
 		}
 	}
 	return FALSE;
@@ -125,14 +124,14 @@ BOOL CDuiPropertyFile::IsControlUI(LPCTSTR className)
 
 BOOL CDuiPropertyFile::IsContainerUI(LPCTSTR className)
 {
-	if(CompareString(className, _T("Container")))
+	if(CompareString(className, "Container"))
 		return TRUE;
 
-	xml_node nodeFind = FindControl(className);
-	xml_attribute attr = nodeFind.attribute(XTEXT("parent"));
+	CDuiXmlNode nodeFind = FindControl(className);
+	CDuiXmlAttribute attr = nodeFind.attribute("parent");
 	if(attr)
 	{
-		return IsContainerUI(XML2T(attr.value()));
+		return IsContainerUI(attr.value());
 	}
 	return FALSE;
 }
@@ -140,21 +139,21 @@ BOOL CDuiPropertyFile::IsContainerUI(LPCTSTR className)
 
 BOOL CDuiPropertyFile::IsWindowForm(LPCTSTR className)
 {
-	if(CompareString(className, XTEXT("Window")))
+	if(CompareString(className, "Window"))
 		return TRUE;
 	return FALSE;
 }
 */
-BOOL CDuiPropertyFile::IsControlUI(xml_node node)
+BOOL CDuiPropertyFile::IsControlUI(CDuiXmlNode node)
 {
-	if(CompareString(node.name(), XTEXT("Control")))
+	if(CompareString(node.name(), "Control"))
 		return TRUE;
 
-	xml_node nodeFind = FindControl(XML2T(node.name()));
-	xml_attribute attr = nodeFind.attribute(XTEXT("parent"));
+	CDuiXmlNode nodeFind = FindControl(node.name());
+	CDuiXmlAttribute attr = nodeFind.attribute("parent");
 	if(attr)
 	{
-		xml_node nodeFind = FindControl(XML2T(attr.value()));
+		CDuiXmlNode nodeFind = FindControl(attr.value());
 		if(nodeFind)
 		{
 			return IsControlUI(nodeFind);
@@ -164,16 +163,16 @@ BOOL CDuiPropertyFile::IsControlUI(xml_node node)
 }
 
 
-BOOL CDuiPropertyFile::IsContainerUI(xml_node node)
+BOOL CDuiPropertyFile::IsContainerUI(CDuiXmlNode node)
 {
-	if(CompareString(node.name(), XTEXT("Container")))
+	if(CompareString(node.name(), "Container"))
 		return TRUE;
 
-	xml_node nodeFind = FindControl(XML2T(node.name()));
-	xml_attribute attr = nodeFind.attribute(XTEXT("parent"));
+	CDuiXmlNode nodeFind = FindControl(node.name());
+	CDuiXmlAttribute attr = nodeFind.attribute("parent");
 	if(attr)
 	{
-		xml_node nodeFind2 = FindControl(XML2T(attr.value()));
+		CDuiXmlNode nodeFind2 = FindControl(attr.value());
 		if(nodeFind2)
 		{
 			return IsContainerUI(nodeFind2);
@@ -183,35 +182,35 @@ BOOL CDuiPropertyFile::IsContainerUI(xml_node node)
 }
 
 
-BOOL CDuiPropertyFile::IsWindowForm(xml_node node)
+BOOL CDuiPropertyFile::IsWindowForm(CDuiXmlNode node)
 {
-	if(CompareString(node.name(), XTEXT("Window")))
+	if(CompareString(node.name(), "Window"))
 		return TRUE;
 	return FALSE;
 }
 
-BOOL CDuiPropertyFile::IsFontNode(xml_node nodeNode)
+BOOL CDuiPropertyFile::IsFontNode(CDuiXmlNode nodeNode)
 {
-	if(CompareString(nodeNode.name(), _T("Font")))
+	if(CompareString(nodeNode.name(), "Font"))
 		return TRUE;
 	return FALSE;
 }
 
-BOOL CDuiPropertyFile::IsDefaultNode(xml_node node)
+BOOL CDuiPropertyFile::IsDefaultNode(CDuiXmlNode node)
 {
-	if(CompareString(node.name(), _T("Default")))
+	if(CompareString(node.name(), "Default"))
 		return TRUE;
 	return FALSE;
 }
 
-BOOL CDuiPropertyFile::IsStyleNode(xml_node node)
+BOOL CDuiPropertyFile::IsStyleNode(CDuiXmlNode node)
 {
-	if(CompareString(node.name(), _T("Style")))
+	if(CompareString(node.name(), "Style"))
 		return TRUE;
 	return FALSE;
 }
 
-BOOL CDuiPropertyFile::IsNeedInputText(xml_node node)
+BOOL CDuiPropertyFile::IsNeedInputText(CDuiXmlNode node)
 {
 	if(IsWindowForm(node))
 		return FALSE;
@@ -219,12 +218,12 @@ BOOL CDuiPropertyFile::IsNeedInputText(xml_node node)
 	return TRUE;
 }
 
-xml_node CDuiPropertyFile::FindControl(LPCTSTR className)
+CDuiXmlNode CDuiPropertyFile::FindControl(LPCTSTR className)
 {
-	xml_node retnode;
+	CDuiXmlNode retnode;
 
-	pugi::xml_node root = g_duiProp.GetRoot();
-	for (pugi::xml_node node = root.first_child(); node; node = node.next_sibling())
+	CDuiXmlNode root = g_duiProp.GetRoot();
+	for (CDuiXmlNode node = root.first_child(); node; node = node.next_sibling())
 	{
 		if(CompareString(node.name(), className))
 		{
@@ -235,26 +234,26 @@ xml_node CDuiPropertyFile::FindControl(LPCTSTR className)
 	return retnode;
 }
 
-xml_node CDuiPropertyFile::FindAttribute(LPCTSTR className, LPCTSTR attrName)
+CDuiXmlNode CDuiPropertyFile::FindAttribute(LPCTSTR className, LPCTSTR attrName)
 {
-	xml_node node;
+	CDuiXmlNode node;
 	node = FindControl(className);
 	
 	for (;;)
 	{
-		if(!node) return xml_node();
+		if(!node) return CDuiXmlNode();
 
-		xml_node nodeAttr = node.find_child_by_attribute(XTEXT("name"), T2XML(attrName));
+		CDuiXmlNode nodeAttr = node.find_child_by_attribute("name", attrName);
 		if(nodeAttr)
 		{
 			return nodeAttr;
 		}
 		else
 		{
-			CString parentName = XML2T(node.attribute(XTEXT("parent")).value());
+			CString parentName = node.attribute("parent").value().GetData();
 			if(parentName.IsEmpty())
 			{
-				return xml_node();
+				return CDuiXmlNode();
 			}
 			else
 			{
@@ -264,14 +263,14 @@ xml_node CDuiPropertyFile::FindAttribute(LPCTSTR className, LPCTSTR attrName)
 	}	
 }
 
-xml_node CDuiPropertyFile::FindAttribute(xml_node node, LPCTSTR attrName) //查找控件定义的属性
+CDuiXmlNode CDuiPropertyFile::FindAttribute(CDuiXmlNode node, LPCTSTR attrName) //查找控件定义的属性
 {
-	xml_node nodeAttr = FindAttribute(XML2T(node.name()), attrName);
+	CDuiXmlNode nodeAttr = FindAttribute(node.name(), attrName);
 	if(nodeAttr)
 		return nodeAttr;
 
 	//是不是自定义控件？
-	CString sBaseClass = XML2T(node.attribute("custombasedfrom").as_string());
+	CString sBaseClass = node.attribute("custombasedfrom").as_string().GetData();
 	if(sBaseClass.IsEmpty())
 		return nodeAttr;
 
@@ -327,14 +326,14 @@ void CDuiPropertyFile::InitToolBoxIcon()
 	m_ImageList.Add(::LoadIcon(hInstance, MAKEINTRESOURCE(IDI_TOOLBOX_MSGWND)));
 }
 
-UINT CDuiPropertyFile::GetControlIconIndex(xml_node nodeDoc)
+UINT CDuiPropertyFile::GetControlIconIndex(CDuiXmlNode nodeDoc)
 {
-	if(nodeDoc.attribute(XTEXT("custombasedfrom")))
+	if(nodeDoc.attribute("custombasedfrom"))
 	{
 		return TREENODETYPE_CUSTOMCONTROL;
 	}
 
-	CString nodeName = XML2T(nodeDoc.name());
+	CString nodeName = nodeDoc.name().GetData();
 
 	int size = sizeof(s_toolbox_ico) / sizeof(tagToolboxIco);
 	for (int i=0; i<size; i++)
@@ -346,25 +345,25 @@ UINT CDuiPropertyFile::GetControlIconIndex(xml_node nodeDoc)
 	return TREENODETYPE_UNKNOW;
 }
 
-void CDuiPropertyFile::FilterDefaultValue(xml_node nodeDoc, CUIManager *pUIManager)
+void CDuiPropertyFile::FilterDefaultValue(CDuiXmlNode nodeDoc, CUIManager *pUIManager)
 {
-	xml_node nodeDuiProp = g_duiProp.FindControl(XML2T(nodeDoc.name()));
+	CDuiXmlNode nodeDuiProp = g_duiProp.FindControl(nodeDoc.name());
 	if(!nodeDuiProp)
 	{
 		//找不到, 会不会是自定义控件
-		xml_attribute attrCustom = nodeDoc.attribute(XTEXT("custombasedfrom"));
+		CDuiXmlAttribute attrCustom = nodeDoc.attribute("custombasedfrom");
 		if(attrCustom)
 		{
-			nodeDuiProp = g_duiProp.FindControl(XML2T(attrCustom.value()));
+			nodeDuiProp = g_duiProp.FindControl(attrCustom.value());
 		}
 	}
 
-	xml_attribute attr=nodeDoc.first_attribute();
+	CDuiXmlAttribute attr=nodeDoc.first_attribute();
 	while (attr)
 	{
-		xml_attribute attr2 = attr.next_attribute();
+		CDuiXmlAttribute attr2 = attr.next_attribute();
 
-		CString pstrValue = XML2T(attr.value());
+		CString pstrValue = attr.value().GetData();
 		if(pstrValue.IsEmpty())
 		{
 			if(pUIManager) pUIManager->GetCodeView()->DeleteAttribute(nodeDoc, attr);
@@ -377,12 +376,12 @@ void CDuiPropertyFile::FilterDefaultValue(xml_node nodeDoc, CUIManager *pUIManag
 	}
 }
 
-void CDuiPropertyFile::_FilterDefaultValue(xml_node nodeDoc, xml_attribute attr, xml_node nodeDuiProp, CUIManager *pUIManager)
+void CDuiPropertyFile::_FilterDefaultValue(CDuiXmlNode nodeDoc, CDuiXmlAttribute attr, CDuiXmlNode nodeDuiProp, CUIManager *pUIManager)
 {
-	xml_node nodeAttr = nodeDuiProp.find_child_by_attribute(XTEXT("name"), attr.name());//nodeDuiProp.child(attr.name());
+	CDuiXmlNode nodeAttr = nodeDuiProp.find_child_by_attribute("name", attr.name());//nodeDuiProp.child(attr.name());
 	if(nodeAttr)
 	{
-		if(CompareString(attr.value(), nodeAttr.attribute(XTEXT("default")).value()))
+		if(CompareString(attr.value(), nodeAttr.attribute("default").value()))
 		{
 			if(pUIManager) pUIManager->GetCodeView()->DeleteAttribute(nodeDoc, attr);
 			nodeDoc.remove_attribute(attr);
@@ -391,33 +390,33 @@ void CDuiPropertyFile::_FilterDefaultValue(xml_node nodeDoc, xml_attribute attr,
 		return;
 	}
 
-	CString pstrParent = XML2T(nodeDuiProp.attribute(XTEXT("parent")).value());
+	CString pstrParent = nodeDuiProp.attribute("parent").value().GetData();
 	if(pstrParent.IsEmpty())	return;
 
-	xml_node nodeParentDuiProp = FindControl(pstrParent);
+	CDuiXmlNode nodeParentDuiProp = FindControl(pstrParent);
 	if(nodeParentDuiProp)
 	{
 		_FilterDefaultValue(nodeDoc, attr, nodeParentDuiProp, pUIManager);
 	}
 }
 
-void CDuiPropertyFile::FilterPosWidthHeight(xml_node nodeDoc, CUIManager *pUIManager)
+void CDuiPropertyFile::FilterPosWidthHeight(CDuiXmlNode nodeDoc, CUIManager *pUIManager)
 {
 	if(!g_cfg.bFilterPosWidthHeight) return;
 
 	//float控件不处理
-	if(!nodeDoc.attribute(XTEXT("float")).as_bool())
+	if(!nodeDoc.attribute("float").as_bool())
 	{
 		//如果没有pos属性，不处理。
-		xml_attribute attrPos = nodeDoc.attribute(XTEXT("pos"));
+		CDuiXmlAttribute attrPos = nodeDoc.attribute("pos");
 		if(attrPos) 
 		{
-			xml_attribute attrWidth = nodeDoc.attribute(XTEXT("width"));
-			xml_attribute attrHeight = nodeDoc.attribute(XTEXT("height"));
+			CDuiXmlAttribute attrWidth = nodeDoc.attribute("width");
+			CDuiXmlAttribute attrHeight = nodeDoc.attribute("height");
 
 			//pos属性无法转换成rect，不处理
 			CDuiRect rc;
-			if(rc.FromString(XML2T(attrPos.as_string())))
+			if(rc.FromString(attrPos.as_string()))
 			{
 				//pos属性的大小 不等于 width或height属性，不处理。 因为手写的同学可能写错了，不要擅自处理。
 				if(rc.GetWidth() == attrWidth.as_int() && rc.GetHeight() == attrHeight.as_int())
@@ -431,21 +430,21 @@ void CDuiPropertyFile::FilterPosWidthHeight(xml_node nodeDoc, CUIManager *pUIMan
 	}
 }
 
-xml_attribute CDuiPropertyFile::AddAttribute(xml_node nodeControl, LPCTSTR attrName, RECT rc, CUIManager *pUIManager)
+CDuiXmlAttribute CDuiPropertyFile::AddAttribute(CDuiXmlNode nodeControl, LPCTSTR attrName, RECT rc, CUIManager *pUIManager)
 {
 	CString strValue;
 	strValue.Format(_T("%d,%d,%d,%d"), rc.left, rc.top, rc.right, rc.bottom);
 	return AddAttribute(nodeControl, attrName, strValue, pUIManager);
 }
 
-xml_attribute CDuiPropertyFile::AddAttribute(xml_node nodeControl, LPCTSTR attrName, int attrValue, CUIManager *pUIManager)
+CDuiXmlAttribute CDuiPropertyFile::AddAttribute(CDuiXmlNode nodeControl, LPCTSTR attrName, int attrValue, CUIManager *pUIManager)
 {
 	CString strValue;
 	strValue.Format(_T("%d"), attrValue);
 	return AddAttribute(nodeControl, attrName, strValue, pUIManager);
 }
 
-xml_attribute CDuiPropertyFile::AddAttribute(xml_node nodeControl, LPCTSTR attrName, bool attrValue, CUIManager *pUIManager)
+CDuiXmlAttribute CDuiPropertyFile::AddAttribute(CDuiXmlNode nodeControl, LPCTSTR attrName, bool attrValue, CUIManager *pUIManager)
 {
 	if(attrValue)
 	{
@@ -454,7 +453,7 @@ xml_attribute CDuiPropertyFile::AddAttribute(xml_node nodeControl, LPCTSTR attrN
 	return AddAttribute(nodeControl, attrName, _T("false"), pUIManager);
 }
 
-xml_attribute CDuiPropertyFile::AddAttribute(xml_node nodeControl, LPCTSTR attrName, LPCTSTR attrValue, CUIManager *pUIManager)
+CDuiXmlAttribute CDuiPropertyFile::AddAttribute(CDuiXmlNode nodeControl, LPCTSTR attrName, LPCTSTR attrValue, CUIManager *pUIManager)
 {		
 	if(pUIManager)
 	{
@@ -462,7 +461,7 @@ xml_attribute CDuiPropertyFile::AddAttribute(xml_node nodeControl, LPCTSTR attrN
 		//pUIManager->GetDocument()->SetModifiedFlag(TRUE);
 	}
 
-	xml_attribute attr = _addAttribute(nodeControl, attrName, attrValue);
+	CDuiXmlAttribute attr = _addAttribute(nodeControl, attrName, attrValue);
 	
 	if(pUIManager)
 	{
@@ -473,45 +472,45 @@ xml_attribute CDuiPropertyFile::AddAttribute(xml_node nodeControl, LPCTSTR attrN
 	return attr;
 }
 
-xml_attribute CDuiPropertyFile::_addAttribute(xml_node nodeControl, LPCTSTR attrName, LPCTSTR attrValue)
+CDuiXmlAttribute CDuiPropertyFile::_addAttribute(CDuiXmlNode nodeControl, LPCTSTR attrName, LPCTSTR attrValue)
 {	
-	CString ControlName = XML2T(nodeControl.name());
+	CString ControlName = nodeControl.name().GetData();
 	
 	{	//attribute已经存在, 写入attribute
-		xml_attribute attr = nodeControl.attribute(T2XML(attrName));
+		CDuiXmlAttribute attr = nodeControl.attribute(attrName);
 		if(attr)
 		{
-			attr.set_value(T2XML(attrValue));
+			attr.set_value(attrValue);
 			return attr;
 		}
 	}
 
 	if(!nodeControl.last_attribute()) //没有一个属性, 直接插入
 	{
-		xml_attribute attr = nodeControl.append_attribute(T2XML(attrName));
-		attr.set_value(T2XML(attrValue));
+		CDuiXmlAttribute attr = nodeControl.append_attribute(attrName);
+		attr.set_value(attrValue);
 		return attr;
 	}
 
-	for (xml_attribute attr=nodeControl.last_attribute(); attr; attr=attr.previous_attribute())
+	for (CDuiXmlAttribute attr=nodeControl.last_attribute(); attr; attr=attr.previous_attribute())
 	{
-		if(IsCorrectOrder(ControlName, attrName, XML2T(attr.name()))) //attrName在attr后面, 这插入到attr后面
+		if(IsCorrectOrder(ControlName, attrName, attr.name())) //attrName在attr后面, 这插入到attr后面
 		{
-			xml_attribute attr2 = nodeControl.insert_attribute_after(T2XML(attrName), attr);
-			attr2.set_value(T2XML(attrValue));
+			CDuiXmlAttribute attr2 = nodeControl.insert_attribute_after(attrName, attr);
+			attr2.set_value(attrValue);
 			return attr2;
 		}
 	}
 
-	xml_attribute attr = nodeControl.prepend_attribute(T2XML(attrName));
-	attr.set_value(T2XML(attrValue));
+	CDuiXmlAttribute attr = nodeControl.prepend_attribute(attrName);
+	attr.set_value(attrValue);
 	return attr;
 }
 
 
 BOOL CDuiPropertyFile::IsCorrectOrder(LPCTSTR controlName, LPCTSTR attrNameAppend, LPCTSTR attrName)
 {
-	xml_node nodeprop = FindControl(controlName);
+	CDuiXmlNode nodeprop = FindControl(controlName);
 	if(!nodeprop)
 	{
 		return TRUE;
@@ -519,9 +518,9 @@ BOOL CDuiPropertyFile::IsCorrectOrder(LPCTSTR controlName, LPCTSTR attrNameAppen
 
 	BOOL bAppendFind = FALSE;
 	BOOL bAttrFind = FALSE;
-	for (xml_node node=nodeprop.child(XTEXT("Attribute")); node; node=node.next_sibling(XTEXT("Attribute")))
+	for (CDuiXmlNode node=nodeprop.child("Attribute"); node; node=node.next_sibling("Attribute"))
 	{
-		CString a = XML2T(node.attribute(XTEXT("name")).value());
+		CString a = node.attribute("name").value().GetData();
 		if(CompareString(attrNameAppend, a))
 		{
 			bAppendFind = TRUE;
@@ -542,5 +541,5 @@ BOOL CDuiPropertyFile::IsCorrectOrder(LPCTSTR controlName, LPCTSTR attrNameAppen
 	}
 
 	//如果都没找到, 回溯到父控件定义
-	return IsCorrectOrder(XML2T(nodeprop.attribute(XTEXT("parent")).value()), attrNameAppend, attrName);
+	return IsCorrectOrder(nodeprop.attribute("parent").value(), attrNameAppend, attrName);
 }

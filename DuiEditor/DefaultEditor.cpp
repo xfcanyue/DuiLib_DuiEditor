@@ -113,12 +113,12 @@ BOOL CDefaultEditor::OnEraseBkgnd(CDC* pDC)
 void CDefaultEditor::SetAttributeValue(LPCTSTR szControlName, LPCTSTR szAttribute)
 {
 	m_strClassName = szControlName;
-	xml_node node = m_nodeControl.child_auto(T2XML(szControlName));
+	CDuiXmlNode node = m_nodeControl.child_auto(szControlName);
 
 	/*
 	CDuiString sXmlData = szAttribute;
 	sXmlData.Replace(_T("&quot;"), _T("\""));
-	LPCTSTR pstrList = sXmlData.GetData();
+	LPCTSTR pstrList = sXmlData;
 	// 解析样式属性
 	CDuiString sItem;
 	CDuiString sValue;
@@ -170,7 +170,7 @@ void CDefaultEditor::SetAttributeValue(LPCTSTR szControlName, LPCTSTR szAttribut
 
 		if( *pstrList++ != _T('\"') ) return;
 
-		node.attribute_auto(T2XML(sItem)).set_value(T2XML(sValue));
+		node.attribute_auto(sItem).set_value(sValue);
 		if( *pstrList++ != _T(' ') && *pstrList++ != _T(',') ) return;
 	}
 	*/
@@ -181,28 +181,28 @@ void CDefaultEditor::SetAttributeValue(LPCTSTR szControlName, LPCTSTR szAttribut
 	strXML += szAttribute;
 	strXML += _T(" />");
 
-	xml_document xml;
-	xml_parse_result ret = m_nodeControl.load(T2XML(strXML));
-	if(ret.status != pugi::status_ok)//如果匹配不成功, 就认为只有文件名, 无其他参数
+	CDuiXmlDocument xml;
+	CDuiXmlParseResult ret = m_nodeControl.load(strXML);
+	if(ret.status != CDuiXmlParseResult::status_ok)//如果匹配不成功, 就认为只有文件名, 无其他参数
 	{
 		strXML = _T("<");
 		strXML += m_strClassName;
 		strXML += _T(" />");
-		ret = m_nodeControl.load(T2XML(strXML));
+		ret = m_nodeControl.load(strXML);
 	}
 }
 
 CString CDefaultEditor::GetAttributeValue()
 {
 	//过滤默认属性
-	g_duiProp.FilterDefaultValue(m_nodeControl.child(T2XML(m_strClassName)), NULL);
-	g_duiProp.FilterPosWidthHeight(m_nodeControl.child(T2XML(m_strClassName)), NULL);
+	g_duiProp.FilterDefaultValue(m_nodeControl.child(m_strClassName), NULL);
+	g_duiProp.FilterPosWidthHeight(m_nodeControl.child(m_strClassName), NULL);
 
 	CString strText, temp;
-	xml_node root = m_nodeControl.child(T2XML(m_strClassName));
-	for (xml_attribute attr=root.first_attribute(); attr; attr=attr.next_attribute())
+	CDuiXmlNode root = m_nodeControl.child(m_strClassName);
+	for (CDuiXmlAttribute attr=root.first_attribute(); attr; attr=attr.next_attribute())
 	{
-		temp.Format(_T("%s=\"%s\" "), XML2T(attr.name()), XML2T(attr.value()));
+		temp.Format(_T("%s=\"%s\" "), attr.name().GetData(), attr.value().GetData());
 		strText += temp;
 	}
 

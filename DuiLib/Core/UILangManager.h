@@ -13,7 +13,7 @@ public:
 	void SetSkinFile(LPCTSTR lpstrSkinFile);
 	CDuiString GetSkinFile();
 	uiBool LoadResource(CDuiString xml);
-	uiBool LoadResource(CXmlNodeUI Root);
+	uiBool LoadResource(CDuiXmlNode Root);
 	void ResetResource();
 
 	uiBool AddText(int resid, LPCTSTR lpstrText);
@@ -70,7 +70,7 @@ protected:
 	CLangPackageUI *_addPackage(LPCTSTR lpstrSkinFile);
 	static uiBool LoadStringTable();
 	static uiBool LoadStringTableResource(CDuiString xml);
-	static uiBool LoadStringTableResource(CXmlNodeUI root);
+	static uiBool LoadStringTableResource(CDuiXmlNode root);
 
 	static void InitStringReource();
 private:
@@ -81,7 +81,7 @@ private:
 	static std::map<int, tagStringTable *> m_mStringTable;
 
 	static std::map<CDuiString, CDuiString> m_mStringResource;
-	static CXmlDocumentUI m_xmlStringRecource;
+	static CDuiXmlDocument m_xmlStringRecource;
 	static uiBool m_bNeedSaveStringRecource;
 };
 
